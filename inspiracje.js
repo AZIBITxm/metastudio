@@ -120,6 +120,13 @@
     const pauseBtn = ctrl.querySelector('.insp-pause');
     const soundBtn = ctrl.querySelector('.insp-sound');
 
+    // Telefon (ekran dotykowy): Facebook i YouTube NIE dostają samoczynnego włączenia dźwięku po starcie.
+    // Chrome na Androidzie zatrzymywał wtedy film po ~0,7 s (włączenie dźwięku bez dotyku w samym odtwarzaczu)
+    // i zostawał ekran końca z linkami (zgłoszenie Adama 2026-12-01). Film gra bez dźwięku, dźwięk — przyciskiem 🔊.
+    // TikTok na telefonie działał — bez zmian; komputer bez zmian.
+    const TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const autoSound = (f) => !(TOUCH && f && (f.platforma === 'facebook' || f.platforma === 'youtube'));
+
     let state = 'cover';            // cover | play | wait
     let muted = true, paused = false, started = false, startTimer = null;
 
@@ -183,7 +190,7 @@
                 fbPlayer.subscribe('finishedPlaying', () => { if (token === fbToken && fbPlayer) fbPlayer.play(); });   // w pętli jak TikTok
                 fbPlayer.mute();
                 fbPlayer.play();
-                setTimeout(() => { if (token === fbToken && fbPlayer && state === 'play') { fbPlayer.unmute(); muted = false; setState('play'); } }, 700);
+                if (autoSound(f)) setTimeout(() => { if (token === fbToken && fbPlayer && state === 'play') { fbPlayer.unmute(); muted = false; setState('play'); } }, 700);
                 setState('play');
             };
             FB.Event.subscribe('xfbml.ready', onReady);
@@ -246,7 +253,12 @@
         if (steerable(f)) {
             // start bez dźwięku jest zawsze dozwolony; zaraz po starcie włączamy dźwięk (kliknięcie ▶ na to pozwala)
             frame().addEventListener('load', () => {
-                setTimeout(() => { if (state !== 'play') return; send('play'); send('unMute'); muted = false; setState('play'); }, 700);
+                setTimeout(() => {
+                    if (state !== 'play') return;
+                    send('play');
+                    if (autoSound(f)) { send('unMute'); muted = false; }
+                    setState('play');
+                }, 700);
             }, { once: true });
         }
         if (f.platforma === 'tiktok') {
