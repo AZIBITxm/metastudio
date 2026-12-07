@@ -99,6 +99,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .dbtns .pri{grid-column:1/-1;min-height:60px;font-size:20px}
 .confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
 .confirm.on{display:flex}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin:0 0 12px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:500;text-decoration:none}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:60px;padding:8px 14px;margin:14px 0 0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px;font-weight:700;text-decoration:none;text-align:center}
 .pdf:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .pdf small{font-weight:500;font-size:15px;opacity:.9}
@@ -108,7 +110,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <body>
 <div class="wrap">
 <header>
-<h1>Listewka prawa: wszystkie wymiary</h1>
+<a class="back" href="./">← Wybór listewki: prawa / lewa</a><h1>Listewka prawa: wszystkie wymiary</h1>
 <p class="sub">Przymiar do frontów · kątownik 44 × 44, ramiona 4 / 10, długość 340 mm · wymiary w mm do osi</p>
 </header>
 </div>
