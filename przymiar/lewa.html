@@ -332,13 +332,24 @@ try {
     const geo = new THREE.ExtrudeGeometry(shape, {depth: depth, bevelEnabled: false, curveSegments: 28});
     geo.rotateX(-Math.PI / 2); geo.translate(0, y0, 0);
     const m = new THREE.Mesh(geo, mat); grp.add(m);
-    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat));
+    // krawędzie tylko z prawdziwych konturów (bez linii z podziału powierzchni na trójkąty)
+    const ex = shape.extractPoints(28), v = [], y1 = y0 + depth;
+    [ex.shape].concat(ex.holes).forEach(c => {
+      const n = c.length, sharp = n <= 12;
+      for (let i = 0; i < n; i++) {
+        const a = c[i], b = c[(i + 1) % n];
+        v.push(a.x, y0, -a.y, b.x, y0, -b.y, a.x, y1, -a.y, b.x, y1, -b.y);
+        if (sharp) v.push(a.x, y0, -a.y, a.x, y1, -a.y);
+      }
+    });
+    const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    grp.add(new THREE.LineSegments(eg, edgeMat));
   }
   const [a0, a1] = GEO.arm4, [b0, b1] = GEO.arm10;
   // ramię 4 (płyta z pasem nad ramieniem 10): obrys z nacięciami, otwory i trójkąty przelotowe
   const pl = new THREE.Shape(); GEO.outline.forEach((q, i) => i ? pl.lineTo(q[0], q[1]) : pl.moveTo(q[0], q[1])); pl.closePath();
   GEO.holes.forEach(h => { if (h.x > a0 + h.r && h.x < a1 - h.r) pl.holes.push(circ(h.x, h.y, h.r)); });
-  GEO.marks.forEach(x => { const t = new THREE.Path(); t.moveTo(x - GEO.VN, 0.001); t.lineTo(x, GEO.VN); t.lineTo(x + GEO.VN, 0.001); t.closePath(); pl.holes.push(t); });
+  GEO.marks.forEach(x => { const t = new THREE.Path(); t.moveTo(x - GEO.VN, 0.02); t.lineTo(x, GEO.VN); t.lineTo(x + GEO.VN, 0.02); t.closePath(); pl.holes.push(t); });
   solid(pl, GEO.T4, -GEO.T4);
   // ramię 10 (pionowe, pod płytą); w P wystaje jako zakładka X 0–40, jego góra 4 mm niżej
   const st = new THREE.Shape(); st.moveTo(b0, -GEO.T10); st.lineTo(b1, -GEO.T10); st.lineTo(b1, 0); st.lineTo(b0, 0); st.closePath();
