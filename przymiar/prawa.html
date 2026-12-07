@@ -190,7 +190,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <div class="bases">
 <div class="bx"><b>X = 0: lewy koniec listewki</b><span>X rośnie w prawo, wzdłuż listewki (do 340).</span></div>
 <div class="bx"><b>Y = 0: wewnętrzna ściana ramienia 10</b><span>= linia krawędzi frontu. Y w górę na ramię 4 (do 44). Pas Y −10…0 to płaska góra nad ramieniem 10.</span></div>
-<div class="bx"><b>Otwory: wymiar do osi</b><span>Punkty Ø4 przelot · kołki Ø5 H11 przelot · bez pogłębień.<span id="kbnote"> Kołki bazowe B1–B4: Ø5 H11 gł. 12 w czole ramienia 10 (listewka odwrócona = prawa), kołek stopniowy Ø5 / łeb Ø10.</span></span></div>
+<div class="bx"><b>Otwory: wymiar do osi</b><span>Punkty Ø4 przelot · kołki Ø5 H11 przelot · bez pogłębień.<span id="kbnote"> Kołki bazowe B1–B4: Ø5 H11 gł. 12 od góry w pasie nad ramieniem 10 (listewka odwrócona = prawa), kołek stopniowy Ø5 / łeb Ø10.</span></span></div>
 <div class="bx"><b>Teksty: wysokość 2,5 mm</b><span>X, Y = lewy dolny róg tekstu (pomarańczowa kropka). Środek tekstu podany pod spodem – gdy maszyna wstawia od środka.</span></div>
 </div>
 </section>
@@ -348,7 +348,7 @@ try {
   const [a0, a1] = GEO.arm4, [b0, b1] = GEO.arm10;
   // ramię 4 (płyta z pasem nad ramieniem 10): obrys z nacięciami, otwory i trójkąty przelotowe
   const pl = new THREE.Shape(); GEO.outline.forEach((q, i) => i ? pl.lineTo(q[0], q[1]) : pl.moveTo(q[0], q[1])); pl.closePath();
-  GEO.holes.forEach(h => { if (h.n !== "KB" && h.x > a0 + h.r && h.x < a1 - h.r) pl.holes.push(circ(h.x, h.y, h.r)); });
+  GEO.holes.forEach(h => { if (h.x > a0 + h.r && h.x < a1 - h.r) pl.holes.push(circ(h.x, h.y, h.r)); });
   GEO.marks.forEach(x => { const t = new THREE.Path(); t.moveTo(x - GEO.VN, 0.02); t.lineTo(x, GEO.VN); t.lineTo(x + GEO.VN, 0.02); t.closePath(); pl.holes.push(t); });
   solid(pl, GEO.T4, -GEO.T4);
   // ramię 10 (pionowe, pod płytą): przekrój z rowkiem na taśmę, wyciągnięty wzdłuż X; w P wystaje jako zakładka X 0–40
@@ -363,11 +363,11 @@ try {
       [b0, b1].forEach(x => v.push(x, a[1], -a[0], x, b[1], -b[0]));
       v.push(b0, a[1], -a[0], b1, a[1], -a[0]); });
     const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); grp.add(new THREE.LineSegments(eg, edgeMat)); }
-  // otwory w ramieniu 10: ciemne krążki (z góry pod pasem, kołki bazowe od spodu)
+  // otwory w ramieniu 10 (wiercone z góry przez pas): ciemne krążki pod płytą
   const holeMat = new THREE.MeshBasicMaterial({color: 0x1b1d20, side: THREE.DoubleSide});
   GEO.holes.forEach(h => { if (h.y >= 0 || h.x < b0 || h.x > b1) return;
     const d = new THREE.Mesh(new THREE.CircleGeometry(h.r, 28), holeMat); d.rotation.x = -Math.PI / 2;
-    d.position.set(h.x, h.n === "KB" ? -GEO.HS - 0.05 : -GEO.T4 + 0.05, -h.y); grp.add(d); });
+    d.position.set(h.x, -GEO.T4 + 0.05, -h.y); grp.add(d); });
   // taśma z podziałką w rowku (odczyt L 0–300, P 300–640)
   { const PXr = 16, w = Math.round((b1 - b0) * PXr), hh = Math.round(GEO.RW * PXr);
     const cr = document.createElement("canvas"); cr.width = w; cr.height = hh; const k = cr.getContext("2d");
