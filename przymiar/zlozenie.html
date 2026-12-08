@@ -23,10 +23,12 @@ a.bk{font-size:14px;color:#1d3557;margin-right:6px}
  <button class="b" data-show="L">L</button>
  <button class="b" data-show="P">P</button>
  <button class="b on" data-show="LP">L + P</button>
+ <button class="b" data-show="FL">Sam płaskownik</button>
  <span class="sep"></span>
  <button class="b on" id="fl">Płaskownik</button>
  <button class="b" id="pl">Plastik</button>
  <button class="b" id="cl">Z bliska</button>
+ <button class="b" id="st">Stopka C</button>
  <span class="sep"></span>
  <span id="bs"></span>
 </div>
@@ -253,7 +255,46 @@ function screw() {
     PRZ.visible = show;
     SCR.forEach((s, i) => { s.visible = show && i < pick.length; if (i < pick.length) s.position.set(pick[i], ys, 0); });
   }
-  return {W, place};
+  const STL_ = new THREE.MeshStandardMaterial({color: 0x8d949c, metalness: 0.8, roughness: 0.3});
+  const STP = new THREE.Group(); W.add(STP); STP.visible = false;
+{
+  const [x0, x1] = P.ST_X, [y0, y1] = P.ST_Y, [cx0, cy0, cx1, cy1] = P.ST_CUT;
+  const sh = new THREE.Shape(); sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, cy0); sh.lineTo(cx0, cy0); sh.lineTo(cx0, cy1);
+  sh.lineTo(x1, cy1); sh.lineTo(x1, y1); sh.lineTo(x0, y1); sh.lineTo(x0, y0);
+  P.MNT.forEach(([x, y]) => sh.holes.push(holeC(x, y, P.ST_HOLE_D / 2)));
+  STP.add(ext(sh, -P.ST_H, 0, BLK));
+  STP.add(box(x0, y0, 0, x1, 0, P.ST_WALL, BLK));                 // ścianki korytka
+  STP.add(box(x0, P.W, 0, x1, y1, P.ST_WALL, BLK));
+  P.ST_PINS.forEach(([x, y]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, P.ST_H - 1.5 + P.PIN_UP, 24), STL_);
+    m.rotation.x = Math.PI / 2; m.position.set(x, y, (-P.ST_H + 1.5 + P.PIN_UP) / 2); STP.add(m); });
+  // podziałka na ściankach – biały grawer, 0 w osi listwy, cyfry 1…9 cm
+  [[y0, 0], [P.W, y1]].forEach(([ya, yb]) => {
+    const w = x1 - x0, h = yb - ya, k = 16;
+    const cv = document.createElement("canvas"); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const g = cv.getContext("2d"); g.strokeStyle = g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `bold ${4 * k}px Arial`;
+    P.ST_SCALE.forEach(([yy, ln, lab]) => { if (yy < ya || yy > yb) return;
+      const py = (yb - yy) * k; g.lineWidth = (lab ? 0.5 : 0.3) * k;
+      g.beginPath(); g.moveTo((x1 - ln - x0) * k, py); g.lineTo(w * k, py); g.stroke();
+      if (lab) { const off = lab === "9" ? (yy > P.W ? 2.6 : -2.6) : 0; g.save(); g.translate((x1 - 13 - x0) * k, py + off * k); g.rotate(-Math.PI / 2); g.fillText(lab, 0, 0); g.restore(); } });
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = R.capabilities.getMaxAnisotropy();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: t, transparent: true}));
+    m.position.set((x0 + x1) / 2, (ya + yb) / 2, P.ST_WALL + 0.02); STP.add(m);
+  });
+  const KNOB = new THREE.MeshStandardMaterial({color: 0x111214, roughness: 0.45});
+  const BRS = new THREE.MeshStandardMaterial({color: 0xb59a4a, metalness: 0.7, roughness: 0.35});
+  const cyl = (r, z0, z1, x, y, mat, n = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, n), mat);
+    m.rotation.x = Math.PI / 2; m.position.set(x, y, (z0 + z1) / 2); STP.add(m); };
+  P.MNT.forEach(([x, y]) => {
+    cyl(2, -P.ST_H, P.T, x, y, STL_, 16);                         // trzpień M4 × 20
+    cyl(6, P.T, P.T + 8, x, y, KNOB);                             // gałka gwiaździsta
+    for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5; cyl(3.6, P.T, P.T + 8, x + 8.6 * Math.cos(a), y + 8.6 * Math.sin(a), KNOB, 20); }
+    cyl(2.75, -P.ST_H, -2, x, y, BRS);                            // mufa wbijana – tulejka
+    cyl(7.5, -P.ST_H - 1.5, -P.ST_H, x, y, BRS, 32);              // kołnierz z pazurkami
+  });
+}
+
+  return {W, place, STP};
 }
 
 {
@@ -294,9 +335,19 @@ try {
   world.add(axm);
   const ctl = new THREE.TrackballControls(cam, cv);
   ctl.rotateSpeed = 3.2; ctl.zoomSpeed = 1.1; ctl.panSpeed = 0.6; ctl.dynamicDampingFactor = 0.18; ctl.minDistance = 30; ctl.maxDistance = 3000;
-  let show = "LP", flOn = true, plOn = false, cur = 0, close = false;
+  let show = "LP", flOn = true, plOn = false, cur = 0, close = false, stOn = false;
   const info = document.getElementById("info");
   function place() {
+    document.getElementById("bs").style.display = show === "FL" ? "none" : "";
+    if (show === "FL") {                     // sam płaskownik: leży płasko, wierzch do góry, stopka C od spodu
+      gL.visible = gP.visible = false; fl.visible = true; axm.visible = false; MS.forEach(s => s.visible = false);
+      fl.position.set(0, 0, 0); fl.rotation.x = -Math.PI / 2;
+      DR.place("A", 20, plOn); DR.STP.visible = stOn;
+      info.innerHTML = "<b>Sam płaskownik</b> – " + (stOn ? "ze stopką C od spodu (czarny plastik, korytko z podziałką, gałki M4 z góry w otworach W 6 / 34, mufy od spodu)." : "przełącz „Stopka C”, żeby podpiąć czarny element od spodu.") +
+        (plOn ? " Przymiar plastikowy założony." : " „Plastik” – czarny przymiar z grawerem.");
+      return;
+    }
+    fl.rotation.x = 0; DR.STP.visible = false;
     const b = D.BASES[cur], vis = show === "LP" && flOn;
     fl.visible = vis; axm.visible = vis;
     const usePl = b.plastic || plOn, variant = b.side === 1 ? "B" : "A";
@@ -315,7 +366,7 @@ try {
   function fit() {
     world.position.set(0, 0, 0); world.updateMatrixWorld(true);
     const bb = new THREE.Box3();
-    if (close && show === "LP" && flOn) bb.expandByObject(fl); else [gL, gP, fl].forEach(g => { if (g.visible) bb.expandByObject(g); });
+    if ((close && show === "LP" && flOn) || show === "FL") bb.expandByObject(fl); else [gL, gP, fl].forEach(g => { if (g.visible) bb.expandByObject(g); });
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z);
     world.position.copy(c).negate(); world.updateMatrixWorld(true);
     const d = r * 1.7 + 60; cam.position.set(-0.45 * d, 0.4 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
@@ -328,6 +379,8 @@ try {
   document.querySelectorAll("[data-show]").forEach(e => e.onclick = () => { show = e.dataset.show; document.querySelectorAll("[data-show]").forEach(x => x.classList.toggle("on", x === e)); place(); fit(); });
   document.getElementById("fl").onclick = e => { flOn = !flOn; e.currentTarget.classList.toggle("on", flOn); place(); };
   document.getElementById("pl").onclick = e => { plOn = !plOn; e.currentTarget.classList.toggle("on", plOn); place(); };
+  document.getElementById("st").onclick = e => { stOn = !stOn; e.currentTarget.classList.toggle("on", stOn);
+    if (stOn && show !== "FL") document.querySelector('[data-show="FL"]').click(); else { place(); fit(); } };
   document.getElementById("cl").onclick = e => { close = !close; e.currentTarget.classList.toggle("on", close); fit(); };
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ctl.handleResize(); }
   new ResizeObserver(size).observe(cv);
