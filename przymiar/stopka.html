@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopka bazowa C 14</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+/* VOICE work – karta ustawcza przy maszynie, czytana z telefonu bez okularów
+   IDEA blacha znamionowa / karta technologiczna: numer, wartość, X, Y – wielkie cyfry, odhaczanie
+   PICTURE rysunek listewki 1:1 w mm z bazami; kliknięcie elementu = karta z dużymi wymiarami i wycinkiem rysunku
+   COLOUR aluminium #e9eaec, czerń, pomarańcz #ff4f00 jako wskaźnik; noc #141517; czerwony tylko na bazach
+   TYPE Geist 700 cyfry + Geist
+   LAYOUT jedna kolumna: postęp, rysunek, bazy, filtry, lista kart; na szerokim ekranie rysunek i bazy obok siebie */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1f2124);--ink:light-dark(#111214,#f1f2f3);--mut:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#c9cbcf,#383b40);--acc:#ff4f00;--ok:light-dark(#1d7a3a,#5fd38a);--base:light-dark(#d0021b,#ff5a6a);--metal:light-dark(#d5d7da,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{padding:20px 0 6px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mut);font-size:16px;margin:0}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pnum{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pnum small{font-size:16px;font-weight:500;color:var(--mut)}
+.bar{flex:1 1 140px;height:12px;background:var(--metal);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:48px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:500}
+.btn:focus-visible,.card:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.panel h2{font-size:22px;margin:0 0 8px;letter-spacing:-.01em}
+.zoom{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.zoom .btn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;background:var(--metal)}
+#draw{display:block;width:100%;height:auto}
+svg .body{fill:light-dark(#f7f7f8,#2c2f33);stroke:var(--ink);stroke-width:.35}
+svg .base{stroke:var(--base);stroke-width:.35;stroke-dasharray:2 1}
+svg .origin{fill:var(--base)}
+svg .h circle{fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .h circle.hit,svg .l line.hit,svg .m .hit{fill:transparent;stroke:transparent;stroke-width:3}
+svg .t .box{fill:transparent;stroke:light-dark(#9aa0a8,#5c6168);stroke-width:.15;stroke-dasharray:.6 .4}
+svg .gt{fill:var(--ink);font-family:Arial,sans-serif}
+svg .dot{fill:var(--acc)}
+svg .l line{stroke:var(--ink);stroke-width:.3}
+svg .m polygon{fill:none;stroke:var(--ink);stroke-width:.3}
+svg .tag{font:700 1.7px Geist,sans-serif;fill:var(--acc);display:none;paint-order:stroke;stroke:light-dark(#f7f7f8,#2c2f33);stroke-width:.5}
+.z2 svg .tag,.z3 svg .tag,.crop .tag{display:block}
+svg .el{cursor:pointer}
+svg .done circle:not(.hit),svg .done line:not(.hit),svg .done polygon{stroke:var(--ok)}
+svg .done .gt{fill:var(--ok)}
+svg .sel circle:not(.hit),svg .sel line:not(.hit),svg .sel polygon,svg .sel .box{stroke:var(--acc);stroke-width:.7;stroke-dasharray:none}
+svg .sel .gt{fill:var(--acc)}
+.cap{font-size:15px;color:var(--mut);margin:8px 0 0}
+.cap b{color:var(--base)}
+.bases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bx{border-left:5px solid var(--base);padding:4px 0 4px 12px}
+.bx b{display:block;font-size:19px}
+.bx span{color:var(--mut);font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{min-height:46px;padding:0 14px;border-radius:23px;border:1.5px solid var(--line);background:var(--card);font-size:17px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));padding-bottom:40px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.num{grid-row:span 2;width:56px;height:56px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.val{font-size:21px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+.val small{font-weight:500;color:var(--mut);font-size:15px;margin-left:6px}
+.xy{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.xy b{color:var(--mut);font-weight:500;font-size:15px;margin-right:3px}
+.chk{grid-row:span 2;width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}
+.card.done{opacity:.6}
+.card.done .num{background:var(--ok)}
+.card.done .chk{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 7px var(--card)}
+.empty{color:var(--mut);padding:20px 0}
+dialog{border:0;padding:0;width:100%;max-width:640px;max-height:100%;height:100%;margin:0 auto;background:var(--bg);color:var(--ink)}
+@media(min-width:700px){dialog{height:auto;max-height:94vh;margin:3vh auto;border-radius:18px}}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{display:flex;flex-direction:column;gap:12px;padding:14px max(16px,env(safe-area-inset-left,0px)) 18px;min-height:100%}
+.dtop{display:flex;align-items:center;gap:12px}
+.dnum{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dkind{flex:1;color:var(--mut);font-size:17px}
+.x{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;line-height:1}
+.crop{width:100%;height:150px;background:var(--metal);border-radius:10px;display:block}
+.dval{font-size:clamp(30px,8vw,46px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.dnote{color:var(--mut);font-size:17px;margin-top:-6px}
+.dxy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dxy div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.dxy span{display:block;color:var(--mut);font-size:16px}
+.dxy b{font-size:clamp(40px,12vw,64px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dxy .wide{grid-column:1/-1}
+.dxy .wide b{font-size:26px}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.dbtns .pri{grid-column:1/-1;min-height:60px;font-size:20px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.confirm.on{display:flex}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin:0 0 12px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:500;text-decoration:none}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:60px;padding:8px 14px;margin:14px 0 0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px;font-weight:700;text-decoration:none;text-align:center}
+.pdf:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pdf small{font-weight:500;font-size:15px;opacity:.9}
+
+svg .floor{fill:light-dark(#d9dbde,#3a3d42)}
+svg .el .sh{fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .el .csk{fill:none;stroke:var(--mut);stroke-width:.2;stroke-dasharray:.8 .5}
+svg .el path.sh{fill:none;stroke-width:.25;stroke-linecap:round;stroke-linejoin:round}
+svg .el path.gr{stroke:light-dark(#111214,#f1f2f3);stroke-width:.22}
+svg .el.hid .sh{fill:none;stroke-dasharray:1.2 .8}
+svg .el .band{fill:light-dark(rgba(255,79,0,.08),rgba(255,79,0,.14));stroke-dasharray:1.2 .8}
+svg .el .hit{fill:transparent;stroke:transparent;stroke-width:2.5}
+svg .done .sh{stroke:var(--ok)}
+svg .sel .sh,svg .sel .csk{stroke:var(--acc);stroke-width:.6;stroke-dasharray:none}
+svg .sel path.sh{stroke-width:.5}
+#draw.tall{width:auto;max-width:100%;max-height:78vh;margin:0 auto}
+.ophd{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;margin:18px 0 10px}
+.ophd b{display:block;font-size:22px;letter-spacing:-.01em}
+.ophd span{color:var(--mut);font-size:16px}
+.dl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:12px}
+.dl a{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.dl a small{font-weight:500;color:var(--mut);font-size:15px}
+.dl a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gtab{width:100%;border-collapse:collapse;font-size:17px}
+.gtab th{text-align:left;font-weight:500;color:var(--mut);padding:8px 10px 8px 0;vertical-align:top;width:30%;border-top:1px solid var(--line)}
+.gtab td{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.gtab th,.gtab td{display:block;width:auto;border:0;padding:0}.gtab tr{display:block;padding:8px 0;border-top:1px solid var(--line)}}
+{{OPSCSS}}
+svg .zeb{fill:light-dark(#ffd0d0,#5a2a2e);stroke:var(--base);stroke-width:.15}
+svg .zebb{fill:light-dark(#f3e6d3,#3b3328);stroke:var(--ink);stroke-width:.2}
+svg .sc{stroke:light-dark(#16181b,#e8e8e8);stroke-width:.12}svg .scn{font:1.8px Arial,sans-serif;fill:light-dark(#16181b,#e8e8e8)}
+svg .b rect:not(.hit),svg .b circle:not(.hit){fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .b .hit{fill:transparent;stroke:none}svg .sel.b .hit{fill:rgba(255,79,0,.18)}svg .done.b rect:not(.hit),svg .done.b circle:not(.hit){stroke:var(--ok)}
+svg .sel.b rect:not(.hit),svg .sel.b circle:not(.hit){stroke:var(--acc);stroke-width:.7}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="back" href="./">← Przymiar – wszystkie elementy</a><h1>Stopka bazowa C 14</h1>
+<p class="sub">czarny plastik 44 × 180 × 15, korytko 40 × 5 · wymiary w mm do osi</p>
+</header>
+</div>
+<div class="prog"><div class="wrap prow">
+<div class="pnum" id="pnum">0 / 0 <small>wprowadzone</small></div>
+<div class="bar"><i id="pbar"></i></div>
+<button class="btn" id="reset" type="button">Wyczyść</button>
+<div class="confirm" id="conf"><span>Skasować wszystkie odhaczenia?</span><button class="btn" id="cyes" type="button">Tak</button><button class="btn" id="cno" type="button">Nie</button></div>
+</div></div>
+<div class="wrap">
+<a class="pdf" href="pdf/14-STOPKA-C-KOMPLET.pdf">Otwórz pełną dokumentację PDF <small>(wymiary, proces Op1–Op3, grawer)</small></a>
+<section class="panel">
+<h2>1. Wymiary i bazy</h2>
+<div class="zoom" role="group" aria-label="Powiększenie">
+<button class="btn" type="button" data-z="1" aria-pressed="true">Cały</button>
+<button class="btn" type="button" data-z="2" aria-pressed="false">Powiększ</button>
+<button class="btn" type="button" data-z="3" aria-pressed="false">Bardzo duży</button>
+</div>
+<div class="scroll" id="sc"><svg id="draw" class="tall" viewBox="0 0 64.0 200.0" xmlns="http://www.w3.org/2000/svg"><polygon class="body" points="10.0,190.0 54.0,190.0 54.0,110.0 36.0,110.0 36.0,90.0 54.0,90.0 54.0,10.0 10.0,10.0"/><rect class="floor" x="10.0" y="80.0" width="44.0" height="40.0"/><line class="base" x1="10.0" y1="190.0" x2="58.0" y2="190.0"/><line class="base" x1="10.0" y1="190.0" x2="10.0" y2="6.0"/><line class="base" x1="54.0" y1="194.0" x2="54.0" y2="6.0"/><circle class="origin" cx="10.0" cy="190.0" r="1.3"/><g class="el f" data-n="2"><path class="sh" d="M54.0,190.0 L54.0,10.0"/><path class="hit" d="M54.0,190.0 L54.0,10.0"/></g><g class="el f" data-n="3"><rect class="sh band" x="10.0" y="80.0" width="44.0" height="40.0"/></g><g class="el f" data-n="4"><polygon class="sh" points="36.0,110.0 54.0,110.0 54.0,90.0 36.0,90.0"/><polygon class="hit" points="36.0,110.0 54.0,110.0 54.0,90.0 36.0,90.0"/></g><g class="el h" data-n="5"><circle class="sh" cx="24.0" cy="114.0" r="2.75"/><circle class="hit" cx="24.0" cy="114.0" r="4.25"/><text class="tag" x="27.25" y="110.95">5</text></g><g class="el h" data-n="6"><circle class="sh" cx="24.0" cy="86.0" r="2.75"/><circle class="hit" cx="24.0" cy="86.0" r="4.25"/><text class="tag" x="27.25" y="82.95">6</text></g><g class="el h" data-n="7"><circle class="sh" cx="43.0" cy="114.0" r="2.5"/><circle class="hit" cx="43.0" cy="114.0" r="4.0"/><text class="tag" x="46.0" y="111.2">7</text></g><g class="el h" data-n="8"><circle class="sh" cx="43.0" cy="86.0" r="2.5"/><circle class="hit" cx="43.0" cy="86.0" r="4.0"/><text class="tag" x="46.0" y="83.2">8</text></g><g class="el l" data-n="10"><path class="sh gr" d="M51.0,79.0 L54.0,79.0 M51.0,78.0 L54.0,78.0 M51.0,77.0 L54.0,77.0 M51.0,76.0 L54.0,76.0 M49.0,75.0 L54.0,75.0 M51.0,74.0 L54.0,74.0 M51.0,73.0 L54.0,73.0 M51.0,72.0 L54.0,72.0 M51.0,71.0 L54.0,71.0 M46.0,70.0 L54.0,70.0 M51.0,69.0 L54.0,69.0 M51.0,68.0 L54.0,68.0 M51.0,67.0 L54.0,67.0 M51.0,66.0 L54.0,66.0 M49.0,65.0 L54.0,65.0 M51.0,64.0 L54.0,64.0 M51.0,63.0 L54.0,63.0 M51.0,62.0 L54.0,62.0 M51.0,61.0 L54.0,61.0 M46.0,60.0 L54.0,60.0 M51.0,59.0 L54.0,59.0 M51.0,58.0 L54.0,58.0 M51.0,57.0 L54.0,57.0 M51.0,56.0 L54.0,56.0 M49.0,55.0 L54.0,55.0 M51.0,54.0 L54.0,54.0 M51.0,53.0 L54.0,53.0 M51.0,52.0 L54.0,52.0 M51.0,51.0 L54.0,51.0 M46.0,50.0 L54.0,50.0 M51.0,49.0 L54.0,49.0 M51.0,48.0 L54.0,48.0 M51.0,47.0 L54.0,47.0 M51.0,46.0 L54.0,46.0 M49.0,45.0 L54.0,45.0 M51.0,44.0 L54.0,44.0 M51.0,43.0 L54.0,43.0 M51.0,42.0 L54.0,42.0 M51.0,41.0 L54.0,41.0 M46.0,40.0 L54.0,40.0 M51.0,39.0 L54.0,39.0 M51.0,38.0 L54.0,38.0 M51.0,37.0 L54.0,37.0 M51.0,36.0 L54.0,36.0 M49.0,35.0 L54.0,35.0 M51.0,34.0 L54.0,34.0 M51.0,33.0 L54.0,33.0 M51.0,32.0 L54.0,32.0 M51.0,31.0 L54.0,31.0 M46.0,30.0 L54.0,30.0 M51.0,29.0 L54.0,29.0 M51.0,28.0 L54.0,28.0 M51.0,27.0 L54.0,27.0 M51.0,26.0 L54.0,26.0 M49.0,25.0 L54.0,25.0 M51.0,24.0 L54.0,24.0 M51.0,23.0 L54.0,23.0 M51.0,22.0 L54.0,22.0 M51.0,21.0 L54.0,21.0 M46.0,20.0 L54.0,20.0 M51.0,19.0 L54.0,19.0 M51.0,18.0 L54.0,18.0 M51.0,17.0 L54.0,17.0 M51.0,16.0 L54.0,16.0 M49.0,15.0 L54.0,15.0 M51.0,14.0 L54.0,14.0 M51.0,13.0 L54.0,13.0 M51.0,12.0 L54.0,12.0 M51.0,11.0 L54.0,11.0 M46.0,10.25 L54.0,10.25"/><path class="hit" d="M51.0,79.0 L54.0,79.0 M51.0,78.0 L54.0,78.0 M51.0,77.0 L54.0,77.0 M51.0,76.0 L54.0,76.0 M49.0,75.0 L54.0,75.0 M51.0,74.0 L54.0,74.0 M51.0,73.0 L54.0,73.0 M51.0,72.0 L54.0,72.0 M51.0,71.0 L54.0,71.0 M46.0,70.0 L54.0,70.0 M51.0,69.0 L54.0,69.0 M51.0,68.0 L54.0,68.0 M51.0,67.0 L54.0,67.0 M51.0,66.0 L54.0,66.0 M49.0,65.0 L54.0,65.0 M51.0,64.0 L54.0,64.0 M51.0,63.0 L54.0,63.0 M51.0,62.0 L54.0,62.0 M51.0,61.0 L54.0,61.0 M46.0,60.0 L54.0,60.0 M51.0,59.0 L54.0,59.0 M51.0,58.0 L54.0,58.0 M51.0,57.0 L54.0,57.0 M51.0,56.0 L54.0,56.0 M49.0,55.0 L54.0,55.0 M51.0,54.0 L54.0,54.0 M51.0,53.0 L54.0,53.0 M51.0,52.0 L54.0,52.0 M51.0,51.0 L54.0,51.0 M46.0,50.0 L54.0,50.0 M51.0,49.0 L54.0,49.0 M51.0,48.0 L54.0,48.0 M51.0,47.0 L54.0,47.0 M51.0,46.0 L54.0,46.0 M49.0,45.0 L54.0,45.0 M51.0,44.0 L54.0,44.0 M51.0,43.0 L54.0,43.0 M51.0,42.0 L54.0,42.0 M51.0,41.0 L54.0,41.0 M46.0,40.0 L54.0,40.0 M51.0,39.0 L54.0,39.0 M51.0,38.0 L54.0,38.0 M51.0,37.0 L54.0,37.0 M51.0,36.0 L54.0,36.0 M49.0,35.0 L54.0,35.0 M51.0,34.0 L54.0,34.0 M51.0,33.0 L54.0,33.0 M51.0,32.0 L54.0,32.0 M51.0,31.0 L54.0,31.0 M46.0,30.0 L54.0,30.0 M51.0,29.0 L54.0,29.0 M51.0,28.0 L54.0,28.0 M51.0,27.0 L54.0,27.0 M51.0,26.0 L54.0,26.0 M49.0,25.0 L54.0,25.0 M51.0,24.0 L54.0,24.0 M51.0,23.0 L54.0,23.0 M51.0,22.0 L54.0,22.0 M51.0,21.0 L54.0,21.0 M46.0,20.0 L54.0,20.0 M51.0,19.0 L54.0,19.0 M51.0,18.0 L54.0,18.0 M51.0,17.0 L54.0,17.0 M51.0,16.0 L54.0,16.0 M49.0,15.0 L54.0,15.0 M51.0,14.0 L54.0,14.0 M51.0,13.0 L54.0,13.0 M51.0,12.0 L54.0,12.0 M51.0,11.0 L54.0,11.0 M46.0,10.25 L54.0,10.25"/></g><g class="el l" data-n="11"><path class="sh gr" d="M51.0,121.0 L54.0,121.0 M51.0,122.0 L54.0,122.0 M51.0,123.0 L54.0,123.0 M51.0,124.0 L54.0,124.0 M49.0,125.0 L54.0,125.0 M51.0,126.0 L54.0,126.0 M51.0,127.0 L54.0,127.0 M51.0,128.0 L54.0,128.0 M51.0,129.0 L54.0,129.0 M46.0,130.0 L54.0,130.0 M51.0,131.0 L54.0,131.0 M51.0,132.0 L54.0,132.0 M51.0,133.0 L54.0,133.0 M51.0,134.0 L54.0,134.0 M49.0,135.0 L54.0,135.0 M51.0,136.0 L54.0,136.0 M51.0,137.0 L54.0,137.0 M51.0,138.0 L54.0,138.0 M51.0,139.0 L54.0,139.0 M46.0,140.0 L54.0,140.0 M51.0,141.0 L54.0,141.0 M51.0,142.0 L54.0,142.0 M51.0,143.0 L54.0,143.0 M51.0,144.0 L54.0,144.0 M49.0,145.0 L54.0,145.0 M51.0,146.0 L54.0,146.0 M51.0,147.0 L54.0,147.0 M51.0,148.0 L54.0,148.0 M51.0,149.0 L54.0,149.0 M46.0,150.0 L54.0,150.0 M51.0,151.0 L54.0,151.0 M51.0,152.0 L54.0,152.0 M51.0,153.0 L54.0,153.0 M51.0,154.0 L54.0,154.0 M49.0,155.0 L54.0,155.0 M51.0,156.0 L54.0,156.0 M51.0,157.0 L54.0,157.0 M51.0,158.0 L54.0,158.0 M51.0,159.0 L54.0,159.0 M46.0,160.0 L54.0,160.0 M51.0,161.0 L54.0,161.0 M51.0,162.0 L54.0,162.0 M51.0,163.0 L54.0,163.0 M51.0,164.0 L54.0,164.0 M49.0,165.0 L54.0,165.0 M51.0,166.0 L54.0,166.0 M51.0,167.0 L54.0,167.0 M51.0,168.0 L54.0,168.0 M51.0,169.0 L54.0,169.0 M46.0,170.0 L54.0,170.0 M51.0,171.0 L54.0,171.0 M51.0,172.0 L54.0,172.0 M51.0,173.0 L54.0,173.0 M51.0,174.0 L54.0,174.0 M49.0,175.0 L54.0,175.0 M51.0,176.0 L54.0,176.0 M51.0,177.0 L54.0,177.0 M51.0,178.0 L54.0,178.0 M51.0,179.0 L54.0,179.0 M46.0,180.0 L54.0,180.0 M51.0,181.0 L54.0,181.0 M51.0,182.0 L54.0,182.0 M51.0,183.0 L54.0,183.0 M51.0,184.0 L54.0,184.0 M49.0,185.0 L54.0,185.0 M51.0,186.0 L54.0,186.0 M51.0,187.0 L54.0,187.0 M51.0,188.0 L54.0,188.0 M51.0,189.0 L54.0,189.0 M46.0,189.75 L54.0,189.75"/><path class="hit" d="M51.0,121.0 L54.0,121.0 M51.0,122.0 L54.0,122.0 M51.0,123.0 L54.0,123.0 M51.0,124.0 L54.0,124.0 M49.0,125.0 L54.0,125.0 M51.0,126.0 L54.0,126.0 M51.0,127.0 L54.0,127.0 M51.0,128.0 L54.0,128.0 M51.0,129.0 L54.0,129.0 M46.0,130.0 L54.0,130.0 M51.0,131.0 L54.0,131.0 M51.0,132.0 L54.0,132.0 M51.0,133.0 L54.0,133.0 M51.0,134.0 L54.0,134.0 M49.0,135.0 L54.0,135.0 M51.0,136.0 L54.0,136.0 M51.0,137.0 L54.0,137.0 M51.0,138.0 L54.0,138.0 M51.0,139.0 L54.0,139.0 M46.0,140.0 L54.0,140.0 M51.0,141.0 L54.0,141.0 M51.0,142.0 L54.0,142.0 M51.0,143.0 L54.0,143.0 M51.0,144.0 L54.0,144.0 M49.0,145.0 L54.0,145.0 M51.0,146.0 L54.0,146.0 M51.0,147.0 L54.0,147.0 M51.0,148.0 L54.0,148.0 M51.0,149.0 L54.0,149.0 M46.0,150.0 L54.0,150.0 M51.0,151.0 L54.0,151.0 M51.0,152.0 L54.0,152.0 M51.0,153.0 L54.0,153.0 M51.0,154.0 L54.0,154.0 M49.0,155.0 L54.0,155.0 M51.0,156.0 L54.0,156.0 M51.0,157.0 L54.0,157.0 M51.0,158.0 L54.0,158.0 M51.0,159.0 L54.0,159.0 M46.0,160.0 L54.0,160.0 M51.0,161.0 L54.0,161.0 M51.0,162.0 L54.0,162.0 M51.0,163.0 L54.0,163.0 M51.0,164.0 L54.0,164.0 M49.0,165.0 L54.0,165.0 M51.0,166.0 L54.0,166.0 M51.0,167.0 L54.0,167.0 M51.0,168.0 L54.0,168.0 M51.0,169.0 L54.0,169.0 M46.0,170.0 L54.0,170.0 M51.0,171.0 L54.0,171.0 M51.0,172.0 L54.0,172.0 M51.0,173.0 L54.0,173.0 M51.0,174.0 L54.0,174.0 M49.0,175.0 L54.0,175.0 M51.0,176.0 L54.0,176.0 M51.0,177.0 L54.0,177.0 M51.0,178.0 L54.0,178.0 M51.0,179.0 L54.0,179.0 M46.0,180.0 L54.0,180.0 M51.0,181.0 L54.0,181.0 M51.0,182.0 L54.0,182.0 M51.0,183.0 L54.0,183.0 M51.0,184.0 L54.0,184.0 M49.0,185.0 L54.0,185.0 M51.0,186.0 L54.0,186.0 M51.0,187.0 L54.0,187.0 M51.0,188.0 L54.0,188.0 M51.0,189.0 L54.0,189.0 M46.0,189.75 L54.0,189.75"/></g><g class="el t" data-n="12"><path class="sh gr" d="M39.4,71.12 L39.0,70.4 L39.08,69.44 L39.56,68.92 L40.32,68.96 L40.76,69.52 L40.8,70.32 M40.76,69.52 L41.24,68.88 L42.12,68.8 L42.8,69.28 L43.0,70.08 L42.84,70.88 L42.48,71.2 M39.4,131.12 L39.0,130.4 L39.08,129.44 L39.56,128.92 L40.32,128.96 L40.76,129.52 L40.8,130.32 M40.76,129.52 L41.24,128.88 L42.12,128.8 L42.8,129.28 L43.0,130.08 L42.84,130.88 L42.48,131.2"/><rect class="hit" x="38.4" y="68.2" width="5.2" height="63.599999999999994"/></g><g class="el t" data-n="13"><path class="sh gr" d="M43.0,59.36 L39.0,59.36 L41.8,61.2 L41.8,58.72 M43.0,139.36 L39.0,139.36 L41.8,141.2 L41.8,138.72"/><rect class="hit" x="38.4" y="58.12" width="5.2" height="83.67999999999999"/></g><g class="el t" data-n="14"><path class="sh gr" d="M39.0,48.96 L39.0,50.88 L40.76,51.04 L40.52,50.32 L40.6,49.52 L41.08,48.92 L41.88,48.8 L42.68,49.2 L43.0,50.0 L42.84,50.8 L42.44,51.2 M39.0,148.96 L39.0,150.88 L40.76,151.04 L40.52,150.32 L40.6,149.52 L41.08,148.92 L41.88,148.8 L42.68,149.2 L43.0,150.0 L42.84,150.8 L42.44,151.2"/><rect class="hit" x="38.4" y="48.199999999999996" width="5.2" height="103.6"/></g><g class="el t" data-n="15"><path class="sh gr" d="M39.24,39.12 L39.0,39.84 L39.24,40.64 L40.12,41.08 L41.4,41.2 L42.4,41.04 L42.92,40.48 L43.0,39.84 L42.76,39.2 L42.04,38.8 L41.24,38.88 L40.68,39.44 L40.6,40.08 L40.92,40.8 L41.48,41.12 M39.24,159.12 L39.0,159.84 L39.24,160.64 L40.12,161.08 L41.4,161.2 L42.4,161.04 L42.92,160.48 L43.0,159.84 L42.76,159.2 L42.04,158.8 L41.24,158.88 L40.68,159.44 L40.6,160.08 L40.92,160.8 L41.48,161.12"/><rect class="hit" x="38.4" y="38.199999999999996" width="5.2" height="123.6"/></g><g class="el t" data-n="16"><path class="sh gr" d="M39.0,31.2 L39.0,28.8 L43.0,30.32 M39.0,171.2 L39.0,168.8 L43.0,170.32"/><rect class="hit" x="38.4" y="28.2" width="5.2" height="143.59999999999997"/></g><g class="el t" data-n="17"><path class="sh gr" d="M39.0,20.0 L39.047,20.309 L39.183,20.588 L39.396,20.809 L39.663,20.951 L39.96,21.0 L40.257,20.951 L40.524,20.809 L40.737,20.588 L40.873,20.309 L40.92,20.0 L40.873,19.691 L40.737,19.412 L40.524,19.191 L40.257,19.049 L39.96,19.0 L39.663,19.049 L39.396,19.191 L39.183,19.412 L39.047,19.691 L39.0,20.0 M40.84,20.0 L40.893,20.371 L41.046,20.705 L41.285,20.971 L41.586,21.141 L41.92,21.2 L42.254,21.141 L42.555,20.971 L42.794,20.705 L42.947,20.371 L43.0,20.0 L42.947,19.629 L42.794,19.295 L42.555,19.029 L42.254,18.859 L41.92,18.8 L41.586,18.859 L41.285,19.029 L41.046,19.295 L40.893,19.629 L40.84,20.0 M39.0,180.0 L39.047,180.309 L39.183,180.588 L39.396,180.809 L39.663,180.951 L39.96,181.0 L40.257,180.951 L40.524,180.809 L40.737,180.588 L40.873,180.309 L40.92,180.0 L40.873,179.691 L40.737,179.412 L40.524,179.191 L40.257,179.049 L39.96,179.0 L39.663,179.049 L39.396,179.191 L39.183,179.412 L39.047,179.691 L39.0,180.0 M40.84,180.0 L40.893,180.371 L41.046,180.705 L41.285,180.971 L41.586,181.141 L41.92,181.2 L42.254,181.141 L42.555,180.971 L42.794,180.705 L42.947,180.371 L43.0,180.0 L42.947,179.629 L42.794,179.295 L42.555,179.029 L42.254,178.859 L41.92,178.8 L41.586,178.859 L41.285,179.029 L41.046,179.295 L40.893,179.629 L40.84,180.0"/><rect class="hit" x="38.4" y="18.2" width="5.2" height="163.59999999999997"/></g><g class="el t" data-n="18"><path class="sh gr" d="M42.76,13.73 L43.0,13.01 L42.76,12.21 L41.88,11.77 L40.6,11.65 L39.6,11.81 L39.08,12.37 L39.0,13.01 L39.24,13.65 L39.96,14.05 L40.76,13.97 L41.32,13.41 L41.4,12.77 L41.08,12.05 L40.52,11.73 M42.76,188.03 L43.0,187.31 L42.76,186.51 L41.88,186.07 L40.6,185.95 L39.6,186.11 L39.08,186.67 L39.0,187.31 L39.24,187.95 L39.96,188.35 L40.76,188.27 L41.32,187.71 L41.4,187.07 L41.08,186.35 L40.52,186.03"/><rect class="hit" x="38.4" y="11.05" width="5.2" height="177.89999999999998"/></g></svg></div>
+<p class="cap"><b>Czerwone linie = bazy.</b> Kliknij otwór, frezowanie, kreskę albo cyfrę – pokaże się numer i wymiary. Linie przerywane = obróbka od spodu (Op2).</p>
+<div class="bases" style="margin-top:12px"><div class="bx"><b>BAZA 0,0 = lewy dolny róg</b><span>X w prawo (do 44), Y w górę (do 180).</span></div><div class="bx"><b>X 44 = krawędź bazowa</b><span>= baza płaskownika (X 44 płaskownika). Frez na czysto, 90°.</span></div><div class="bx"><b>Y 90 = oś płaskownika</b><span>po 90 w górę i w dół – przyłożona do góry płyty daje oś górnej szuflady.</span></div><div class="bx"><b>Korytko</b><span>Y 70 … 110, gł. 5: dno 10, ścianki +5. Płaskownik leży ciasno w korytku.</span></div></div>
+<table class="gtab" style="margin-top:12px"><tr><th>Wymiar</th><td>44 × 180 × 15 mm</td></tr><tr><th>Korytko</th><td>40 × gł. 5, Y 70 … 110, na przelot X</td></tr><tr><th>Wycięcie C</th><td>X 26 … 44, Y 80 … 100, R3</td></tr><tr><th>Ø5,5 na wylot</th><td>X 14 Y 76 · X 14 Y 104</td></tr><tr><th>Ø5 H7 gł. 8,5</th><td>X 33 Y 76 · X 33 Y 104</td></tr></table>
+</section>
+<section class="panel">
+<h2>2. Proces operacji</h2>
+<p class="cap" style="margin:0 0 6px">Kolejno: Op1 od góry od zera, Op2 obrót – druga strona, Op3 grawer laser. Każdy otwór i frezowanie osobno, do odhaczania.</p>
+<div class="chips" role="group" aria-label="Filtr">
+<button class="chip" type="button" data-f="all" aria-pressed="true">Wszystko</button>
+<button class="chip" type="button" data-f="1" aria-pressed="false">Op1 od góry</button>
+<button class="chip" type="button" data-f="2" aria-pressed="false">Op2 obrót</button>
+<button class="chip" type="button" data-f="3" aria-pressed="false">Op3 grawer</button>
+<button class="chip" type="button" id="hide" aria-pressed="false">Ukryj wprowadzone</button>
+</div>
+<div id="list"></div>
+</section>
+<section class="panel">
+<h2>3. Grawer</h2>
+<table class="gtab"><tr><th>Technologia</th><td>laser (CO2 albo fiber) gł. ok. 0,3 na górze ścianek, wypełnić białą farbą (płyta czarna).</td></tr><tr><th>Podziałka</th><td>0 w osi płaskownika (Y 90), w obie strony od |21| do 90 mm (środek zakryty płaskownikiem); kreski od krawędzi X 44 w głąb: co 1 – 3, co 5 – 5, co 10 – 8.</td></tr><tr><th>Cyfry</th><td>3 … 9 (cm) po obu stronach (1 i 2 wypadają pod płaskownikiem – bez cyfr), wys. 4, w poprzek (90° w lewo), środek X 31; przy 9 cyfra przesunięta 2,6 do środka (koniec stopki).</td></tr><tr><th>Plik</th><td>laser/14-stopka-grawer.dxf / .svg – tylko grawer, 1:1, baza 0,0 = lewy dolny róg stopki; cyfry jako linie. SVG: arkusz = obrys 44 × 180.</td></tr></table>
+<div class="dl">
+<a href="laser/14-stopka-grawer.dxf" download>Grawer DXF<small>tylko grawer, 1:1, baza 0,0 jak na karcie</small></a>
+<a href="laser/14-stopka-grawer.svg" download>Grawer SVG<small>arkusz = obrys elementu, 1:1 (mm)</small></a>
+<a href="pdf/14-STOPKA-C-KOMPLET.pdf">PDF – komplet<small>wymiary, proces, grawer</small></a>
+</div>
+</section>
+</div>
+<dialog id="dlg" aria-label="Szczegóły">
+<div class="dlg">
+<div class="dtop"><div class="dnum" id="dnum"></div><div class="dkind" id="dkind"></div><button class="x" id="dx" type="button" aria-label="Zamknij">×</button></div>
+<svg class="crop" id="crop" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="dval" id="dval"></div>
+<div class="dnote" id="dnote"></div>
+<div class="dxy" id="dxy"></div>
+<div class="dbtns">
+<button class="btn pri" id="ddone" type="button">Wprowadzone – następny</button>
+<button class="btn" id="dprev" type="button">◀ Poprzedni</button>
+<button class="btn" id="dnext" type="button">Następny ▶</button>
+</div>
+</div>
+</dialog>
+<script>
+{
+const D = [{"op": 1, "t": "f", "code": "OBRYS", "val": "obrys C 44 × 180", "note": "frez na czysto; krawędź X 44 = BAZA (90°)", "xy": [["X", "0 … 44"], ["Y", "0 … 180"]], "fx": 22.0, "fy": 90.0, "n": 1}, {"op": 1, "t": "f", "code": "BAZA", "val": "krawędź bazowa X 44", "note": "frez na czysto, 90° – przykłada się do bazy płaskownika", "xy": [["X", 44.0], ["Y", "0 … 180"]], "fx": 44.0, "fy": 120.0, "n": 2}, {"op": 1, "t": "f", "code": "KORYTKO", "val": "korytko 40 × gł. 5 na przelot X", "note": "listwa ciasno, bez luzu (zmierzyć płaskownik, frez na wcisk)", "xy": [["Y od", 70.0], ["Y do", 110.0], ["głęb.", "5"]], "fx": 22.0, "fy": 74.0, "n": 3}, {"op": 1, "t": "f", "code": "C", "val": "wycięcie C 18 × 20 na wylot", "note": "otwarte w stronę bazy, naroża R3 – odsłania romb", "xy": [["X od", 26.0], ["Y od", 80.0], ["Y do", 100.0]], "fx": 35.0, "fy": 90.0, "n": 4}, {"op": 1, "t": "h", "code": "Ø5,5", "val": "Ø5,5 na wylot", "note": "pod mufę wbijaną M4 (od spodu) i gałkę M4 × 20 (z góry)", "xy": [["X", 14.0], ["Y", 76.0]], "fx": 14.0, "fy": 76.0, "n": 5}, {"op": 1, "t": "h", "code": "Ø5,5", "val": "Ø5,5 na wylot", "note": "pod mufę wbijaną M4 (od spodu) i gałkę M4 × 20 (z góry)", "xy": [["X", 14.0], ["Y", 104.0]], "fx": 14.0, "fy": 104.0, "n": 6}, {"op": 1, "t": "h", "code": "Ø5 H7", "val": "Ø5 H7 gł. 8,5 od dna korytka", "note": "kołek walcowy Ø5 m6 × 16 – wystaje 8 w płaskownik", "xy": [["X", 33.0], ["Y", 76.0]], "fx": 33.0, "fy": 76.0, "n": 7}, {"op": 1, "t": "h", "code": "Ø5 H7", "val": "Ø5 H7 gł. 8,5 od dna korytka", "note": "kołek walcowy Ø5 m6 × 16 – wystaje 8 w płaskownik", "xy": [["X", 33.0], ["Y", 104.0]], "fx": 33.0, "fy": 104.0, "n": 8}, {"op": 2, "t": "m", "code": "MUFY", "val": "od spodu: wbić 2 mufy M4 (DIN 1624)", "note": "bez frezowania – mufy z pazurkami w otwory Ø5,5; kołnierz Ø15 na spodzie", "xy": [["X", "14"], ["Y", "76 / 104"]], "fx": 14, "fy": 90.0, "n": 9}, {"op": 3, "t": "l", "code": "KRESKI", "val": "kreski podziałki – ścianka górna", "note": "co 1 mm od krawędzi X 44 w głąb: 3, co 5 – 5, co 10 – 8", "xy": [["Y od", 111.0], ["Y do", 179.75], ["X od", "44 w głąb"]], "fx": 40.0, "fy": 117.0, "n": 10}, {"op": 3, "t": "l", "code": "KRESKI", "val": "kreski podziałki – ścianka dolna", "note": "co 1 mm od krawędzi X 44 w głąb: 3, co 5 – 5, co 10 – 8", "xy": [["Y od", 0.25], ["Y do", 69.0], ["X od", "44 w głąb"]], "fx": 40.0, "fy": 63.0, "n": 11}, {"op": 3, "t": "t", "code": "CYFRA", "val": "3", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 120.0], ["Y dolna", 60.0]], "fx": 31.0, "fy": 120.0, "n": 12}, {"op": 3, "t": "t", "code": "CYFRA", "val": "4", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 130.0], ["Y dolna", 50.0]], "fx": 31.0, "fy": 130.0, "n": 13}, {"op": 3, "t": "t", "code": "CYFRA", "val": "5", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 140.0], ["Y dolna", 40.0]], "fx": 31.0, "fy": 140.0, "n": 14}, {"op": 3, "t": "t", "code": "CYFRA", "val": "6", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 150.0], ["Y dolna", 30.0]], "fx": 31.0, "fy": 150.0, "n": 15}, {"op": 3, "t": "t", "code": "CYFRA", "val": "7", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 160.0], ["Y dolna", 20.0]], "fx": 31.0, "fy": 160.0, "n": 16}, {"op": 3, "t": "t", "code": "CYFRA", "val": "8", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 170.0], ["Y dolna", 10.0]], "fx": 31.0, "fy": 170.0, "n": 17}, {"op": 3, "t": "t", "code": "CYFRA", "val": "9", "note": "wys. 4, w poprzek (obrót 90° w lewo), środek cyfry; cyfra = cm od osi płaskownika", "xy": [["X środek", 31.0], ["Y górna", 177.15], ["Y dolna", 2.85]], "fx": 31.0, "fy": 177.15, "n": 18}], OPS = [["Op1 – od góry, od zera", "Mocowanie płasko, góra do góry. Zero: lewy dolny róg. Obrys C, krawędź bazowa, korytko, wycięcie C, otwory – wszystko w jednym zamocowaniu."], ["Op2 – obrót, druga strona (od spodu)", "Obrót o 180° wokół osi Y. Bez frezowania: wbić 2 mufy M4 z pazurkami w otwory Ø5,5 (kołnierz na spodzie)."], ["Op3 – grawer laser", "Góra do góry, zero jak w Op1. Plik laser/14-stopka-grawer.dxf (lub .svg): podziałka na górze ścianek, biała farba."]];
+const VW = 64.0, VH = 200.0, M0 = 10.0, HD = 180.0, CW = 40, CH = 40, TALL = true;
+const KIND = {h: "Otwór", f: "Frezowanie", t: "Cyfra grawera", l: "Grawer – linie", m: "Czynność"};
+const KEY = "przymiar-stopka";
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+let filt = "all", hideDone = false, cur = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const f = v => typeof v === "number" ? (Math.round(v * 100) / 100).toString().replace(".", ",").replace("-", "−") : esc(v);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} };
+const inF = it => filt === "all" || String(it.op) === filt;
+const vis = it => inF(it) && !(hideDone && done.has(it.n));
+function cardHtml(it) {
+  const v = `${esc(it.val)}<small>Op${it.op} · ${esc(it.code)}</small>`;
+  const xy = it.xy.map(([a, b]) => `<b>${esc(a)}</b>${f(b)}`).join("&nbsp;&nbsp; ");
+  return `<button type="button" class="card${done.has(it.n) ? " done" : ""}" data-n="${it.n}"><span class="num">${it.n}</span><span class="val">${v}</span><span class="chk" aria-hidden="true"></span><span class="xy" style="white-space:normal">${xy}</span></button>`;
+}
+function render() {
+  let h = "";
+  for (let o = 1; o <= 3; o++) {
+    if (filt !== "all" && String(o) !== filt) continue;
+    const L = D.filter(it => it.op === o && vis(it));
+    h += `<div class="ophd"><b>${esc(OPS[o - 1][0])}</b><span>${esc(OPS[o - 1][1])}</span></div>`;
+    h += L.length ? `<div class="list" style="padding-bottom:6px">${L.map(cardHtml).join("")}</div>` : `<p class="empty">Wszystko z tej operacji wprowadzone.</p>`;
+  }
+  $("list").innerHTML = h;
+  $("pnum").innerHTML = `${done.size} / ${D.length} <small>wprowadzone</small>`;
+  $("pbar").style.width = (100 * done.size / D.length) + "%";
+  document.querySelectorAll("#draw .el").forEach(g => g.classList.toggle("done", done.has(+g.dataset.n)));
+}
+function open(n) {
+  const it = D.find(d => d.n === n); if (!it) return; cur = n;
+  $("dnum").textContent = n;
+  $("dkind").textContent = `Op${it.op} · ${KIND[it.t]} · ${it.code}`;
+  $("dval").textContent = it.val;
+  $("dnote").textContent = it.note || "";
+  $("dxy").innerHTML = it.xy.map(([a, b]) => `<div class="${typeof b === "number" ? "" : "wide"}"><span>${esc(a)}</span><b>${f(b)}</b></div>`).join("");
+  const cx = it.fx + M0, cy = HD + M0 - it.fy;
+  const vx = Math.max(0, Math.min(VW - CW, cx - CW / 2)), vy = Math.max(0, Math.min(VH - CH, cy - CH / 2));
+  const cr = $("crop"); cr.setAttribute("viewBox", [vx, vy, CW, CH].join(" ")); cr.innerHTML = $("draw").innerHTML;
+  cr.querySelectorAll(".el").forEach(g => { g.classList.toggle("sel", +g.dataset.n === n); g.classList.toggle("done", done.has(+g.dataset.n)); });
+  $("ddone").textContent = done.has(n) ? "Cofnij odhaczenie" : "Wprowadzone – następny";
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function step(d) {
+  const L = D.filter(inF);
+  let i = L.findIndex(it => it.n === cur);
+  i = (i + d + L.length) % L.length; open(L[i].n);
+}
+function nextOpen() {
+  const L = D.filter(inF);
+  const i = L.findIndex(it => it.n === cur);
+  const nx = L.slice(i + 1).concat(L.slice(0, i)).find(it => !done.has(it.n));
+  if (nx) open(nx.n); else $("dlg").close();
+}
+$("list").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) open(+c.dataset.n); });
+$("draw").addEventListener("click", e => { const g = e.target.closest(".el"); if (g) open(+g.dataset.n); });
+$("dx").addEventListener("click", () => $("dlg").close());
+$("dprev").addEventListener("click", () => step(-1));
+$("dnext").addEventListener("click", () => step(1));
+$("ddone").addEventListener("click", () => {
+  if (done.has(cur)) { done.delete(cur); save(); render(); open(cur); }
+  else { done.add(cur); save(); render(); nextOpen(); }
+});
+$("dlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+$("dlg").addEventListener("close", () => { const c = document.querySelector(`.card[data-n="${cur}"]`); if (c) c.focus({preventScroll: false}); });
+document.querySelectorAll(".chip[data-f]").forEach(b => b.addEventListener("click", () => {
+  filt = b.dataset.f; document.querySelectorAll(".chip[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+}));
+$("hide").addEventListener("click", () => { hideDone = !hideDone; $("hide").setAttribute("aria-pressed", hideDone); render(); });
+const PX = {1: 0, 2: 6, 3: 11};
+document.querySelectorAll(".zoom .btn").forEach(b => b.addEventListener("click", () => {
+  const z = +b.dataset.z; document.querySelectorAll(".zoom .btn").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const d = $("draw");
+  if (TALL) { d.style.maxHeight = z === 1 ? "" : "none"; d.style.maxWidth = z === 1 ? "" : "none"; d.style.width = z === 1 ? "" : (VW * PX[z]) + "px"; }
+  else d.style.width = z === 1 ? "100%" : (VW * PX[z]) + "px";
+  $("sc").className = "scroll z" + z;
+}));
+$("reset").addEventListener("click", () => { $("conf").classList.add("on"); $("reset").style.display = "none"; });
+$("cno").addEventListener("click", () => { $("conf").classList.remove("on"); $("reset").style.display = ""; });
+$("cyes").addEventListener("click", () => { done.clear(); save(); render(); $("conf").classList.remove("on"); $("reset").style.display = ""; });
+render();
+}
+</script>
+</body>
+</html>
