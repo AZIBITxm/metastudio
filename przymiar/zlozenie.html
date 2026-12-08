@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;background:#eef0f3;font-family:system-ui,Arial,sa
 #ui{position:fixed;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
 #ui>*{pointer-events:auto}
 .b{border:1px solid #9aa3ad;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer;color:#111}
-.b.on{background:#1d3557;color:#fff;border-color:#1d3557}
+.b.on{background:#1d3557;color:#fff !important;border-color:#1d3557}
 .sep{width:100%;height:0}
 h1{font-size:16px;margin:0 6px 0 0}
 a.bk{font-size:14px;color:#1d3557;margin-right:6px}
@@ -25,7 +25,8 @@ a.bk{font-size:14px;color:#1d3557;margin-right:6px}
  <button class="b on" data-show="LP">L + P</button>
  <span class="sep"></span>
  <button class="b on" id="fl">Płaskownik</button>
- <button class="b on" id="pl">Plastik</button>
+ <button class="b" id="pl">Plastik</button>
+ <button class="b" id="cl">Z bliska</button>
  <span class="sep"></span>
  <span id="bs"></span>
 </div>
@@ -125,8 +126,138 @@ function makePiece(GEO, R, mat, edgeMat) {
   pm.position.set(GEO.LP / 2, 0.05, -(GEO.IN - GEO.T10) / 2); grp.add(pm);
   return grp;
 }
+function makeDrawerRuler(P, R) {
+  const W = new THREE.Group();
+const ALU = new THREE.MeshStandardMaterial({color: 0xc4c9d0, metalness: 0.55, roughness: 0.38});
+const BLK = new THREE.MeshStandardMaterial({color: 0x1c1d20, metalness: 0.0, roughness: 0.55});
+const NYL = new THREE.MeshStandardMaterial({color: 0xf1eee2, metalness: 0.0, roughness: 0.6});
+const WHT = new THREE.MeshBasicMaterial({color: 0xffffff});
+const CREAM = new THREE.MeshStandardMaterial({color: 0xf3e7b0, roughness: 0.7});
+
+function rect(x0, y0, x1, y1, path) { const s = path || new THREE.Shape(); s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.lineTo(x0, y0); return s; }
+function holeC(x, y, r) { const h = new THREE.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); return h; }
+function holeSlot(x0, x1, yc, w) { const r = w / 2, h = new THREE.Path();
+  h.absarc(x0 + r, yc, r, Math.PI / 2, 3 * Math.PI / 2, false); h.absarc(x1 - r, yc, r, -Math.PI / 2, Math.PI / 2, false); return h; }
+function holePoly(pts) { const h = new THREE.Path(); h.moveTo(pts[0][0], pts[0][1]); for (let i = pts.length - 1; i >= 1; i--) h.lineTo(pts[i][0], pts[i][1]); h.lineTo(pts[0][0], pts[0][1]); return h; }
+function ext(shape, z0, z1, mat) { const g = new THREE.ExtrudeGeometry(shape, {depth: z1 - z0, bevelEnabled: false, curveSegments: 28});
+  const m = new THREE.Mesh(g, mat); m.position.z = z0; return m; }
+function box(x0, y0, z0, x1, y1, z1, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return m; }
+
+// ---------------- LISTWA ALU ----------------
+const LST = new THREE.Group(); W.add(LST);
+function lstLayer(z0, z1, kind) {
+  const s = rect(0, 0, P.L, P.W);
+  s.holes.push(holePoly(P.ROMB));
+  P.KOLKI.concat(P.ST_PINS).forEach(([x, y]) => s.holes.push(holeC(x, y, 2.5)));
+  P.MNT.forEach(([x, y]) => s.holes.push(holeC(x, y, kind === "top" ? P.CSK / 2 * 0.8 : 2.25)));
+  if (kind === "bot") P.YS.forEach(y => P.CH_SEG.forEach(([a, b]) => s.holes.push(holeSlot(a, b, y, P.CH_W))));
+  else P.YS.forEach(y => P.SL_SEG.forEach(([a, b]) => s.holes.push(holeSlot(a, b, y, P.SL_W))));
+  if (kind === "top") s.holes.push(rect(Math.max(P.GR[0], P.ROMB[0][0]), P.GR[2], P.GR[1], P.GR[3], new THREE.Path()));
+  else P.HOLES_LIN.forEach(x => s.holes.push(holeC(x, P.YC, 2)));
+  LST.add(ext(s, z0, z1, ALU));
+}
+lstLayer(0, P.CH_D, "bot"); lstLayer(P.CH_D, P.T - P.GR[4], "mid"); lstLayer(P.T - P.GR[4], P.T, "top");
+
+// ---------------- LINIAŁ PLASTIKOWY (podziałka + cyfry góra i dół) ----------------
+function texCanvas(wmm, hmm, ppm, draw, bg) {
+  const c = document.createElement("canvas"); c.width = Math.round(wmm * ppm); c.height = Math.round(hmm * ppm);
+  const g = c.getContext("2d"); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
+  const X = x => x * ppm, Y = y => (hmm - y) * ppm;
+  draw(g, X, Y, ppm);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = R.capabilities.getMaxAnisotropy();
+  t.repeat.set(1 / wmm, 1 / hmm); return t;
+}
 {
-const D = {"L": {"side": "L", "GW": 15.0, "GD": 3.0, "RD": 2.0, "RIM": 4.0, "RW": 13.0, "SX": [[20.0, 146.0], [160.0, 286.0]], "BL": [[10.0, "P"], [64.0, "zero"], [297.0, "P"]], "RYS": [1.0, 2.0, -7.0, -1.0], "SZ": 30.0, "SW": 4.5, "TP": [0.0, 300.0, 0.0], "LP": 340.0, "IN": 44.0, "T4": 4.0, "T10": 10.0, "HS": 48.0, "VN": 3.0, "GH": 2.5, "arm4": [0.0, 340.0], "arm10": [0.0, 300.0], "outline": [[0.0, -7.0], [340.0, -7.0], [340.0, 0], [335.0, 0], [340.0, 5.0], [340.0, 44.0], [243.0, 44.0], [240.0, 41.0], [237.0, 44.0], [76.5, 44.0], [73.5, 41.0], [70.5, 44.0], [62.0, 44.0], [59.0, 41.0], [56.0, 44.0], [44.5, 44.0], [41.5, 41.0], [38.5, 44.0], [30.0, 44.0], [27.0, 41.0], [24.0, 44.0], [0.0, 44.0], [0.0, 5.0], [5.0, 0], [0.0, 0]], "marks": [27.0, 41.5, 59.0, 73.5, 240.0], "holes": [{"n": "KE", "x": 7.0, "y": 5.0, "r": 2.5}, {"n": "HK", "x": 27.0, "y": 28.5, "r": 2.0}, {"n": "K200", "x": 37.5, "y": 20.0, "r": 2.5}, {"n": "XS", "x": 41.5, "y": 31.5, "r": 2.0}, {"n": "HK", "x": 59.0, "y": 28.5, "r": 2.0}, {"n": "XS", "x": 73.5, "y": 31.5, "r": 2.0}, {"n": "K142", "x": 95.5, "y": 20.0, "r": 2.5}, {"n": "K100", "x": 137.5, "y": 20.0, "r": 2.5}, {"n": "T-HK", "x": 171.5, "y": 20.0, "r": 2.5}, {"n": "PL", "x": 217.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 217.5, "y": 32.0, "r": 2.0}, {"n": "M", "x": 221.0, "y": 37.0, "r": 2.0}, {"n": "PM", "x": 227.5, "y": 9.5, "r": 2.5}, {"n": "A", "x": 240.0, "y": 22.5, "r": 2.0}, {"n": "AM", "x": 240.0, "y": 29.5, "r": 2.0}, {"n": "PM", "x": 252.5, "y": 9.5, "r": 2.5}, {"n": "M", "x": 259.0, "y": 37.0, "r": 2.0}, {"n": "PL", "x": 262.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 262.5, "y": 32.0, "r": 2.0}, {"n": "J", "x": 310.0, "y": -3.5, "r": 1.7}, {"n": "J", "x": 330.0, "y": -3.5, "r": 1.7}], "texts": [["ZAWIAS FI35:", 94.4, 37.6], ["O1", 143.8, 37.6], ["/ BAZA", 150.3, 37.6], ["/ U6 lub U7 lub U8", 165.8, 37.6], ["ZAWIAS UZUPEŁNIAJĄCY:", 94.4, 33.2], ["O1", 143.8, 33.2], ["/ U1+U2", 150.3, 33.2], ["/ U6 lub U7 lub U8", 165.8, 33.2], ["ZAWIAS FI26:", 94.4, 28.8], ["O2", 143.8, 28.8], ["/ U3+U4", 150.3, 28.8], ["/ U6 lub U7 lub U8", 165.8, 28.8], ["U – kołek ustalający", 283.4, 37.5], ["O – punkt otworu", 283.4, 33.6], ["AVENTOS:", 283.4, 25.8], ["HK:", 283.4, 21.9], ["O5 O6", 295.9, 21.9], ["/ U5", 308.1, 21.9], ["HKS:", 283.4, 18.0], ["O5 O6", 295.9, 18.0], ["/ U6", 308.1, 18.0], ["HKXS:", 283.4, 14.1], ["O3 O4", 295.9, 14.1], ["/ U2", 308.1, 14.1], ["DYSTANS DO OTWORÓW POD ZAWIASY:", 98.87, 9.6], ["U6=100 mm   U7=142 mm   U8=200 mm", 101.92, 5.1], ["O6", 24.48, 34.8], ["U8", 35.09, -5.6], ["O4", 38.98, 34.8], ["O5", 56.48, 34.8], ["O3", 70.98, 34.8], ["U7", 93.09, -5.6], ["U6", 135.09, -5.6], ["U5", 169.09, -5.6], ["U2", 215.09, -5.6], ["U4", 225.09, -5.6], ["O1", 237.48, -5.6], ["O2", 237.48, 34.8], ["U3", 250.09, -5.6], ["U1", 260.09, -5.6]], "lines": [[37.5, 5.0, 37.5, 15.5], [95.5, 0.0, 95.5, 15.5], [137.5, 0.0, 137.5, 4.6], [171.5, 0.0, 171.5, 15.5], [217.5, 0.0, 217.5, 3.0], [227.5, 0.0, 227.5, 5.0], [240.0, 5.0, 240.0, 18.5], [252.5, 0.0, 252.5, 5.0], [262.5, 0.0, 262.5, 3.0], [235.85, 24.25, 221.65, 30.25], [244.15, 24.25, 258.35, 30.25], [235.81, 31.15, 225.19, 35.35], [244.19, 31.15, 254.81, 35.35]]}, "P": {"side": "P", "GW": 15.0, "GD": 3.0, "RD": 2.0, "RIM": 4.0, "RW": 13.0, "SX": [[20.0, 163.0], [177.0, 320.0]], "BL": [[43.0, "zero"], [276.0, "P"], [330.0, "zero"]], "RYS": [1.0, 2.0, -7.0, -1.0], "SZ": 30.0, "SW": 4.5, "TP": [0.0, 340.0, 300.0], "LP": 340.0, "IN": 44.0, "T4": 4.0, "T10": 10.0, "HS": 48.0, "VN": 3.0, "GH": 2.5, "arm4": [40.0, 340.0], "arm10": [0.0, 340.0], "outline": [[40.0, -7.0], [340.0, -7.0], [340.0, 0], [335.0, 0], [340.0, 5.0], [340.0, 44.0], [316.0, 44.0], [313.0, 41.0], [310.0, 44.0], [301.5, 44.0], [298.5, 41.0], [295.5, 44.0], [284.0, 44.0], [281.0, 41.0], [278.0, 44.0], [269.5, 44.0], [266.5, 41.0], [263.5, 44.0], [103.0, 44.0], [100.0, 41.0], [97.0, 44.0], [40.0, 44.0], [40.0, 5.0], [45.0, 0], [40.0, 0]], "marks": [100.0, 266.5, 281.0, 298.5, 313.0], "holes": [{"n": "J", "x": 10.0, "y": -3.5, "r": 1.25}, {"n": "J", "x": 30.0, "y": -3.5, "r": 1.25}, {"n": "PL", "x": 77.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 77.5, "y": 32.0, "r": 2.0}, {"n": "M", "x": 81.0, "y": 37.0, "r": 2.0}, {"n": "PM", "x": 87.5, "y": 9.5, "r": 2.5}, {"n": "A", "x": 100.0, "y": 22.5, "r": 2.0}, {"n": "AM", "x": 100.0, "y": 29.5, "r": 2.0}, {"n": "PM", "x": 112.5, "y": 9.5, "r": 2.5}, {"n": "M", "x": 119.0, "y": 37.0, "r": 2.0}, {"n": "PL", "x": 122.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 122.5, "y": 32.0, "r": 2.0}, {"n": "T-HK", "x": 168.5, "y": 20.0, "r": 2.5}, {"n": "K100", "x": 202.5, "y": 20.0, "r": 2.5}, {"n": "K142", "x": 244.5, "y": 20.0, "r": 2.5}, {"n": "XS", "x": 266.5, "y": 31.5, "r": 2.0}, {"n": "HK", "x": 281.0, "y": 28.5, "r": 2.0}, {"n": "XS", "x": 298.5, "y": 31.5, "r": 2.0}, {"n": "K200", "x": 302.5, "y": 20.0, "r": 2.5}, {"n": "HK", "x": 313.0, "y": 28.5, "r": 2.0}, {"n": "KE", "x": 333.0, "y": 5.0, "r": 2.5}], "texts": [["ZAWIAS FI35:", 143.4, 37.6], ["O1", 192.8, 37.6], ["/ BAZA", 199.3, 37.6], ["/ U6 lub U7 lub U8", 214.8, 37.6], ["ZAWIAS UZUPEŁNIAJĄCY:", 143.4, 33.2], ["O1", 192.8, 33.2], ["/ U1+U2", 199.3, 33.2], ["/ U6 lub U7 lub U8", 214.8, 33.2], ["ZAWIAS FI26:", 143.4, 28.8], ["O2", 192.8, 28.8], ["/ U3+U4", 199.3, 28.8], ["/ U6 lub U7 lub U8", 214.8, 28.8], ["U – kołek ustalający", 44.0, 37.5], ["O – punkt otworu", 44.0, 33.6], ["AVENTOS:", 44.0, 25.8], ["HK:", 44.0, 21.9], ["O5 O6", 56.5, 21.9], ["/ U5", 68.6, 21.9], ["HKS:", 44.0, 18.0], ["O5 O6", 56.5, 18.0], ["/ U6", 68.6, 18.0], ["HKXS:", 44.0, 14.1], ["O3 O4", 56.5, 14.1], ["/ U2", 68.6, 14.1], ["DYSTANS DO OTWORÓW POD ZAWIASY:", 171.87, 9.6], ["U6=100 mm   U7=142 mm   U8=200 mm", 174.92, 5.1], ["U1", 75.09, -5.6], ["U3", 85.09, -5.6], ["O1", 97.48, -5.6], ["O2", 97.48, 34.8], ["U4", 110.09, -5.6], ["U2", 120.09, -5.6], ["U5", 166.09, -5.6], ["U6", 200.09, -5.6], ["U7", 242.09, -5.6], ["O3", 263.98, 34.8], ["O5", 278.48, 34.8], ["O4", 295.98, 34.8], ["U8", 300.09, -5.6], ["O6", 310.48, 34.8]], "lines": [[77.5, 0.0, 77.5, 3.0], [87.5, 0.0, 87.5, 5.0], [100.0, 5.0, 100.0, 18.5], [112.5, 0.0, 112.5, 5.0], [122.5, 0.0, 122.5, 3.0], [168.5, 0.0, 168.5, 15.5], [202.5, 0.0, 202.5, 4.6], [244.5, 0.0, 244.5, 15.5], [302.5, 5.0, 302.5, 15.5], [95.85, 24.25, 81.65, 30.25], [104.15, 24.25, 118.35, 30.25], [95.81, 31.15, 85.19, 35.35], [104.19, 31.15, 114.81, 35.35]]}, "SHIFT": 300.0, "JOIN": 640.0, "BASES": [{"k": 1, "kind": "zero", "x": 64.0, "c": 64.0, "side": 1, "plastic": false, "label": "S1 64"}, {"k": 1, "kind": "P", "x": 576.0, "c": 576.0, "side": 1, "plastic": false, "label": "S1 576 ←P"}, {"k": 2, "kind": "zero", "x": 343.0, "c": 343.0, "side": 1, "plastic": false, "label": "S2 343"}, {"k": 2, "kind": "P", "x": 297.0, "c": 271.0, "side": 1, "plastic": true, "label": "S2 297 ←P"}, {"k": 3, "kind": "zero", "x": 630.0, "c": 604.0, "side": 1, "plastic": true, "label": "S3 630"}, {"k": 3, "kind": "P", "x": 10.0, "c": 36.0, "side": -1, "plastic": true, "label": "S3 10 ←P"}], "OFF": 26.0, "FL": {"L": 314.0, "W": 40.0, "T": 10.0, "MNT": [[14.0, 6.0], [14.0, 34.0]], "ROMB": [[36.0, 20.0], [28.0, 28.0], [20.0, 20.0], [28.0, 12.0]], "CSK": 8.4, "END": -44.0, "FACE": -8.0}, "PL": {"L": 244.0, "W": 44.0, "H": 15.0, "X0": 50.0, "HOLES": [10.0, 26.0, 42.0, 74.0, 106.0, 138.0, 170.0, 202.0, 218.0, 234.0]}};
+  const x0 = P.L_X0, y0 = P.GR[2] + 0.1, w = P.SW, h = P.SH;
+  const t = texCanvas(w, h, 15, (g, X, Y, k) => {
+    g.strokeStyle = "#111"; g.fillStyle = "#111"; g.lineCap = "butt";
+    g.lineWidth = 0.3 * k; g.beginPath(); g.moveTo(X(P.S_X0), Y(h / 2)); g.lineTo(X(P.S_X0 + P.SCALE), Y(h / 2)); g.stroke();
+    for (let i = 0; i <= P.SCALE; i++) { const th = P.TICK[i]; g.lineWidth = (i % 5 ? 0.25 : 0.4) * k;
+      g.beginPath(); g.moveTo(X(P.S_X0 + i), Y(h / 2 - th)); g.lineTo(X(P.S_X0 + i), Y(h / 2 + th)); g.stroke(); }
+    g.font = `${2.2 * k}px Arial`; g.textAlign = "center";
+    for (let v = 0; v <= P.SCALE; v += 10) { g.textBaseline = "alphabetic"; g.fillText(v, X(P.S_X0 + v), Y(h / 2 + 4.1));
+      g.textBaseline = "alphabetic"; g.fillText(v, X(P.S_X0 + v), Y(0.8)); }
+    P.HOLES_LIN.forEach(xl => { g.fillStyle = "#333"; g.beginPath(); g.arc(X(xl - x0), Y(h / 2), 2 * k, 0, 7); g.fill(); g.fillStyle = "#111"; });
+  }, "#f4e9b8");
+  t.offset.set(-x0 / w, -y0 / h);
+  const s = rect(x0, y0, x0 + w, y0 + h);
+  P.HOLES_LIN.forEach(x => s.holes.push(holeC(x, P.YC, 2)));
+  const g = new THREE.ExtrudeGeometry(s, {depth: P.ST - 0.05, bevelEnabled: false, curveSegments: 24});
+  const m = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({map: t, roughness: 0.7}), CREAM]);
+  m.position.z = P.T - P.GR[4]; LST.add(m);
+}
+
+// ---------------- PRZYMIAR (czarny, biały grawer) ----------------
+function przymiar() {
+  const G = new THREE.Group();
+  // dolna część (pas za krawędzią listwy): Y STEP_Y…PW, Z 0…PH-5
+  const zs = P.PH - 5;
+  const s1 = rect(0, P.STEP_Y, P.PL, P.PW);
+  P.P_HOLES.forEach(x => s1.holes.push(holeC(x, P.P_YH, 2)));
+  G.add(ext(s1, 0, zs, BLK));
+  // górna płyta 5 mm: obrys z ząbkami, otwory Ø4 i Ø4,2
+  const s2 = new THREE.Shape(); s2.moveTo(0, 0);
+  P.P_HOLES.forEach(x => { s2.lineTo(x - 0.5, 0); s2.lineTo(x, 0.5); s2.lineTo(x + 0.5, 0); });
+  s2.lineTo(P.PL, 0); s2.lineTo(P.PL, P.PW); s2.lineTo(0, P.PW); s2.lineTo(0, 0);
+  P.P_HOLES.forEach(x => s2.holes.push(holeC(x, P.P_YH, 2)));
+  P.P_BOLTS.forEach(x => s2.holes.push(holeC(x, P.P_YB, 2.1)));
+  const ew = 0.5;   // szer. graweru
+  const t = texCanvas(P.PL, P.PW, 14, (g, X, Y, k) => {
+    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = ew * k;
+    const L = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(X(x0), Y(y0)); g.lineTo(X(x1), Y(y1)); g.stroke(); };
+    L(0, P.P_YH, P.PL, P.P_YH);                                   // oś przez wszystkie otwory
+    P.P_HOLES.forEach((x, i) => { L(x, 0, x, P.P_YH);              // kreska od otworu do krawędzi
+      if (i === 0 || i === P.P_HOLES.length - 1) L(x, P.P_YH, x, P.PW); });
+    g.font = `bold ${2.4 * k}px Arial`; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    P.P_HOLES.forEach((x, i) => {
+      g.fillText(P.NUM_TOP[i], X(x + (i === 0 ? 2.6 : i === P.P_HOLES.length - 1 ? -2.6 : 0)), Y(P.P_YH + 2.4));
+      g.save(); g.translate(X(x + P.BOT_DX), Y(P.P_YH - 2.4)); g.rotate(Math.PI); g.fillText(P.NUM_BOT[i], 0, 0); g.restore();
+      g.fillStyle = "#000"; g.beginPath(); g.arc(X(x), Y(P.P_YH), 2 * k, 0, 7); g.fill(); g.fillStyle = "#fff";
+    });
+  }, "#1c1d20");
+  const g2 = new THREE.ExtrudeGeometry(s2, {depth: 5, bevelEnabled: false, curveSegments: 28});
+  const top = new THREE.Mesh(g2, [new THREE.MeshStandardMaterial({map: t, roughness: 0.55}), BLK]);
+  top.position.z = zs; G.add(top);
+  // zejścia kresek w dół: ściana Y 0 (do liniału listwy) i czoła X 0 / X PL w osi otworów (do taśmy kątownika)
+  const d = 0.04;
+  P.P_HOLES.forEach(x => G.add(box(x - ew / 2, -d, zs, x + ew / 2, 0.02, P.PH + 0.01, WHT)));
+  G.add(box(-d, P.P_YH - ew / 2, 0, 0.02, P.P_YH + ew / 2, P.PH + 0.01, WHT));
+  G.add(box(P.PL - 0.02, P.P_YH - ew / 2, 0, P.PL + d, P.P_YH + ew / 2, P.PH + 0.01, WHT));
+  // kreski na górnej powierzchni na krawędziach czół (łączą się z zejściem)
+  return G;
+}
+const PRZ = przymiar(); W.add(PRZ);
+
+// ---------------- ŚRUBA nylon M4 (łeb 6-kątny od spodu) + motylek ----------------
+function screw() {
+  const g = new THREE.Group();
+  const hx = new THREE.Mesh(new THREE.CylinderGeometry(4.04, 4.04, 2.8, 6), NYL); hx.rotation.x = Math.PI / 2; hx.rotation.y = Math.PI / 6;
+  hx.position.z = P.CH_D - 1.4; g.add(hx);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 20, 20), NYL); sh.rotation.x = Math.PI / 2; sh.position.z = P.CH_D + 10; g.add(sh);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 6, 24), NYL); hub.rotation.x = Math.PI / 2; hub.position.z = P.PH + 3; g.add(hub);
+  [-1, 1].forEach(sg => { const w = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 6.5), NYL);
+    w.position.set(sg * 6.2, 0, P.PH + 5.2); w.rotation.y = -sg * 0.55; g.add(w); });
+  return g;
+}
+  const SCR = [screw(), screw(), screw()]; SCR.forEach(s => W.add(s));
+  // przymiar: A – nad górnym paskiem (szczelina Y 32), B – obrócony, pod osią (szczelina Y 8); setv = kreska na podziałce
+  function place(variant, setv, show) {
+    const z = P.T - (P.PH - 5);
+    if (variant === "A") { PRZ.rotation.z = 0; PRZ.position.set(P.B + setv - P.KL, P.EDGE_A, z); }
+    else { PRZ.rotation.z = Math.PI; PRZ.position.set(P.B + setv + P.KR, P.W - P.EDGE_A, z); }
+    const ys = variant === "A" ? P.YS[1] : P.YS[0];
+    const xs = P.P_BOLTS.map(b => variant === "A" ? P.B + setv - P.KL + b : P.B + setv + P.KR - b);
+    const ok = xs.filter(x => P.SL_SEG.some(([a, b]) => x - P.SL_W / 2 >= a - 1e-6 && x + P.SL_W / 2 <= b + 1e-6));
+    const pick = ok.length <= 3 ? ok : [ok[0], ok[Math.floor(ok.length / 2)], ok[ok.length - 1]];
+    PRZ.visible = show;
+    SCR.forEach((s, i) => { s.visible = show && i < pick.length; if (i < pick.length) s.position.set(pick[i], ys, 0); });
+  }
+  return {W, place};
+}
+
+{
+const D = {"L": {"side": "L", "GW": 15.0, "GD": 3.0, "RD": 2.0, "RIM": 4.0, "RW": 13.0, "SX": [[12.0, 154.0], [168.0, 310.0]], "BL": [[50.0, "P"], [64.0, "zero"], [337.0, "P"], [343.0, "zero"]], "RYS": [1.0, 2.0, -7.0, -1.0], "SZ": 30.0, "SW": 4.5, "TP": [0.0, 320.0, 0.0], "LP": 360.0, "IN": 44.0, "T4": 4.0, "T10": 10.0, "HS": 48.0, "VN": 3.0, "GH": 2.5, "arm4": [0.0, 360.0], "arm10": [0.0, 320.0], "outline": [[0.0, -7.0], [360.0, -7.0], [360.0, 0], [355.0, 0], [360.0, 5.0], [360.0, 44.0], [243.0, 44.0], [240.0, 41.0], [237.0, 44.0], [76.5, 44.0], [73.5, 41.0], [70.5, 44.0], [62.0, 44.0], [59.0, 41.0], [56.0, 44.0], [44.5, 44.0], [41.5, 41.0], [38.5, 44.0], [30.0, 44.0], [27.0, 41.0], [24.0, 44.0], [0.0, 44.0], [0.0, 5.0], [5.0, 0], [0.0, 0]], "marks": [27.0, 41.5, 59.0, 73.5, 240.0], "holes": [{"n": "KE", "x": 7.0, "y": 5.0, "r": 2.5}, {"n": "HK", "x": 27.0, "y": 28.5, "r": 2.0}, {"n": "K200", "x": 37.5, "y": 20.0, "r": 2.5}, {"n": "XS", "x": 41.5, "y": 31.5, "r": 2.0}, {"n": "HK", "x": 59.0, "y": 28.5, "r": 2.0}, {"n": "XS", "x": 73.5, "y": 31.5, "r": 2.0}, {"n": "K142", "x": 95.5, "y": 20.0, "r": 2.5}, {"n": "K100", "x": 137.5, "y": 20.0, "r": 2.5}, {"n": "T-HK", "x": 171.5, "y": 20.0, "r": 2.5}, {"n": "PL", "x": 217.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 217.5, "y": 32.0, "r": 2.0}, {"n": "M", "x": 221.0, "y": 37.0, "r": 2.0}, {"n": "PM", "x": 227.5, "y": 9.5, "r": 2.5}, {"n": "A", "x": 240.0, "y": 22.5, "r": 2.0}, {"n": "AM", "x": 240.0, "y": 29.5, "r": 2.0}, {"n": "PM", "x": 252.5, "y": 9.5, "r": 2.5}, {"n": "M", "x": 259.0, "y": 37.0, "r": 2.0}, {"n": "PL", "x": 262.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 262.5, "y": 32.0, "r": 2.0}, {"n": "J", "x": 330.0, "y": -3.5, "r": 1.7}, {"n": "J", "x": 350.0, "y": -3.5, "r": 1.7}], "texts": [["ZAWIAS FI35:", 94.4, 37.6], ["O1", 143.8, 37.6], ["/ BAZA", 150.3, 37.6], ["/ U6 lub U7 lub U8", 165.8, 37.6], ["ZAWIAS UZUPEŁNIAJĄCY:", 94.4, 33.2], ["O1", 143.8, 33.2], ["/ U1+U2", 150.3, 33.2], ["/ U6 lub U7 lub U8", 165.8, 33.2], ["ZAWIAS FI26:", 94.4, 28.8], ["O2", 143.8, 28.8], ["/ U3+U4", 150.3, 28.8], ["/ U6 lub U7 lub U8", 165.8, 28.8], ["U – kołek ustalający", 283.4, 37.5], ["O – punkt otworu", 283.4, 33.6], ["AVENTOS:", 283.4, 25.8], ["HK:", 283.4, 21.9], ["O5 O6", 295.9, 21.9], ["/ U5", 308.1, 21.9], ["HKS:", 283.4, 18.0], ["O5 O6", 295.9, 18.0], ["/ U6", 308.1, 18.0], ["HKXS:", 283.4, 14.1], ["O3 O4", 295.9, 14.1], ["/ U2", 308.1, 14.1], ["DYSTANS DO OTWORÓW POD ZAWIASY:", 98.87, 9.6], ["U6=100 mm   U7=142 mm   U8=200 mm", 101.92, 5.1], ["O6", 24.48, 34.8], ["U8", 35.09, -5.6], ["O4", 38.98, 34.8], ["O5", 56.48, 34.8], ["O3", 70.98, 34.8], ["U7", 93.09, -5.6], ["U6", 135.09, -5.6], ["U5", 169.09, -5.6], ["U2", 215.09, -5.6], ["U4", 225.09, -5.6], ["O1", 237.48, -5.6], ["O2", 237.48, 34.8], ["U3", 250.09, -5.6], ["U1", 260.09, -5.6]], "lines": [[37.5, 5.0, 37.5, 15.5], [95.5, 0.0, 95.5, 15.5], [137.5, 0.0, 137.5, 4.6], [171.5, 0.0, 171.5, 15.5], [217.5, 0.0, 217.5, 3.0], [227.5, 0.0, 227.5, 5.0], [240.0, 5.0, 240.0, 18.5], [252.5, 0.0, 252.5, 5.0], [262.5, 0.0, 262.5, 3.0], [235.85, 24.25, 221.65, 30.25], [244.15, 24.25, 258.35, 30.25], [235.81, 31.15, 225.19, 35.35], [244.19, 31.15, 254.81, 35.35]]}, "P": {"side": "P", "GW": 15.0, "GD": 3.0, "RD": 2.0, "RIM": 4.0, "RW": 13.0, "SX": [[8.0, 171.0], [185.0, 348.0]], "BL": [[296.0, "P"], [310.0, "zero"]], "RYS": [1.0, 2.0, -7.0, -1.0], "SZ": 30.0, "SW": 4.5, "TP": [0.0, 360.0, 320.0], "LP": 360.0, "IN": 44.0, "T4": 4.0, "T10": 10.0, "HS": 48.0, "VN": 3.0, "GH": 2.5, "arm4": [40.0, 360.0], "arm10": [0.0, 360.0], "outline": [[40.0, -7.0], [360.0, -7.0], [360.0, 0], [355.0, 0], [360.0, 5.0], [360.0, 44.0], [336.0, 44.0], [333.0, 41.0], [330.0, 44.0], [321.5, 44.0], [318.5, 41.0], [315.5, 44.0], [304.0, 44.0], [301.0, 41.0], [298.0, 44.0], [289.5, 44.0], [286.5, 41.0], [283.5, 44.0], [123.0, 44.0], [120.0, 41.0], [117.0, 44.0], [40.0, 44.0], [40.0, 5.0], [45.0, 0], [40.0, 0]], "marks": [120.0, 286.5, 301.0, 318.5, 333.0], "holes": [{"n": "J", "x": 10.0, "y": -3.5, "r": 1.25}, {"n": "J", "x": 30.0, "y": -3.5, "r": 1.25}, {"n": "PL", "x": 97.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 97.5, "y": 32.0, "r": 2.0}, {"n": "M", "x": 101.0, "y": 37.0, "r": 2.0}, {"n": "PM", "x": 107.5, "y": 9.5, "r": 2.5}, {"n": "A", "x": 120.0, "y": 22.5, "r": 2.0}, {"n": "AM", "x": 120.0, "y": 29.5, "r": 2.0}, {"n": "PM", "x": 132.5, "y": 9.5, "r": 2.5}, {"n": "M", "x": 139.0, "y": 37.0, "r": 2.0}, {"n": "PL", "x": 142.5, "y": 7.5, "r": 2.5}, {"n": "B", "x": 142.5, "y": 32.0, "r": 2.0}, {"n": "T-HK", "x": 188.5, "y": 20.0, "r": 2.5}, {"n": "K100", "x": 222.5, "y": 20.0, "r": 2.5}, {"n": "K142", "x": 264.5, "y": 20.0, "r": 2.5}, {"n": "XS", "x": 286.5, "y": 31.5, "r": 2.0}, {"n": "HK", "x": 301.0, "y": 28.5, "r": 2.0}, {"n": "XS", "x": 318.5, "y": 31.5, "r": 2.0}, {"n": "K200", "x": 322.5, "y": 20.0, "r": 2.5}, {"n": "HK", "x": 333.0, "y": 28.5, "r": 2.0}, {"n": "KE", "x": 353.0, "y": 5.0, "r": 2.5}], "texts": [["ZAWIAS FI35:", 163.4, 37.6], ["O1", 212.8, 37.6], ["/ BAZA", 219.3, 37.6], ["/ U6 lub U7 lub U8", 234.8, 37.6], ["ZAWIAS UZUPEŁNIAJĄCY:", 163.4, 33.2], ["O1", 212.8, 33.2], ["/ U1+U2", 219.3, 33.2], ["/ U6 lub U7 lub U8", 234.8, 33.2], ["ZAWIAS FI26:", 163.4, 28.8], ["O2", 212.8, 28.8], ["/ U3+U4", 219.3, 28.8], ["/ U6 lub U7 lub U8", 234.8, 28.8], ["U – kołek ustalający", 44.0, 37.5], ["O – punkt otworu", 44.0, 33.6], ["AVENTOS:", 44.0, 25.8], ["HK:", 44.0, 21.9], ["O5 O6", 56.5, 21.9], ["/ U5", 68.6, 21.9], ["HKS:", 44.0, 18.0], ["O5 O6", 56.5, 18.0], ["/ U6", 68.6, 18.0], ["HKXS:", 44.0, 14.1], ["O3 O4", 56.5, 14.1], ["/ U2", 68.6, 14.1], ["DYSTANS DO OTWORÓW POD ZAWIASY:", 191.87, 9.6], ["U6=100 mm   U7=142 mm   U8=200 mm", 194.92, 5.1], ["U1", 95.09, -5.6], ["U3", 105.09, -5.6], ["O1", 117.48, -5.6], ["O2", 117.48, 34.8], ["U4", 130.09, -5.6], ["U2", 140.09, -5.6], ["U5", 186.09, -5.6], ["U6", 220.09, -5.6], ["U7", 262.09, -5.6], ["O3", 283.98, 34.8], ["O5", 298.48, 34.8], ["O4", 315.98, 34.8], ["U8", 320.09, -5.6], ["O6", 330.48, 34.8]], "lines": [[97.5, 0.0, 97.5, 3.0], [107.5, 0.0, 107.5, 5.0], [120.0, 5.0, 120.0, 18.5], [132.5, 0.0, 132.5, 5.0], [142.5, 0.0, 142.5, 3.0], [188.5, 0.0, 188.5, 15.5], [222.5, 0.0, 222.5, 4.6], [264.5, 0.0, 264.5, 15.5], [322.5, 5.0, 322.5, 15.5], [115.85, 24.25, 101.65, 30.25], [124.15, 24.25, 138.35, 30.25], [115.81, 31.15, 105.19, 35.35], [124.19, 31.15, 134.81, 35.35]]}, "SHIFT": 320.0, "JOIN": 680.0, "BASES": [{"k": 1, "kind": "zero", "x": 64.0, "c": 64.0, "side": 0, "plastic": false, "screws": [58.0, 70.0], "label": "S1 64"}, {"k": 1, "kind": "P", "x": 616.0, "c": 616.0, "side": 0, "plastic": false, "screws": [610.0, 622.0], "label": "S1 616 ←P"}, {"k": 2, "kind": "zero", "x": 343.0, "c": 343.0, "side": 0, "plastic": false, "screws": [337.0, 349.0], "label": "S2 343"}, {"k": 2, "kind": "P", "x": 337.0, "c": 337.0, "side": 0, "plastic": false, "screws": [331.0, 343.0], "label": "S2 337 ←P"}, {"k": 3, "kind": "zero", "x": 630.0, "c": 630.0, "side": 0, "plastic": false, "screws": [624.0, 636.0], "label": "S3 630"}, {"k": 3, "kind": "P", "x": 50.0, "c": 50.0, "side": 0, "plastic": false, "screws": [44.0, 56.0], "label": "S3 50 ←P"}], "OFF": 26.0, "END": -44.0, "FACE": -8.0, "SZ": {"L": 314.0, "W": 40.0, "T": 10.0, "B": 36.0, "YC": 20.0, "YS": [8.0, 32.0], "SL_W": 4.2, "SL_SEG": [[40.0, 192.0], [200.0, 289.0]], "CH_W": 7.1, "CH_D": 3.5, "CH_SEG": [[39.5, 192.0], [200.0, 293.5]], "GR": [35.6, 300.0, 13.0, 27.0, 1.5], "HOLES_LIN": [73.0, 105.0, 137.0, 169.0, 201.0, 233.0, 265.0, 297.0], "MNT": [[14.0, 14.0], [14.0, 26.0]], "CSK": 8.4, "ROMB": [[36.0, 20.0], [28.0, 28.0], [20.0, 20.0], [28.0, 12.0]], "PL": 244.0, "PW": 44.0, "PH": 15.0, "STEP_Y": 18.0, "P_HOLES": [10.0, 26.0, 42.0, 74.0, 106.0, 138.0, 170.0, 202.0, 218.0, 234.0], "P_YH": 24.0, "P_BOLTS": [18.0, 58.0, 90.0, 154.0, 186.0, 226.0], "P_YB": 10.0, "NUM_TOP": [0, 16, 32, 64, 96, 128, 160, 192, 208, 224], "NUM_BOT": [224, 208, 192, 160, 128, 96, 64, 32, 16, 0], "KL": 10.0, "KR": 234.0, "EDGE_A": 22.0, "SW": 264.0, "SH": 13.8, "ST": 1.5, "S_X0": 0.2, "L_X0": 35.800000000000004, "SCALE": 260, "TICK": [3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6, 1.8, 1.8, 1.8, 1.8, 2.7, 1.8, 1.8, 1.8, 1.8, 3.6], "BRIDGE": [192.0, 200.0], "BOT_DX": -3.2, "KOLKI": [[33.5, 6.0], [33.5, 34.0]], "H_SZ1": 46.0, "ST_X": [0.0, 36.0], "ST_Y": [-70.0, 110.0], "ST_H": 10.0, "ST_WALL": 5.0, "ST_SCALE": [[41.0, 3.0, ""], [-1.0, 3.0, ""], [42.0, 3.0, ""], [-2.0, 3.0, ""], [43.0, 3.0, ""], [-3.0, 3.0, ""], [44.0, 3.0, ""], [-4.0, 3.0, ""], [45.0, 5.0, ""], [-5.0, 5.0, ""], [46.0, 3.0, ""], [-6.0, 3.0, ""], [47.0, 3.0, ""], [-7.0, 3.0, ""], [48.0, 3.0, ""], [-8.0, 3.0, ""], [49.0, 3.0, ""], [-9.0, 3.0, ""], [50.0, 8.0, "3"], [-10.0, 8.0, "3"], [51.0, 3.0, ""], [-11.0, 3.0, ""], [52.0, 3.0, ""], [-12.0, 3.0, ""], [53.0, 3.0, ""], [-13.0, 3.0, ""], [54.0, 3.0, ""], [-14.0, 3.0, ""], [55.0, 5.0, ""], [-15.0, 5.0, ""], [56.0, 3.0, ""], [-16.0, 3.0, ""], [57.0, 3.0, ""], [-17.0, 3.0, ""], [58.0, 3.0, ""], [-18.0, 3.0, ""], [59.0, 3.0, ""], [-19.0, 3.0, ""], [60.0, 8.0, "4"], [-20.0, 8.0, "4"], [61.0, 3.0, ""], [-21.0, 3.0, ""], [62.0, 3.0, ""], [-22.0, 3.0, ""], [63.0, 3.0, ""], [-23.0, 3.0, ""], [64.0, 3.0, ""], [-24.0, 3.0, ""], [65.0, 5.0, ""], [-25.0, 5.0, ""], [66.0, 3.0, ""], [-26.0, 3.0, ""], [67.0, 3.0, ""], [-27.0, 3.0, ""], [68.0, 3.0, ""], [-28.0, 3.0, ""], [69.0, 3.0, ""], [-29.0, 3.0, ""], [70.0, 8.0, "5"], [-30.0, 8.0, "5"], [71.0, 3.0, ""], [-31.0, 3.0, ""], [72.0, 3.0, ""], [-32.0, 3.0, ""], [73.0, 3.0, ""], [-33.0, 3.0, ""], [74.0, 3.0, ""], [-34.0, 3.0, ""], [75.0, 5.0, ""], [-35.0, 5.0, ""], [76.0, 3.0, ""], [-36.0, 3.0, ""], [77.0, 3.0, ""], [-37.0, 3.0, ""], [78.0, 3.0, ""], [-38.0, 3.0, ""], [79.0, 3.0, ""], [-39.0, 3.0, ""], [80.0, 8.0, "6"], [-40.0, 8.0, "6"], [81.0, 3.0, ""], [-41.0, 3.0, ""], [82.0, 3.0, ""], [-42.0, 3.0, ""], [83.0, 3.0, ""], [-43.0, 3.0, ""], [84.0, 3.0, ""], [-44.0, 3.0, ""], [85.0, 5.0, ""], [-45.0, 5.0, ""], [86.0, 3.0, ""], [-46.0, 3.0, ""], [87.0, 3.0, ""], [-47.0, 3.0, ""], [88.0, 3.0, ""], [-48.0, 3.0, ""], [89.0, 3.0, ""], [-49.0, 3.0, ""], [90.0, 8.0, "7"], [-50.0, 8.0, "7"], [91.0, 3.0, ""], [-51.0, 3.0, ""], [92.0, 3.0, ""], [-52.0, 3.0, ""], [93.0, 3.0, ""], [-53.0, 3.0, ""], [94.0, 3.0, ""], [-54.0, 3.0, ""], [95.0, 5.0, ""], [-55.0, 5.0, ""], [96.0, 3.0, ""], [-56.0, 3.0, ""], [97.0, 3.0, ""], [-57.0, 3.0, ""], [98.0, 3.0, ""], [-58.0, 3.0, ""], [99.0, 3.0, ""], [-59.0, 3.0, ""], [100.0, 8.0, "8"], [-60.0, 8.0, "8"], [101.0, 3.0, ""], [-61.0, 3.0, ""], [102.0, 3.0, ""], [-62.0, 3.0, ""], [103.0, 3.0, ""], [-63.0, 3.0, ""], [104.0, 3.0, ""], [-64.0, 3.0, ""], [105.0, 5.0, ""], [-65.0, 5.0, ""], [106.0, 3.0, ""], [-66.0, 3.0, ""], [107.0, 3.0, ""], [-67.0, 3.0, ""], [108.0, 3.0, ""], [-68.0, 3.0, ""], [109.0, 3.0, ""], [-69.0, 3.0, ""], [109.75, 8.0, "9"], [-69.75, 8.0, "9"]], "ST_HOLE_D": 5.5, "ST_CUT": [18.0, 10.0, 36.0, 30.0], "ST_PINS": [[25.0, 6.0], [25.0, 34.0]], "PIN_UP": 8.0}, "TAPE": [320.0, 680.0]};
 try {
   if (!window.THREE || !THREE.TrackballControls) throw new Error("brak biblioteki");
   const cv = document.getElementById("c");
@@ -142,61 +273,62 @@ try {
   const world = new THREE.Group(); S.add(world);
   const gL = makePiece(D.L, R, mat, edgeMat), gP = makePiece(D.P, R, mat, edgeMat);
   gP.position.x = D.SHIFT; world.add(gL); world.add(gP);
-  // płaskownik szuflad: X_p wzdłuż (0 = koniec na ranciku), W w poprzek (0–40) → X = c − 20 + W, wysokość = END + X_p, grubość od lica zebrania na zewnątrz
-  const F = D.FL, PLs = D.PL;
-  const flMat = new THREE.MeshStandardMaterial({color: 0xbfc6cf, metalness: 0.45, roughness: 0.4, side: THREE.DoubleSide});
-  const blk = new THREE.MeshStandardMaterial({color: 0x202226, metalness: 0.1, roughness: 0.7, side: THREE.DoubleSide});
-  function edges(geo, m) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat); m.add(e); }
+  // płaskownik szuflad (układ CAD: x wzdłuż od końca, y w poprzek 0–40, z w górę od spodu)
+  // → kątownik: X = c + 20 − y, wysokość = END + x (koniec na ranciku), z = FACE(8) + z (spód na licu zebrania)
+  const P = D.SZ, DR = makeDrawerRuler(P, R);
   const fl = new THREE.Group(); world.add(fl);
-  { const sh = new THREE.Shape(); const w0 = -F.W / 2;
-    sh.moveTo(w0, F.END); sh.lineTo(w0 + F.W, F.END); sh.lineTo(w0 + F.W, F.END + F.L); sh.lineTo(w0, F.END + F.L); sh.closePath();
-    F.MNT.forEach(m => { const p = new THREE.Path(); p.absarc(w0 + m[1], F.END + m[0], 2.25, 0, Math.PI * 2, true); sh.holes.push(p); });
-    const rb = new THREE.Path(); F.ROMB.forEach((q, i) => i ? rb.lineTo(w0 + q[1], F.END + q[0]) : rb.moveTo(w0 + q[1], F.END + q[0])); rb.closePath(); sh.holes.push(rb);
-    const ge = new THREE.ExtrudeGeometry(sh, {depth: F.T, bevelEnabled: false, curveSegments: 24}); ge.translate(0, 0, -F.FACE);
-    const m = new THREE.Mesh(ge, flMat); edges(ge, m); fl.add(m);
-    // łby śrub stożkowych (ciemne)
-    F.MNT.forEach(q => { const h = new THREE.Mesh(new THREE.CylinderGeometry(F.CSK / 2, 2, 2, 24), blk); h.rotation.x = Math.PI / 2; h.position.set(w0 + q[1], F.END + q[0], -F.FACE + F.T - 0.9); fl.add(h); }); }
-  // plastik: L-ka – nad płaskownikiem (W 22…40) gr. 5, obok (W 40…66) gr. 15; otwory w linii W 46
-  const pl = new THREE.Group(); fl.add(pl);
-  { const y0 = F.END + PLs.X0, len = PLs.L, w1 = 2, w2 = F.W / 2, w3 = 2 + PLs.W, z0 = -F.FACE, top = z0 + F.T;
-    const box = (xa, xb, za, zb) => { const g = new THREE.BoxGeometry(xb - xa, len, zb - za); const m = new THREE.Mesh(g, blk); m.position.set((xa + xb) / 2, y0 + len / 2, (za + zb) / 2); edges(g, m); pl.add(m); };
-    box(w1, w2, top, z0 + PLs.H);
-    box(w2, w3, z0, z0 + PLs.H);
-    const dm = new THREE.MeshBasicMaterial({color: 0xffffff});
-    PLs.HOLES.forEach(x => { const d = new THREE.Mesh(new THREE.CircleGeometry(2, 20), dm); d.position.set(D.OFF, y0 + x, z0 + PLs.H + 0.05); pl.add(d); });
-    const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.6, len), dm); ln.position.set(D.OFF, y0 + len / 2, z0 + PLs.H + 0.04); pl.add(ln); }
-  // znacznik osi wiercenia (czerwona kreska na całej wysokości narzędzia)
-  const axm = new THREE.Mesh(new THREE.BoxGeometry(0.8, F.L + 20, 0.8), new THREE.MeshBasicMaterial({color: 0xcc2014}));
+  const inner = new THREE.Group(); inner.matrixAutoUpdate = false;
+  inner.matrix.set(0, -1, 0, P.W / 2,  1, 0, 0, D.END,  0, 0, 1, -D.FACE,  0, 0, 0, 1);
+  inner.add(DR.W); fl.add(inner);
+  // śruby mocujące płaskownik: stożkowe M4×30 z wierzchu, motylek od środka kątownika
+  const STL = new THREE.MeshStandardMaterial({color: 0x8d949c, metalness: 0.8, roughness: 0.3});
+  const KNB = new THREE.MeshStandardMaterial({color: 0x1c1d20, roughness: 0.6});
+  function mScrew() { const g = new THREE.Group();
+    const hd = new THREE.Mesh(new THREE.CylinderGeometry(P.CSK / 2, 2, 2.2, 24), STL); hd.rotation.x = Math.PI / 2; hd.position.z = -D.FACE + P.T - 1.1; g.add(hd);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 30, 16), STL); sh.rotation.x = Math.PI / 2; sh.position.z = -D.FACE + P.T - 15; g.add(sh);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.4, 5, 20), KNB); hub.rotation.x = Math.PI / 2; hub.position.z = -2.5; g.add(hub);
+    [-1, 1].forEach(sg => { const w = new THREE.Mesh(new THREE.BoxGeometry(8, 7, 1.6), KNB); w.position.set(sg * 6.5, 0, -4); w.rotation.z = 0; g.add(w); });
+    g.position.y = D.END + 14; return g; }
+  const MS = [mScrew(), mScrew()]; MS.forEach(s => world.add(s));
+  const axm = new THREE.Mesh(new THREE.BoxGeometry(0.8, 360, 0.8), new THREE.MeshBasicMaterial({color: 0xcc2014}));
   world.add(axm);
   const ctl = new THREE.TrackballControls(cam, cv);
-  ctl.rotateSpeed = 3.2; ctl.zoomSpeed = 1.1; ctl.panSpeed = 0.6; ctl.dynamicDampingFactor = 0.18; ctl.minDistance = 40; ctl.maxDistance = 3000;
-  let show = "LP", flOn = true, plOn = true, cur = 0;
+  ctl.rotateSpeed = 3.2; ctl.zoomSpeed = 1.1; ctl.panSpeed = 0.6; ctl.dynamicDampingFactor = 0.18; ctl.minDistance = 30; ctl.maxDistance = 3000;
+  let show = "LP", flOn = true, plOn = false, cur = 0, close = false;
   const info = document.getElementById("info");
   function place() {
-    const b = D.BASES[cur], vis = show === "LP" && flOn && b.c !== null;
+    const b = D.BASES[cur], vis = show === "LP" && flOn;
     fl.visible = vis; axm.visible = vis;
-    if (b.c !== null) { fl.position.x = b.c; fl.scale.x = b.side; pl.visible = plOn || b.plastic; axm.position.set(b.x, D.FL.END + D.FL.L / 2, -D.FL.FACE + (pl.visible && b.plastic ? D.PL.H : D.FL.T) + 0.6); }
+    const usePl = b.plastic || plOn, variant = b.side === 1 ? "B" : "A";
+    DR.place(variant, 20, vis && usePl);
+    fl.position.x = b.c;
+    MS.forEach((s, i) => { s.visible = vis && i < b.screws.length; if (i < b.screws.length) s.position.x = b.screws[i]; });
+    axm.position.set(b.x, D.END + 170, -D.FACE + (b.plastic ? P.PH : P.T) + 0.6);
     gL.visible = show !== "P"; gP.visible = show !== "L";
     if (show === "LP") {
-      info.innerHTML = b.c === null ? b.label + ": płaskownika nie da się tu przykręcić." :
-        `<b class="${b.kind === "zero" ? "z" : "p"}">${b.label}</b> – oś wiercenia ${b.x} mm ` + (b.kind === "zero" ? "od zera (koniec L na spodzie korpusu)" : "od końca P (listwa odwrócona, drugi bok)") +
-        (b.plastic ? `. Oś płaskownika na ${b.c}, wiercenie przez plastik (${D.OFF} mm obok).` : ". Wiercenie w osi płaskownika (przez jego otwory).");
-    } else info.textContent = show === "L" ? "Listewka L osobno: taśma 0–300." : "Listewka P osobno: taśma 300–640 (z zakładką).";
+      info.innerHTML = `<b class="${b.kind === "zero" ? "z" : "p"}">${b.label}</b> – oś prowadnicy ${b.x} mm ` +
+        (b.kind === "zero" ? "od zera (koniec L na spodzie korpusu)" : "od końca P (listwa odwrócona, drugi bok)") +
+        (b.plastic ? `. Płaskownik na ${b.c}, wiercenie przez plastik (${D.OFF} mm obok osi).` : ". Wiercenie z metalu – w osi płaskownika.") +
+        ` Śruby w szczelinie: ${b.screws.length}` + (b.screws.length < 2 ? " (druga wypada za końcem / na złączu – koniec płaskownika oparty o rancik)." : ".");
+    } else info.textContent = show === "L" ? `Listewka L osobno: taśma 0–${D.TAPE[0]}.` : `Listewka P osobno: taśma ${D.TAPE[0]}–${D.TAPE[1]} (z zakładką).`;
   }
   function fit() {
-    world.updateMatrixWorld(true);
-    const bb = new THREE.Box3(); [gL, gP, fl].forEach(g => { if (g.visible) bb.expandByObject(g); });
+    world.position.set(0, 0, 0); world.updateMatrixWorld(true);
+    const bb = new THREE.Box3();
+    if (close && show === "LP" && flOn) bb.expandByObject(fl); else [gL, gP, fl].forEach(g => { if (g.visible) bb.expandByObject(g); });
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z);
-    world.position.sub(c); world.updateMatrixWorld(true);
-    const d = r * 1.9 + 80; cam.position.set(-0.35 * d, 0.45 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
+    world.position.copy(c).negate(); world.updateMatrixWorld(true);
+    const d = r * 1.7 + 60; cam.position.set(-0.45 * d, 0.4 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
   }
   const bs = document.getElementById("bs");
-  D.BASES.forEach((b, i) => { const e = document.createElement("button"); e.className = "b" + (i === 0 ? " on" : ""); e.textContent = b.label; e.style.color = i === 0 ? "" : (b.kind === "zero" ? "#1f4fbf" : "#cc2014");
-    e.onclick = () => { cur = i; bs.querySelectorAll(".b").forEach((x, j) => { x.classList.toggle("on", j === i); x.style.color = j === i ? "" : (D.BASES[j].kind === "zero" ? "#1f4fbf" : "#cc2014"); }); place(); };
+  const col = b => b.kind === "zero" ? "#1f4fbf" : "#cc2014";
+  D.BASES.forEach((b, i) => { const e = document.createElement("button"); e.className = "b" + (i === 0 ? " on" : ""); e.textContent = b.label; e.style.color = col(b);
+    e.onclick = () => { cur = i; bs.querySelectorAll(".b").forEach((x, j) => x.classList.toggle("on", j === i)); place(); if (close) fit(); };
     bs.appendChild(e); });
   document.querySelectorAll("[data-show]").forEach(e => e.onclick = () => { show = e.dataset.show; document.querySelectorAll("[data-show]").forEach(x => x.classList.toggle("on", x === e)); place(); fit(); });
   document.getElementById("fl").onclick = e => { flOn = !flOn; e.currentTarget.classList.toggle("on", flOn); place(); };
   document.getElementById("pl").onclick = e => { plOn = !plOn; e.currentTarget.classList.toggle("on", plOn); place(); };
+  document.getElementById("cl").onclick = e => { close = !close; e.currentTarget.classList.toggle("on", close); fit(); };
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ctl.handleResize(); }
   new ResizeObserver(size).observe(cv);
   place(); size(); fit();
