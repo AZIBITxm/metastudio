@@ -81,7 +81,7 @@ LINE
 8
 KRAWEDZ_UKRYTA
 10
-40.000
+40.100
 20
 -4.000
 30
@@ -199,7 +199,7 @@ OPISY
 40
 2.50
 1
-POLE PODZIALKI: frez plaski, zebranie 0,2 mm (min. 0,15) od lica zebrania, X 0-366, Z 3-13 od gornej krawedzi (rant 3 u gory zostaje); potem znakowanie laserem
+POLE PODZIALKI: frez plaski, zebranie 0,2 mm (min. 0,15) od lica zebrania, X 0-366, Z 0,5-14,5 od gornej krawedzi (rant 0,5 u gory zostaje); potem znakowanie laserem
 0
 CIRCLE
 8

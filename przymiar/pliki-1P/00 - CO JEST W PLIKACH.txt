@@ -12,7 +12,7 @@ KOLEJNOŚĆ
   - "1P OP2 frezarka - tyl ramienia 10.dxf" – zebranie 2 mm od górnej krawędzi do rancika 4, szczelina 4,5 przelot (M4), piny Ø5 H7 przelot.
 - OP3 – pole podziałki, to samo zamocowanie co OP2:
   - "1P OP3 frezarka - pole podzialki 0_2.dxf" – warstwa POLE_FREZ_0_2: frez płaski, zebranie 0,2 mm (min. 0,15), najlepiej jednym przejazdem,
-    frez Ø10 jednym przejazdem, na całej długości podziałki, Z 3–13 od górnej krawędzi. U góry zostaje rant 3 mm, pod polem pełne lico – kątownik opiera się po obu stronach. 0,2 zamiast 0,1 daje zapas na płaskość materiału.
+    na całej długości podziałki, Z 0,5–14,5 od górnej krawędzi (liniał jak dotąd, bez przesunięcia). U góry rant 0,5, pod polem pełne lico. 0,2 zamiast 0,1 daje zapas na płaskość materiału.
     Na styku L/P pole idzie na obu częściach – podziałka ciągła.
 - OP4 – laser (po OP3, na dnie pola):
   - "LASER 1P - podzialka tyl.dxf/.svg" – sama podziałka (kreski + cyfry), baza jak w OP2. REF_POLE = obrys pola, nie grawerować.
