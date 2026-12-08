@@ -388,7 +388,7 @@ try {
     if (show === "FL") bb.expandByObject(fl); else if (close && show === "LP" && vi.length) vi.forEach(g => bb.expandByObject(g)); else [gL, gP].concat(vi).forEach(g => { if (g.visible) bb.expandByObject(g); });
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z);
     world.position.copy(c).negate(); world.updateMatrixWorld(true);
-    const d = r * 1.7 + 60; cam.position.set(-0.45 * d, 0.4 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
+    const d = (r * 1.7 + 60) * Math.max(1, 1.05 / (cam.aspect || 1));   // telefon pionowo: oddal, żeby całość weszła cam.position.set(-0.45 * d, 0.4 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
   }
   const bs = document.getElementById("bs");
   const col = b => b.kind === "zero" ? "#1f4fbf" : "#cc2014";
@@ -405,7 +405,7 @@ try {
     if (stOn && show !== "FL") document.querySelector('[data-show="FL"]').click(); else { place(); fit(); } };
   document.getElementById("cl").onclick = e => { close = !close; e.currentTarget.classList.toggle("on", close); fit(); };
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ctl.handleResize(); }
-  new ResizeObserver(size).observe(cv);
+  let lastAsp = 0; new ResizeObserver(() => { size(); if (Math.abs(cam.aspect - lastAsp) > 0.05) { lastAsp = cam.aspect; fit(); } }).observe(cv);
   place(); size(); fit();
   (function loop() { ctl.update(); R.render(S, cam); requestAnimationFrame(loop); })();
 } catch (e) { const er = document.getElementById("err"); er.style.display = "block"; er.textContent = "Model 3D nie wczytał się (" + e.message + ")."; }
