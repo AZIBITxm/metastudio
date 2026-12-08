@@ -1,0 +1,19 @@
+LISTEWKA 1P (prawa), L 366 – PLIKI ROZDZIELONE WG OPERACJI (v37, 08.12.2026)
+Jednostki mm, skala 1:1. Warstwy REF_… = tylko obrys do ustawienia – NIE obrabiać.
+
+KOLEJNOŚĆ
+- OP0 – cięcie kątownika 44×44 (ramiona 4 / 10) na długość 366.
+- OP1 – strona A, od góry (ramię 4 do góry). Baza X = lewy koniec, Y = wewn. ściana ramienia 10.
+  Najpierw cała ta strona od zera:
+  - "1P OP1 frezarka - otwory i zakladka.dxf" – zakładka, otwory Ø4 / Ø5, M3 zakładki, znaczniki V / trójkąty / ptaszki.
+  - "1P OP1 frezarka - grawer gora.dxf" – górny grawer (teksty 2,5 + kreski). Osobny plik: można puścić same otwory albo sam grawer.
+    Warstwy tekstu: GRAWER_H2_5_LEWY_DOLNY (wstawienie lewy dolny róg) ALBO GRAWER_H2_5_SRODEK_wariant (środek) – użyć jednej.
+- OP2 – obrót, strona B (zewn. lico ramienia 10 do wrzeciona). Baza X = ten sam lewy koniec, Y 0 = górna krawędź (Y w dół ujemne).
+  - "1P OP2 frezarka - tyl ramienia 10.dxf" – zebranie 2 mm od górnej krawędzi do rancika 4, szczelina 4,5 przelot (M4), piny Ø5 H7 przelot.
+- OP3 – laser (po OP2, bo podziałka jest na zebranym licu):
+  - "LASER 1P - podzialka tyl.dxf/.svg" – sama podziałka (kreski + cyfry), baza jak w OP2.
+  - "LASER 1P - grawer gora (zapas).dxf/.svg" – górny grawer na laser, tylko gdyby z frezarki nie wyszedł.
+  Grawer na aluminium: głęboki (fiber, kilka przejść, ok. 0,1 mm), nie samo przyciemnienie – to się ściera.
+- OP4 – gratowanie, kontrola, skręcenie L + P (2 × M3) → 686.
+
+Pełny plik ze wszystkim razem: "CAD 1P FRONT prawa.dxf" (folder wyżej).

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="368.00mm" height="68.00mm" viewBox="-4.000 -51.000 368.000 68.000">
+<title>LASER 1L - grawer gora (zapas)</title>
+<line x1="0.000" y1="10.000" x2="360.000" y2="10.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="360.000" y1="10.000" x2="360.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="360.000" y1="-0.000" x2="355.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="355.000" y1="-0.000" x2="360.000" y2="-5.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="360.000" y1="-5.000" x2="360.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="360.000" y1="-44.000" x2="243.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="243.000" y1="-44.000" x2="240.000" y2="-41.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="240.000" y1="-41.000" x2="237.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="237.000" y1="-44.000" x2="76.500" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="76.500" y1="-44.000" x2="73.500" y2="-41.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="73.500" y1="-41.000" x2="70.500" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="70.500" y1="-44.000" x2="62.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="62.000" y1="-44.000" x2="59.000" y2="-41.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="59.000" y1="-41.000" x2="56.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="56.000" y1="-44.000" x2="44.500" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="44.500" y1="-44.000" x2="41.500" y2="-41.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="41.500" y1="-41.000" x2="38.500" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="38.500" y1="-44.000" x2="30.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="30.000" y1="-44.000" x2="27.000" y2="-41.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="27.000" y1="-41.000" x2="24.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="24.000" y1="-44.000" x2="0.000" y2="-44.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="0.000" y1="-44.000" x2="0.000" y2="-5.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="0.000" y1="-5.000" x2="5.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="5.000" y1="-0.000" x2="0.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="0.000" y1="-0.000" x2="0.000" y2="10.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
+<line x1="37.500" y1="-5.000" x2="37.500" y2="-15.500" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="95.500" y1="-0.000" x2="95.500" y2="-15.500" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="137.500" y1="-0.000" x2="137.500" y2="-4.600" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="171.500" y1="-0.000" x2="171.500" y2="-15.500" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="217.500" y1="-0.000" x2="217.500" y2="-3.000" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="227.500" y1="-0.000" x2="227.500" y2="-5.000" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="240.000" y1="-5.000" x2="240.000" y2="-18.500" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="252.500" y1="-0.000" x2="252.500" y2="-5.000" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="262.500" y1="-0.000" x2="262.500" y2="-3.000" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="235.850" y1="-24.250" x2="221.650" y2="-30.250" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="244.150" y1="-24.250" x2="258.350" y2="-30.250" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="235.810" y1="-31.150" x2="225.190" y2="-35.350" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<line x1="244.190" y1="-31.150" x2="254.810" y2="-35.350" stroke="#000" stroke-width="0.12" data-layer="GRAWER_KRESKI"/>
+<text x="94.400" y="-37.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">ZAWIAS FI35:</text>
+<text x="143.800" y="-37.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O1</text>
+<text x="150.300" y="-37.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ BAZA</text>
+<text x="165.800" y="-37.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U6 lub U7 lub U8</text>
+<text x="94.400" y="-33.200" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">ZAWIAS UZUPEŁNIAJĄCY:</text>
+<text x="143.800" y="-33.200" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O1</text>
+<text x="150.300" y="-33.200" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U1+U2</text>
+<text x="165.800" y="-33.200" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U6 lub U7 lub U8</text>
+<text x="94.400" y="-28.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">ZAWIAS FI26:</text>
+<text x="143.800" y="-28.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O2</text>
+<text x="150.300" y="-28.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U3+U4</text>
+<text x="165.800" y="-28.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U6 lub U7 lub U8</text>
+<text x="283.400" y="-37.500" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U – kołek ustalający</text>
+<text x="283.400" y="-33.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O – punkt otworu</text>
+<text x="283.400" y="-25.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">AVENTOS:</text>
+<text x="283.400" y="-21.900" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">HK:</text>
+<text x="295.900" y="-21.900" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O5 O6</text>
+<text x="308.100" y="-21.900" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U5</text>
+<text x="283.400" y="-18.000" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">HKS:</text>
+<text x="295.900" y="-18.000" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O5 O6</text>
+<text x="308.100" y="-18.000" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U6</text>
+<text x="283.400" y="-14.100" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">HKXS:</text>
+<text x="295.900" y="-14.100" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O3 O4</text>
+<text x="308.100" y="-14.100" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">/ U2</text>
+<text x="98.870" y="-9.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">DYSTANS DO OTWORÓW POD ZAWIASY:</text>
+<text x="101.920" y="-5.100" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U6=100 mm   U7=142 mm   U8=200 mm</text>
+<text x="24.480" y="-34.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O6</text>
+<text x="35.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U8</text>
+<text x="38.980" y="-34.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O4</text>
+<text x="56.480" y="-34.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O5</text>
+<text x="70.980" y="-34.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O3</text>
+<text x="93.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U7</text>
+<text x="135.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U6</text>
+<text x="169.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U5</text>
+<text x="215.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U2</text>
+<text x="225.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U4</text>
+<text x="237.480" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O1</text>
+<text x="237.480" y="-34.800" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">O2</text>
+<text x="250.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U3</text>
+<text x="260.090" y="5.600" font-family="Arial, sans-serif" font-size="3.492" fill="#000" data-layer="GRAWER_H2_5_LEWY_DOLNY">U1</text>
+</svg>
