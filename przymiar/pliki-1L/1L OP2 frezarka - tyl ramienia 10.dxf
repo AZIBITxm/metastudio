@@ -187,6 +187,20 @@ OPISY
 1
 ZEBRANIE gl. 2 mm od gornej krawedzi do rancika 4 mm (pod plaskownik), bez wpustu; podzialka GRAWER LASER
 0
+TEXT
+8
+OPISY
+10
+2.000
+20
+-56.000
+30
+0
+40
+2.50
+1
+POLE PODZIALKI: frez plaski, zebranie 0,2 mm (min. 0,15) od lica zebrania, X 0-360, od gornej krawedzi do 15; potem znakowanie laserem
+0
 CIRCLE
 8
 OTWOR_PIN_BAZY_D5_H7_PRZELOT_SCIANKA_10

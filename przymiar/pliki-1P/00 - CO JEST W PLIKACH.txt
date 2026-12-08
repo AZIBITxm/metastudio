@@ -1,4 +1,4 @@
-LISTEWKA 1P (prawa), L 366 – PLIKI ROZDZIELONE WG OPERACJI (v37, 08.12.2026)
+LISTEWKA 1P (prawa), L 366 – PLIKI ROZDZIELONE WG OPERACJI (v38, 08.12.2026)
 Jednostki mm, skala 1:1. Warstwy REF_… = tylko obrys do ustawienia – NIE obrabiać.
 
 KOLEJNOŚĆ
@@ -10,10 +10,15 @@ KOLEJNOŚĆ
     Warstwy tekstu: GRAWER_H2_5_LEWY_DOLNY (wstawienie lewy dolny róg) ALBO GRAWER_H2_5_SRODEK_wariant (środek) – użyć jednej.
 - OP2 – obrót, strona B (zewn. lico ramienia 10 do wrzeciona). Baza X = ten sam lewy koniec, Y 0 = górna krawędź (Y w dół ujemne).
   - "1P OP2 frezarka - tyl ramienia 10.dxf" – zebranie 2 mm od górnej krawędzi do rancika 4, szczelina 4,5 przelot (M4), piny Ø5 H7 przelot.
-- OP3 – laser (po OP2, bo podziałka jest na zebranym licu):
-  - "LASER 1P - podzialka tyl.dxf/.svg" – sama podziałka (kreski + cyfry), baza jak w OP2.
+- OP3 – pole podziałki, to samo zamocowanie co OP2:
+  - "1P OP3 frezarka - pole podzialki 0_2.dxf" – warstwa POLE_FREZ_0_2: frez płaski, zebranie 0,2 mm (min. 0,15), najlepiej jednym przejazdem,
+    na całej długości i szerokości podziałki (od górnej krawędzi do 15). 0,2 zamiast 0,1 daje zapas na płaskość materiału.
+    Na styku L/P pole idzie na obu częściach – podziałka ciągła.
+- OP4 – laser (po OP3, na dnie pola):
+  - "LASER 1P - podzialka tyl.dxf/.svg" – sama podziałka (kreski + cyfry), baza jak w OP2. REF_POLE = obrys pola, nie grawerować.
   - "LASER 1P - grawer gora (zapas).dxf/.svg" – górny grawer na laser, tylko gdyby z frezarki nie wyszedł.
-  Grawer na aluminium: głęboki (fiber, kilka przejść, ok. 0,1 mm), nie samo przyciemnienie – to się ściera.
-- OP4 – gratowanie, kontrola, skręcenie L + P (2 × M3) → 686.
+  Grawer: zwykłe znakowanie laserem, jedno przejście, czarne, ok. 0,01–0,02 mm. Leży pod powierzchnią, więc się nie ściera.
+  Bez głębokiego graweru fiber i bez farby.
+- OP5 – gratowanie, kontrola, skręcenie L + P (2 × M3) → 686.
 
 Pełny plik ze wszystkim razem: "CAD 1P FRONT prawa.dxf" (folder wyżej).
