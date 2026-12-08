@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="333.90mm" height="68.00mm" viewBox="36.100 -51.000 333.900 68.000">
-<title>LASER 1P - grawer gora (zapas)</title>
+<title>LASER 1P - grawer gora</title>
 <line x1="40.100" y1="10.000" x2="366.000" y2="10.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
 <line x1="366.000" y1="10.000" x2="366.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
 <line x1="366.000" y1="-0.000" x2="361.000" y2="-0.000" stroke="#9aa0a6" stroke-width="0.15" data-layer="REF_OBRYS_RAMIE_4_nie_obrabiac"/>
