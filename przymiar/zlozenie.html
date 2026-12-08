@@ -7,9 +7,12 @@
 html,body{margin:0;height:100%;background:#eef0f3;font-family:system-ui,Arial,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+#bs{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:520px){.b{padding:6px 9px;font-size:13px}h1{font-size:14px}#bar{font-size:13px}#ui{gap:5px}#bs{gap:6px}}
 #ui>*{pointer-events:auto}
 .b{border:1px solid #9aa3ad;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer;color:#111}
 .b.on{background:#1d3557;color:#fff !important;border-color:#1d3557}
+.b.bz.on{box-shadow:0 0 0 2px #fff, 0 0 0 4px #1d3557;font-weight:700}
 .sep{width:100%;height:0}
 h1{font-size:16px;margin:0 6px 0 0}
 a.bk{font-size:14px;color:#1d3557;margin-right:6px}
@@ -321,11 +324,11 @@ try {
   gP.position.x = D.SHIFT; world.add(gL); world.add(gP);
   // płaskownik szuflad (układ CAD: x wzdłuż od końca, y w poprzek 0–40, z w górę od spodu)
   // → kątownik: X = c + 20 − y, wysokość = END + x (koniec na ranciku), z = FACE(8) + z (spód na licu zebrania)
-  const P = D.SZ, DR = makeDrawerRuler(P, R);
-  const fl = new THREE.Group(); world.add(fl);
-  const inner = new THREE.Group(); inner.matrixAutoUpdate = false;
-  inner.matrix.set(0, -1, 0, P.W / 2,  1, 0, 0, D.END,  0, 0, 1, -D.FACE,  0, 0, 0, 1);
-  inner.add(DR.W); fl.add(inner);
+  const P = D.SZ;
+  function mkFl() { const DR = makeDrawerRuler(P, R), fl = new THREE.Group(), inner = new THREE.Group(); inner.matrixAutoUpdate = false;
+    inner.matrix.set(0, -1, 0, P.W / 2,  1, 0, 0, D.END,  0, 0, 1, -D.FACE,  0, 0, 0, 1);
+    inner.add(DR.W); fl.add(inner); return {DR, fl}; }
+  const SOLO = mkFl(), DR = SOLO.DR, fl = SOLO.fl; world.add(fl);     // widok „Sam płaskownik”
   // śruby mocujące płaskownik (projekt, poz. 12): 2 × M4×30 DIN 7991 – łeb stożkowy z gniazdem imbusowym, równo z wierzchem
   // płaskownika (pogłębienie Ø8,4), trzpień przez szczelinę kątownika; od środka kąta podkładka + nakrętka motylkowa M4 DIN 315
   const STL = new THREE.MeshStandardMaterial({color: 0xc3c8ce, metalness: 0.35, roughness: 0.38});
@@ -344,52 +347,57 @@ try {
       // kształt w (radialnie, wzdłuż osi w głąb kąta)
       w.rotation.set(-Math.PI / 2, 0, 0); g.add(w); });
     g.position.y = D.END + 14; return g; }
-  const MS = [mScrew(), mScrew()]; MS.forEach(s => world.add(s));
-  const axm = new THREE.Mesh(new THREE.BoxGeometry(0.8, 360, 0.8), new THREE.MeshBasicMaterial({color: 0xcc2014}));
-  world.add(axm);
+  // v34 (Pan Adam): każda baza ma własny płaskownik ze śrubami – przyciski włącz / wyłącz, dowolna kombinacja
+  const AXM = new THREE.MeshBasicMaterial({color: 0xcc2014});
+  const INST = D.BASES.map(b => { const o = mkFl(); o.g = new THREE.Group(); o.fl.position.x = b.c; o.g.add(o.fl);
+    b.screws.forEach(x => { const sc = mScrew(); sc.position.x = x; o.g.add(sc); });
+    o.ax = new THREE.Mesh(new THREE.BoxGeometry(0.8, 360, 0.8), AXM); o.ax.position.set(b.x, D.END + 170, -D.FACE + (b.plastic ? P.PH : P.T) + 0.6); o.g.add(o.ax);
+    world.add(o.g); return o; });
+  const on = D.BASES.map((b, i) => i === 0);
   const ctl = new THREE.TrackballControls(cam, cv);
   ctl.rotateSpeed = 3.2; ctl.zoomSpeed = 1.1; ctl.panSpeed = 0.6; ctl.dynamicDampingFactor = 0.18; ctl.minDistance = 30; ctl.maxDistance = 3000;
-  let show = "LP", flOn = true, plOn = false, cur = 0, close = false, stOn = false;
+  let show = "LP", flOn = true, plOn = false, close = false, stOn = false;
   const info = document.getElementById("info");
   function place() {
     document.getElementById("bs").style.display = show === "FL" ? "none" : "";
     if (show === "FL") {                     // sam płaskownik: leży płasko, wierzch do góry, stopka C od spodu
-      gL.visible = gP.visible = false; fl.visible = true; axm.visible = false; MS.forEach(s => s.visible = false);
+      gL.visible = gP.visible = false; fl.visible = true; INST.forEach(o => o.g.visible = false);
       fl.position.set(0, 0, 0); fl.rotation.x = -Math.PI / 2;
       DR.place("A", 20, plOn); DR.STP.visible = stOn;
       info.innerHTML = "<b>Sam płaskownik</b> – " + (stOn ? "ze stopką C od spodu (czarny plastik, korytko z podziałką, gałki M4 z góry w otworach W 6 / 34, mufy od spodu)." : "przełącz „Stopka C”, żeby podpiąć czarny element od spodu.") +
         (plOn ? " Przymiar plastikowy założony." : " „Plastik” – czarny przymiar z grawerem.");
       return;
     }
-    fl.rotation.x = 0; DR.STP.visible = false;
-    const b = D.BASES[cur], vis = show === "LP" && flOn;
-    fl.visible = vis; axm.visible = vis;
-    const usePl = b.plastic || plOn, variant = b.side === 1 ? "B" : "A";
-    DR.place(variant, 20, vis && usePl);
-    fl.position.x = b.c;
-    MS.forEach((s, i) => { s.visible = vis && i < b.screws.length; if (i < b.screws.length) s.position.x = b.screws[i]; });
-    axm.position.set(b.x, D.END + 170, -D.FACE + (b.plastic ? P.PH : P.T) + 0.6);
+    fl.visible = false; fl.rotation.x = 0; DR.STP.visible = false;
+    const vis = show === "LP" && flOn;
+    INST.forEach((o, i) => { const b = D.BASES[i]; o.g.visible = vis && on[i];
+      o.DR.place(b.side === 1 ? "B" : "A", 20, o.g.visible && (b.plastic || plOn)); });
     gL.visible = show !== "P"; gP.visible = show !== "L";
     if (show === "LP") {
-      info.innerHTML = `<b class="${b.kind === "zero" ? "z" : "p"}">${b.label}</b> – oś prowadnicy ${b.x} mm ` +
-        (b.kind === "zero" ? "od zera (koniec L na spodzie korpusu)" + (b.sym ? `; ta sama rysa od końca P po odwróceniu listwy na drugi bok (${D.JOIN - b.x} od zera)` : "") : "od końca P (listwa odwrócona, drugi bok)") +
-        (b.plastic ? `. Płaskownik na ${b.c}, wiercenie przez plastik (${D.OFF} mm obok osi).` : ". Wiercenie z metalu – w osi płaskownika.") +
-        ` Śruby w szczelinie: ${b.screws.length}` + (b.screws.length < 2 ? " (druga wypada za końcem / na złączu – koniec płaskownika oparty o rancik)." : ".");
+      const act = D.BASES.filter((b, i) => on[i]);
+      info.innerHTML = !flOn ? "Płaskowniki ukryte (przycisk „Płaskownik”)." : !act.length ? "Żaden płaskownik nie jest włączony – kliknij bazę, żeby go pokazać (albo „Pokaż wszystkie”)." :
+        act.map(b => `<b class="${b.kind === "zero" ? "z" : "p"}">${b.label}</b>`).join(" · ") +
+        " – płaskownik w osi prowadnicy (od zera = koniec L na spodzie korpusu; po odwróceniu listwy na drugi bok te same rysy od końca P). " +
+        (act.some(b => b.plastic) ? "Część przez plastik. " : "Wiercenie z metalu, ") + "każdy na 2 śrubach M4 w szczelinie." + (stOn ? " Stopka C jest tylko w widoku „Sam płaskownik” (zamiast kątownika)." : "");
     } else info.textContent = show === "L" ? `Listewka L osobno: podziałka (grawer) 0–${D.TAPE[0]}.` : `Listewka P osobno: podziałka (grawer) ${D.TAPE[0]}–${D.TAPE[1]} (z zakładką).`;
   }
   function fit() {
     world.position.set(0, 0, 0); world.updateMatrixWorld(true);
     const bb = new THREE.Box3();
-    if ((close && show === "LP" && flOn) || show === "FL") bb.expandByObject(fl); else [gL, gP, fl].forEach(g => { if (g.visible) bb.expandByObject(g); });
+    const vi = INST.filter(o => o.g.visible).map(o => o.g);
+    if (show === "FL") bb.expandByObject(fl); else if (close && show === "LP" && vi.length) vi.forEach(g => bb.expandByObject(g)); else [gL, gP].concat(vi).forEach(g => { if (g.visible) bb.expandByObject(g); });
     const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z);
     world.position.copy(c).negate(); world.updateMatrixWorld(true);
     const d = r * 1.7 + 60; cam.position.set(-0.45 * d, 0.4 * d, 0.85 * d); cam.up.set(0, 1, 0); ctl.target.set(0, 0, 0); cam.lookAt(0, 0, 0); ctl.update();
   }
   const bs = document.getElementById("bs");
   const col = b => b.kind === "zero" ? "#1f4fbf" : "#cc2014";
-  D.BASES.forEach((b, i) => { const e = document.createElement("button"); e.className = "b" + (i === 0 ? " on" : ""); e.textContent = b.label; e.style.color = col(b);
-    e.onclick = () => { cur = i; bs.querySelectorAll(".b").forEach((x, j) => x.classList.toggle("on", j === i)); place(); if (close) fit(); };
-    bs.appendChild(e); });
+  const bb_ = [];
+  D.BASES.forEach((b, i) => { const e = document.createElement("button"); e.className = "b bz" + (on[i] ? " on" : ""); e.textContent = (on[i] ? "✓ " : "") + b.label; e.style.color = col(b);
+    e.onclick = () => { on[i] = !on[i]; sync(); }; bs.appendChild(e); bb_.push(e); });
+  function sync() { bb_.forEach((e, i) => { e.classList.toggle("on", on[i]); e.textContent = (on[i] ? "✓ " : "") + D.BASES[i].label; }); place(); if (close) fit(); }
+  [["Pokaż wszystkie", true], ["Ukryj wszystkie", false]].forEach(([t, v]) => { const e = document.createElement("button"); e.className = "b"; e.textContent = t;
+    e.onclick = () => { on.fill(v); if (v && !flOn) document.getElementById("fl").click(); sync(); }; bs.appendChild(e); });
   document.querySelectorAll("[data-show]").forEach(e => e.onclick = () => { show = e.dataset.show; document.querySelectorAll("[data-show]").forEach(x => x.classList.toggle("on", x === e)); place(); fit(); });
   document.getElementById("fl").onclick = e => { flOn = !flOn; e.currentTarget.classList.toggle("on", flOn); place(); };
   document.getElementById("pl").onclick = e => { plOn = !plOn; e.currentTarget.classList.toggle("on", plOn); place(); };
