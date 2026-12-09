@@ -11,99 +11,147 @@
     $("naglowek").textContent = naglowek || "Przymiar – ustawienia";
     $("licznik").textContent = "";
     $("wstecz").disabled = id === "ekr-start";
+    $("dom").disabled = id === "ekr-start";
   }
   function idzDo(krok) { historia.push(krok); krok(); }
+  $("dom").onclick = () => { historia = []; pokaz("ekr-start"); };
   $("wstecz").onclick = () => {
     historia.pop();
     const k = historia[historia.length - 1];
     if (k) k(); else { historia = []; pokaz("ekr-start"); }
   };
 
-  // ---------- pytanie z guzikami ----------
-  function pytanie({ tytul, opis, guziki, wpisz, klucz }) {
+  // ---------- pytanie: kafelki z obrazkami → wybór → „Dalej” ----------
+  // Nic nie jest wybrane domyślnie: dopiero kafelek albo wpis uzupełnia pola i włącza „Dalej” (Pan Adam 09.12).
+  // guziki: {t, s, img, v, ust()}  · pola: {etykiety, min, max, img(i), wartosci() , zapisz(v)} · dalej()
+  function pytanie({ tytul, opis, guziki, pola, dalej, wybrany }) {
     pokaz("ekr-pytanie", "Kreator szuflad");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
     const g = $("p-guziki"); g.innerHTML = "";
-    guziki.forEach(b => {
-      const e = document.createElement("button"); e.className = "duzy" + (b.glowny ? " glowny" : "") + (klucz && JSON.stringify(odp[klucz]) === JSON.stringify(b.v) ? " wybrany" : "");
-      e.innerHTML = `<b>${b.t}</b>${b.s ? `<small>${b.s}</small>` : ""}`;
-      if (b.wyl) e.disabled = true; else e.onclick = b.akcja; g.appendChild(e);
+    const w = $("p-wpisz"); w.innerHTML = ""; w.hidden = !pola;
+    const dal = $("p-dalej"); dal.disabled = true;
+    let inp = [], err = null;
+    const wlacz = () => { dal.disabled = false; };
+    const zaznacz = e => { g.querySelectorAll(".duzy").forEach(x => x.classList.toggle("wybrany", x === e)); };
+    guziki.forEach(bt => {
+      const e = document.createElement("button");
+      e.className = "duzy" + (bt.img ? " zobr" : "");
+      e.innerHTML = (bt.img || "") + `<span class="txt"><b>${bt.t}</b>${bt.s ? `<small>${bt.s}</small>` : ""}</span>`;
+      if (bt.wyl) e.disabled = true;
+      else e.onclick = () => { bt.ust(); zaznacz(e); if (pola) wypelnij(); wlacz(); };
+      if (!bt.wyl && wybrany !== undefined && JSON.stringify(wybrany) === JSON.stringify(bt.v)) { e.classList.add("wybrany"); wlacz(); }
+      g.appendChild(e);
     });
-    const w = $("p-wpisz"); w.hidden = !wpisz; w.innerHTML = "";
-    if (wpisz) wpisz(w);
-  }
-  function pola(w, etykiety, wartosci, min, max, dalej) {
-    const inp = etykiety.map((t, i) => {
-      const l = document.createElement("label"); l.innerHTML = `<span>${t}</span>`;
-      const x = document.createElement("input"); x.type = "number"; x.inputMode = "decimal"; x.min = min; x.max = max; x.value = wartosci[i] || "";
-      l.appendChild(x); w.appendChild(l); return x;
-    });
-    const err = document.createElement("div"); err.className = "blad"; w.appendChild(err);
-    const b = document.createElement("button"); b.className = "duzy glowny"; b.innerHTML = "<b>Dalej</b>"; w.appendChild(b);
-    b.onclick = () => {
-      const v = inp.map(x => parseFloat(String(x.value).replace(",", ".")));
-      if (v.some(x => !(x >= min && x <= max))) { err.textContent = `Proszę wpisać wymiar od ${min} do ${max} mm.`; return; }
-      dalej(v);
+    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); }
+    if (pola) {
+      if (pola.naglowek) { const h = document.createElement("p"); h.className = "opis"; h.textContent = pola.naglowek; w.appendChild(h); }
+      inp = pola.etykiety.map((et, i) => {
+        const lb = document.createElement("label");
+        lb.innerHTML = (pola.img ? pola.img(i) : "") + `<span>${et}</span>`;
+        const x = document.createElement("input"); x.type = "text"; x.inputMode = "decimal"; x.value = "";
+        x.oninput = () => { zaznacz(null); if (inp.every(y => String(y.value).trim() !== "")) wlacz(); else dal.disabled = true; };
+        lb.appendChild(x); w.appendChild(lb); return x;
+      });
+      err = document.createElement("div"); err.className = "blad"; w.appendChild(err);
+      if (wybrany !== undefined) wypelnij();
+    }
+    dal.onclick = () => {
+      if (pola) {
+        const v = inp.map(x => parseFloat(String(x.value).replace(",", ".")));
+        if (v.some(x => !(x >= pola.min && x <= pola.max))) { err.textContent = `Proszę wpisać wymiar od ${pola.min} do ${pola.max} mm.`; return; }
+        pola.zapisz(v);
+      }
+      dalej();
     };
   }
 
   // ---------- kreator szuflad ----------
+  const O = window.OBRAZKI;
   const P = {
     producent() {
-      pytanie({ tytul: "Producent szuflad", klucz: "prod", guziki: DANE.producenci.map(p => ({ t: p.nazwa, s: p.systemy.map(x => x.nazwa).filter((v, i, a) => a.indexOf(v) === i).join(", "), v: p.id, akcja: () => { odp.prod = p.id; idzDo(P.system); } }))
-          .concat(DANE.wPrzygotowaniu.map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))) });
+      pytanie({ tytul: "Producent szuflad", wybrany: odp.prod,
+        guziki: DANE.producenci.map(p => ({ t: p.nazwa, s: p.systemy.map(x => x.nazwa).filter((v, i, a) => a.indexOf(v) === i).join(", "), img: O.logo(p.nazwa), v: p.id, ust: () => { if (odp.prod !== p.id) delete odp.sys; odp.prod = p.id; } }))
+          .concat(DANE.wPrzygotowaniu.map(n => ({ t: n, s: "dane w przygotowaniu", img: O.logo(n), wyl: true }))),
+        dalej: () => idzDo(P.system) });
     },
     system() {
       const prod = DANE.producenci.find(p => p.id === odp.prod);
-      pytanie({ tytul: `Który system ${prod.nazwa}?`, klucz: "sys", guziki: prod.systemy.map(x => ({ t: x.nazwa, s: x.opis, v: x.id, akcja: () => { odp.sys = x.id; idzDo(P.rodzaj); } }))
-          .concat((prod.wPrzygotowaniu || []).map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))) });
+      pytanie({ tytul: `Który system ${prod.nazwa}?`, wybrany: odp.sys,
+        guziki: prod.systemy.map(x => ({ t: x.nazwa, s: x.opis, v: x.id, ust: () => { if (odp.sys !== x.id) delete odp.nl; odp.sys = x.id; } }))
+          .concat((prod.wPrzygotowaniu || []).map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))),
+        dalej: () => idzDo(P.rodzaj) });
     },
     rodzaj() {
-      pytanie({ tytul: "Jaki front szuflady?", klucz: "rodzaj", guziki: [
-        { t: "Szuflada zewnętrzna", s: "front nakładany na korpus", v: "zew", akcja: () => { odp.rodzaj = "zew"; idzDo(P.liczba); } },
-        { t: "Szuflada wewnętrzna", s: "front schowany w korpusie (wersja robocza)", v: "wew", akcja: () => { odp.rodzaj = "wew"; idzDo(P.cofniecie); } }] });
+      pytanie({ tytul: "Jaki front szuflady?", wybrany: odp.rodzaj, guziki: [
+        { t: "Szuflada zewnętrzna", s: "front nachodzi na krawędź korpusu", img: O.rodzaj("zew"), v: "zew", ust: () => { odp.rodzaj = "zew"; } },
+        { t: "Szuflada wewnętrzna", s: "front schowany w korpusie", img: O.rodzaj("wew"), v: "wew", ust: () => { odp.rodzaj = "wew"; odp.podwojny = false; } },
+        { t: "Wewnętrzna z frontem podwójnym", s: "szuflada za dodatkowym frontem – otwory cofnięte ok. 5 mm w głąb (do potwierdzenia)", img: O.rodzaj("dwa"), v: "dwa", ust: () => { odp.rodzaj = "dwa"; } }],
+        dalej: () => idzDo(odp.rodzaj === "zew" ? P.liczba : P.cofniecie) });
     },
     cofniecie() {
-      pytanie({ tytul: "O ile cofnięta jest szuflada?", opis: "Zwykle o grubość frontu. Na tyle ustawimy kreskę 0 przymiaru.", guziki: [
-        { t: `${DANE.wspolne.gruboscFrontu} mm`, s: "typowa grubość frontu", akcja: () => { odp.cofniecie = DANE.wspolne.gruboscFrontu; idzDo(P.liczba); } }],
-        wpisz: w => pola(w, ["Inny wymiar (mm):"], [odp.cofniecie], 1, 150, v => { odp.cofniecie = v[0]; idzDo(P.liczba); }) });
+      const dwa = odp.rodzaj === "dwa", typ = dwa ? DANE.wspolne.cofnieciePodwojne : { mm: DANE.wspolne.gruboscFrontu, spr: true };
+      pytanie({ tytul: "O ile cofnięte są otwory?", opis: dwa ? "Szuflada stoi za dodatkowym frontem. O tyle przesuwamy czarne przymiary w głąb." : "Zwykle o grubość frontu. O tyle przesuwamy kreskę 0 przymiaru.",
+        wybrany: odp.cofniecie === typ.mm ? typ.mm : undefined,
+        guziki: [{ t: `${typ.mm} mm`, s: dwa ? "wartość robocza – do potwierdzenia" : "typowa grubość frontu", v: typ.mm, ust: () => { odp.cofniecie = typ.mm; } }],
+        pola: { naglowek: "Albo wpisz inny wymiar:", etykiety: ["Cofnięcie (mm):"], min: 1, max: 150, wartosci: () => [odp.cofniecie], zapisz: v => { odp.cofniecie = v[0]; } },
+        dalej: () => idzDo(P.liczba) });
     },
     liczba() {
-      pytanie({ tytul: "Ile szuflad w szafce?", klucz: "n", guziki: [1, 2, 3].map(n => ({ t: n === 1 ? "1 szuflada" : `${n} szuflady`, s: `${n} ${n === 1 ? "płaskownik" : "płaskowniki"} na listwie`, v: n, akcja: () => { odp.n = n; idzDo(P.tryb); } })) });
+      const wz = { 1: [1], 2: [1, 1], 3: [1, 1, 1] };
+      pytanie({ tytul: "Ile szuflad w szafce?", wybrany: odp.n, guziki: [
+        { t: "1 szuflada", s: "jeden duży front na dole – np. kosz na śmieci", img: O.szafka(wz[1]), v: 1 },
+        { t: "2 szuflady", s: "dwa fronty", img: O.szafka(wz[2]), v: 2 },
+        { t: "3 szuflady", s: "trzy fronty", img: O.szafka(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
+        dalej: () => idzDo(P.tryb) });
     },
     tryb() {
-      const b = DANE.wspolne.bazy.lista.slice(0, odp.n).map(x => x.s).join(" / ");
-      pytanie({ tytul: "Jak ustawić wysokość szuflad?", klucz: "tryb", guziki: [
-        { t: "Komplet z czarnymi przymiarami", s: `szuflada 1 zawsze na pinie ${DANE.wspolne.bazy.lista[0].s} mm, czarny przymiar oparty o dół; pozostałe z wysokości frontów. Jeden bok, obrót, drugi bok – bez przekładania.`, v: "piny", akcja: () => { odp.tryb = "piny"; idzDo(P.korpus); } },
-        { t: "Dokładnie według producenta", s: "wysokość z katalogu i z wysokości frontów – ustawienie na podziałce", v: "producent", akcja: () => { odp.tryb = "producent"; idzDo(P.korpus); } }] });
+      pytanie({ tytul: "Sposób ustawienia", wybrany: odp.tryb, guziki: [
+        { t: "Ustawienie automatyczne na pinach", s: "przyrząd gotowy do pracy bez zmiany wymiaru, od razu dla obu boków", img: O.przyrzad("piny"), v: "piny", ust: () => { odp.tryb = "piny"; } },
+        { t: "Ustawienie dokładne według producenta", s: "osobna regulacja na podziałce dla każdej szuflady", img: O.przyrzad("podzialka"), v: "producent", ust: () => { odp.tryb = "producent"; } }],
+        dalej: () => idzDo(P.korpus) });
     },
     korpus() {
       const H = DANE.wspolne.wysokoscKorpusu;
-      pytanie({ tytul: "Wysokość korpusu", opis: "Od spodu do góry boku szafki.", guziki: [{ t: `${H} mm`, s: "wymiar standardowy (szafka kuchenna dolna)", akcja: () => { odp.H = H; idzDo(P.fronty); } }],
-        wpisz: w => pola(w, ["Inna wysokość (mm):"], [odp.H !== H ? odp.H : ""], 300, 1200, v => { odp.H = v[0]; idzDo(P.fronty); }) });
+      pytanie({ tytul: "Wysokość korpusu", opis: `${O.korpus()}<span>Wymiar zewnętrzny boku: od spodu korpusu do góry boku (bez nóżek).</span>`,
+        wybrany: odp.H === H ? H : odp.H ? "inna" : undefined,
+        guziki: [{ t: `${H} mm`, s: "wymiar standardowy – szafka kuchenna dolna", v: H, ust: () => { odp.H = H; } }],
+        pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1200, wartosci: () => [odp.H], zapisz: v => { if (v[0] !== odp.H) delete odp.fronty; odp.H = v[0]; } },
+        dalej: () => idzDo(P.fronty) });
     },
     fronty() {
       const n = odp.n, H = odp.H, s = DANE.wspolne.szczelina.mm, dost = H - (n + 1) * s;
       const podzial = wagi => { const suma = wagi.reduce((a, b) => a + b, 0); const f = wagi.map(w => Math.floor(dost * w / suma)); f[f.length - 1] += dost - f.reduce((a, b) => a + b, 0); return f; };
-      const opcje = n === 1 ? [{ t: "Jeden front na całą wysokość", f: podzial([1]) }]
-        : n === 2 ? [{ t: "Dwa równe fronty", f: podzial([1, 1]) }, { t: "Duży na dole, mały u góry", f: podzial([2, 1]) }]
-        : [{ t: "Trzy równe fronty", f: podzial([1, 1, 1]) }, { t: "Dwa duże i mały u góry", f: podzial([2, 2, 1]) }, { t: "Duży na dole i dwa mniejsze", f: podzial([2, 1, 1]) }];
-      pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm.`, guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", akcja: () => { odp.fronty = o.f; idzDo(P.nl); } })),
-        wpisz: w => { const h = document.createElement("p"); h.className = "opis"; h.textContent = "Albo wpisz wysokości frontów od dołu:"; w.appendChild(h);
-          pola(w, Array.from({ length: n }, (_, i) => `Front ${i + 1} (mm):`), odp.fronty && odp.fronty.length === n ? odp.fronty : [], 60, 1000, v => { odp.fronty = v; idzDo(P.nl); }); } });
+      const maly = 142, dwaDuze = [(dost - maly) / 2, (dost - maly) / 2, maly].map(Math.floor);
+      dwaDuze[1] = dost - maly - dwaDuze[0];
+      const opcje = n === 1 ? [{ t: "Jeden front na całą wysokość", f: [dost] }]
+        : n === 2 ? [{ t: "Dwa równe fronty", f: podzial([1, 1]) }, { t: "Duży na dole, mały u góry", f: [dost - maly, maly] }]
+        : [{ t: "Trzy równe fronty", f: podzial([1, 1, 1]) }, { t: "Dwa duże i mały u góry", f: dwaDuze }, { t: "Duży na dole i dwa mniejsze", f: podzial([5, 2, 2]) }];
+      const zgodne = odp.fronty && odp.fronty.length === n ? opcje.find(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)) : null;
+      pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm.`,
+        wybrany: zgodne ? zgodne.f : undefined,
+        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: O.szafka(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
+        pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
+          img: i => O.szafka(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; } },
+        dalej: () => idzDo(P.nl) });
+      if (odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); odp.fronty.forEach((v, i) => inp[i].value = fmt(v)); $("p-dalej").disabled = false; }
     },
     nl() {
       const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);
-      pytanie({ tytul: "Długość prowadnicy", klucz: "nl", opis: "Długość nominalna (NL) z opakowania prowadnicy.", guziki: sys.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => fmt(x.d)).join(" · "), akcja: () => { odp.nl = p.nl; idzDo(P.wynik); } })) });
+      pytanie({ tytul: "Długość prowadnicy", opis: "Długość nominalna (NL) z opakowania prowadnicy.", wybrany: odp.nl,
+        guziki: sys.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => fmt(x.d)).join(" · "), ust: () => { odp.nl = p.nl; } })),
+        dalej: () => idzDo(P.wynik) });
     },
     wynik() {
       pokaz("ekr-wynik", "Kreator szuflad");
-      scen = window.KREATOR_SZUFLAD.scenariusz(DANE, odp);
+      const o2 = Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
+      scen = window.KREATOR_SZUFLAD.scenariusz(DANE, o2);
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
-      const nl = sys.prowadnice.find(p => p.nl === odp.nl);
       const opisU = u => !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
-      let h = `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> (${sys.opis}) · ${odp.rodzaj === "wew" ? `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm` : "szuflady zewnętrzne"} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d)).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam)${odp.rodzaj === "wew" ? ` – przesunięte o ${fmt(odp.cofniecie)} mm` : ""}.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
+      const rodzajTxt = odp.rodzaj === "zew" ? "szuflady zewnętrzne" : odp.rodzaj === "dwa" ? `szuflady wewnętrzne z frontem podwójnym, otwory cofnięte o ${fmt(odp.cofniecie)} mm (do potwierdzenia)` : `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm`;
+      const tryb = odp.tryb === "piny" ? "Ustawienie automatyczne na pinach" : "Ustawienie dokładne według producenta";
+      let h = `<div class="rys">${O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.komplet ? "Dolny i górny płaskownik mają czarny przymiar na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
+      h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm · ${tryb}<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
@@ -111,10 +159,17 @@
           <div class="bok"><b>Pierwszy bok:</b> <span>${opisU(w.boki[1][sz.k])}</span></div>
           <div class="bok"><b>Drugi bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
       });
-      h += `<div class="karta"><b>${odp.tryb === "piny" ? (w.komplet ? "Wariant: komplet z czarnymi przymiarami" : "Wariant: na pinach przyrządu (symetrycznie)") : "Wariant: dokładnie według producenta"}</b>${odp.tryb === "piny" ? (w.komplet ? " – komplet przykłada się do pierwszego boku, punktuje, obraca na drugi bok i punktuje; czarny przymiar zawsze opiera się o wieniec dolny." : " – lewy i prawy bok ustawia się tymi samymi pinami, listwę tylko się obraca.") : " – płaskowniki ustawia się na podziałce listwy."}</div>`;
       $("w-tresc").innerHTML = h;
+      ustawFilm($("w-film"), $("w-film-opis"));
     },
   };
+  function ustawFilm(a, opis) {
+    const prod = DANE.producenci.find(p => p.id === odp.prod);
+    const ok = prod.film && prod.film.spr;
+    a.classList.toggle("wyl", !ok);
+    if (ok) { a.href = prod.film.url; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+    opis.textContent = ok ? `film ${prod.nazwa} – oficjalny kanał producenta` : `film ${prod.nazwa} – w przygotowaniu`;
+  }
   $("w-start").onclick = () => idzDo(gracz);
 
   // ---------- odtwarzacz ----------
@@ -139,13 +194,12 @@
   $("g-powtorz").onclick = () => window.SILNIK.powtorz();
   function koniec() {
     pokaz("ekr-koniec", "Gotowe");
-    const prod = DANE.producenci.find(p => p.id === odp.prod);
-    $("k-film").href = prod.film.url;
-    $("k-film-opis").textContent = `film ${prod.nazwa} na YouTube` + (prod.film.spr ? "" : " (link tymczasowy)");
+    ustawFilm($("k-film"), $("k-film-opis"));
   }
   $("k-znowu").onclick = () => { pokaz("ekr-gracz", "Animacja"); krok(0); };
   $("k-nowe").onclick = () => { historia = []; odp = {}; pokaz("ekr-start"); };
 
+  document.querySelector('[data-grupa="szuflady"]').insertAdjacentHTML("afterbegin", window.OBRAZKI.szafka([1, 1, 1]));
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = []; idzDo(P.producent); };
 
   // ---------- dane i tryb offline ----------
@@ -162,7 +216,7 @@
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
         : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
-    historia = []; idzDo(P.wynik); idzDo(gracz);
+    historia = []; idzDo(P.wynik); if (!/[?&]wynik/.test(location.search)) idzDo(gracz);
   }
 
 })();

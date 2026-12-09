@@ -12,7 +12,8 @@
 </head><body>
 
 <header id="top">
-  <button id="wstecz" class="ikona" aria-label="Wstecz">←</button>
+  <button id="dom" class="ikona dom" aria-label="Strona główna" title="Strona główna">⌂<small>Start</small></button>
+  <button id="wstecz" class="ikona" aria-label="Wstecz" title="Wstecz">←</button>
   <div class="tytul"><img src="ikony/logo.png" alt="Zanders Atelier"><span id="naglowek">Przymiar – ustawienia</span></div>
   <span id="licznik"></span>
 </header>
@@ -22,7 +23,7 @@
   <section id="ekr-start" class="ekran">
     <h1>Co chce Pan ustawić?</h1>
     <div class="guziki">
-      <button class="duzy" data-grupa="szuflady"><b>Szuflady</b><small>prowadnice w boku szafki</small></button>
+      <button class="duzy zobr" data-grupa="szuflady"><span class="txt"><b>Szuflady</b><small>prowadnice w boku szafki</small></span></button>
       <button class="duzy" disabled><b>Zawiasy</b><small>wkrótce</small></button>
       <button class="duzy" disabled><b>Podnośniki AVENTOS</b><small>wkrótce</small></button>
       <button class="duzy" disabled><b>Uchwyty</b><small>wkrótce</small></button>
@@ -37,13 +38,17 @@
     <p id="p-opis" class="opis"></p>
     <div id="p-guziki" class="guziki"></div>
     <div id="p-wpisz" class="wpisz" hidden></div>
+    <button id="p-dalej" class="duzy glowny dalej" disabled><b>Dalej ▶</b></button>
   </section>
 
   <!-- podsumowanie -->
   <section id="ekr-wynik" class="ekran" hidden>
     <h1>Ustawienia przyrządu</h1>
+    <div class="guziki gora">
+      <button class="duzy glowny" id="w-start"><b>▶ Pokaż animację</b><small>krok po kroku</small></button>
+      <a class="duzy" id="w-film" target="_blank" rel="noopener"><b>Instrukcja montażu</b><small id="w-film-opis">film producenta</small></a>
+    </div>
     <div id="w-tresc"></div>
-    <button class="duzy glowny" id="w-start"><b>Pokaż animację krok po kroku</b></button>
   </section>
 
   <!-- animacja -->
@@ -65,7 +70,7 @@
     <h1>Gotowe</h1>
     <p class="opis">Miejsca otworów są zaznaczone. Teraz nawierć otwory i zamontuj prowadnice według instrukcji producenta.</p>
     <div class="guziki">
-      <a class="duzy glowny" id="k-film" target="_blank" rel="noopener"><b>Jak zamontować prowadnice</b><small id="k-film-opis">film producenta</small></a>
+      <a class="duzy glowny" id="k-film" target="_blank" rel="noopener"><b>Instrukcja montażu</b><small id="k-film-opis">film producenta</small></a>
       <a class="duzy" href="https://zandersatelier.com/" target="_blank" rel="noopener"><b>Zanders Atelier</b><small>sklep i strona – przyrządy, okucia, meble</small></a>
       <button class="duzy" id="k-znowu"><b>Obejrzyj jeszcze raz</b></button>
       <button class="duzy" id="k-nowe"><b>Nowe ustawienie</b></button>
@@ -79,6 +84,7 @@
 <script src="lib/OrbitControls.js"></script>
 <script src="js/modele.js"></script>
 <script src="js/silnik.js"></script>
+<script src="js/obrazki.js"></script>
 <script src="js/szuflady.js"></script>
 <script src="js/app.js"></script>
 </body></html>

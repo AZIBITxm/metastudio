@@ -59,3 +59,22 @@ h1{font-size:26px;margin:4px 0 14px;line-height:1.2}
 #blad{position:fixed;left:16px;right:16px;top:40%;background:#fff;border:3px solid #b3261e;padding:16px;border-radius:12px;font-size:18px;text-align:center}
 @media (min-width:900px){#ekr-gracz{flex-direction:row}#panel{width:380px;border-top:none;border-left:4px solid var(--or);display:flex;flex-direction:column;justify-content:flex-end}#g-tekst{font-size:23px}.sterowanie{grid-template-columns:1fr 1fr}.sterowanie .glowny{grid-column:1 / span 2}}
 @media (max-width:420px){.ster{font-size:17px;min-height:56px}#g-tekst{font-size:19px}h1{font-size:23px}}
+/* obrazki i wybór (09.12) */
+.ikona.dom{width:auto;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:22px}
+.ikona.dom small{font-size:14px;font-weight:700}
+.duzy.zobr{flex-direction:row;align-items:center;gap:14px}
+.duzy .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+svg.mini{flex:none;width:76px;height:auto}
+svg.mini.logo{width:86px}
+.duzy[disabled] svg.mini{opacity:.45}
+.duzy.dalej{margin-top:16px;max-width:900px;width:100%;align-items:center}
+.duzy.dalej[disabled]{background:#eee;border-color:#ccc;color:#999}
+.wpisz label svg.mini{width:42px;margin-right:6px}
+.wpisz label span{flex:1}
+#p-opis svg.mini{width:110px;float:left;margin:0 14px 6px 0}
+#p-opis::after{content:"";display:block;clear:both}
+.guziki.gora{margin-bottom:14px}
+.duzy.wyl{border-color:#ddd;color:#999;cursor:default;background:#faf8f6}
+.rys{background:#fff;border:2px solid #eadfd4;border-radius:14px;padding:10px;margin-bottom:12px;max-width:900px}
+svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.rys .podpis{font-size:16px;color:var(--szary);margin:6px 4px 0;line-height:1.4}

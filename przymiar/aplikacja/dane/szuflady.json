@@ -52,6 +52,11 @@
   "dwaOtwory": {
    "spr": true,
    "skad": "Pan Adam 09.12: punktujemy tylko 2 otwory na prowadnicę – pierwszy 37 i jeden mniej więcej w połowie długości (otwór z tabeli producenta najbliżej NL/2). Resztę wkrętów montażysta przykręca sam."
+  },
+  "cofnieciePodwojne": {
+   "mm": 5,
+   "spr": false,
+   "skad": "Pan Adam 09.12: szuflada wewnętrzna za dodatkowym frontem – otwory cofnięte ok. 5 mm w głąb; do potwierdzenia."
   }
  },
  "producenci": [
