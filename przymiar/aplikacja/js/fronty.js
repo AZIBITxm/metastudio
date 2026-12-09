@@ -187,7 +187,7 @@
     K({ tekst: `Włóż bolec w otwór ${sys.kolki}.`, stan: { bolce: [{ on: 1 }] }, otwory: [{ x: s1.bolec.x, y: s1.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["bolec0"], widok: { kf: [s1.bolec.x, 20], odl: 420 } });
     K({ tekst: `Przyłóż ${nazwa1} do frontu klapy: grube ramię do bocznej krawędzi, bolec do górnej krawędzi frontu.`,
       stan: { kat: { on: 1, obok: 0 } }, podswietl: [listwa ? "listwa" : "L"], widok: { u: 120, v: W - 70, odl: 560 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: W - s1.bolec.y, w: 12 }] });
-    K({ tekst: `Zaznacz punktakiem dwa otwory ${kody.join(" i ")}: ${fmt(u[0])} i ${fmt(u[1])} mm od górnej krawędzi, ${fmt(sys.odBoku)} mm od boku frontu.`, punktuj: p1, widok: { u: u[0] + 16, v: W - 40, odl: 380 } });
+    K({ tekst: `Zaznacz punktakiem dwa otwory ${kody.join(" i ")}${sys.id === "hkxs" ? " pod podnośnik AVENTOS HK-XS (nie zawias do drzwi)" : ""}: ${fmt(u[0])} i ${fmt(u[1])} mm od górnej krawędzi, ${fmt(sys.odBoku)} mm od boku frontu.`, punktuj: p1, widok: { u: u[0] + 16, v: W - 40, odl: 380 } });
     if (listwa) {
       K({ tekst: `Podnieś listwę i obróć ją. Przełóż bolec w otwór ${sys.kolki} na drugim końcu.`, stan: { kat: Object.assign({ on: 0 }, s2.kat), bolce: [{ on: 0 }, { on: 1 }] },
         otwory: [{ x: s2.bolec.x, y: s2.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["bolec1"], widok: { kf: [s2.bolec.x, 20], odl: 520 } });
@@ -226,7 +226,7 @@
   const P = {
     co() {
       pyt({ tytul: "Co mocujemy na froncie?", wybrany: odp.co, guziki: [
-        { t: "Zawiasy Blum CLIP top", s: "otwory pod puszkę Ø35 i wkręty na drzwiach", img: IMG.zawias(), v: "zawiasy", ust: () => { odp.co = "zawiasy"; } },
+        { t: "Zawiasy Blum CLIP top", s: "zawiasy do drzwi – otwory pod puszkę Ø35 i wkręty", img: IMG.zawias(), v: "zawiasy", ust: () => { odp.co = "zawiasy"; } },
         { t: "Podnośnik AVENTOS", s: "otwory mocowania frontu klapy", img: IMG.aventos("kat"), v: "aventos", ust: () => { odp.co = "aventos"; } }],
         dalej: () => A().idzDo(odp.co === "zawiasy" ? P.kat : P.aventos) });
     },
@@ -301,6 +301,7 @@
           h += `<div class="karta"><b>${a.nazwa}</b> · mocowanie frontu · ${odp.przyrzad === "listwa" ? "dwa kątowniki skręcone (listwa 686)" : "kątownik pojedynczy (L i P)"}</div>`;
           h += `<div class="karta"><h2>Pierwsza strona frontu</h2>${odp.przyrzad === "listwa" ? "Listwa, koniec L" : "Kątownik L"}, bolec w otworze <b>${a.kolki}</b> oparty o górną krawędź frontu. Punktować <b>${a.punkty === "HK" ? "O6 i O5" : "O4 i O3"}</b>: ${fmt(w.punkty[0])} i ${fmt(w.punkty[1])} mm od górnej krawędzi, ${fmt(a.odBoku)} mm od boku.</div>`;
           h += `<div class="karta"><h2>Druga strona frontu</h2>${odp.przyrzad === "listwa" ? "Ta sama listwa obrócona, koniec P" : "Kątownik P"}, bolec w otworze <b>${a.kolki}</b>. Te same otwory – symetrycznie.<br><small>Źródło: ${a.skad}.</small></div>`;
+          if (a.wyjasnienie) h = info(a.wyjasnienie) + h;
           if (a.uwaga) h += ostrz(a.uwaga);
         } else {
           const war = a.warianty.find(x => x.id === odp.war);

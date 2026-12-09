@@ -32,7 +32,7 @@
     { "id": "hktop", "nazwa": "AVENTOS HK top", "s": "klapa uchylna do góry", "typ": "kat", "kolki": "U5", "punkty": "HK", "odBoku": 28.5,
       "spr": true, "skad": "Blum MD-039: 62 + FAo od góry frontu, rozstaw 32, SFA + 12,5 od boku",
       "uwaga": "Katalog Blum pokazuje 62,5 zamiast 62 – do potwierdzenia przez Pana Adama." },
-    { "id": "hkxs", "nazwa": "AVENTOS HK-XS", "s": "najmniejsza klapa uchylna", "typ": "kat", "kolki": "U2", "punkty": "XS", "odBoku": 31.5,
+    { "id": "hkxs", "nazwa": "AVENTOS HK-XS", "s": "mała klapa na zawiasach – otwory frontu pod podnośnik HK-XS, to nie jest zawias do drzwi", "wyjasnienie": "To są otwory pod podnośnik AVENTOS HK-XS, czyli mechanizm małej klapy, która otwiera się do góry na zawiasach. To nie jest wiercenie zawiasu do drzwi. Zawiasy drzwiowe – w wyborze „Zawiasy Blum CLIP top”.", "typ": "kat", "kolki": "U2", "punkty": "XS", "odBoku": 31.5,
       "spr": false, "skad": "Blum MD-007: 125,5 + D + K + FAo od góry frontu, rozstaw 32, SFA + 15,5 od boku",
       "uwaga": "Na kątowniku wychodzi 141,5 i 173,5 od góry frontu, czyli wzór Blum przy D + K = 0. Wartości D i K zależą od zawiasu i frontu – do potwierdzenia przed wierceniem." },
     { "id": "hl", "nazwa": "AVENTOS HL top", "s": "klapa podnoszona do góry", "typ": "plk",
