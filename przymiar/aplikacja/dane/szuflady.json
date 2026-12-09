@@ -48,7 +48,11 @@
    "spr": false,
    "skad": "Przyjęta grubość wieńca dolnego 18 mm – producenci podają wysokość od górnej powierzchni wieńca."
   },
-  "zrodloDanych": "TERAZ W PRACY/DANE - szuflady wszystkich producentów.md (09.12)"
+  "zrodloDanych": "TERAZ W PRACY/DANE - szuflady wszystkich producentów.md (09.12)",
+  "dwaOtwory": {
+   "spr": true,
+   "skad": "Pan Adam 09.12: punktujemy tylko 2 otwory na prowadnicę – pierwszy 37 i jeden mniej więcej w połowie długości (otwór z tabeli producenta najbliżej NL/2). Resztę wkrętów montażysta przykręca sam."
+  }
  },
  "producenci": [
   {
@@ -140,7 +144,7 @@
       "min": false
      },
      "skad": "GTV Axis_Pro_karta_techniczna.pdf s. 6–7",
-     "uwaga": "Karta podaje dwa rzędy otworów: 32 i 44 mm od wieńca. Przypisanie otworów do rzędów – do potwierdzenia; aplikacja liczy oś jak dla Blum."
+     "uwaga": "Karta podaje dwa rzędy otworów: 32 i 44 mm od wieńca. Drugiego rzędu nie robimy (decyzja Pana Adama 09.12)."
     }
    ],
    "wPrzygotowaniu": [

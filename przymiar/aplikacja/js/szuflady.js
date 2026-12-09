@@ -34,6 +34,17 @@
     return { ust, poza };
   }
 
+  // Pan Adam 09.12: punktujemy tylko 2 otwory na prowadnicę – pierwszy (37) i jeden mniej więcej w połowie długości.
+  // Drugi = otwór z tabeli producenta najbliżej NL / 2; najpierw szukany w rzędzie płaskownika (bez przymiaru).
+  function srodekNL(nl) { const v = String(nl).match(/\d+/g).map(Number); return (Math.min(...v) + Math.max(...v)) / 2; }
+  function dwaOtwory(row) {
+    const pierwszy = row.otwory.find(x => x.d === 37) || { d: 37, typ: "sys" };
+    const pol = srodekNL(row.nl) / 2, inne = row.otwory.filter(x => x.d > 37 + 40);
+    const blisko = arr => arr.slice().sort((a, b) => Math.abs(a.d - pol) - Math.abs(b.d - pol))[0];
+    const naPl = inne.filter(x => PLK_SIATKA(x.d));
+    const drugi = (naPl.length && Math.abs(blisko(naPl).d - pol) <= pol * 0.6) ? blisko(naPl) : blisko(inne);
+    return drugi ? [pierwszy, drugi] : [pierwszy];
+  }
   // ---------- obliczenia ----------
   function policz(dane, o) {
     const W = dane.wspolne, H = o.H, sz = W.szczelina.mm, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
@@ -104,7 +115,7 @@
     const n = o.fronty.length, wew = wynik.wew;
     const nl = (sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0]);
     const PD = Object.keys(dane.kodyPrzymiaru).map(Number).sort((a, b) => a - b);
-    const otwory = nl.otwory.map(x => ({ d: x.d, typ: x.typ, t: x.d + (wew ? o.cofniecie : 0) }));
+    const otwory = dwaOtwory(nl).map(x => ({ d: x.d, typ: x.typ, t: x.d + (wew ? o.cofniecie : 0) }));
     const siatka = wew ? [] : otwory.filter(x => PLK_SIATKA(x.t));
     const resztaT = otwory.filter(x => !siatka.includes(x)).map(x => x.t);
     const pk = pokrycie(resztaT, PD, window.PRZYMIAR_D.SZ.SCALE);
@@ -239,7 +250,8 @@
 
   function scenariusz(dane, o) {
     const w = policz(dane, o);
-    return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku }, plaskowniki: o.fronty.length, kroki: kroki(dane, o, w), wynik: w };
+    const sys = w.sys, nl = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
+    return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku }, plaskowniki: o.fronty.length, kroki: kroki(dane, o, w), wynik: w, dwa: dwaOtwory(nl) };
   }
   window.KREATOR_SZUFLAD = { policz, scenariusz, okS };
 })();

@@ -103,7 +103,7 @@
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
       const nl = sys.prowadnice.find(p => p.nl === odp.nl);
       const opisU = u => !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
-      let h = `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> (${sys.opis}) · ${odp.rodzaj === "wew" ? `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm` : "szuflady zewnętrzne"} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Otwory od przedniej krawędzi: <b>${nl.otwory.map(x => fmt(x.d) + (x.typ === "opc" ? " (opcjonalny)" : x.typ === "b" ? " (wkręt do płyty)" : "")).join(" · ")}</b>${odp.rodzaj === "wew" ? ` – przesunięte o ${fmt(odp.cofniecie)} mm` : ""}.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
+      let h = `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> (${sys.opis}) · ${odp.rodzaj === "wew" ? `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm` : "szuflady zewnętrzne"} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d)).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam)${odp.rodzaj === "wew" ? ` – przesunięte o ${fmt(odp.cofniecie)} mm` : ""}.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
