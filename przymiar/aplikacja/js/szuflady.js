@@ -75,8 +75,6 @@
       const kompletOk = n >= 2 && !wew && dwaOtwory(row).every(x => PLK_SIATKA(x.d));
       if (kompletOk && n === 3) {
         const mid = (hs[0] + hs[2]) / 2;
-        if (Math.abs(mid - hs[1]) > 0.5)
-          info.push(`Szuflada 2: z wysokości frontów wychodzi oś ${fmt(hs[1])} mm, a w komplecie środkowy płaskownik musi być w połowie między dolnym i górnym – ${fmt(mid)} mm (różnica ${fmt(Math.abs(mid - hs[1]))} mm). Tylko wtedy po obróceniu na drugi bok szuflada 2 wypada na tej samej wysokości.`);
         hs[1] = mid;
       }
       hs.forEach((h, k) => { const b = bazy.find(x => Math.abs(x.s - h) < 0.01); sz_.push({ k, front: o.fronty[k] || 0, h, baza: b || null }); });
@@ -84,7 +82,6 @@
         komplet = { dx: hs[n - 1] + hs[0] - JOIN };
         const gora = hs[n - 1] + window.SILNIK.PRZ_KRAWEDZ, sufit = H - W.gruboscWienca.mm;
         if (gora > sufit + 0.01) ostrz.push(`Górny czarny przymiar sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
-        if (komplet.dx < -0.5) info.push(`Na drugim boku listwę ustawia czarny przymiar górnego płaskownika: koniec P listwy wypada ${fmt(-komplet.dx)} mm poniżej spodu korpusu (górny płaskownik ${fmt(hs[n - 1])} zamiast pinu ${bazy[2].s}).`);
       }
       if (hSys && bazy[0].s > hSys + 0.5)
         info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
