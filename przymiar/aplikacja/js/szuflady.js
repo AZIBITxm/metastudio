@@ -54,10 +54,30 @@
     const sys = system(dane, o), wien = W.gruboscWienca.mm;
     const hSys = sys.wysokosc && sys.wysokosc.mm ? wien + sys.wysokosc.mm : null;
     // osie prowadnic
-    let dol = sz; const sz_ = [];
+    let dol = sz; const sz_ = []; let komplet = null;
     if (o.tryb === "piny") {
       // wariant standardowy: szuflady na pinach przyrządu 60 / 343 / 626 – oba boki symetrycznie, bez mierzenia
-      o.fronty.forEach((f, k) => sz_.push({ k, front: f, h: bazy[k].s, baza: bazy[k] }));
+      // Pan Adam 09.12: komplet – na dole płaskownik z czarnym przymiarem (szuflada 1 zawsze na pinie, przymiar oparty o wieniec),
+      // w środku sam płaskownik, u góry płaskownik z czarnym przymiarem. Środkowy i górny ustawia się z wysokości frontów.
+      // Po obróceniu na drugi bok górny przymiar jest na dole i znowu opiera się o wieniec – bez przekładania.
+      const n = o.fronty.length, maFronty = o.fronty.every(f => f > 0);
+      const row = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
+      let hs = o.fronty.map((f, k) => bazy[k].s);
+      if (maFronty) { let d = sz; hs = o.fronty.map((f, k) => { const h = k === 0 ? bazy[0].s : d + off; d += f + sz; const b = bazy.find(x => Math.abs(x.s - h) <= tol); return b ? b.s : h; }); }
+      const kompletOk = n >= 2 && !wew && dwaOtwory(row).every(x => PLK_SIATKA(x.d));
+      if (kompletOk && n === 3) {
+        const mid = (hs[0] + hs[2]) / 2;
+        if (Math.abs(mid - hs[1]) > 0.5)
+          info.push(`Szuflada 2: z wysokości frontów wychodzi oś ${fmt(hs[1])} mm, a w komplecie środkowy płaskownik musi być w połowie między dolnym i górnym – ${fmt(mid)} mm (różnica ${fmt(Math.abs(mid - hs[1]))} mm). Tylko wtedy po obróceniu na drugi bok szuflada 2 wypada na tej samej wysokości.`);
+        hs[1] = mid;
+      }
+      hs.forEach((h, k) => { const b = bazy.find(x => Math.abs(x.s - h) < 0.01); sz_.push({ k, front: o.fronty[k] || 0, h, baza: b || null }); });
+      if (kompletOk) {
+        komplet = { dx: hs[n - 1] + hs[0] - JOIN };
+        const gora = hs[n - 1] + window.SILNIK.PRZ_KRAWEDZ, sufit = H - W.gruboscWienca.mm;
+        if (gora > sufit + 0.01) ostrz.push(`Górny czarny przymiar sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
+        if (komplet.dx < -0.5) info.push(`Na drugim boku listwę ustawia czarny przymiar górnego płaskownika: koniec P listwy wypada ${fmt(-komplet.dx)} mm poniżej spodu korpusu (górny płaskownik ${fmt(hs[n - 1])} zamiast pinu ${bazy[2].s}).`);
+      }
       if (hSys && bazy[0].s > hSys + 0.5)
         info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
       if (hSys && bazy[0].s < hSys - 0.5)
@@ -92,7 +112,13 @@
         return { k: d.k, odn: null, s: null };
       });
     });
-    return { szuflady: sz_, boki, ostrz, info, wew, przOff, sys };
+    if (komplet) {      // komplet: te same odczyty na listwie; na drugim boku szuflada k leży na płaskowniku n−1−k
+      const n = sz_.length, u = (k, d) => ({ k, odn: "dol", s: d.h, pin: d.baza ? d.baza.kod : null });
+      boki[1] = sz_.map(d => u(d.k, d)); boki[2] = sz_.map(d => u(d.k, sz_[n - 1 - d.k]));
+      for (let i = ostrz.length - 1; i >= 0; i--) if (/nie ma tu ustawienia/.test(ostrz[i])) ostrz.splice(i, 1);
+      sz_.forEach(d => { if (!d.baza && !okS(d.h)) ostrz.push(`Szuflada ${d.k + 1}: odczyt ${fmt(d.h)} wypada w przerwie szczeliny listwy – przyrząd nie ma tu ustawienia.`); });
+    }
+    return { szuflady: sz_, boki, ostrz, info, wew, przOff, sys, komplet };
   }
 
   // ---------- przydział fizycznych płaskowników ----------
@@ -127,6 +153,31 @@
     const plkSt = () => phys.map(f => ({ on: f.on, s: f.s, prz: f.prz, setv: f.prz ? f.setv : 0 }));
     const pinSt = () => phys.map(f => ({ on: f.pin ? 1 : 0 }));
     let listwa = { bok: 1, odn: "dol", stol: 1 }, bolecOn = false;
+    if (wynik.komplet && !pk.ust.length) return krokiKomplet();
+    function krokiKomplet() {
+      const hs = wynik.szuflady.map(d => d.h), dx = wynik.komplet.dx;
+      const st = hs.map((h, j) => ({ on: 1, s: h, prz: j === 0 ? "A" : j === n - 1 ? "B" : 0, setv: 0 }));
+      const pins = wynik.szuflady.map(d => ({ on: d.baza ? 1 : 0 }));
+      const kody = siatka.map(x => ({ kod: dane.kodyPlaskownika[x.t], d: x.t, typ: typOtw(x.t) }));
+      const opis = kody.map(x => `${x.kod} (${fmt(x.d)} mm${x.typ})`).join(" i ");
+      const wszystkie = `w płaskownikach szuflad ${hs.map((_, k) => k + 1).slice(0, -1).join(", ")} i ${n}`;
+      const pkt = () => [].concat(...hs.map((_, j) => kody.map(k => ({ plk: j, d: k.d, kod: k.kod }))));
+      const pinTxt = wynik.szuflady.filter(d => d.baza).map(d => `płaskownik szuflady ${d.k + 1} na pinie ${d.baza.kod}`).join(", ");
+      const K2 = [];
+      K2.push({ tekst: `Przygotuj komplet: kątowniki L i P skręcone w listwę, na niej ${n} płaskowniki (${pinTxt}). Na dolnym i górnym płaskowniku czarny przymiar dosunięty do krawędzi płaskownika, na zerach.`,
+        stan: { zlacze: 1, plk: st, pin: pins }, podswietl: ["prz0", "prz" + (n - 1)], widok: { odl: 1300 }, czas: 2200 });
+      wynik.szuflady.forEach(d => { if (d.k && !d.baza)
+        K2.push({ tekst: `Ustaw płaskownik szuflady ${d.k + 1} tak, żeby romb wskazywał ${fmt(d.h)} – to wynika z wysokości frontów – i dokręć śruby motylkowe.`,
+          podswietl: ["plk" + d.k], odczyt: { plk: d.k, s: fmt(d.h) }, widok: { plk: d.k, odl: 230 } }); });
+      K2.push({ tekst: "Przyłóż komplet do pierwszego boku szafki: cienkie ramię do przedniej krawędzi boku, i opuść go, aż dolny czarny przymiar oprze się na wieńcu dolnym.",
+        stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
+      K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
+      K2.push({ tekst: "Obróć komplet na drugi bok szafki – górny czarny przymiar jest teraz na dole – i opuść go, aż oprze się na wieńcu dolnym.",
+        stan: { listwa: { bok: 2, odn: "dol", stol: 0, dx } }, podswietl: ["prz" + (n - 1)], widok: { cel: "korpus", odl: 1700 }, czas: 3200 });
+      K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
+      K2.push({ tekst: "Zdejmij komplet – miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: 2, odn: "dol", stol: 1, dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
+      return K2;
+    }
 
     K.push({ tekst: `Proszę przygotować kątownik L, kątownik P, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", czarny przymiar" : ""}, piny i punktak.`,
       podswietl: ["L", "P"], widok: { odl: 1300 } });

@@ -75,7 +75,7 @@
     tryb() {
       const b = DANE.wspolne.bazy.lista.slice(0, odp.n).map(x => x.s).join(" / ");
       pytanie({ tytul: "Jak ustawić wysokość szuflad?", klucz: "tryb", guziki: [
-        { t: "Na pinach przyrządu", s: `${b} mm od spodu – oba boki tak samo, szybko i symetrycznie. Szuflada może być kilka mm wyżej niż w katalogu – to nie przeszkadza.`, v: "piny", akcja: () => { odp.tryb = "piny"; odp.H = DANE.wspolne.wysokoscKorpusu; odp.fronty = Array(odp.n).fill(0); idzDo(P.nl); } },
+        { t: "Komplet z czarnymi przymiarami", s: `szuflada 1 zawsze na pinie ${DANE.wspolne.bazy.lista[0].s} mm, czarny przymiar oparty o dół; pozostałe z wysokości frontów. Jeden bok, obrót, drugi bok – bez przekładania.`, v: "piny", akcja: () => { odp.tryb = "piny"; idzDo(P.korpus); } },
         { t: "Dokładnie według producenta", s: "wysokość z katalogu i z wysokości frontów – ustawienie na podziałce", v: "producent", akcja: () => { odp.tryb = "producent"; idzDo(P.korpus); } }] });
     },
     korpus() {
@@ -111,7 +111,7 @@
           <div class="bok"><b>Pierwszy bok:</b> <span>${opisU(w.boki[1][sz.k])}</span></div>
           <div class="bok"><b>Drugi bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
       });
-      h += `<div class="karta"><b>${odp.tryb === "piny" ? "Wariant: na pinach przyrządu (symetrycznie)" : "Wariant: dokładnie według producenta"}</b>${odp.tryb === "piny" ? " – lewy i prawy bok ustawia się tymi samymi pinami, listwę tylko się obraca." : " – płaskowniki ustawia się na podziałce listwy."}</div>`;
+      h += `<div class="karta"><b>${odp.tryb === "piny" ? (w.komplet ? "Wariant: komplet z czarnymi przymiarami" : "Wariant: na pinach przyrządu (symetrycznie)") : "Wariant: dokładnie według producenta"}</b>${odp.tryb === "piny" ? (w.komplet ? " – komplet przykłada się do pierwszego boku, punktuje, obraca na drugi bok i punktuje; czarny przymiar zawsze opiera się o wieniec dolny." : " – lewy i prawy bok ustawia się tymi samymi pinami, listwę tylko się obraca.") : " – płaskowniki ustawia się na podziałce listwy."}</div>`;
       $("w-tresc").innerHTML = h;
     },
   };
@@ -161,7 +161,7 @@
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
-        : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: typ === "piny" ? [0, 0, 0] : [f, f, H - 4 * s - 2 * f], nl: "450–550" };
+        : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
     historia = []; idzDo(P.wynik); idzDo(gracz);
   }
 

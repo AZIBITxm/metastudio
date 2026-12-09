@@ -135,6 +135,7 @@
     let x;
     if (!flip) x = L.odn === "b1" ? H + 10 - JOIN : L.odn === "b2" ? H + 50 - JOIN : 0;
     else x = L.odn === "b1" ? H + 10 : L.odn === "b2" ? H + 50 : JOIN;
+    x += L.dx || 0;     // przesunięcie w pionie (komplet na drugim boku opiera się przymiarem, nie końcem listwy)
     return { rot: flip ? Math.PI : 0, x, y: -(L.stol || 0) * 330, z: flip ? 2 * FACE_Z + Wi : 0 };
   }
   function lfToCf(L, p) {
