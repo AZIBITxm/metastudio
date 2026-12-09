@@ -44,18 +44,27 @@
     const hSys = sys.wysokosc && sys.wysokosc.mm ? wien + sys.wysokosc.mm : null;
     // osie prowadnic
     let dol = sz; const sz_ = [];
-    o.fronty.forEach((f, k) => {
-      let h = dol + off;
-      const baza = bazy.find(b => Math.abs(b.s - h) <= tol);
-      if (k === 0 && !baza && h < bazy[0].s) h = bazy[0].s;      // najniższa szuflada nie niżej niż baza 60
-      if (k === 0 && hSys && sys.wysokosc.min && h < hSys) h = hSys; // nie niżej niż minimum producenta
-      const b2 = bazy.find(b => Math.abs(b.s - h) <= tol);
-      sz_.push({ k, front: f, dolFrontu: dol, h: b2 ? b2.s : h, baza: b2 || null });
-      dol += f + sz;
-    });
-    if (hSys && Math.abs(sz_[0].h - hSys) > tol)
-      info.push(`${sys.nazwa}: producent podaje oś najniższej szuflady ${fmt(sys.wysokosc.mm)} mm nad wieńcem${sys.wysokosc.min ? " (minimum)" : ""}, czyli ${fmt(hSys)} mm od spodu przy wieńcu ${wien} mm. Aplikacja przyjęła ${fmt(sz_[0].h)} mm (baza pinu) – do sprawdzenia.`);
-    if (dol - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(dol)} mm) są wyższe niż korpus (${H} mm).`);
+    if (o.tryb === "piny") {
+      // wariant standardowy: szuflady na pinach przyrządu 60 / 343 / 626 – oba boki symetrycznie, bez mierzenia
+      o.fronty.forEach((f, k) => sz_.push({ k, front: f, h: bazy[k].s, baza: bazy[k] }));
+      if (hSys && bazy[0].s > hSys + 0.5)
+        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
+      if (hSys && bazy[0].s < hSys - 0.5)
+        ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm – wybierz wariant „według producenta”.`);
+      dol = 0;
+    } else {
+      // wariant według producenta: szuflada 1 na wysokości z katalogu, kolejne o tyle samo nad dolną krawędzią swojego frontu
+      const h1 = hSys || dol + off;
+      const odFrontu = h1 - dol;
+      o.fronty.forEach((f, k) => {
+        const h = dol + odFrontu;
+        const baza = bazy.find(b => Math.abs(b.s - h) < 0.5);
+        sz_.push({ k, front: f, dolFrontu: dol, h, baza: baza || null });
+        dol += f + sz;
+      });
+      info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm). Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
+    }
+    if (o.tryb !== "piny" && dol - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(dol)} mm) są wyższe niż korpus (${H} mm).`);
     // ustawienia na każdym boku: najpierw od spodu (pin albo odczyt), potem od góry z bolcem
     const Xh = { 1: { dol: h => h, b1: h => JOIN - 10 - (H - h), b2: h => JOIN - 50 - (H - h) },
                  2: { dol: h => JOIN - h, b1: h => 10 + (H - h), b2: h => 50 + (H - h) } };
@@ -200,7 +209,9 @@
             const f = phys[x.j], s2 = f.s + OFF;
             if (!okS(s2)) { K.push({ tekst: `Szuflada ${x.c.k + 1}: po przesunięciu na odczyt ${fmt(s2)} śruby trafiają w przerwę szczeliny – otwory spoza rzędu płaskownika zaznacz miarką.`, widok: { plk: x.j, odl: 400 } }); x.pomin = true; return; }
             const wasPin = f.pin; f.s = s2; f.pin = null;
-            K.push({ tekst: `Poluzuj śruby motylkowe płaskownika szuflady ${x.c.k + 1}${wasPin ? ` i wyjmij pin z otworu ${wasPin}` : ""}, przesuń go tak, żeby romb wskazywał ${fmt(s2)}, i dokręć śruby – wtedy otwory przymiaru trafią w oś prowadnicy.`,
+            const kier = pr.bok === 1 ? "w górę" : "w dół", gdzie = pr.bok === 1 ? "niżej" : "wyżej";
+            const pierwszy = !akt.some(y => y.przes); x.przes = true;
+            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
               stan: { plk: plkSt(), pin: pinSt() }, podswietl: ["plk" + x.j], odczyt: { plk: x.j, s: fmt(s2) }, widok: { plk: x.j, odl: 260 } });
           });
         }

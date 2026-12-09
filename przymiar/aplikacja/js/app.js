@@ -70,7 +70,13 @@
         wpisz: w => pola(w, ["Inny wymiar (mm):"], [odp.cofniecie], 1, 150, v => { odp.cofniecie = v[0]; idzDo(P.liczba); }) });
     },
     liczba() {
-      pytanie({ tytul: "Ile szuflad w szafce?", klucz: "n", guziki: [1, 2, 3].map(n => ({ t: n === 1 ? "1 szuflada" : `${n} szuflady`, s: `${n} ${n === 1 ? "płaskownik" : "płaskowniki"} na listwie`, v: n, akcja: () => { odp.n = n; idzDo(P.korpus); } })) });
+      pytanie({ tytul: "Ile szuflad w szafce?", klucz: "n", guziki: [1, 2, 3].map(n => ({ t: n === 1 ? "1 szuflada" : `${n} szuflady`, s: `${n} ${n === 1 ? "płaskownik" : "płaskowniki"} na listwie`, v: n, akcja: () => { odp.n = n; idzDo(P.tryb); } })) });
+    },
+    tryb() {
+      const b = DANE.wspolne.bazy.lista.slice(0, odp.n).map(x => x.s).join(" / ");
+      pytanie({ tytul: "Jak ustawić wysokość szuflad?", klucz: "tryb", guziki: [
+        { t: "Na pinach przyrządu", s: `${b} mm od spodu – oba boki tak samo, szybko i symetrycznie. Szuflada może być kilka mm wyżej niż w katalogu – to nie przeszkadza.`, v: "piny", akcja: () => { odp.tryb = "piny"; odp.H = DANE.wspolne.wysokoscKorpusu; odp.fronty = Array(odp.n).fill(0); idzDo(P.nl); } },
+        { t: "Dokładnie według producenta", s: "wysokość z katalogu i z wysokości frontów – ustawienie na podziałce", v: "producent", akcja: () => { odp.tryb = "producent"; idzDo(P.korpus); } }] });
     },
     korpus() {
       const H = DANE.wspolne.wysokoscKorpusu;
@@ -101,11 +107,11 @@
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
-        h += `<div class="karta"><h2>Szuflada ${sz.k + 1}</h2>Front ${fmt(sz.front)} mm, oś prowadnicy ${fmt(sz.h)} mm od spodu korpusu.
+        h += `<div class="karta"><h2>Szuflada ${sz.k + 1}</h2>${sz.front ? `Front ${fmt(sz.front)} mm, o` : "O"}ś prowadnicy ${fmt(sz.h)} mm od spodu korpusu.
           <div class="bok"><b>Pierwszy bok:</b> <span>${opisU(w.boki[1][sz.k])}</span></div>
           <div class="bok"><b>Drugi bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
       });
-      h += `<div class="ostrz">⚠ Dane do potwierdzenia: oś prowadnicy = dolna krawędź frontu + ${DANE.wspolne.osNadDolemFrontu.mm} mm (ustalenie z 04.12). Otwory spoza rzędu płaskownika (poza 37 + 32n) – przez przymiar; w obecnym modelu otwory przymiaru leżą ${fmt(window.SILNIK.PRZ_OFF)} mm od osi płaskownika, więc aplikacja przestawia płaskownik o tyle (do sprawdzenia przy nowym przymiarze).${odp.rodzaj === "wew" ? " Szuflady wewnętrzne – wersja robocza: przesunięcie otworów przymiaru w pionie wzięte z modelu (" + fmt(window.SILNIK.PRZ_OFF) + " mm)." : ""}</div>`;
+      h += `<div class="karta"><b>${odp.tryb === "piny" ? "Wariant: na pinach przyrządu (symetrycznie)" : "Wariant: dokładnie według producenta"}</b>${odp.tryb === "piny" ? " – lewy i prawy bok ustawia się tymi samymi pinami, listwę tylko się obraca." : " – płaskowniki ustawia się na podziałce listwy."}</div>`;
       $("w-tresc").innerHTML = h;
     },
   };
@@ -148,10 +154,15 @@
   pokaz("ekr-start");
 
   // ?demo – od razu przebieg pilota: GTV, 3 szuflady zewnętrzne, równe fronty
+  // ?demo – od razu animacja pilota: GTV AXIS PRO, 3 szuflady zewnętrzne, równe fronty, według producenta
+  // ?demo=piny – to samo na pinach 60 / 343 / 626; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
   function zDemo() {
-    if (!/[?&]demo\b/.test(location.search)) return;
+    const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return;
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
-    odp = { prod: "gtv", sys: "axispro", rodzaj: "zew", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
-    historia = []; idzDo(P.wynik);
+    const typ = m[1] || "";
+    odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
+        : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: typ === "piny" ? [0, 0, 0] : [f, f, H - 4 * s - 2 * f], nl: "450–550" };
+    historia = []; idzDo(P.wynik); idzDo(gracz);
   }
+
 })();
