@@ -128,7 +128,7 @@
     const pinSt = () => phys.map(f => ({ on: f.pin ? 1 : 0 }));
     let listwa = { bok: 1, odn: "dol", stol: 1 }, bolecOn = false;
 
-    K.push({ tekst: `Proszę przygotować kątownik L, kątownik P, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length ? ", przymiar" : ""}, piny i punktak.`,
+    K.push({ tekst: `Proszę przygotować kątownik L, kątownik P, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", czarny przymiar" : ""}, piny i punktak.`,
       podswietl: ["L", "P"], widok: { odl: 1300 } });
     K.push({ tekst: "Skręć kątownik L z kątownikiem P dwiema śrubami złącza, tak żeby powstała jedna listwa.",
       stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 },
@@ -197,12 +197,32 @@
             widok: { plk: j, odl: c.pin ? 420 : 230 }, czas: 2000 });
         }
       });
+      // pierwsza szuflada na pinie: czarny przymiar od strony spodu opiera się na wieńcu dolnym – dystans od dołu bez mierzenia
+      // (Pan Adam 09.12). Z modelu: dolna krawędź przymiaru jest PRZ_KRAWEDZ (42) pod osią płaskownika → 60 − 42 = 18 = wieniec.
+      let oparcie = false;
+      const c1 = pr.cele.findIndex(c => c.k === 0 && c.pin);
+      const bazaDol = dane.wspolne.bazy.lista[0].s, wien = dane.wspolne.gruboscWienca.mm;
+      if (o.tryb === "piny" && pr.odn === "dol" && c1 >= 0 && !pk.ust.length && Math.abs(bazaDol - window.SILNIK.PRZ_KRAWEDZ - wien) < 0.5) {
+        const j1 = m[c1], bylo = phys.findIndex(f => f.prz);
+        phys.forEach(f => { f.prz = 0; });
+        phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = pr.bok === 1 ? 120 : 100;
+        K.push({ tekst: bylo >= 0
+            ? `Przełóż czarny przymiar na płaskownik z pinem w otworze ${pr.cele[c1].pin} – teraz to płaskownik szuflady 1 – znowu od strony spodu korpusu, i dokręć śruby motylkowe przymiaru.`
+            : `Przykręć czarny przymiar do płaskownika szuflady 1 od strony spodu korpusu i dokręć śruby motylkowe przymiaru – on da dokładny dystans od dołu.`,
+          stan: { plk: plkSt() }, podswietl: ["prz" + j1], widok: { plk: j1, d: 200, odl: 420 } });
+        oparcie = true;
+      }
       // przyłożenie do boku
       listwa = { bok: pr.bok, odn: pr.odn, stol: 0 };
-      const tekstPrzyloz = pr.odn === "dol"
+      const tekstPrzyloz = oparcie
+        ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i opuść ją, aż czarny przymiar oprze się na wieńcu dolnym – wtedy pierwsza szuflada ma idealny dystans od dołu.`
+        : pr.odn === "dol"
         ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, koniec ${pr.bok === 1 ? "L" : "P"} równo ze spodem korpusu.`
         : `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i dosuń ją, aż bolec oprze się o górę korpusu.`;
       K.push({ tekst: tekstPrzyloz, stan: { listwa }, podswietl: ["listwa"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
+      if (oparcie) { const j1 = m[c1];
+        K.push({ tekst: "Sprawdź, że czarny przymiar leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
+          widok: { plk: j1, d: 160, odl: 700, przod: 0.5, gora: 0.05 } }); }
       // punktowanie: najpierw otwory płaskownika, potem przez przymiar
       const akt = pr.cele.map((c, i) => ({ c, j: m[i] }));
       const lista = akt.map(x => x.c.k + 1).sort();

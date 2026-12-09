@@ -125,7 +125,8 @@
     }
     return new THREE.Vector3(s, d, PLK_TOP);
   }
-  E.PRZ_OFF = (SZ.EDGE_A + SZ.P_YH) - SZ.W / 2;   // o ile niżej od osi płaskownika wypadają otwory przymiaru (z modelu)
+  E.PRZ_OFF = (SZ.EDGE_A + SZ.P_YH) - SZ.W / 2;
+  E.PRZ_KRAWEDZ = SZ.EDGE_A + SZ.PW - SZ.W / 2;   // od osi płaskownika do dalszej krawędzi przymiaru (z modelu: 42)   // o ile niżej od osi płaskownika wypadają otwory przymiaru (z modelu)
 
   // ---------- pozycja listwy ----------
   // stan.listwa = {bok: 0 (stół) | 1 | 2, odn: "dol" | "b1" | "b2", stol: 0..1 (odsunięcie od boku)}
@@ -171,7 +172,7 @@
       const s = (pa.on && pb.on) ? lerp(pa.s, pb.s, ease(t2)) : pb.on ? pb.s - slide : pa.s;
       o.g.position.set(s, 0, lift * 140);
       const prz = pb.prz || pa.prz, setv = lerp(pa.setv || 0, pb.setv || 0, ease(t2));
-      o.DR.place("A", setv, !!prz && (pb.prz ? t > 0.15 : t < 0.85));
+      o.DR.place(prz === "B" ? "B" : "A", setv, !!prz && (pb.prz ? t > 0.15 : t < 0.85));
       const ia = a.pin[j], ib = b.pin[j], pl = lerp(1 - ia.on, 1 - ib.on, ib.on > ia.on ? ease(t2) : ease(t1));
       pins[j].visible = pl < 0.999 && o.g.visible;
       pins[j].position.set(s, D.END + 6, lift * 140 + pl * 70);
