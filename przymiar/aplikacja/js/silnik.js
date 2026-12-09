@@ -120,8 +120,8 @@
   // położenie otworu w układzie listwy: d = wymiar od przedniej krawędzi boku
   function holeLF(s, d, prz) {
     if (prz) {   // przez przymiar (wariant A): otwór przymiaru w osi P_YH, przesunięty od osi płaskownika
-      const y = SZ.EDGE_A + SZ.P_YH;
-      return new THREE.Vector3(s + SZ.W / 2 - y, prz.setv + d, FACE_Z + SZ.PH);
+      const y = SZ.EDGE_A + SZ.P_YH, sg = prz.v === "B" ? -1 : 1;     // przymiar „B” (obrócony) – otwory po drugiej stronie osi
+      return new THREE.Vector3(s + sg * (SZ.W / 2 - y), prz.setv + d, FACE_Z + SZ.PH);
     }
     return new THREE.Vector3(s, d, PLK_TOP);
   }
@@ -246,7 +246,7 @@
   }
   function holesOfStep(st, k) {         // otwory do punktowania w kroku (w układzie listwy i szafki)
     return (k.punktuj || []).map(h => {
-      const p = st.plk[h.plk], lf = holeLF(p.s, h.d, h.prz ? { setv: p.setv } : null);
+      const p = st.plk[h.plk], lf = holeLF(p.s, h.d, h.prz ? { setv: p.setv, v: p.prz } : null);
       return { lf, cf: lfToCf(st.listwa, new THREE.Vector3(lf.x, lf.y, FACE_Z)), bok: st.listwa.bok, kod: h.kod };
     });
   }
@@ -316,7 +316,7 @@
     setHighlights(k.podswietl);
     (k.otwory || []).forEach(h => {     // migające miejsca U / otwory O z kodem
       const p = h.plk !== undefined ? b.plk[h.plk] : null;
-      const lf = h.lf ? new THREE.Vector3(...h.lf) : holeLF(p.s, h.d, h.prz ? { setv: p.setv } : null);
+      const lf = h.lf ? new THREE.Vector3(...h.lf) : holeLF(p.s, h.d, h.prz ? { setv: p.setv, v: p.prz } : null);
       addRing(lf, h.duzy); addLabel(h.kod, () => worldOfLF(lf), "kod");
     });
     if (k.odczyt) {
