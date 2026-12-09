@@ -24,22 +24,24 @@
   // ---------- pytanie: kafelki z obrazkami → wybór → „Dalej” ----------
   // Nic nie jest wybrane domyślnie: dopiero kafelek albo wpis uzupełnia pola i włącza „Dalej” (Pan Adam 09.12).
   // guziki: {t, s, img, v, ust()}  · pola: {etykiety, min, max, img(i), wartosci() , zapisz(v)} · dalej()
-  function pytanie({ tytul, opis, guziki, pola, dalej, wybrany, naglowek }) {
+  // Kafelek od razu przechodzi dalej (Pan Adam 09.12); wyjątek natychmiast:false (wysokości frontów) – tam wybór + „Dalej”.
+  function pytanie({ tytul, opis, guziki, pola, dalej, wybrany, naglowek, natychmiast }) {
+    natychmiast = natychmiast !== false;
     pokaz("ekr-pytanie", naglowek || "Kreator szuflad");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
     const g = $("p-guziki"); g.innerHTML = "";
     const w = $("p-wpisz"); w.innerHTML = ""; w.hidden = !pola;
-    const dal = $("p-dalej"); dal.disabled = true;
+    const dal = $("p-dalej"); dal.disabled = true; dal.hidden = natychmiast && !pola;
     let inp = [], err = null;
     const wlacz = () => { dal.disabled = false; };
     const zaznacz = e => { g.querySelectorAll(".duzy").forEach(x => x.classList.toggle("wybrany", x === e)); };
     guziki.forEach(bt => {
       const e = document.createElement("button");
-      e.className = "duzy" + (bt.img ? " zobr" : "");
-      e.innerHTML = (bt.img || "") + `<span class="txt"><b>${bt.t}</b>${bt.s ? `<small>${bt.s}</small>` : ""}</span>`;
+      e.className = "duzy" + (bt.img ? " zobr" : "") + (bt.polecany ? " polecany" : "");
+      e.innerHTML = (bt.img || "") + `<span class="txt">${bt.polecany ? `<em class="znaczek">${bt.polecany}</em>` : ""}<b>${bt.t}</b>${bt.s ? `<small>${bt.s}</small>` : ""}${bt.wyl && bt.powod ? `<small class="powod">${bt.powod}</small>` : ""}</span>`;
       if (bt.wyl) e.disabled = true;
-      else e.onclick = () => { bt.ust(); zaznacz(e); if (pola) wypelnij(); wlacz(); };
+      else e.onclick = () => { bt.ust(); zaznacz(e); if (natychmiast) { dalej(); return; } if (pola) wypelnij(); wlacz(); };
       if (!bt.wyl && wybrany !== undefined && JSON.stringify(wybrany) === JSON.stringify(bt.v)) { e.classList.add("wybrany"); wlacz(); }
       g.appendChild(e);
     });
@@ -103,19 +105,6 @@
         { t: "1 szuflada", s: "jeden duży front na dole – np. kosz na śmieci", img: O.szafka(wz[1]), v: 1 },
         { t: "2 szuflady", s: "dwa fronty", img: O.szafka(wz[2]), v: 2 },
         { t: "3 szuflady", s: "trzy fronty", img: O.szafka(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
-        dalej: () => idzDo(P.sposob) });
-    },
-    sposob() {      // na listwie (dwa kątowniki) albo bez listwy: płaskownik z czarnym przymiarem i stopką C – js/szuflady-plaskownik.js
-      const zew = odp.rodzaj === "zew";
-      pytanie({ tytul: "Na czym ustawiamy szuflady?", wybrany: odp.sposob, guziki: [
-        { t: "Na listwie (dwa kątowniki)", s: "kątowniki L i P skręcone w listwę, płaskowniki na pinach – wszystkie szuflady naraz", img: O.przyrzad("piny"), v: "listwa", ust: () => { odp.sposob = "listwa"; } },
-        { t: "Na płaskowniku z czarnym przymiarem", s: zew ? "bez kątowników: płaskownik z czarnym przymiarem i stopką C, szuflada po szufladzie" : "na razie tylko dla szuflad zewnętrznych", img: window.KREATOR_PLASKOWNIK.obrazek(), v: "plaskownik", wyl: !zew, ust: () => { odp.sposob = "plaskownik"; } }],
-        dalej: () => idzDo(P.tryb) });
-    },
-    tryb() {
-      pytanie({ tytul: "Sposób ustawienia", wybrany: odp.tryb, guziki: [
-        { t: "Ustawienie automatyczne na pinach", s: "przyrząd gotowy do pracy bez zmiany wymiaru, od razu dla obu boków", img: O.przyrzad("piny"), v: "piny", ust: () => { odp.tryb = "piny"; } },
-        { t: "Ustawienie dokładne według producenta", s: "osobna regulacja na podziałce dla każdej szuflady", img: O.przyrzad("podzialka"), v: "producent", ust: () => { odp.tryb = "producent"; } }],
         dalej: () => idzDo(P.korpus) });
     },
     korpus() {
@@ -140,24 +129,33 @@
         guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: O.szafka(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
         pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
           img: i => O.szafka(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; } },
-        dalej: () => idzDo(P.nl) });
+        natychmiast: false, dalej: () => idzDo(P.nl) });
       if (odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); odp.fronty.forEach((v, i) => inp[i].value = fmt(v)); $("p-dalej").disabled = false; }
     },
     nl() {
       const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);
       pytanie({ tytul: "Długość prowadnicy", opis: "Długość nominalna (NL) z opakowania prowadnicy.", wybrany: odp.nl,
         guziki: sys.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => fmt(x.d)).join(" · "), ust: () => { odp.nl = p.nl; } })),
+        dalej: () => idzDo(P.metoda) });
+    },
+    // Sposób ustawienia NA KOŃCU, po wszystkich wymiarach (Pan Adam 09.12): aplikacja sprawdza, co się da, i podświetla najszybsze.
+    metoda() {
+      const m = metody();
+      const naj = m.find(x => x.ok);
+      const obr = { piny: O.przyrzad("piny"), wymiary: O.przyrzad("podzialka"), przymiar: window.KREATOR_PLASKOWNIK ? window.KREATOR_PLASKOWNIK.obrazek() : "" };
+      pytanie({ tytul: "Sposób ustawienia", opis: "Aplikacja sprawdziła Pana wymiary. Najszybszy możliwy sposób jest zaznaczony.",
+        wybrany: undefined,
+        guziki: m.map(x => ({ t: x.t, s: x.s, img: obr[x.id], v: x.id, wyl: !x.ok, powod: x.powod, polecany: x === naj ? "Najszybciej" : "", ust: () => { odp.metoda = x.id; Object.assign(odp, x.odp); } })),
         dalej: () => idzDo(P.wynik) });
     },
     wynik() {
-      pokaz("ekr-wynik", "Kreator szuflad");
+      pokaz("ekr-wynik", "Kreator szuflad"); $("w-koniec").hidden = true;
       const o2 = Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
-      if (odp.rodzaj !== "zew" && odp.sposob === "plaskownik") odp.sposob = "listwa";
       scen = (odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o2);
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
       const opisU = u => u.opis ? u.opis : !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
       const rodzajTxt = odp.rodzaj === "zew" ? "szuflady zewnętrzne" : odp.rodzaj === "dwa" ? `szuflady wewnętrzne z frontem podwójnym, otwory cofnięte o ${fmt(odp.cofniecie)} mm (do potwierdzenia)` : `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm`;
-      const tryb = odp.tryb === "piny" ? "Ustawienie automatyczne na pinach" : "Ustawienie dokładne według producenta";
+      const tryb = { piny: "Listwa na pinach (obie strony)", wymiary: "Listwa z wymiarami", przymiar: "Przymiar (płaskownik + stopka C)" }[odp.metoda] || (odp.tryb === "piny" ? "Listwa na pinach" : "Listwa z wymiarami");
       let h = `<div class="rys">${w.rysunek || O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.podpis ? w.podpis : w.komplet ? "Dolny i górny płaskownik mają czarny przymiar na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
       h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm · ${tryb}${w.plaskownik ? " · na płaskowniku z czarnym przymiarem, bez listwy" : ""}<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
@@ -171,6 +169,32 @@
       ustawFilm($("w-film"), $("w-film-opis"));
     },
   };
+  // które sposoby ustawienia są możliwe przy tych wymiarach (liczone tym samym kodem co animacja)
+  function metody() {
+    const o2 = Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
+    const JOIN = window.PRZYMIAR_D.JOIN, pol = window.PRZYMIAR_D.SZ.W / 2;
+    const sprawdz = (kreator, o) => {
+      try {
+        const w = kreator.policz(DANE, o);
+        if (w.ostrz.length) return w.ostrz[0];
+        const poza = [1, 2].some(b => (w.boki[b] || []).some(u => u.s != null && (u.s - pol < 0 || u.s + pol > JOIN)));
+        if (poza) return `Przy korpusie ${fmt(odp.H)} mm płaskownik nie mieści się na listwie.`;
+        if (w.komplet && w.szuflady[w.szuflady.length - 1].h + pol > JOIN) return `Górny płaskownik wypada poza listwą.`;
+        return null;
+      } catch (e) { return "Ten wariant nie jest jeszcze gotowy dla tych wymiarów."; }
+    };
+    const blumGtv = odp.prod === "blum" || odp.prod === "gtv", zew = odp.rodzaj === "zew";
+    const oPiny = Object.assign({}, o2, { tryb: "piny" }), oWym = Object.assign({}, o2, { tryb: "producent" });
+    let pPiny = !blumGtv ? "Tylko szuflady Blum i GTV." : !zew ? "Tylko szuflady zewnętrzne." : sprawdz(window.KREATOR_SZUFLAD, oPiny);
+    if (pPiny && blumGtv && zew) pPiny = `Nie pasuje do pinów przyrządu. ${pPiny}`;
+    let pWym = sprawdz(window.KREATOR_SZUFLAD, oWym);
+    if (pWym) pWym = `Przy szafce ${fmt(odp.H)} mm listwa nie obejmie wszystkich szuflad.`;
+    const pPrz = !window.KREATOR_PLASKOWNIK ? "W przygotowaniu." : !zew ? "Na razie tylko szuflady zewnętrzne (w przygotowaniu)." : null;
+    return [
+      { id: "piny", t: "Listwa na pinach (obie strony)", s: "przyrząd gotowy bez zmiany wymiaru – od razu oba boki", ok: !pPiny, powod: pPiny, odp: { tryb: "piny", sposob: "listwa" } },
+      { id: "wymiary", t: "Listwa z wymiarami", s: "płaskowniki ustawione na podziałce listwy – każda szuflada osobno", ok: !pWym, powod: pWym, odp: { tryb: "producent", sposob: "listwa" } },
+      { id: "przymiar", t: "Przymiar (płaskownik + stopka C)", s: "bez listwy – szuflada po szufladzie", ok: !pPrz, powod: pPrz, odp: { tryb: "producent", sposob: "plaskownik" } }];
+  }
   function ustawFilm(a, opis) {
     if (scen && scen.film) {     // scenariusze z innych kreatorów (np. js/fronty.js) podają własny link
       const f = scen.film, ok = !!(f.spr && f.url);
@@ -185,12 +209,16 @@
     opis.textContent = ok ? `film ${prod.nazwa} – oficjalny kanał producenta` : `film ${prod.nazwa} – w przygotowaniu`;
   }
   $("w-start").onclick = () => idzDo(gracz);
+  let powrot = null;    // ekran, z którego uruchomiono animację: {id, naglowek}
 
   // ---------- odtwarzacz ----------
   // scen.silnik – nazwa innego silnika (np. "FRONTY_SILNIK" z js/fronty-silnik.js); domyślnie silnik szuflad
   let n = 0, SIL = window.SILNIK;
   const gotowe = {};
   function gracz() {
+    if (!scen) return;
+    const wid = [...document.querySelectorAll(".ekran")].find(e => !e.hidden);
+    if (wid && wid.id !== "ekr-gracz") powrot = { id: wid.id, naglowek: $("naglowek").textContent };
     pokaz("ekr-gracz", "Animacja");
     const nazwa = scen.silnik || "SILNIK";
     SIL = window[nazwa];
@@ -209,19 +237,18 @@
     $("g-uwaga").hidden = !k.uwaga; $("g-uwaga").textContent = k.uwaga || "";
     $("licznik").textContent = `Krok ${i + 1} z ${n}`;
     $("g-wstecz").disabled = i === 0;
-    $("g-dalej").textContent = i === n - 1 ? "Koniec ▶" : "Dalej ▶";
+    $("g-dalej").textContent = i === n - 1 ? "Zakończ ✓" : "Dalej ▶";
   }
   $("g-dalej").onclick = () => krok(SIL.biezacy() + 1);
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
-  const koniecTxt = document.querySelector("#ekr-koniec .opis").textContent;
-  function koniec() {
-    pokaz("ekr-koniec", "Gotowe");
-    document.querySelector("#ekr-koniec .opis").textContent = scen.koniec || koniecTxt;
-    ustawFilm($("k-film"), $("k-film-opis"));
+  function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
+    if (historia[historia.length - 1] === gracz) historia.pop();
+    const p = powrot || { id: "ekr-wynik", naglowek: "Kreator szuflad" };
+    pokaz(p.id, p.naglowek);
+    const k = $("w-koniec");
+    if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Teraz nawierć otwory i zamontuj okucia według instrukcji producenta."); k.hidden = false; }
   }
-  $("k-znowu").onclick = () => { pokaz("ekr-gracz", "Animacja"); krok(0); };
-  $("k-nowe").onclick = () => { historia = []; odp = {}; pokaz("ekr-start"); };
 
   document.querySelector('[data-grupa="szuflady"]').insertAdjacentHTML("afterbegin", window.OBRAZKI.szafka([1, 1, 1]));
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = []; idzDo(P.producent); };
@@ -231,7 +258,7 @@
     pytanie, idzDo, pokaz,
     resetHistorii: () => { historia = []; },
     pokazWynik({ naglowek, html, scen: s }) {
-      scen = s; pokaz("ekr-wynik", naglowek);
+      scen = s; pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;
       ustawFilm($("w-film"), $("w-film-opis"));
     },
@@ -251,8 +278,8 @@
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
-        : typ === "plaskownik" ? { prod: "gtv", sys: "axispro", rodzaj: "zew", sposob: "plaskownik", tryb: "piny", n: 3, H, fronty: [283, 283, 142], nl: "450–550" }
-        : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
+        : typ === "plaskownik" ? { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: "przymiar", sposob: "plaskownik", tryb: "producent", n: 3, H, fronty: [283, 283, 142], nl: "450–550" }
+        : { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: typ === "piny" ? "piny" : "wymiary", sposob: "listwa", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
     historia = []; idzDo(P.wynik); if (!/[?&]wynik/.test(location.search)) idzDo(gracz);
   }
 

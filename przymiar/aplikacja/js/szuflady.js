@@ -70,13 +70,13 @@
       // Po obróceniu na drugi bok górny przymiar jest na dole i znowu opiera się o wieniec – bez przekładania.
       const n = o.fronty.length, maFronty = o.fronty.every(f => f > 0);
       const row = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
-      let hs = o.fronty.map((f, k) => bazy[k].s);
-      if (maFronty) { let d = sz; hs = o.fronty.map((f, k) => { const h = k === 0 ? bazy[0].s : d + off; d += f + sz; const b = bazy.find(x => Math.abs(x.s - h) <= tol); return b ? b.s : h; }); }
+      // Pan Adam 09.12 (ostatnia wersja): „przyrząd gotowy do pracy bez zmiany wymiaru” – płaskowniki zawsze na pinach
+      // 60 / 343 / 626 (przy 2 szufladach 60 i 626). Fronty tylko sprawdzają, czy każda oś wypada w swoim froncie.
+      const hs = n === 2 ? [bazy[0].s, bazy[2].s] : o.fronty.map((f, k) => bazy[k].s);
+      if (maFronty) { let d = sz; o.fronty.forEach((f, k) => {
+        if (hs[k] < d + 20 || hs[k] > d + f - 40) ostrz.push(`Szuflada ${k + 1}: pin ${fmt(hs[k])} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm).`);
+        d += f + sz; }); }
       const kompletOk = n >= 2 && !wew && dwaOtwory(row).every(x => PLK_SIATKA(x.d));
-      if (kompletOk && n === 3) {
-        const mid = (hs[0] + hs[2]) / 2;
-        hs[1] = mid;
-      }
       hs.forEach((h, k) => { const b = bazy.find(x => Math.abs(x.s - h) < 0.01); sz_.push({ k, front: o.fronty[k] || 0, h, baza: b || null }); });
       if (kompletOk) {
         komplet = { dx: hs[n - 1] + hs[0] - JOIN };
@@ -329,5 +329,5 @@
     const sys = w.sys, nl = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
     return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku }, plaskowniki: o.fronty.length, kroki: kroki(dane, o, w), wynik: w, dwa: dwaOtwory(nl) };
   }
-  window.KREATOR_SZUFLAD = { policz, scenariusz, okS, dwaOtwory, PLK_SIATKA };   // dwaOtwory, PLK_SIATKA – też dla szuflady-plaskownik.js
+  window.KREATOR_SZUFLAD = { policz, scenariusz, okS, dwaOtwory, PLK_SIATKA, pokrycie, vmaxPrzymiaru };   // dwaOtwory, PLK_SIATKA – też dla szuflady-plaskownik.js
 })();
