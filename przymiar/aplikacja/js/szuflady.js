@@ -39,11 +39,19 @@
   function srodekNL(nl) { const v = String(nl).match(/\d+/g).map(Number); return (Math.min(...v) + Math.max(...v)) / 2; }
   function dwaOtwory(row) {
     const pierwszy = row.otwory.find(x => x.d === 37) || { d: 37, typ: "sys" };
-    const pol = srodekNL(row.nl) / 2, inne = row.otwory.filter(x => x.d > 37 + 40);
+    const pol = srodekNL(row.nl) / 2, zasieg = vmaxPrzymiaru() + 202;   // 202 = ostatni otwór przymiaru od kreski 0
+    let inne = row.otwory.filter(x => x.d > 37 + 40 && (PLK_SIATKA(x.d) || x.d <= zasieg));
+    if (!inne.length) inne = row.otwory.filter(x => x.d > 37 + 40);     // nic w zasięgu – zostaje zaznaczenie miarką
     const blisko = arr => arr.slice().sort((a, b) => Math.abs(a.d - pol) - Math.abs(b.d - pol))[0];
     const naPl = inne.filter(x => PLK_SIATKA(x.d));
     const drugi = (naPl.length && Math.abs(blisko(naPl).d - pol) <= pol * 0.6) ? blisko(naPl) : blisko(inne);
     return drugi ? [pierwszy, drugi] : [pierwszy];
+  }
+  // największe przesunięcie przymiaru od zera (dosunięty do oporu = kreska 0 na 0), przy którym trzymają go jeszcze 2 śruby w fasolkach
+  function vmaxPrzymiaru() {
+    const P = window.PRZYMIAR_D.SZ, inSl = x => P.SL_SEG.some(([a, b]) => x - 2 >= a - 1e-6 && x + 2 <= b + 1e-6);
+    let v = 0; while (v < P.SCALE && (P.BOLTS_PRI || P.P_BOLTS).map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2) v++;
+    return v;
   }
   // ---------- obliczenia ----------
   function policz(dane, o) {
@@ -144,7 +152,7 @@
     const otwory = dwaOtwory(nl).map(x => ({ d: x.d, typ: x.typ, t: x.d + (wew ? o.cofniecie : 0) }));
     const siatka = wew ? [] : otwory.filter(x => PLK_SIATKA(x.t));
     const resztaT = otwory.filter(x => !siatka.includes(x)).map(x => x.t);
-    const pk = pokrycie(resztaT, PD, window.PRZYMIAR_D.SZ.SCALE);
+    const pk = pokrycie(resztaT, PD, vmaxPrzymiaru());
     const OFF = window.SILNIK.PRZ_OFF;
     const typOtw = t => { const x = otwory.find(y => Math.abs(y.t - t) < 0.01); return x && x.typ === "opc" ? " – opcjonalny" : x && x.typ === "b" ? " – pod wkręt do płyty" : ""; };
     const K = [];
