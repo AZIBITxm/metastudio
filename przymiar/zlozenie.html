@@ -285,9 +285,10 @@ function screw() {
     if (variant === "A") { PRZ.rotation.z = 0; PRZ.position.set(P.B + setv - P.KL, P.EDGE_A, z); }
     else { PRZ.rotation.z = Math.PI; PRZ.position.set(P.B + setv + P.KR, P.W - P.EDGE_A, z); }
     const ys = variant === "A" ? P.YS[1] : P.YS[0];
-    const xs = P.P_BOLTS.map(b => variant === "A" ? P.B + setv - P.KL + b : P.B + setv + P.KR - b);
-    const ok = xs.filter(x => P.SL_SEG.some(([a, b]) => x - P.SL_W / 2 >= a - 1e-6 && x + P.SL_W / 2 <= b + 1e-6));
-    const pick = ok.length <= 3 ? ok : [ok[0], ok[Math.floor(ok.length / 2)], ok[ok.length - 1]];
+    const X = b => variant === "A" ? P.B + setv - P.KL + b : P.B + setv + P.KR - b;
+    const inSl = x => P.SL_SEG.some(([a, b]) => x - 2 >= a - 1e-6 && x + 2 <= b + 1e-6);   // trzpień M4 Ø4 (09.12 motylki)
+    const pri = P.BOLTS_PRI.map(b => variant === "A" ? b : P.PL - b);
+    const pick = pri.map(X).filter(inSl).slice(0, 3);
     PRZ.visible = show;
     SCR.forEach((s, i) => { s.visible = show && i < pick.length; if (i < pick.length) s.position.set(pick[i], ys, 0); });
   }
@@ -396,7 +397,7 @@ try {
     if (show === "FL") {                     // sam płaskownik: leży płasko, wierzch do góry, stopka C od spodu
       gL.visible = gP.visible = false; fl.visible = true; INST.forEach(o => o.g.visible = false);
       fl.position.set(0, 0, 0); fl.rotation.x = -Math.PI / 2;
-      DR.place("A", 20, plOn); DR.STP.visible = stOn;
+      DR.place("A", 0, plOn); DR.STP.visible = stOn;
       info.innerHTML = "<b>Sam płaskownik</b> – " + (stOn ? "ze stopką C od spodu (czarny plastik, korytko z podziałką, gałki M4 z góry w otworach W 6 / 34, mufy od spodu)." : "przełącz „Stopka C”, żeby podpiąć czarny element od spodu.") +
         (plOn ? " Przymiar plastikowy założony." : " „Plastik” – czarny przymiar z grawerem.");
       return;
@@ -404,7 +405,7 @@ try {
     fl.visible = false; fl.rotation.x = 0; DR.STP.visible = false;
     const vis = show === "LP" && flOn;
     INST.forEach((o, i) => { const b = D.BASES[i]; o.g.visible = vis && on[i];
-      o.DR.place(b.side === 1 ? "B" : "A", 20, o.g.visible && (b.plastic || plOn)); });
+      o.DR.place(b.side === 1 ? "B" : "A", 0, o.g.visible && (b.plastic || plOn)); });
     gL.visible = show !== "P"; gP.visible = show !== "L";
     if (show === "LP") {
       const act = D.BASES.filter((b, i) => on[i]);
