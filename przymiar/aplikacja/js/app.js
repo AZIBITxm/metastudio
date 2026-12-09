@@ -141,11 +141,14 @@
     // Sposób ustawienia NA KOŃCU, po wszystkich wymiarach (Pan Adam 09.12): aplikacja sprawdza, co się da, i podświetla najszybsze.
     metoda() {
       const m = metody();
-      const naj = m.find(x => x.ok);
+      // najszybszy = najmniej kroków animacji (przy remisie kolejność: piny, wymiary, przymiar)
+      const kroki = x => { try { const o = Object.assign({}, odp, x.odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
+        return (x.odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o).kroki.length; } catch (e) { return 1e9; } };
+      const naj = m.filter(x => x.ok).map(x => ({ x, k: kroki(x) })).sort((a, b) => a.k - b.k)[0];
       const obr = { piny: O.przyrzad("piny"), wymiary: O.przyrzad("podzialka"), przymiar: window.KREATOR_PLASKOWNIK ? window.KREATOR_PLASKOWNIK.obrazek() : "" };
       pytanie({ tytul: "Sposób ustawienia", opis: "Aplikacja sprawdziła Pana wymiary. Najszybszy możliwy sposób jest zaznaczony.",
         wybrany: undefined,
-        guziki: m.map(x => ({ t: x.t, s: x.s, img: obr[x.id], v: x.id, wyl: !x.ok, powod: x.powod, polecany: x === naj ? "Najszybciej" : "", ust: () => { odp.metoda = x.id; Object.assign(odp, x.odp); } })),
+        guziki: m.map(x => ({ t: x.t, s: x.s, img: obr[x.id], v: x.id, wyl: !x.ok, powod: x.powod, polecany: naj && x === naj.x ? "Najszybciej" : "", ust: () => { odp.metoda = x.id; Object.assign(odp, x.odp); } })),
         dalej: () => idzDo(P.wynik) });
     },
     wynik() {
@@ -189,11 +192,13 @@
     if (pPiny && blumGtv && zew) pPiny = `Nie pasuje do pinów przyrządu. ${pPiny}`;
     let pWym = sprawdz(window.KREATOR_SZUFLAD, oWym);
     if (pWym) pWym = `Przy szafce ${fmt(odp.H)} mm listwa nie obejmie wszystkich szuflad.`;
-    const pPrz = !window.KREATOR_PLASKOWNIK ? "W przygotowaniu." : !zew ? "Na razie tylko szuflady zewnętrzne (w przygotowaniu)." : null;
+    let pPrz = !window.KREATOR_PLASKOWNIK ? "W przygotowaniu." : null;     // przymiar możliwy zawsze (Pan Adam 09.12)
+    const oPrz = Object.assign({}, o2, { tryb: "piny", sposob: "plaskownik" });
+    if (!pPrz) { try { window.KREATOR_PLASKOWNIK.scenariusz(DANE, oPrz); } catch (e) { pPrz = "Ten wariant nie jest jeszcze gotowy dla tych wymiarów."; } }
     return [
       { id: "piny", t: "Listwa na pinach (obie strony)", s: "przyrząd gotowy bez zmiany wymiaru – od razu oba boki", ok: !pPiny, powod: pPiny, odp: { tryb: "piny", sposob: "listwa" } },
       { id: "wymiary", t: "Listwa z wymiarami", s: "płaskowniki ustawione na podziałce listwy – każda szuflada osobno", ok: !pWym, powod: pWym, odp: { tryb: "producent", sposob: "listwa" } },
-      { id: "przymiar", t: "Przymiar (płaskownik + stopka C)", s: "bez listwy – szuflada po szufladzie", ok: !pPrz, powod: pPrz, odp: { tryb: "producent", sposob: "plaskownik" } }];
+      { id: "przymiar", t: "Przymiar (płaskownik + stopka C)", s: "bez listwy – szuflada po szufladzie", ok: !pPrz, powod: pPrz, odp: { tryb: "piny", sposob: "plaskownik" } }];
   }
   function ustawFilm(a, opis) {
     if (scen && scen.film) {     // scenariusze z innych kreatorów (np. js/fronty.js) podają własny link
