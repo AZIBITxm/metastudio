@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wkładka prowadnika 18</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+/* VOICE work – karta ustawcza przy maszynie, czytana z telefonu bez okularów
+   IDEA blacha znamionowa / karta technologiczna: numer, wartość, X, Y – wielkie cyfry, odhaczanie
+   PICTURE rysunek listewki 1:1 w mm z bazami; kliknięcie elementu = karta z dużymi wymiarami i wycinkiem rysunku
+   COLOUR aluminium #e9eaec, czerń, pomarańcz #ff4f00 jako wskaźnik; noc #141517; czerwony tylko na bazach
+   TYPE Geist 700 cyfry + Geist
+   LAYOUT jedna kolumna: postęp, rysunek, bazy, filtry, lista kart; na szerokim ekranie rysunek i bazy obok siebie */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1f2124);--ink:light-dark(#111214,#f1f2f3);--mut:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#c9cbcf,#383b40);--acc:#ff4f00;--ok:light-dark(#1d7a3a,#5fd38a);--base:light-dark(#d0021b,#ff5a6a);--metal:light-dark(#d5d7da,#2a2d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{padding:20px 0 6px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mut);font-size:16px;margin:0}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pnum{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pnum small{font-size:16px;font-weight:500;color:var(--mut)}
+.bar{flex:1 1 140px;height:12px;background:var(--metal);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:48px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:500}
+.btn:focus-visible,.card:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.panel h2{font-size:22px;margin:0 0 8px;letter-spacing:-.01em}
+.zoom{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.zoom .btn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;background:var(--metal)}
+#draw{display:block;width:100%;height:auto}
+svg .body{fill:light-dark(#f7f7f8,#2c2f33);stroke:var(--ink);stroke-width:.35}
+svg .base{stroke:var(--base);stroke-width:.35;stroke-dasharray:2 1}
+svg .origin{fill:var(--base)}
+svg .h circle{fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .h circle.hit,svg .l line.hit,svg .m .hit{fill:transparent;stroke:transparent;stroke-width:3}
+svg .t .box{fill:transparent;stroke:light-dark(#9aa0a8,#5c6168);stroke-width:.15;stroke-dasharray:.6 .4}
+svg .gt{fill:var(--ink);font-family:Arial,sans-serif}
+svg .dot{fill:var(--acc)}
+svg .l line{stroke:var(--ink);stroke-width:.3}
+svg .m polygon{fill:none;stroke:var(--ink);stroke-width:.3}
+svg .tag{font:700 1.7px Geist,sans-serif;fill:var(--acc);display:none;paint-order:stroke;stroke:light-dark(#f7f7f8,#2c2f33);stroke-width:.5}
+.z2 svg .tag,.z3 svg .tag,.crop .tag{display:block}
+svg .el{cursor:pointer}
+svg .done circle:not(.hit),svg .done line:not(.hit),svg .done polygon{stroke:var(--ok)}
+svg .done .gt{fill:var(--ok)}
+svg .sel circle:not(.hit),svg .sel line:not(.hit),svg .sel polygon,svg .sel .box{stroke:var(--acc);stroke-width:.7;stroke-dasharray:none}
+svg .sel .gt{fill:var(--acc)}
+.cap{font-size:15px;color:var(--mut);margin:8px 0 0}
+.cap b{color:var(--base)}
+.bases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bx{border-left:5px solid var(--base);padding:4px 0 4px 12px}
+.bx b{display:block;font-size:19px}
+.bx span{color:var(--mut);font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{min-height:46px;padding:0 14px;border-radius:23px;border:1.5px solid var(--line);background:var(--card);font-size:17px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));padding-bottom:40px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.num{grid-row:span 2;width:56px;height:56px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.val{font-size:21px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+.val small{font-weight:500;color:var(--mut);font-size:15px;margin-left:6px}
+.xy{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.xy b{color:var(--mut);font-weight:500;font-size:15px;margin-right:3px}
+.chk{grid-row:span 2;width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}
+.card.done{opacity:.6}
+.card.done .num{background:var(--ok)}
+.card.done .chk{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 7px var(--card)}
+.empty{color:var(--mut);padding:20px 0}
+dialog{border:0;padding:0;width:100%;max-width:640px;max-height:100%;height:100%;margin:0 auto;background:var(--bg);color:var(--ink)}
+@media(min-width:700px){dialog{height:auto;max-height:94vh;margin:3vh auto;border-radius:18px}}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{display:flex;flex-direction:column;gap:12px;padding:14px max(16px,env(safe-area-inset-left,0px)) 18px;min-height:100%}
+.dtop{display:flex;align-items:center;gap:12px}
+.dnum{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dkind{flex:1;color:var(--mut);font-size:17px}
+.x{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;line-height:1}
+.crop{width:100%;height:150px;background:var(--metal);border-radius:10px;display:block}
+.dval{font-size:clamp(30px,8vw,46px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.dnote{color:var(--mut);font-size:17px;margin-top:-6px}
+.dxy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dxy div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.dxy span{display:block;color:var(--mut);font-size:16px}
+.dxy b{font-size:clamp(40px,12vw,64px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dxy .wide{grid-column:1/-1}
+.dxy .wide b{font-size:26px}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.dbtns .pri{grid-column:1/-1;min-height:60px;font-size:20px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px}
+.confirm.on{display:flex}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin:0 0 12px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:500;text-decoration:none}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:60px;padding:8px 14px;margin:14px 0 0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px;font-weight:700;text-decoration:none;text-align:center}
+.pdf:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pdf small{font-weight:500;font-size:15px;opacity:.9}
+
+svg .floor{fill:light-dark(#d9dbde,#3a3d42)}
+svg .el .sh{fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .el .csk{fill:none;stroke:var(--mut);stroke-width:.2;stroke-dasharray:.8 .5}
+svg .el path.sh{fill:none;stroke-width:.25;stroke-linecap:round;stroke-linejoin:round}
+svg .el path.gr{stroke:light-dark(#111214,#f1f2f3);stroke-width:.22}
+svg .el .sh.pole{fill:light-dark(rgba(0,120,200,.10),rgba(80,170,255,.16));stroke-dasharray:1.5 .8}
+svg .el.hid .sh{fill:none;stroke-dasharray:1.2 .8}
+svg .el .band{fill:light-dark(rgba(255,79,0,.08),rgba(255,79,0,.14));stroke-dasharray:1.2 .8}
+svg .el .hit{fill:transparent;stroke:transparent;stroke-width:2.5}
+svg .done .sh{stroke:var(--ok)}
+svg .sel .sh,svg .sel .csk{stroke:var(--acc);stroke-width:.6;stroke-dasharray:none}
+svg .sel path.sh{stroke-width:.5}
+#draw.tall{width:auto;max-width:100%;max-height:78vh;margin:0 auto}
+.ophd{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;margin:18px 0 10px}
+.ophd b{display:block;font-size:22px;letter-spacing:-.01em}
+.ophd span{color:var(--mut);font-size:16px}
+.opinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0 0;font-size:17px;line-height:1.4}
+.opinfo dt{font-weight:700;color:var(--mut)}
+.opinfo dd{margin:0}
+@media(max-width:600px){.opinfo{grid-template-columns:1fr;gap:0}.opinfo dt{margin-top:8px}}
+.oplegend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:17px;line-height:1.4}
+.oplegend ol{margin:6px 0 0;padding-left:22px}
+.oplegend li{margin:6px 0}
+.lasnote{font-size:18px;line-height:1.45;margin:0 0 6px}
+.lasdet{margin-top:14px}
+.lasdet summary{cursor:pointer;font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center}
+.intro{font-size:17px;line-height:1.45;margin:0 0 10px}
+.rys{margin:14px 0 0}
+.rys figcaption{font-size:16px;line-height:1.4;margin-top:6px;color:var(--mut)}
+.rys figcaption b{color:var(--ink)}
+.grp h3{font-size:19px;margin:16px 0 8px}
+.grp .gi{font-size:17px;line-height:1.45;margin:0 0 8px}
+svg.drw{display:block;width:100%;height:auto}
+svg.drw.tall{width:auto;max-width:100%;max-height:78vh;margin:0 auto}
+.card .why{grid-column:1/-1;font-size:16px;line-height:1.4;color:var(--ink);white-space:normal;text-align:left}
+
+svg .ol{fill:none;stroke:var(--ink);stroke-width:.35}
+svg .ol2{fill:none;stroke:var(--ink);stroke-width:.3}
+svg .ho{fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .pk{fill:light-dark(#c9ccd1,#4a4e55);stroke:var(--ink);stroke-width:.3}
+svg .sec{fill:light-dark(#d9dbde,#3a3d42);stroke:var(--ink);stroke-width:.35}
+svg .cut{fill:light-dark(#fff,#141517);stroke:none}
+svg .dm{fill:none;stroke:light-dark(#1d5fa8,#7db4f0);stroke-width:.14}
+svg .ld{stroke:var(--mut);stroke-width:.14}
+svg .dot{fill:var(--mut)}
+svg .ar{fill:light-dark(#1d5fa8,#7db4f0)}
+svg .dt{fill:light-dark(#1d5fa8,#7db4f0);font-family:Geist,system-ui,sans-serif}
+svg .ct{fill:var(--ink);font-family:Geist,system-ui,sans-serif}
+svg .vt{fill:var(--ink);font-family:Geist,system-ui,sans-serif;font-weight:700}
+svg .bs{stroke:#e0301e;stroke-width:.45}
+svg .og{fill:#e0301e}
+svg .bt{fill:#e0301e;font-family:Geist,system-ui,sans-serif;font-weight:700}
+
+.dl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:12px}
+.dl a{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.dl a small{font-weight:500;color:var(--mut);font-size:15px}
+.dl a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gtab{width:100%;border-collapse:collapse;font-size:17px}
+.gtab th{text-align:left;font-weight:500;color:var(--mut);padding:8px 10px 8px 0;vertical-align:top;width:30%;border-top:1px solid var(--line)}
+.gtab td{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.gtab th,.gtab td{display:block;width:auto;border:0;padding:0}.gtab tr{display:block;padding:8px 0;border-top:1px solid var(--line)}}
+{{RYSCSS}}
+{{GRCSS}}
+svg .zeb{fill:light-dark(#ffd0d0,#5a2a2e);stroke:var(--base);stroke-width:.15}
+svg .zebb{fill:light-dark(#f3e6d3,#3b3328);stroke:var(--ink);stroke-width:.2}
+svg .pole{fill:light-dark(#d6e6ff,#22324a);stroke:#1f4fbf;stroke-width:.2;stroke-dasharray:1 .6}
+svg .sc{stroke:light-dark(#16181b,#e8e8e8);stroke-width:.12}svg .scn{font:1.8px Arial,sans-serif;fill:light-dark(#16181b,#e8e8e8)}
+svg .b rect:not(.hit),svg .b circle:not(.hit){fill:light-dark(#fff,#141517);stroke:var(--ink);stroke-width:.3}
+svg .b .hit{fill:transparent;stroke:none}svg .sel.b .hit{fill:rgba(255,79,0,.18)}svg .done.b rect:not(.hit),svg .done.b circle:not(.hit){stroke:var(--ok)}
+svg .sel.b rect:not(.hit),svg .sel.b circle:not(.hit){stroke:var(--acc);stroke-width:.7}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="back" href="./">← Przymiar – wszystkie elementy</a><h1>Wkładka prowadnika 18</h1>
+<p class="sub">czarny plastik (POM-C / PA6), płyta 10 – ten sam materiał co przymiar, 100 × 50 × 10 · zamiast płaskownika, pod prowadnik krzyżowy zawiasu · wymiary w mm</p>
+</header>
+</div>
+<div class="prog"><div class="wrap prow">
+<div class="pnum" id="pnum">0 / 0 <small>wprowadzone</small></div>
+<div class="bar"><i id="pbar"></i></div>
+<button class="btn" id="reset" type="button">Wyczyść</button>
+<div class="confirm" id="conf"><span>Skasować wszystkie odhaczenia?</span><button class="btn" id="cyes" type="button">Tak</button><button class="btn" id="cno" type="button">Nie</button></div>
+</div></div>
+<div class="wrap">
+<section class="panel">
+<h2>1. Rysunki techniczne</h2>
+<p class="cap" style="margin:0 0 8px">Wymiary w mm, od bazy 0,0 (czerwony narożnik). Powiększ przyciskiem albo dwoma palcami.</p>
+<div class="zoom" role="group" aria-label="Powiększenie">
+<button class="btn" type="button" data-z="1" aria-pressed="true">Cały</button>
+<button class="btn" type="button" data-z="2" aria-pressed="false">Powiększ</button>
+<button class="btn" type="button" data-z="3" aria-pressed="false">Bardzo duży</button>
+</div>
+<figure class="rys"><div class="scroll"><svg id="draw" class="drw main" data-vw="166.9" viewBox="-5.2 -8.6 166.9 83.6" xmlns="http://www.w3.org/2000/svg"><polygon class="body" points="10.0,52.0 60.0,52.0 68.0,60.0 110.0,60.0 110.0,10.0 68.0,10.0 60.0,18.0 10.0,18.0"/><line class="base" x1="10.0" y1="60.0" x2="114.0" y2="60.0"/><line class="base" x1="10.0" y1="60.0" x2="10.0" y2="6.0"/><circle class="origin" cx="10.0" cy="60.0" r="1.3"/><g class="el f" data-n="2"><polygon class="sh" points="54.0,35.0 46.0,27.0 38.0,35.0 46.0,43.0"/><polygon class="hit" points="54.0,35.0 46.0,27.0 38.0,35.0 46.0,43.0"/></g><g class="el h" data-n="3"><circle class="sh" cx="91.0" cy="19.0" r="2.0"/><circle class="hit" cx="91.0" cy="19.0" r="3.5"/><text class="tag" x="93.5" y="16.7">3</text></g><g class="el h" data-n="4"><circle class="sh" cx="91.0" cy="35.0" r="2.0"/><circle class="hit" cx="91.0" cy="35.0" r="3.5"/><text class="tag" x="93.5" y="32.7">4</text></g><g class="el h" data-n="5"><circle class="sh" cx="91.0" cy="51.0" r="2.0"/><circle class="hit" cx="91.0" cy="51.0" r="3.5"/><text class="tag" x="93.5" y="48.7">5</text></g><g class="el h" data-n="6"><circle class="csk" cx="24.0" cy="46.0" r="4.2"/><circle class="sh" cx="24.0" cy="46.0" r="2.25"/><circle class="hit" cx="24.0" cy="46.0" r="3.75"/><text class="tag" x="26.75" y="43.45">6</text></g><g class="el h" data-n="7"><circle class="csk" cx="24.0" cy="24.0" r="4.2"/><circle class="sh" cx="24.0" cy="24.0" r="2.25"/><circle class="hit" cx="24.0" cy="24.0" r="3.75"/><text class="tag" x="26.75" y="21.45">7</text></g><g class="el h" data-n="8"><circle class="sh" cx="32.0" cy="46.0" r="2.5"/><circle class="hit" cx="32.0" cy="46.0" r="4.0"/><text class="tag" x="35.0" y="43.2">8</text></g><g class="el h" data-n="9"><circle class="sh" cx="32.0" cy="24.0" r="2.5"/><circle class="hit" cx="32.0" cy="24.0" r="4.0"/><text class="tag" x="35.0" y="21.2">9</text></g><line class="bs" x1="10.0" y1="60.0" x2="113.0" y2="60.0"/><line class="bs" x1="10.0" y1="60.0" x2="10.0" y2="7.0"/><circle class="og" cx="10.0" cy="60.0" r="1.1"/><text class="bt" x="8.5" y="61.8" text-anchor="end" dominant-baseline="central" font-size="2.5">BAZA 0,0</text><line class="bs" x1="54.0" y1="64.0" x2="54.0" y2="6.0"/><text class="bt" x="54.0" y="4.0" text-anchor="middle" dominant-baseline="central" font-size="2.5">X 44 = przednia krawędź boku</text><polyline class="dm" points="10.0,60.6 10.0,62.0 10.0,64.0 10.0,65.0"/><text class="dt" x="10.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 10.0 65.5)">0</text><polyline class="dm" points="24.0,60.6 24.0,62.0 24.0,64.0 24.0,65.0"/><text class="dt" x="24.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 24.0 65.5)">14</text><polyline class="dm" points="32.0,60.6 32.0,62.0 32.0,64.0 32.0,65.0"/><text class="dt" x="32.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 32.0 65.5)">22</text><polyline class="dm" points="54.0,60.6 54.0,62.0 54.0,64.0 54.0,65.0"/><text class="dt" x="54.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 54.0 65.5)">44</text><polyline class="dm" points="60.0,60.6 60.0,62.0 60.0,64.0 60.0,65.0"/><text class="dt" x="60.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 60.0 65.5)">50</text><polyline class="dm" points="68.0,60.6 68.0,62.0 68.0,64.0 68.0,65.0"/><text class="dt" x="68.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 68.0 65.5)">58</text><polyline class="dm" points="91.0,60.6 91.0,62.0 91.0,64.0 91.0,65.0"/><text class="dt" x="91.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 91.0 65.5)">81</text><polyline class="dm" points="110.0,60.6 110.0,62.0 110.0,64.0 110.0,65.0"/><text class="dt" x="110.0" y="65.5" text-anchor="end" dominant-baseline="central" font-size="2.5" transform="rotate(-90 110.0 65.5)">100</text><polyline class="dm" points="110.6,60.0 112.0,60.0 114.0,60.0 115.0,60.0"/><text class="dt" x="115.5" y="60.0" text-anchor="start" dominant-baseline="central" font-size="2.5">0</text><polyline class="dm" points="110.6,52.0 112.0,52.0 114.0,52.0 115.0,52.0"/><text class="dt" x="115.5" y="52.0" text-anchor="start" dominant-baseline="central" font-size="2.5">8</text><polyline class="dm" points="110.6,51.0 112.0,51.0 114.0,48.75 115.0,48.75"/><text class="dt" x="115.5" y="48.75" text-anchor="start" dominant-baseline="central" font-size="2.5">9</text><polyline class="dm" points="110.6,46.0 112.0,46.0 114.0,45.5 115.0,45.5"/><text class="dt" x="115.5" y="45.5" text-anchor="start" dominant-baseline="central" font-size="2.5">14</text><polyline class="dm" points="110.6,35.0 112.0,35.0 114.0,35.0 115.0,35.0"/><text class="dt" x="115.5" y="35.0" text-anchor="start" dominant-baseline="central" font-size="2.5">25</text><polyline class="dm" points="110.6,24.0 112.0,24.0 114.0,24.0 115.0,24.0"/><text class="dt" x="115.5" y="24.0" text-anchor="start" dominant-baseline="central" font-size="2.5">36</text><polyline class="dm" points="110.6,19.0 112.0,19.0 114.0,19.0 115.0,19.0"/><text class="dt" x="115.5" y="19.0" text-anchor="start" dominant-baseline="central" font-size="2.5">41</text><polyline class="dm" points="110.6,18.0 112.0,18.0 114.0,15.75 115.0,15.75"/><text class="dt" x="115.5" y="15.75" text-anchor="start" dominant-baseline="central" font-size="2.5">42</text><polyline class="dm" points="110.6,10.0 112.0,10.0 114.0,10.0 115.0,10.0"/><text class="dt" x="115.5" y="10.0" text-anchor="start" dominant-baseline="central" font-size="2.5">50</text><line class="dm" x1="54.0" y1="9.2" x2="54.0" y2="-3.2"/><line class="dm" x1="91.0" y1="9.2" x2="91.0" y2="-3.2"/><line class="dm" x1="54.0" y1="-2.0" x2="91.0" y2="-2.0"/><polygon class="ar" points="54.0,-2.0 55.6,-1.55 55.6,-2.45"/><polygon class="ar" points="91.0,-2.0 89.4,-2.45 89.4,-1.55"/><text class="dt" x="72.5" y="-3.6" text-anchor="middle" dominant-baseline="central" font-size="2.5">37</text><circle class="dot" cx="93.0" cy="19.0" r="0.45"/><line class="ld" x1="93.0" y1="19.0" x2="101.0" y2="6.0"/><text class="ct" x="101.8" y="6.0" text-anchor="start" dominant-baseline="central" font-size="2.5">3 × Ø4 na wylot – O24 · O26 · O25 (co 16)</text><circle class="dot" cx="24.0" cy="19.8" r="0.45"/><line class="ld" x1="24.0" y1="19.8" x2="14.0" y2="0.0"/><text class="ct" x="14.8" y="0.0" text-anchor="start" dominant-baseline="central" font-size="2.5">2 × Ø4,5 + pogł. 90° Ø8,4</text><circle class="dot" cx="32.0" cy="48.5" r="0.45"/><line class="ld" x1="32.0" y1="48.5" x2="40.0" y2="70.0"/><text class="ct" x="40.8" y="70.0" text-anchor="start" dominant-baseline="central" font-size="2.5">2 × Ø5 H7 – kołki stopki</text></svg></div><figcaption><b>a) Widok z góry</b> Strona z grawerem. Kliknij otwór albo frezowanie – pokaże się opis. Czerwona linia X 44 = przednia krawędź boku.</figcaption></figure><figure class="rys"><div class="scroll"><svg class="drw" data-vw="115.6" viewBox="-0.6 -2.2 115.6 25.3" xmlns="http://www.w3.org/2000/svg"><polygon class="sec" points="10.0,20.0 110.0,20.0 110.0,10.0 10.0,10.0"/><polygon class="cut" points="21.75,20.0 26.25,20.0 26.25,10.0 21.75,10.0"/><line class="ol2" x1="21.75" y1="20.0" x2="21.75" y2="10.0"/><line class="ol2" x1="26.25" y1="20.0" x2="26.25" y2="10.0"/><polygon class="cut" points="29.5,20.0 34.5,20.0 34.5,10.0 29.5,10.0"/><line class="ol2" x1="29.5" y1="20.0" x2="29.5" y2="10.0"/><line class="ol2" x1="34.5" y1="20.0" x2="34.5" y2="10.0"/><polygon class="cut" points="89.0,20.0 93.0,20.0 93.0,10.0 89.0,10.0"/><line class="ol2" x1="89.0" y1="20.0" x2="89.0" y2="10.0"/><line class="ol2" x1="93.0" y1="20.0" x2="93.0" y2="10.0"/><polyline class="ol2" points="19.8,10.0 21.75,11.95 26.25,11.95 28.2,10.0"/><polyline class="dm" points="10.0,9.4 10.0,8.0 10.0,6.0 10.0,5.0"/><text class="dt" x="10.0" y="4.5" text-anchor="start" dominant-baseline="central" font-size="2.5" transform="rotate(-90 10.0 4.5)">0</text><polyline class="dm" points="24.0,9.4 24.0,8.0 24.0,6.0 24.0,5.0"/><text class="dt" x="24.0" y="4.5" text-anchor="start" dominant-baseline="central" font-size="2.5" transform="rotate(-90 24.0 4.5)">14</text><polyline class="dm" points="32.0,9.4 32.0,8.0 32.0,6.0 32.0,5.0"/><text class="dt" x="32.0" y="4.5" text-anchor="start" dominant-baseline="central" font-size="2.5" transform="rotate(-90 32.0 4.5)">22</text><polyline class="dm" points="91.0,9.4 91.0,8.0 91.0,6.0 91.0,5.0"/><text class="dt" x="91.0" y="4.5" text-anchor="start" dominant-baseline="central" font-size="2.5" transform="rotate(-90 91.0 4.5)">81</text><polyline class="dm" points="110.0,9.4 110.0,8.0 110.0,6.0 110.0,5.0"/><text class="dt" x="110.0" y="4.5" text-anchor="start" dominant-baseline="central" font-size="2.5" transform="rotate(-90 110.0 4.5)">100</text><line class="dm" x1="9.2" y1="20.0" x2="4.8" y2="20.0"/><line class="dm" x1="9.2" y1="10.0" x2="4.8" y2="10.0"/><line class="dm" x1="6.0" y1="20.0" x2="6.0" y2="10.0"/><polygon class="ar" points="6.0,20.0 6.45,18.4 5.55,18.4"/><polygon class="ar" points="6.0,10.0 5.55,11.6 6.45,11.6"/><text class="dt" x="4.4" y="15.0" text-anchor="middle" dominant-baseline="central" font-size="2.5" transform="rotate(-90 4.4 15.0)">grub. 10</text></svg></div><figcaption><b>b) Przekrój wzdłuż</b> Grubość 10 jak płaskownik – wkładka zakłada się w jego miejsce.</figcaption></figure>
+</section>
+<section class="panel">
+<h2>2. Otwory</h2>
+<p class="intro">Wszystkie otwory wierci się od góry (strona z grawerem), na wylot. Płyta 10 leży płasko na podkładkach, zero to lewy dolny róg (czoło zakładki, Y 0 = dolna krawędź przodu). Wiertła Ø4, Ø4,5 i Ø4,8, pogłębiacz 90°, rozwiertak Ø5 H7.</p>
+<div class="chips" role="group" aria-label="Filtr"><button class="chip" type="button" id="hide" aria-pressed="false">Ukryj wprowadzone</button></div>
+<div id="listh"></div>
+</section>
+<section class="panel">
+<h2>3. Frezowania dodatkowe</h2>
+<p class="intro">Obrys i romb frezuje się od góry w tym samym zamocowaniu co otwory. Od spodu nic się nie robi.</p>
+<div id="listf"></div>
+</section>
+<section class="panel">
+<h2>4. Grawer – laser, osobno</h2>
+<p class="lasnote">Grawerowane są: kody z wymiarem przy trzech otworach („O24 | 37”, „O26 | 37”, „O25 | 37”), oś zawiasu i linia prowadnika. Robi to laser osobno, z pliku poniżej, potem wypełnia się je białą farbą. Na frezarce tego się nie robi.</p>
+<div class="dl">
+<a href="laser/18-wkladka-grawer.dxf" download>Plik dla lasera – DXF<small>tylko grawer, skala 1:1, zero jak na rysunku</small></a>
+<a href="laser/18-wkladka-grawer.svg" download>Plik dla lasera – SVG<small>arkusz = obrys elementu, 1:1 (mm)</small></a>
+</div>
+</section>
+<a class="pdf" href="pdf/18-WKLADKA-PROWADNIKA-KOMPLET.pdf">Otwórz pełną dokumentację PDF <small>(rysunki, kolejność pracy, otwory, frezowania, osobno strona lasera)</small></a>
+</div>
+<dialog id="dlg" aria-label="Szczegóły">
+<div class="dlg">
+<div class="dtop"><div class="dnum" id="dnum"></div><div class="dkind" id="dkind"></div><button class="x" id="dx" type="button" aria-label="Zamknij">×</button></div>
+<svg class="crop" id="crop" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="dval" id="dval"></div>
+<div class="dnote" id="dnote"></div>
+<div class="dxy" id="dxy"></div>
+<div class="dbtns">
+<button class="btn pri" id="ddone" type="button">Wprowadzone – następny</button>
+<button class="btn" id="dprev" type="button">◀ Poprzedni</button>
+<button class="btn" id="dnext" type="button">Następny ▶</button>
+</div>
+</div>
+</dialog>
+<script>
+{
+const D = [{"op": 1, "t": "f", "code": "OBRYS", "val": "Obrys 100 × 50 z zakładką 34", "note": "Od góry, frezem do konturu na czysto. Zakładka (X 0 … 50) ma szerokość 34 jak płaskownik – wchodzi w kąt kątownika i w korytko stopki C. Przód poszerzony do 50.", "xy": [["X", "0 … 100"], ["Y", "0 … 50"]], "fx": 50.0, "fy": 25.0, "grp": "f", "gt": "Obrys", "n": 1}, {"op": 1, "t": "f", "code": "ROMB", "val": "Okienko romb na wylot", "note": "Od góry, frezem Ø2 na wylot. Ostry róg rombu leży na bazie X 44 w osi Y 25 – przez okienko czyta się podziałkę kątownika (oś zawiasu).", "xy": [["X", "28 … 44"], ["Y", "17 … 33"]], "fx": 36, "fy": 25.0, "grp": "f", "gt": "Okienko romb", "n": 2}, {"op": 1, "t": "h", "code": "Ø4", "val": "Otwór Ø4 na wylot", "note": "Przez ten otwór zaznacza się punktakiem otwór pod prowadnik krzyżowy zawiasu. Trzy otwory w jednej linii, co 16 mm, 37 mm od przedniej krawędzi boku.", "xy": [["X", 81.0], ["Y", 41.0]], "fx": 81.0, "fy": 41.0, "grp": "h", "gt": "Otwory Ø4 pod prowadnik (O24, O26, O25)", "n": 3}, {"op": 1, "t": "h", "code": "Ø4", "val": "Otwór Ø4 na wylot", "note": "Przez ten otwór zaznacza się punktakiem otwór pod prowadnik krzyżowy zawiasu. Trzy otwory w jednej linii, co 16 mm, 37 mm od przedniej krawędzi boku.", "xy": [["X", 81.0], ["Y", 25.0]], "fx": 81.0, "fy": 25.0, "grp": "h", "gt": "Otwory Ø4 pod prowadnik (O24, O26, O25)", "n": 4}, {"op": 1, "t": "h", "code": "Ø4", "val": "Otwór Ø4 na wylot", "note": "Przez ten otwór zaznacza się punktakiem otwór pod prowadnik krzyżowy zawiasu. Trzy otwory w jednej linii, co 16 mm, 37 mm od przedniej krawędzi boku.", "xy": [["X", 81.0], ["Y", 9.0]], "fx": 81.0, "fy": 9.0, "grp": "h", "gt": "Otwory Ø4 pod prowadnik (O24, O26, O25)", "n": 5}, {"op": 1, "t": "h", "code": "Ø4,5", "val": "Otwór Ø4,5 z pogłębieniem 90° Ø8,4", "note": "Na śrubę M4 z łbem stożkowym, która przykręca wkładkę do kątownika – tak samo jak płaskownik. Ze stopką C – na gałkę M4. Pogłębienie od góry.", "xy": [["X", 14.0], ["Y", 14.0]], "fx": 14.0, "fy": 14.0, "grp": "h", "gt": "Otwory na śruby do kątownika", "n": 6}, {"op": 1, "t": "h", "code": "Ø4,5", "val": "Otwór Ø4,5 z pogłębieniem 90° Ø8,4", "note": "Na śrubę M4 z łbem stożkowym, która przykręca wkładkę do kątownika – tak samo jak płaskownik. Ze stopką C – na gałkę M4. Pogłębienie od góry.", "xy": [["X", 14.0], ["Y", 36.0]], "fx": 14.0, "fy": 36.0, "grp": "h", "gt": "Otwory na śruby do kątownika", "n": 7}, {"op": 1, "t": "h", "code": "Ø5 H7", "val": "Otwór Ø5 H7 na wylot – rozwiercić", "note": "Na kołek stopki C, jak w płaskowniku. Wiertło Ø4,8, potem rozwiertak Ø5 H7, fazka 0,5 mm.", "xy": [["X", 22.0], ["Y", 14.0]], "fx": 22.0, "fy": 14.0, "grp": "h", "gt": "Otwory na kołki stopki C", "n": 8}, {"op": 1, "t": "h", "code": "Ø5 H7", "val": "Otwór Ø5 H7 na wylot – rozwiercić", "note": "Na kołek stopki C, jak w płaskowniku. Wiertło Ø4,8, potem rozwiertak Ø5 H7, fazka 0,5 mm.", "xy": [["X", 22.0], ["Y", 36.0]], "fx": 22.0, "fy": 36.0, "grp": "h", "gt": "Otwory na kołki stopki C", "n": 9}];
+const VBX = -5.2, VBY = -8.6, VW = 166.9, VH = 83.6, M0 = 10.0, HD = 50.0, CW = 64, CH = 26, TALL = false;
+const KIND = {h: "Otwór", f: "Frezowanie", t: "Cyfra grawera", l: "Grawer – linie", m: "Czynność"};
+const KEY = "przymiar-wkladka";
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+let filt = "all", hideDone = false, cur = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const f = v => typeof v === "number" ? (Math.round(v * 100) / 100).toString().replace(".", ",").replace("-", "−") : esc(v);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {} };
+const inF = it => filt === "all" || String(it.op) === filt;
+const vis = it => inF(it) && !(hideDone && done.has(it.n));
+function cardHtml(it, same) {
+  const v = `${esc(it.val)}<small>${it.op === 2 ? "od spodu" : "od góry"}</small>`;
+  const xy = it.xy.map(([a, b]) => `<b>${esc(a)}</b>${f(b)}`).join("&nbsp;&nbsp; ");
+  return `<button type="button" class="card${done.has(it.n) ? " done" : ""}" data-n="${it.n}"><span class="num">${it.n}</span><span class="val">${v}</span><span class="chk" aria-hidden="true"></span>${same ? "" : `<span class="why">${esc(it.note)}</span>`}<span class="xy" style="white-space:normal">${xy}</span></button>`;
+}
+function render() {
+  for (const g of ["h", "f"]) {
+    const L = D.filter(it => it.grp === g && vis(it));
+    let h = "", k = null, same = false;
+    for (const it of L) {
+      if (it.gt !== k) {
+        if (k !== null) h += "</div></div>";
+        k = it.gt;
+        const G = D.filter(x => x.gt === k);
+        same = G.length > 1 && G.every(x => x.note === G[0].note);
+        h += `<div class="grp"><h3>${esc(k)}</h3>${same ? `<p class="gi">${esc(G[0].note)}</p>` : ""}<div class="list" style="padding-bottom:6px">`;
+      }
+      h += cardHtml(it, same);
+    }
+    if (k !== null) h += "</div></div>";
+    $("list" + g).innerHTML = h || `<p class="empty">Wszystko wprowadzone.</p>`;
+  }
+  $("pnum").innerHTML = `${done.size} / ${D.length} <small>wprowadzone</small>`;
+  $("pbar").style.width = (100 * done.size / D.length) + "%";
+  document.querySelectorAll("#draw .el").forEach(g => g.classList.toggle("done", done.has(+g.dataset.n)));
+}
+function open(n) {
+  const it = D.find(d => d.n === n); if (!it) return; cur = n;
+  $("dnum").textContent = n;
+  $("dkind").textContent = `${KIND[it.t]} · ${it.op === 2 ? "od spodu" : "od góry"}`;
+  $("dval").textContent = it.val;
+  $("dnote").textContent = it.note || "";
+  $("dxy").innerHTML = it.xy.map(([a, b]) => `<div class="${typeof b === "number" ? "" : "wide"}"><span>${esc(a)}</span><b>${f(b)}</b></div>`).join("");
+  const cx = it.fx + M0, cy = HD + M0 - it.fy;
+  const vx = Math.max(VBX, Math.min(VBX + VW - CW, cx - CW / 2)), vy = Math.max(VBY, Math.min(VBY + VH - CH, cy - CH / 2));
+  const cr = $("crop"); cr.setAttribute("viewBox", [vx, vy, CW, CH].join(" ")); cr.innerHTML = $("draw").innerHTML;
+  cr.querySelectorAll(".el").forEach(g => { g.classList.toggle("sel", +g.dataset.n === n); g.classList.toggle("done", done.has(+g.dataset.n)); });
+  $("ddone").textContent = done.has(n) ? "Cofnij odhaczenie" : "Wprowadzone – następny";
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function step(d) {
+  const L = D.filter(inF);
+  let i = L.findIndex(it => it.n === cur);
+  i = (i + d + L.length) % L.length; open(L[i].n);
+}
+function nextOpen() {
+  const L = D.filter(inF);
+  const i = L.findIndex(it => it.n === cur);
+  const nx = L.slice(i + 1).concat(L.slice(0, i)).find(it => !done.has(it.n));
+  if (nx) open(nx.n); else $("dlg").close();
+}
+for (const g of ["h", "f"]) $("list" + g).addEventListener("click", e => { const c = e.target.closest(".card"); if (c) open(+c.dataset.n); });
+$("draw").addEventListener("click", e => { const g = e.target.closest(".el"); if (g) open(+g.dataset.n); });
+$("dx").addEventListener("click", () => $("dlg").close());
+$("dprev").addEventListener("click", () => step(-1));
+$("dnext").addEventListener("click", () => step(1));
+$("ddone").addEventListener("click", () => {
+  if (done.has(cur)) { done.delete(cur); save(); render(); open(cur); }
+  else { done.add(cur); save(); render(); nextOpen(); }
+});
+$("dlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+$("dlg").addEventListener("close", () => { const c = document.querySelector(`.card[data-n="${cur}"]`); if (c) c.focus({preventScroll: false}); });
+$("hide").addEventListener("click", () => { hideDone = !hideDone; $("hide").setAttribute("aria-pressed", hideDone); render(); });
+const PX = {1: 0, 2: 4, 3: 7};
+document.querySelectorAll(".zoom .btn").forEach(b => b.addEventListener("click", () => {
+  const z = +b.dataset.z; document.querySelectorAll(".zoom .btn").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("svg.drw").forEach(d => {
+    const w = +d.dataset.vw * PX[z];
+    d.style.maxHeight = z === 1 ? "" : "none"; d.style.maxWidth = z === 1 ? "" : "none";
+    d.style.width = z === 1 ? "" : w + "px";
+    d.parentNode.className = "scroll z" + z;
+  });
+}));
+$("reset").addEventListener("click", () => { $("conf").classList.add("on"); $("reset").style.display = "none"; });
+$("cno").addEventListener("click", () => { $("conf").classList.remove("on"); $("reset").style.display = ""; });
+$("cyes").addEventListener("click", () => { done.clear(); save(); render(); $("conf").classList.remove("on"); $("reset").style.display = ""; });
+render();
+}
+</script>
+</body>
+</html>
