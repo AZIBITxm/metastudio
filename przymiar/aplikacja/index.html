@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przymiar – ustawienia</title>
+<meta name="description" content="Darmowa aplikacja Zanders Atelier: animacja 3D pokazuje krok po kroku, jak ustawić Przymiar pod szuflady, zawiasy i podnośniki.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8761b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-192.png">
+<link rel="apple-touch-icon" href="ikony/ikona-192.png">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<header id="top">
+  <button id="wstecz" class="ikona" aria-label="Wstecz">←</button>
+  <div class="tytul"><img src="ikony/logo.png" alt="Zanders Atelier"><span id="naglowek">Przymiar – ustawienia</span></div>
+  <span id="licznik"></span>
+</header>
+
+<main>
+  <!-- ekran startowy -->
+  <section id="ekr-start" class="ekran">
+    <h1>Co chce Pan ustawić?</h1>
+    <div class="guziki">
+      <button class="duzy" data-grupa="szuflady"><b>Szuflady</b><small>prowadnice w boku szafki</small></button>
+      <button class="duzy" disabled><b>Zawiasy</b><small>wkrótce</small></button>
+      <button class="duzy" disabled><b>Podnośniki AVENTOS</b><small>wkrótce</small></button>
+      <button class="duzy" disabled><b>Uchwyty</b><small>wkrótce</small></button>
+      <button class="duzy" disabled><b>Fronty</b><small>wkrótce</small></button>
+    </div>
+    <p class="stopka">Aplikacja pokazuje, jak ustawić Przymiar Zanders Atelier. <a href="https://zandersatelier.com/" target="_blank" rel="noopener">zandersatelier.com</a></p>
+  </section>
+
+  <!-- pytanie kreatora -->
+  <section id="ekr-pytanie" class="ekran" hidden>
+    <h1 id="p-tytul"></h1>
+    <p id="p-opis" class="opis"></p>
+    <div id="p-guziki" class="guziki"></div>
+    <div id="p-wpisz" class="wpisz" hidden></div>
+  </section>
+
+  <!-- podsumowanie -->
+  <section id="ekr-wynik" class="ekran" hidden>
+    <h1>Ustawienia przyrządu</h1>
+    <div id="w-tresc"></div>
+    <button class="duzy glowny" id="w-start"><b>Pokaż animację krok po kroku</b></button>
+  </section>
+
+  <!-- animacja -->
+  <section id="ekr-gracz" class="ekran" hidden>
+    <div id="scena"><canvas id="c3d"></canvas><div id="etykiety"></div></div>
+    <div id="panel">
+      <p id="g-tekst"></p>
+      <p id="g-uwaga" hidden></p>
+      <div class="sterowanie">
+        <button id="g-wstecz" class="ster">◀ Wstecz</button>
+        <button id="g-powtorz" class="ster">↻ Powtórz</button>
+        <button id="g-dalej" class="ster glowny">Dalej ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- koniec -->
+  <section id="ekr-koniec" class="ekran" hidden>
+    <h1>Gotowe</h1>
+    <p class="opis">Miejsca otworów są zaznaczone. Teraz nawierć otwory i zamontuj prowadnice według instrukcji producenta.</p>
+    <div class="guziki">
+      <a class="duzy glowny" id="k-film" target="_blank" rel="noopener"><b>Jak zamontować prowadnice</b><small id="k-film-opis">film producenta</small></a>
+      <a class="duzy" href="https://zandersatelier.com/" target="_blank" rel="noopener"><b>Zanders Atelier</b><small>sklep i strona – przyrządy, okucia, meble</small></a>
+      <button class="duzy" id="k-znowu"><b>Obejrzyj jeszcze raz</b></button>
+      <button class="duzy" id="k-nowe"><b>Nowe ustawienie</b></button>
+    </div>
+  </section>
+</main>
+
+<div id="blad" hidden>Nie udało się uruchomić widoku 3D na tym urządzeniu.</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="js/modele.js"></script>
+<script src="js/silnik.js"></script>
+<script src="js/szuflady.js"></script>
+<script src="js/app.js"></script>
+</body></html>

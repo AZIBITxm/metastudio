@@ -1,0 +1,44 @@
+{
+  "opis": "Dane kreatora szuflad. Pola z \"spr\": false są niesprawdzone (placeholder) – aplikacja pokazuje je z ostrzeżeniem. Pozostałych producentów dopisuje się z pliku TERAZ W PRACY/DANE - szuflady wszystkich producentów.md w tym samym układzie.",
+  "wspolne": {
+    "szczelina": { "mm": 3, "spr": true, "skad": "Ustalenie z 04.12: szczeliny między frontami 3 mm, pod pierwszym frontem 3 mm." },
+    "bazy": {
+      "lista": [ { "s": 60, "kod": "U9" }, { "s": 343, "kod": "U10" }, { "s": 626, "kod": "U11" } ],
+      "spr": true,
+      "skad": "Bazy pinów 60 / 343 / 626 od spodu korpusu (Blum i GTV, ustalenie z 04.12, poprawka 08.12)."
+    },
+    "osNadDolemFrontu": { "mm": 54, "spr": false, "skad": "Z ustalenia 04.12 (korpus 720, fronty 283/283/140): oś prowadnicy = dolna krawędź frontu + 54. Do potwierdzenia z kartą GTV i Blum." },
+    "tolerancjaBazy": { "mm": 4, "spr": false, "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używamy pinu (tak dobrano bazę 626 zamiast 629). Do potwierdzenia przez Pana Adama." },
+    "pierwszyOtwor": { "mm": 37, "kod": "O7", "spr": true, "skad": "Pierwszy otwór prowadnicy 37 mm od przedniej krawędzi boku (Blum i GTV)." },
+    "wysokoscKorpusu": 720,
+    "glebokoscBoku": 510,
+    "gruboscFrontu": 18
+  },
+  "producenci": [
+    {
+      "id": "gtv",
+      "nazwa": "GTV",
+      "systemy": "AXIS PRO, MODERN BOX",
+      "film": { "url": "https://www.youtube.com/results?search_query=GTV+AXIS+PRO+monta%C5%BC", "spr": false, "opis": "Placeholder – link do filmu montażowego GTV do podania przez Pana Adama." },
+      "prowadnice": [
+        { "nl": 300, "otwory": null }, { "nl": 350, "otwory": null }, { "nl": 400, "otwory": null },
+        { "nl": 450, "otwory": null }, { "nl": 500, "otwory": null }, { "nl": 550, "otwory": null }
+      ],
+      "uwagaProwadnice": "Placeholder: dalsze otwory prowadnicy według długości – brak sprawdzonych danych, do uzupełnienia z karty GTV."
+    },
+    {
+      "id": "blum",
+      "nazwa": "Blum",
+      "systemy": "TANDEMBOX, LEGRABOX, MOVENTO",
+      "film": { "url": "https://www.youtube.com/@BlumWorld", "spr": false, "opis": "Placeholder – link do filmu montażowego Blum do podania przez Pana Adama." },
+      "prowadnice": [
+        { "nl": 300, "otwory": null }, { "nl": 350, "otwory": null }, { "nl": 400, "otwory": null },
+        { "nl": 450, "otwory": null }, { "nl": 500, "otwory": null }, { "nl": 550, "otwory": null }
+      ],
+      "uwagaProwadnice": "Placeholder: dalsze otwory prowadnicy według długości – brak sprawdzonych danych, do uzupełnienia z kart Blum."
+    }
+  ],
+  "kodyPlaskownika": { "37": "O7", "69": "O8", "101": "O9", "133": "O10", "165": "O11", "197": "O12", "229": "O13", "261": "O14" },
+  "kodyPrzymiaru": { "0": "O15", "16": "O16", "37": "O17", "69": "O18", "101": "O19", "133": "O20", "165": "O21", "186": "O22", "202": "O23" },
+  "bolec": [ { "kod": "U12", "x": 7.5, "koniec": "L" }, { "kod": "U13", "x": 47.5, "koniec": "L" }, { "kod": "U14", "x": 678.5, "koniec": "P" }, { "kod": "U15", "x": 638.5, "koniec": "P" } ]
+}
