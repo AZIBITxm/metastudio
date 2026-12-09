@@ -5,7 +5,7 @@
 //  - „krawedz”: płaskownik dolną krawędzią na wieńcu → wieniec + 17 (INSTRUKCJA §5: „płaskownik krawędzią na wieńcu”);
 //  - „stopka”: stopka C, trzpień w otworze T (36 · 63 · 74 · 90 · 116 · 127) oparty o krawędź boku → T od spodu albo H − T;
 //  - „miarka”: kreska ołówkiem na przedniej krawędzi boku, czubek rombu płaskownika na kresce.
-//    ⚠ tymczasowo dla szuflad poza zasięgiem stopki (środkowe) – czekamy na sposób od Pana Adama.
+//    dla szuflad poza zasięgiem przymiara i stopki (środkowe) – zaakceptowane przez Pana Adama 09.12 („Kreska ołówkiem – OK”).
 // Kołki oparcia R1 i R2 (Ø5, X 41,5 płaskownika) opierają płaskownik o przednią krawędź boku, gdy nie ma stopki.
 // Silnika nie zmieniamy: stopka, trzpień, kołki i kreska są dorysowane tutaj (nakładka na SILNIK.zaladuj / SILNIK.idz).
 (function () {
@@ -56,7 +56,7 @@
       return Object.assign(u, { k, front: o.fronty[k] || 0, baza: null });
     });
     const mk = szuflady.filter(d => d.m === "miarka"), lista = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " i " + a[a.length - 1];
-    if (mk.length) ostrz.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem czarnego przymiara i stopki C – zaznacz kreskę miarką na przedniej krawędzi boku i przyłóż płaskownik rombem na kreskę.`);
+    if (mk.length) info.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem czarnego przymiara i stopki C, więc ustawiamy je kreską: zaznacz ją miarką i ołówkiem na przedniej krawędzi boku i przyłóż płaskownik czubkiem rombu na kreskę.`);
     const gora = szuflady.find(d => d.m === "stopka" && d.od === "gora");
     if (gora) info.push(`Szuflada ${gora.k + 1}: trzpień stopki opiera się o górną krawędź boku. Jeśli wieniec górny leży na bokach i zasłania ich górne krawędzie, ustaw ją kreską miarką.`);
     // opis ustawienia (taki sam na obu bokach – drugi bok jest lustrzany)
