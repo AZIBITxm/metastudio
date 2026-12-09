@@ -98,7 +98,7 @@
         sz_.push({ k, front: f, dolFrontu: dol, h, baza: baza || null });
         dol += f + sz;
       });
-      info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm). Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
+      info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu${hSys ? ` (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm)` : ` (${sys.nazwa}: katalog nie podaje wysokości od wieńca – przyjęto dół frontu + ${off} mm)`}. Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
     }
     if (o.tryb !== "piny" && dol - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(dol)} mm) są wyższe niż korpus (${H} mm).`);
     // ustawienia na każdym boku: najpierw od spodu (pin albo odczyt), potem od góry z bolcem
