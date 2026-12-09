@@ -1,7 +1,7 @@
 // Tryb offline: wszystkie pliki aplikacji w pamięci telefonu. Po zmianie plików podbić WERSJA.
-const WERSJA = "przymiar-app-11";
+const WERSJA = "przymiar-app-12";
 const PLIKI = ["./", "index.html", "app.css", "manifest.webmanifest", "lib/three.min.js", "lib/OrbitControls.js",
-  "js/modele.js", "js/silnik.js", "js/obrazki.js", "js/szuflady.js", "js/app.js", "dane/szuflady.json",
+  "js/modele.js", "js/silnik.js", "js/obrazki.js", "js/szuflady.js", "js/szuflady-plaskownik.js", "js/app.js", "dane/szuflady.json",
   "ikony/logo.png", "ikony/ikona-192.png", "ikony/ikona-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== WERSJA).map(x => caches.delete(x))))); self.clients.claim(); });

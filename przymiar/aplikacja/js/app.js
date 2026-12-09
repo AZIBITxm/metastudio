@@ -103,6 +103,13 @@
         { t: "1 szuflada", s: "jeden duży front na dole – np. kosz na śmieci", img: O.szafka(wz[1]), v: 1 },
         { t: "2 szuflady", s: "dwa fronty", img: O.szafka(wz[2]), v: 2 },
         { t: "3 szuflady", s: "trzy fronty", img: O.szafka(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
+        dalej: () => idzDo(P.sposob) });
+    },
+    sposob() {      // na listwie (dwa kątowniki) albo bez listwy: płaskownik z czarnym przymiarem i stopką C – js/szuflady-plaskownik.js
+      const zew = odp.rodzaj === "zew";
+      pytanie({ tytul: "Na czym ustawiamy szuflady?", wybrany: odp.sposob, guziki: [
+        { t: "Na listwie (dwa kątowniki)", s: "kątowniki L i P skręcone w listwę, płaskowniki na pinach – wszystkie szuflady naraz", img: O.przyrzad("piny"), v: "listwa", ust: () => { odp.sposob = "listwa"; } },
+        { t: "Na płaskowniku z czarnym przymiarem", s: zew ? "bez kątowników: płaskownik z czarnym przymiarem i stopką C, szuflada po szufladzie" : "na razie tylko dla szuflad zewnętrznych", img: window.KREATOR_PLASKOWNIK.obrazek(), v: "plaskownik", wyl: !zew, ust: () => { odp.sposob = "plaskownik"; } }],
         dalej: () => idzDo(P.tryb) });
     },
     tryb() {
@@ -145,13 +152,14 @@
     wynik() {
       pokaz("ekr-wynik", "Kreator szuflad");
       const o2 = Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
-      scen = window.KREATOR_SZUFLAD.scenariusz(DANE, o2);
+      if (odp.rodzaj !== "zew" && odp.sposob === "plaskownik") odp.sposob = "listwa";
+      scen = (odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o2);
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
-      const opisU = u => !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
+      const opisU = u => u.opis ? u.opis : !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
       const rodzajTxt = odp.rodzaj === "zew" ? "szuflady zewnętrzne" : odp.rodzaj === "dwa" ? `szuflady wewnętrzne z frontem podwójnym, otwory cofnięte o ${fmt(odp.cofniecie)} mm (do potwierdzenia)` : `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm`;
       const tryb = odp.tryb === "piny" ? "Ustawienie automatyczne na pinach" : "Ustawienie dokładne według producenta";
-      let h = `<div class="rys">${O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.komplet ? "Dolny i górny płaskownik mają czarny przymiar na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
-      h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm · ${tryb}<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
+      let h = `<div class="rys">${w.rysunek || O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.podpis ? w.podpis : w.komplet ? "Dolny i górny płaskownik mają czarny przymiar na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
+      h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm · ${tryb}${w.plaskownik ? " · na płaskowniku z czarnym przymiarem, bez listwy" : ""}<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
@@ -215,6 +223,7 @@
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
+        : typ === "plaskownik" ? { prod: "gtv", sys: "axispro", rodzaj: "zew", sposob: "plaskownik", tryb: "piny", n: 3, H, fronty: [283, 283, 142], nl: "450–550" }
         : { prod: "gtv", sys: "axispro", rodzaj: "zew", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
     historia = []; idzDo(P.wynik); if (!/[?&]wynik/.test(location.search)) idzDo(gracz);
   }

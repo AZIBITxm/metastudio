@@ -329,5 +329,5 @@
     const sys = w.sys, nl = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
     return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku }, plaskowniki: o.fronty.length, kroki: kroki(dane, o, w), wynik: w, dwa: dwaOtwory(nl) };
   }
-  window.KREATOR_SZUFLAD = { policz, scenariusz, okS };
+  window.KREATOR_SZUFLAD = { policz, scenariusz, okS, dwaOtwory, PLK_SIATKA };   // dwaOtwory, PLK_SIATKA – też dla szuflady-plaskownik.js
 })();
