@@ -1,0 +1,414 @@
+// Silnik 3D – FRONTY (zawiasy CLIP top, mocowanie frontu AVENTOS).
+// Osobny od js/silnik.js (szuflady w korpusie), ale ten sam styl i te same modele przyrządu z js/modele.js
+// (makePiece – kątownik L / P, makeDrawerRuler – płaskownik). Nic nie jest rysowane od nowa poza frontem i narzędziami.
+//
+// Układy:
+//  FF – układ frontu (świat three.js): X = v (szerokość frontu, 0 = krawędź po stronie zawiasów), Y = w (w górę, lico frontu w = 0),
+//       Z = u (od górnej krawędzi frontu w dół). Front leży płasko licem wewnętrznym do góry.
+//  KF – układ listwy (jak w zlozenie.html): X wzdłuż (0 = koniec L, 686 = koniec P), płyta ramienia 4 w y −4…0,
+//       otwory ramienia 4 w z = −(odległość od ściany ramienia 10), ramię 10 w z 0…10.
+//  Ułożenie „kat” (zawiasy, HK): ramię 4 leży na licu frontu, ramię 10 przy bocznej krawędzi, bolec w otworze U oparty o krawędź frontu.
+//  Ułożenie „plk” (HL / HS / HF): jak w korpusie – ramię 4 przy bocznej krawędzi, płaskownik na licu, bolec o górną krawędź.
+(function () {
+  "use strict";
+  const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN;
+  const ORANGE = 0xf07a1a;
+  const E = {};
+  let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
+  let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [];
+  let F = { H: 713, W: 446 };
+  let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
+  const clock0 = performance.now();
+
+  // ---------- materiały ----------
+  const WOOD = new THREE.MeshStandardMaterial({ color: 0xcaa878, roughness: 0.9 });
+  const WOOD_EDGE = new THREE.MeshStandardMaterial({ color: 0xd2b98f, roughness: 0.9 });
+  const STEEL = new THREE.MeshStandardMaterial({ color: 0xb9bec5, metalness: 0.75, roughness: 0.3 });
+  const BOLEC_M = new THREE.MeshStandardMaterial({ color: 0x9aa1aa, metalness: 0.35, roughness: 0.4 });
+  const NICKEL = new THREE.MeshStandardMaterial({ color: 0xc4c8ce, metalness: 0.3, roughness: 0.35 });
+  const DARK = new THREE.MeshBasicMaterial({ color: 0x2a2622 });
+  const CUP_IN = new THREE.MeshStandardMaterial({ color: 0xc8b48f, roughness: 0.95, side: THREE.BackSide });
+  const RING_M = new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.95, depthTest: false });
+  const MARK_R = new THREE.MeshBasicMaterial({ color: ORANGE });
+
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function merge(a, b) {
+    if (b === undefined) return a;
+    if (Array.isArray(b)) { const r = Array.isArray(a) ? a.slice() : []; b.forEach((v, i) => { if (v !== null && v !== undefined) r[i] = merge(r[i], v); }); return r; }
+    if (b && typeof b === "object") { const r = Object.assign({}, a || {}); Object.keys(b).forEach(k => r[k] = merge(r[k], b[k])); return r; }
+    return b;
+  }
+
+  // ---------- położenie listwy ----------
+  // kat = {czesc: "L" | "P" | "listwa", tryb: "kat" | "plk", hak: 0 | 1 (krawędź v = 0 albo v = W), x0, u0, on}
+  //  tryb "kat": hak 0 → x listwy rośnie w dół frontu (u = x − x0 + u0), hak 1 → maleje (u = u0 − (x − x0)).
+  //  tryb "plk": krawędź v = 0, x rośnie w dół; punkt (x0, 0, 8) układu listwy trafia w (0, 0, u0).
+  const Q_HAK0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
+  const Q_HAK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+  const Q_PLK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1));
+  function poseOf(k) {
+    let q, p0, t;
+    if (k.tryb === "plk") { q = Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(0, 0, k.u0); }
+    else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
+    const pos = t.sub(p0.applyQuaternion(q.clone()));
+    if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
+    if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
+    return { q, pos };
+  }
+  function kfToFf(k, p, jakJest) { const o = poseOf(jakJest ? k : Object.assign({}, k, { on: 1, obok: 0 })); return p.clone().applyQuaternion(o.q).add(o.pos); }
+
+  // ---------- modele kupne i narzędzia ----------
+  function mBolecU() {     // bolec w otworze U kątownika (ułożenie „kat”): łeb nad płytą, trzpień w dół przez płytę
+    const g = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 8, 24), BOLEC_M); h.position.y = 4; g.add(h);
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 22, 20), BOLEC_M); s.position.y = -11; g.add(s);
+    return g;
+  }
+  function mBolecPlk() {   // bolec – stalowa podpórka Ø5 z kołnierzykiem (jak w js/silnik.js)
+    const g = new THREE.Group();
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 24), STEEL); c.position.y = 2; g.add(c);
+    const k = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1.2, 24), STEEL); k.position.y = -6; g.add(k);
+    return g;
+  }
+  function mScrew() {      // śruba M4 z motylkiem (jak w js/silnik.js)
+    const g = new THREE.Group(), zt = -D.FACE + SZ.T;
+    const cz = (geo, z) => { const m = new THREE.Mesh(geo, STEEL); m.rotation.x = Math.PI / 2; m.position.z = z; g.add(m); };
+    cz(new THREE.CylinderGeometry(3.95, 2, 2.2, 32), zt - 1.05);
+    cz(new THREE.CylinderGeometry(1.95, 1.95, 27.8, 20), zt - 2.2 - 13.9);
+    cz(new THREE.CylinderGeometry(4.5, 4.5, 0.8, 28), -0.4);
+    cz(new THREE.CylinderGeometry(3.4, 4.0, 5.5, 24), -0.8 - 2.75);
+    g.position.y = D.END + 14; return g;
+  }
+  function mPunch() {      // punktak, czubek w y = 0, oś pionowa
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 100, 24), new THREE.MeshStandardMaterial({ color: 0x5c6168, metalness: 0.6, roughness: 0.35 }));
+    body.position.y = 18 + 50; g.add(body);
+    const knurl = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 40, 12), new THREE.MeshStandardMaterial({ color: ORANGE, roughness: 0.6 }));
+    knurl.position.y = 18 + 50; g.add(knurl);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(5, 18, 24), STEEL); cone.rotation.x = Math.PI; cone.position.y = 9; g.add(cone);
+    return g;
+  }
+  function mFrez() {       // frez puszkowy Ø35 (wiertło Forstnera) – dół w y = 0
+    const g = new THREE.Group();
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(17.5, 17.5, 12, 40), new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.8, roughness: 0.3 }));
+    head.position.y = 6; g.add(head);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(2, 4, 12), STEEL); tip.rotation.x = Math.PI; tip.position.y = -1.5; g.add(tip);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(5, 8, 10, 24), STEEL); neck.position.y = 17; g.add(neck);
+    const shank = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 70, 20), STEEL); shank.position.y = 57; g.add(shank);
+    const chuck = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 40, 24), new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.5 })); chuck.position.y = 110; g.add(chuck);
+    return g;
+  }
+  function mWiertlo() {    // cienkie wiertło pod wkręty
+    const g = new THREE.Group();
+    const bit = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 50, 12), STEEL); bit.position.y = 25; g.add(bit);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3, 12), STEEL); tip.rotation.x = Math.PI; tip.position.y = -1.5; g.add(tip);
+    const chuck = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 40, 24), new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.5 })); chuck.position.y = 70; g.add(chuck);
+    return g;
+  }
+  // zawias CLIP top (uproszczony): puszka Ø35 w otworze, skrzydełka z wkrętami 45 / 9,5, ramię w stronę krawędzi frontu
+  function mZawias() {
+    const g = new THREE.Group();
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(17.5, 17, 11.5, 40, 1, true), NICKEL); cup.position.y = -5.75; g.add(cup);
+    const bottom = new THREE.Mesh(new THREE.CircleGeometry(17, 32), NICKEL); bottom.rotation.x = -Math.PI / 2; bottom.position.y = -11.5; g.add(bottom);
+    const flange = new THREE.Mesh(new THREE.CylinderGeometry(19, 19, 1.4, 40), NICKEL); flange.position.y = 0.7; g.add(flange);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(14, 1.6, 58), NICKEL); wing.position.set(9.5, 0.8, 0); g.add(wing);   // skrzydełka (wzdłuż u)
+    [-22.5, 22.5].forEach(du => {
+      const sc = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 1.4, 16), new THREE.MeshStandardMaterial({ color: 0x9a7b3c, metalness: 0.6, roughness: 0.35 }));
+      sc.position.set(9.5, 2.2, du); g.add(sc);
+    });
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(70, 9, 17), NICKEL); arm.position.set(-24, 5.5, 0); g.add(arm);          // ramię w stronę krawędzi (−v)
+    const knuckle = new THREE.Mesh(new THREE.BoxGeometry(14, 12, 20), STEEL); knuckle.position.set(-6, 4, 0); g.add(knuckle);
+    return g;       // środek puszki w (0,0,0), wkręty po stronie +v
+  }
+
+  // ---------- front ----------
+  function buildFront() {
+    if (front) S.remove(front);
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(F.W, 18, F.H), [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE]);
+    m.position.set(F.W / 2, -9, F.H / 2); g.add(m);
+    const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 }));
+    ed.position.copy(m.position); g.add(ed);
+    front = g; S.add(g);
+    if (ground) S.remove(ground);
+    ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); S.add(ground);
+  }
+
+  // ---------- płaskownik (ułożenie „plk”), tak samo jak js/silnik.js ----------
+  function mkPlk() {
+    const DR = makeDrawerRuler(SZ, R), g = new THREE.Group(), inner = new THREE.Group();
+    inner.matrixAutoUpdate = false;
+    inner.matrix.set(0, -1, 0, SZ.W / 2, 1, 0, 0, D.END, 0, 0, 1, -D.FACE, 0, 0, 0, 1);
+    inner.add(DR.W); g.add(inner);
+    [-11, 11].forEach(dx => { const s = mScrew(); s.position.x = dx; g.add(s); });
+    DR.place("A", 0, false);
+    return { g, DR };
+  }
+
+  // ---------- stan ----------
+  function emptyState(nb) {
+    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, bolecPlk: { on: 0 }, zawiasy: [] };
+  }
+  function applyState(a, b, t) {
+    const pa = poseOf(a.kat), pb = poseOf(b.kat);
+    const q = pa.q.clone().slerp(pb.q, t);
+    const arc = (a.kat.hak !== b.kat.hak || a.kat.tryb !== b.kat.tryb) ? Math.sin(Math.PI * t) * 220 : 0;
+    LG.quaternion.copy(q); LG.position.lerpVectors(pa.pos, pb.pos, t); LG.position.y += arc;
+    const cz = t < 0.5 ? a.kat.czesc : b.kat.czesc;
+    gL.visible = cz !== "P"; gP.visible = cz !== "L";
+    bolce.forEach((o, j) => {
+      const ia = a.bolce[j] || {}, ib = b.bolce[j] || {}, l = lerp(1 - (ia.on || 0), 1 - (ib.on || 0), t);
+      o.g.visible = l < 0.999; o.g.position.set(o.x, l * 70, -o.y);
+    });
+    if (plk) {
+      const la = 1 - a.plk.on, lb = 1 - b.plk.on, l = lerp(la, lb, t);
+      plk.g.visible = l < 0.999;
+      const s = a.plk.on && b.plk.on ? lerp(a.plk.s, b.plk.s, ease(t)) : b.plk.on ? b.plk.s : a.plk.s;
+      plk.g.position.set(s, 0, l * 140);
+      const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
+      bolecPlk.visible = bl < 0.999; bolecPlk.position.set(7.5, -4 - bl * 60, -D.FACE - 13);
+    }
+    zawiasy.forEach((z, i) => {
+      const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
+      const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
+      z.g.visible = (inA || inB) && !(!inB && t >= 0.98);
+      z.g.position.set(z.v, k * 80, z.u);
+    });
+  }
+
+  // ---------- podświetlenie ----------
+  const hlCache = new Map();
+  function hlMat(m) {
+    if (!m || !m.isMeshStandardMaterial) return m;
+    if (!hlCache.has(m.uuid)) { const c = m.clone(); c.emissive = new THREE.Color(ORANGE); c.emissiveIntensity = 0.4; hlCache.set(m.uuid, c); }
+    return hlCache.get(m.uuid);
+  }
+  function setHL(obj, on) {
+    obj.traverse(o => {
+      if (!o.isMesh) return;
+      if (on) { if (!o.userData.mat0) o.userData.mat0 = o.material; o.material = Array.isArray(o.userData.mat0) ? o.userData.mat0.map(hlMat) : hlMat(o.userData.mat0); }
+      else if (o.userData.mat0) { o.material = o.userData.mat0; delete o.userData.mat0; }
+    });
+  }
+  function objById(id) {
+    if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
+    if (id === "front") return front; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk;
+    const m = /^bolec(\d)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
+    return null;
+  }
+  function setHighlights(ids) {
+    hl.forEach(o => setHL(o, false)); hl.clear();
+    (ids || []).forEach(id => { const o = objById(id); if (o) { setHL(o, true); hl.add(o); } });
+  }
+
+  // ---------- etykiety i pierścienie ----------
+  function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; }
+  function addRingKF(x, y, big) {        // pierścień na otworze kątownika (w układzie listwy, na wierzchu płyty)
+    const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
+    r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
+  }
+  function addRingFF(u, v, rad) {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
+    r.rotation.x = Math.PI / 2; r.position.set(v, 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); return r;
+  }
+  function addLabel(text, getPos, cls) {
+    const el = document.createElement("div"); el.className = "lbl " + (cls || ""); el.innerHTML = text; labelsEl.appendChild(el);
+    const l = { el, getPos }; labels.push(l); return l;
+  }
+  const v3 = new THREE.Vector3();
+  function placeLabels() {
+    const w = R.domElement.clientWidth, h = R.domElement.clientHeight;
+    labels.forEach(l => {
+      const p = l.getPos(); if (!p) { l.el.style.display = "none"; return; }
+      v3.copy(p).project(cam);
+      if (v3.z > 1) { l.el.style.display = "none"; return; }
+      l.el.style.display = ""; l.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * w}px, ${(-v3.y * 0.5 + 0.5) * h}px)`;
+    });
+  }
+  const worldKF = (x, y, z) => LG.localToWorld(new THREE.Vector3(x, z === undefined ? 1 : z, -y));
+
+  // ---------- ślady na froncie: punktak, frez, wiertło ----------
+  function addMark(u, v) {
+    const g = new THREE.Group();
+    const d = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), DARK); d.rotation.x = -Math.PI / 2; g.add(d);
+    const r = new THREE.Mesh(new THREE.RingGeometry(4, 5.5, 32), MARK_R); r.rotation.x = -Math.PI / 2; g.add(r);
+    g.position.set(v, 0.15, u); toolsG.add(g);
+  }
+  function addCup(u, v) {               // otwór puszki Ø35 (lico frontu jest pełne, więc rysujemy ciemniejszy krążek z obwódką)
+    const g = new THREE.Group();
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(17.5, 48), new THREE.MeshStandardMaterial({ color: 0x9c8664, roughness: 1 })); lid.rotation.x = -Math.PI / 2; lid.position.y = 0.12; g.add(lid);
+    const inner = new THREE.Mesh(new THREE.CircleGeometry(12, 40), new THREE.MeshStandardMaterial({ color: 0x8a7452, roughness: 1 })); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.14; g.add(inner);
+    const rim = new THREE.Mesh(new THREE.RingGeometry(17.5, 18.6, 48), DARK); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.2; g.add(rim);
+    g.position.set(v, 0, u); toolsG.add(g);
+  }
+  function addPilot(u, v) {
+    const d = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16), DARK); d.rotation.x = -Math.PI / 2; d.position.set(v, 0.25, u); toolsG.add(d);
+  }
+  function holesOfStep(st, k) {          // otwory do punktowania – z układu listwy na front
+    return (k.punktuj || []).map(h => {
+      const p = kfToFf(st.kat, new THREE.Vector3(h.x, -4, -h.y));
+      return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
+    });
+  }
+  function rebuildMarks(upto) {
+    while (toolsG.children.length) toolsG.remove(toolsG.children[0]);
+    for (let i = 0; i < upto; i++) {
+      const k = steps[i];
+      holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
+      (k.frez || []).forEach(p => addCup(p.u, p.v));
+      (k.wiertlo || []).forEach(p => addPilot(p.u, p.v));
+    }
+  }
+
+  // ---------- kamera ----------
+  function viewFor(st, w) {
+    w = w || {};
+    let tgt, dist;
+    if (w.u !== undefined) { tgt = new THREE.Vector3(w.v !== undefined ? w.v : 40, 0, w.u); dist = w.odl || 380; }
+    else if (w.kf) { tgt = kfToFf(st.kat, new THREE.Vector3(w.kf[0], -4, -(w.kf[1] || 20)), true); dist = w.odl || 420; }
+    else { tgt = new THREE.Vector3(F.W / 2, 0, F.H / 2); dist = w.odl || Math.max(F.H, F.W) * 1.9 + 300; }
+    dist *= Math.max(1, 1.15 / (cam.aspect || 1));
+    const dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
+    return { tgt, pos: tgt.clone().addScaledVector(dir, dist) };
+  }
+  function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
+
+  // ---------- odtwarzanie ----------
+  E.zaladuj = function (scen) {
+    pokazCanvas(true);
+    F = Object.assign({}, F, scen.front || {});
+    buildFront();
+    bolce.forEach(o => LG.remove(o.g)); bolce = [];
+    (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
+    zawiasy.forEach(z => S.remove(z.g)); zawiasy = [];
+    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; S.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
+    if (plk) { LG.remove(plk.g); plk = null; }
+    if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
+    steps = scen.kroki; states = [];
+    let st = emptyState((scen.bolce || []).length);
+    const st0 = clone(st);
+    steps.forEach(k => { st = merge(st, k.stan || {}); if (k.stan && k.stan.zawiasy) st.zawiasy = k.stan.zawiasy.slice(); states.push(clone(st)); });
+    E.st0 = st0; cur = -1;
+    applyState(st0, st0, 1); rebuildMarks(0); clearFx(); setHighlights([]);
+    const v = viewFor(st0, {}); cam.position.copy(v.pos); ctl.target.copy(v.tgt);
+    return steps.length;
+  };
+  E.idz = function (i) {
+    i = clamp(i, 0, steps.length - 1); cur = i;
+    const a = i ? states[i - 1] : E.st0, b = states[i], k = steps[i];
+    rebuildMarks(i); clearFx(); setHighlights([]);
+    applyState(a, a, 1);
+    const tools = [];
+    holesOfStep(b, k).forEach(h => tools.push({ typ: "punch", u: h.u, v: h.v, h }));
+    (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v }));
+    (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
+    anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
+    flyTo(viewFor(b, k.widok), 1300);
+    return i;
+  };
+  E.powtorz = () => E.idz(cur);
+  E.biezacy = () => cur;
+
+  function startEffects(an) {
+    const { b, k } = an;
+    setHighlights(k.podswietl);
+    (k.otwory || []).forEach(h => {
+      if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => new THREE.Vector3(h.v, 1, h.u), "kod"); return; }
+      addRingKF(h.x, h.y, h.duzy); if (h.kod) addLabel(h.kod, () => worldKF(h.x, h.y), "kod");
+    });
+    an.tools.filter(t => t.typ === "punch").forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
+    if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
+    (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : new THREE.Vector3(n.v, n.w || 2, n.u), n.cls || "napis"));
+  }
+  function stepAnim(now) {
+    const an = anim; if (!an || an.done) return;
+    const t = clamp((now - an.t0) / an.dur, 0, 1);
+    if (an.phase === 0) {
+      applyState(an.a, an.b, ease(t));
+      if (t >= 1) { an.phase = 1; startEffects(an); an.t1 = now; }
+      return;
+    }
+    if (an.idx >= an.tools.length) { punch.visible = frez.visible = wiertlo.visible = false; an.done = true; return; }
+    const tl = an.tools[an.idx], T = tl.typ === "punch" ? 1000 : 1700, u = clamp((now - an.t1) / T, 0, 1);
+    const obj = tl.typ === "punch" ? punch : tl.typ === "frez" ? frez : wiertlo;
+    punch.visible = frez.visible = wiertlo.visible = false; obj.visible = true;
+    const deep = tl.typ === "punch" ? 0 : tl.typ === "frez" ? -13 : -10;
+    const y = u < 0.4 ? lerp(140, 0, ease(u / 0.4)) : u < 0.6 ? lerp(0, deep, (u - 0.4) / 0.2) : lerp(deep, 140, ease((u - 0.6) / 0.4));
+    obj.position.set(tl.v, y, tl.u);
+    if (tl.typ !== "punch") obj.rotation.y = now / 40;
+    if (u >= 0.5 && !tl.hit) {
+      tl.hit = true;
+      if (tl.typ === "punch") addMark(tl.u, tl.v); else if (tl.typ === "frez") addCup(tl.u, tl.v); else addPilot(tl.u, tl.v);
+    }
+    if (u >= 1) { an.idx++; an.t1 = now; }
+  }
+
+  // ---------- start ----------
+  function pokazCanvas(on) { if (canvasEl) canvasEl.style.display = on ? "" : "none"; if (labelsEl) labelsEl.style.display = on ? "" : "none"; }
+  E.init = function (scena) {
+    canvasEl = document.createElement("canvas"); canvasEl.dataset.silnik = "FRONTY_SILNIK";
+    canvasEl.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block";
+    labelsEl = document.createElement("div"); labelsEl.dataset.silnik = "FRONTY_SILNIK";
+    labelsEl.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden";
+    scena.appendChild(canvasEl); scena.appendChild(labelsEl);
+    R = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    S = new THREE.Scene();
+    cam = new THREE.PerspectiveCamera(32, 1, 2, 14000);
+    S.add(new THREE.HemisphereLight(0xffffff, 0x9a9088, 0.75));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-700, 600, 900); S.add(sun);
+    const sun2 = new THREE.DirectionalLight(0xffffff, 0.3); sun2.position.set(600, 300, -500); S.add(sun2);
+    LG = new THREE.Group(); S.add(LG);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
+    const edge = new THREE.LineBasicMaterial({ color: 0x30343a });
+    gL = makePiece(D.L, R, mat, edge); gP = makePiece(D.P, R, mat, edge.clone());
+    gP.position.x = D.SHIFT; LG.add(gL); LG.add(gP);
+    bolecPlk = mBolecPlk(); bolecPlk.visible = false; LG.add(bolecPlk);
+    toolsG = new THREE.Group(); S.add(toolsG); fxG = new THREE.Group(); S.add(fxG);
+    punch = mPunch(); frez = mFrez(); wiertlo = mWiertlo();
+    [punch, frez, wiertlo].forEach(o => { o.visible = false; S.add(o); });
+    ctl = new THREE.OrbitControls(cam, canvasEl);
+    ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.minDistance = 40; ctl.maxDistance = 6000;
+    ctl.addEventListener("start", () => { camTw = null; });
+    function size() { const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    new ResizeObserver(size).observe(canvasEl); size();
+    buildFront();
+    (function loop(now) {
+      requestAnimationFrame(loop);
+      if (canvasEl.style.display === "none" || !canvasEl.clientWidth) return;
+      if (camTw) {
+        const u = ease(clamp((now - camTw.t0) / camTw.dur, 0, 1));
+        cam.position.lerpVectors(camTw.p0, camTw.p1, u); ctl.target.lerpVectors(camTw.q0, camTw.q1, u);
+        if (u >= 1) camTw = null;
+      }
+      stepAnim(now);
+      const pulse = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin((now - clock0) / 180));
+      hlCache.forEach(m => m.emissiveIntensity = pulse);
+      RING_M.opacity = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((now - clock0) / 140));
+      ctl.update(); R.render(S, cam); placeLabels();
+    })(performance.now());
+  };
+  E.pokaz = pokazCanvas;
+  E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F });
+
+  // ---------- pozycje otworów kątownika z modelu (w układzie listwy) ----------
+  // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.
+  const LH = D.L.holes;
+  const byName = n => LH.filter(h => h.n === n).sort((a, b) => a.x - b.x);
+  const L = {
+    A: byName("A")[0], B: byName("B"),
+    U6: byName("K100")[0], U7: byName("K142")[0], U8: byName("K200")[0], U5: byName("T-HK")[0], U2: byName("PL")[0],
+    HK: byName("HK"), XS: byName("XS"),
+  };
+  E.otwor = function (nazwa, czesc) {      // → [{x, y, r}] w układzie listwy dla końca L albo P
+    const src = L[nazwa]; if (!src) return [];
+    const arr = Array.isArray(src) ? src : [src];
+    return arr.map(h => ({ x: czesc === "P" ? JOIN - h.x : h.x, y: h.y, r: h.r }));
+  };
+  E.JOIN = JOIN;
+  window.FRONTY_SILNIK = E;
+})();

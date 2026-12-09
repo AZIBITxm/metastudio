@@ -24,8 +24,8 @@
   // ---------- pytanie: kafelki z obrazkami → wybór → „Dalej” ----------
   // Nic nie jest wybrane domyślnie: dopiero kafelek albo wpis uzupełnia pola i włącza „Dalej” (Pan Adam 09.12).
   // guziki: {t, s, img, v, ust()}  · pola: {etykiety, min, max, img(i), wartosci() , zapisz(v)} · dalej()
-  function pytanie({ tytul, opis, guziki, pola, dalej, wybrany }) {
-    pokaz("ekr-pytanie", "Kreator szuflad");
+  function pytanie({ tytul, opis, guziki, pola, dalej, wybrany, naglowek }) {
+    pokaz("ekr-pytanie", naglowek || "Kreator szuflad");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
     const g = $("p-guziki"); g.innerHTML = "";
@@ -172,6 +172,12 @@
     },
   };
   function ustawFilm(a, opis) {
+    if (scen && scen.film) {     // scenariusze z innych kreatorów (np. js/fronty.js) podają własny link
+      const f = scen.film, ok = !!(f.spr && f.url);
+      a.classList.toggle("wyl", !ok);
+      if (ok) { a.href = f.url; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+      opis.textContent = ok ? (f.opis || "film producenta") : (f.opis || "film – w przygotowaniu"); return;
+    }
     const prod = DANE.producenci.find(p => p.id === odp.prod);
     const ok = prod.film && prod.film.spr;
     a.classList.toggle("wyl", !ok);
@@ -181,15 +187,23 @@
   $("w-start").onclick = () => idzDo(gracz);
 
   // ---------- odtwarzacz ----------
-  let n = 0;
+  // scen.silnik – nazwa innego silnika (np. "FRONTY_SILNIK" z js/fronty-silnik.js); domyślnie silnik szuflad
+  let n = 0, SIL = window.SILNIK;
+  const gotowe = {};
   function gracz() {
     pokaz("ekr-gracz", "Animacja");
-    if (!gotowy3D) { try { window.SILNIK.init($("c3d"), $("etykiety")); gotowy3D = true; } catch (e) { $("blad").hidden = false; return; } }
-    requestAnimationFrame(() => { n = window.SILNIK.zaladuj(scen); krok(0); });
+    const nazwa = scen.silnik || "SILNIK";
+    SIL = window[nazwa];
+    document.querySelectorAll("#scena > canvas, #scena > div").forEach(e => { e.style.display = (e.dataset.silnik || "SILNIK") === nazwa ? "" : "none"; });
+    if (!gotowe[nazwa]) {
+      try { if (nazwa === "SILNIK") window.SILNIK.init($("c3d"), $("etykiety")); else SIL.init($("scena")); gotowe[nazwa] = true; gotowy3D = true; }
+      catch (e) { $("blad").hidden = false; return; }
+    }
+    requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(0); });
   }
   function krok(i) {
     if (i >= n) { koniec(); return; }
-    i = window.SILNIK.idz(i);
+    i = SIL.idz(i);
     const k = scen.kroki[i];
     $("g-tekst").textContent = k.tekst;
     $("g-uwaga").hidden = !k.uwaga; $("g-uwaga").textContent = k.uwaga || "";
@@ -197,11 +211,13 @@
     $("g-wstecz").disabled = i === 0;
     $("g-dalej").textContent = i === n - 1 ? "Koniec ▶" : "Dalej ▶";
   }
-  $("g-dalej").onclick = () => krok(window.SILNIK.biezacy() + 1);
-  $("g-wstecz").onclick = () => krok(window.SILNIK.biezacy() - 1);
-  $("g-powtorz").onclick = () => window.SILNIK.powtorz();
+  $("g-dalej").onclick = () => krok(SIL.biezacy() + 1);
+  $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
+  $("g-powtorz").onclick = () => SIL.powtorz();
+  const koniecTxt = document.querySelector("#ekr-koniec .opis").textContent;
   function koniec() {
     pokaz("ekr-koniec", "Gotowe");
+    document.querySelector("#ekr-koniec .opis").textContent = scen.koniec || koniecTxt;
     ustawFilm($("k-film"), $("k-film-opis"));
   }
   $("k-znowu").onclick = () => { pokaz("ekr-gracz", "Animacja"); krok(0); };
@@ -209,6 +225,18 @@
 
   document.querySelector('[data-grupa="szuflady"]').insertAdjacentHTML("afterbegin", window.OBRAZKI.szafka([1, 1, 1]));
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = []; idzDo(P.producent); };
+
+  // ---------- wspólne ekrany dla innych kreatorów (js/fronty.js) ----------
+  window.APLIKACJA = {
+    pytanie, idzDo, pokaz,
+    resetHistorii: () => { historia = []; },
+    pokazWynik({ naglowek, html, scen: s }) {
+      scen = s; pokaz("ekr-wynik", naglowek);
+      $("w-tresc").innerHTML = html;
+      ustawFilm($("w-film"), $("w-film-opis"));
+    },
+    pokazAnimacje: () => idzDo(gracz),
+  };
 
   // ---------- dane i tryb offline ----------
   fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; zDemo(); }).catch(() => { $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });

@@ -1,0 +1,56 @@
+{
+  "opis": "Kreator frontów: zawiasy Blum CLIP top i mocowanie frontu AVENTOS. Wymiary wyłącznie z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 (CLIP top), MD-005 (HK-S), MD-007 (HK-XS), MD-039 (HK top) i katalogu Blum 2024. Pozycje otworów i kołków przyrządu liczone z modelu kątownika (js/modele.js). spr: false = do potwierdzenia przez Pana Adama.",
+  "wspolne": {
+    "nalozenie": { "mm": 16, "spr": true, "skad": "założenie projektu: płyta 18, nałożenie frontu 16 (FAo = SFA = 16)" },
+    "szczelina": { "mm": 2, "spr": true, "skad": "HK-S: 78 − F, przy szczelinie F = 2 mm wychodzi 76" },
+    "frontDrzwi": { "H": 713, "W": 446 },
+    "frontKlapa": { "H": 360, "W": 596 }
+  },
+  "zawiasy": {
+    "nazwa": "Blum CLIP top",
+    "puszka": { "fi": 35, "glebMin": 10.5, "glebMax": 13, "odKrawedzi": 22.5, "TB": 5, "spr": true, "skad": "Blum MD-029/3 s. 4: puszka Ø35, głębokość od 10,5 do 13; TB 5 → środek puszki 22,5 od krawędzi frontu" },
+    "wkrety": { "rozstaw": 45, "odPuszki": 9.5, "opis": "wkręty Blum 3,5 × 17", "spr": true, "skad": "Blum MD-029/3 s. 4: rozstaw 45, 9,5 za środkiem puszki, wkręty 3,5 × 17" },
+    "wiertloWkrety": { "opis": "średnica wiertła pod wkręty 3,5 × 17", "spr": false },
+    "nalozenieTB5": { "spr": true, "skad": "Blum MD-029/3 s. 3: TB 5 i prowadnik 0 mm → nałożenie 16 mm" },
+    "katy": [
+      { "kat": 110, "t": "110°", "s": "zawias standardowy", "spr": true },
+      { "kat": 100, "t": "100°", "s": "zawias o mniejszym kącie otwarcia", "spr": false },
+      { "kat": 155, "t": "155°", "s": "zawias o dużym kącie otwarcia", "spr": false }
+    ],
+    "uwagaKat": "Wiercenie w instrukcji Blum MD-029 dotyczy zawiasów CLIP top. Czy zawias 100° i 155° ma dokładnie takie samo wiercenie na froncie (Ø35, 45 / 9,5, TB 5) – do potwierdzenia w karcie Blum.",
+    "odleglosci": [
+      { "mm": 100, "kod": "U6", "t": "100 mm", "s": "najczęściej – drzwi szafek kuchennych" },
+      { "mm": 142, "kod": "U7", "t": "142 mm", "s": "gdy front jest wyższy od korpusu (np. front 755 na korpusie 713)" },
+      { "mm": 200, "kod": "U8", "t": "200 mm", "s": "zawias dalej od rogu frontu" }
+    ],
+    "liczbaZawiasow": { "spr": false, "uwaga": "Ile zawiasów na wysokich i ciężkich drzwiach – według tabeli Blum (do uzupełnienia). Aplikacja pokazuje zawias górny i dolny." },
+    "film": { "url": "", "spr": false }
+  },
+  "aventos": [
+    { "id": "hks", "nazwa": "AVENTOS HK-S", "s": "mała klapa uchylna do góry", "typ": "kat", "kolki": "U6", "punkty": "HK", "odBoku": 28.5,
+      "spr": true, "skad": "Blum MD-005 (HK-S, rozwiązania standardowe s. 6): 2 wkręty w rozstawie 32, 78 − F od góry frontu, SFA + 12,5 od boku" },
+    { "id": "hktop", "nazwa": "AVENTOS HK top", "s": "klapa uchylna do góry", "typ": "kat", "kolki": "U5", "punkty": "HK", "odBoku": 28.5,
+      "spr": true, "skad": "Blum MD-039: 62 + FAo od góry frontu, rozstaw 32, SFA + 12,5 od boku",
+      "uwaga": "Katalog Blum pokazuje 62,5 zamiast 62 – do potwierdzenia przez Pana Adama." },
+    { "id": "hkxs", "nazwa": "AVENTOS HK-XS", "s": "najmniejsza klapa uchylna", "typ": "kat", "kolki": "U2", "punkty": "XS", "odBoku": 31.5,
+      "spr": false, "skad": "Blum MD-007: 125,5 + D + K + FAo od góry frontu, rozstaw 32, SFA + 15,5 od boku",
+      "uwaga": "Na kątowniku wychodzi 141,5 i 173,5 od góry frontu, czyli wzór Blum przy D + K = 0. Wartości D i K zależą od zawiasu i frontu – do potwierdzenia przed wierceniem." },
+    { "id": "hl", "nazwa": "AVENTOS HL top", "s": "klapa podnoszona do góry", "typ": "plk",
+      "warianty": [
+        { "id": "3200", "t": "Ramię 22L3200", "wymiar": 129, "bolec": 1, "odczyt": 139 },
+        { "id": "3500", "t": "Ramię 22L3500", "wymiar": 169, "bolec": 1, "odczyt": 179 },
+        { "id": "3800", "t": "Ramię 22L3800", "wymiar": 219, "bolec": 1, "odczyt": 229 },
+        { "id": "3900", "t": "Ramię 22L3900", "wymiar": 272, "bolec": 1, "odczyt": 282 }],
+      "pytanie": "Które ramię podnośnika HL?", "spr": true, "skad": "Blum katalog 2024 s. 42: 113 / 153 / 203 / 256 + FAo od góry frontu" },
+    { "id": "hs", "nazwa": "AVENTOS HS top", "s": "klapa uchylno-podnoszona", "typ": "plk",
+      "warianty": [{ "id": "hs", "t": "HS top", "wymiar": 211, "bolec": 1, "odczyt": 221 }],
+      "spr": true, "skad": "Blum katalog 2024 s. 36: 195 + FAo od góry frontu" },
+    { "id": "hf", "nazwa": "AVENTOS HF top", "s": "klapa składana – mocowanie dolnego frontu", "typ": "plk",
+      "warianty": [
+        { "id": "520", "t": "Korpus 520–1200 mm", "wymiar": 189, "bolec": 1, "odczyt": 199 },
+        { "id": "480", "t": "Korpus 480–519 mm", "wymiar": 170, "bolec": 1, "odczyt": 180 }],
+      "pytanie": "Jaka wysokość korpusu?", "spr": true, "skad": "Blum katalog 2024 s. 24: od górnej krawędzi dolnego frontu" }
+  ],
+  "uwagaPlk": "Wysokość otworów od górnej krawędzi frontu jest sprawdzona w katalogu Blum. Odległość otworów od bocznej krawędzi frontu i ich rozstaw dla HL, HS i HF nie są jeszcze odczytane z katalogu – do potwierdzenia. Dlatego aplikacja ustawia przyrząd, ale nie pokazuje jeszcze, które otwory punktować.",
+  "film": { "url": "", "spr": false }
+}
