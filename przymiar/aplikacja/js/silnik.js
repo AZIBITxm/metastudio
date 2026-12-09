@@ -244,7 +244,7 @@
   }
   function holesOfStep(st, k) {         // otwory do punktowania w kroku (w układzie listwy i szafki)
     return (k.punktuj || []).map(h => {
-      const p = st.plk[h.plk], lf = holeLF(p.s, h.d, p.prz ? { setv: p.setv } : null);
+      const p = st.plk[h.plk], lf = holeLF(p.s, h.d, h.prz ? { setv: p.setv } : null);
       return { lf, cf: lfToCf(st.listwa, new THREE.Vector3(lf.x, lf.y, FACE_Z)), bok: st.listwa.bok, kod: h.kod };
     });
   }

@@ -28,7 +28,7 @@
     guziki.forEach(b => {
       const e = document.createElement("button"); e.className = "duzy" + (b.glowny ? " glowny" : "") + (klucz && JSON.stringify(odp[klucz]) === JSON.stringify(b.v) ? " wybrany" : "");
       e.innerHTML = `<b>${b.t}</b>${b.s ? `<small>${b.s}</small>` : ""}`;
-      e.onclick = b.akcja; g.appendChild(e);
+      if (b.wyl) e.disabled = true; else e.onclick = b.akcja; g.appendChild(e);
     });
     const w = $("p-wpisz"); w.hidden = !wpisz; w.innerHTML = "";
     if (wpisz) wpisz(w);
@@ -51,8 +51,13 @@
   // ---------- kreator szuflad ----------
   const P = {
     producent() {
-      pytanie({ tytul: "Jakie szuflady?", klucz: "prod", guziki: DANE.producenci.map(p => ({ t: p.nazwa, s: p.systemy, v: p.id, akcja: () => { odp.prod = p.id; idzDo(P.rodzaj); } })),
-        opis: "Pozostali producenci pojawią się wkrótce." });
+      pytanie({ tytul: "Producent szuflad", klucz: "prod", guziki: DANE.producenci.map(p => ({ t: p.nazwa, s: p.systemy.map(x => x.nazwa).filter((v, i, a) => a.indexOf(v) === i).join(", "), v: p.id, akcja: () => { odp.prod = p.id; idzDo(P.system); } }))
+          .concat(DANE.wPrzygotowaniu.map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))) });
+    },
+    system() {
+      const prod = DANE.producenci.find(p => p.id === odp.prod);
+      pytanie({ tytul: `Który system ${prod.nazwa}?`, klucz: "sys", guziki: prod.systemy.map(x => ({ t: x.nazwa, s: x.opis, v: x.id, akcja: () => { odp.sys = x.id; idzDo(P.rodzaj); } }))
+          .concat((prod.wPrzygotowaniu || []).map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))) });
     },
     rodzaj() {
       pytanie({ tytul: "Jaki front szuflady?", klucz: "rodzaj", guziki: [
@@ -83,22 +88,24 @@
           pola(w, Array.from({ length: n }, (_, i) => `Front ${i + 1} (mm):`), odp.fronty && odp.fronty.length === n ? odp.fronty : [], 60, 1000, v => { odp.fronty = v; idzDo(P.nl); }); } });
     },
     nl() {
-      const prod = DANE.producenci.find(p => p.id === odp.prod);
-      pytanie({ tytul: "Długość prowadnicy", klucz: "nl", opis: "Długość nominalna z opakowania prowadnicy.", guziki: prod.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: p.otwory ? "" : "otwory – dane do uzupełnienia", akcja: () => { odp.nl = p.nl; idzDo(P.wynik); } })) });
+      const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);
+      pytanie({ tytul: "Długość prowadnicy", klucz: "nl", opis: "Długość nominalna (NL) z opakowania prowadnicy.", guziki: sys.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => fmt(x.d)).join(" · "), akcja: () => { odp.nl = p.nl; idzDo(P.wynik); } })) });
     },
     wynik() {
       pokaz("ekr-wynik", "Kreator szuflad");
       scen = window.KREATOR_SZUFLAD.scenariusz(DANE, odp);
-      const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod);
+      const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
+      const nl = sys.prowadnice.find(p => p.nl === odp.nl);
       const opisU = u => !u.odn ? "⚠ brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${fmt(u.s)}`;
-      let h = `<div class="karta"><b>${prod.nazwa}</b> (${prod.systemy}) · ${odp.rodzaj === "wew" ? `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm` : "szuflady zewnętrzne"} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm</div>`;
+      let h = `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> (${sys.opis}) · ${odp.rodzaj === "wew" ? `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm` : "szuflady zewnętrzne"} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Otwory od przedniej krawędzi: <b>${nl.otwory.map(x => fmt(x.d) + (x.typ === "opc" ? " (opcjonalny)" : x.typ === "b" ? " (wkręt do płyty)" : "")).join(" · ")}</b>${odp.rodzaj === "wew" ? ` – przesunięte o ${fmt(odp.cofniecie)} mm` : ""}.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
+      w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
         h += `<div class="karta"><h2>Szuflada ${sz.k + 1}</h2>Front ${fmt(sz.front)} mm, oś prowadnicy ${fmt(sz.h)} mm od spodu korpusu.
           <div class="bok"><b>Pierwszy bok:</b> <span>${opisU(w.boki[1][sz.k])}</span></div>
           <div class="bok"><b>Drugi bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
       });
-      h += `<div class="ostrz">⚠ Dane do potwierdzenia: oś prowadnicy = dolna krawędź frontu + ${DANE.wspolne.osNadDolemFrontu.mm} mm (ustalenie z 04.12). Dalsze otwory prowadnicy według długości – brak sprawdzonych danych, na razie tylko pierwszy otwór 37 mm.${odp.rodzaj === "wew" ? " Szuflady wewnętrzne – wersja robocza: przesunięcie otworów przymiaru w pionie wzięte z modelu (" + fmt(window.SILNIK.PRZ_OFF) + " mm)." : ""}</div>`;
+      h += `<div class="ostrz">⚠ Dane do potwierdzenia: oś prowadnicy = dolna krawędź frontu + ${DANE.wspolne.osNadDolemFrontu.mm} mm (ustalenie z 04.12). Otwory spoza rzędu płaskownika (poza 37 + 32n) – przez przymiar; w obecnym modelu otwory przymiaru leżą ${fmt(window.SILNIK.PRZ_OFF)} mm od osi płaskownika, więc aplikacja przestawia płaskownik o tyle (do sprawdzenia przy nowym przymiarze).${odp.rodzaj === "wew" ? " Szuflady wewnętrzne – wersja robocza: przesunięcie otworów przymiaru w pionie wzięte z modelu (" + fmt(window.SILNIK.PRZ_OFF) + " mm)." : ""}</div>`;
       $("w-tresc").innerHTML = h;
     },
   };
@@ -144,7 +151,7 @@
   function zDemo() {
     if (!/[?&]demo\b/.test(location.search)) return;
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
-    odp = { prod: "gtv", rodzaj: "zew", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: 500 };
+    odp = { prod: "gtv", sys: "axispro", rodzaj: "zew", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
     historia = []; idzDo(P.wynik);
   }
 })();

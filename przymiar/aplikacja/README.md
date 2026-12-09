@@ -7,7 +7,7 @@ Strona: https://zandersatelier.com/przymiar/aplikacja/ · przebieg pilota od raz
 - `js/silnik.js` – jeden silnik 3D dla wszystkich scenariuszy. Krok = zmiana STANU (listwa: stół / bok I / bok II, od spodu albo z bolcem; płaskowniki: odczyt na podziałce; piny; bolec; przymiar) + EFEKTY (podświetlenie, migające otwory O / miejsca U z kodem, odczyt, punktak, ślady na boku).
 - `js/modele.js` – **wygenerowane** z `../zlozenie.html` skryptem `wyciagnij_modele.py` (kątownik L/P, płaskownik, przymiar, stopka). Po zmianie przyrządu (np. nowy przymiar 222): przegenerować `zlozenie.html`, potem `python przymiar/aplikacja/wyciagnij_modele.py` i podbić `WERSJA` w `sw.js`.
 - `js/szuflady.js` – kreator szuflad: odpowiedzi → obliczenia (osie, piny 60 / 343 / 626, odczyty, bolec gdy śruba trafia w przerwę szczeliny) → lista kroków.
-- `dane/szuflady.json` – producenci i stałe; pola `"spr": false` / `"otwory": null` to placeholdery (aplikacja ostrzega).
+- `dane/szuflady.json` – producenci → systemy → długości (NL) → otwory od przodu (z `DANE - szuflady wszystkich producentów.md`, tylko systemy ✅); otwory spoza 37 + 32n przez przymiar (kreska 0 na …); pola `"spr": false` to założenia.
 - `manifest.webmanifest`, `sw.js`, `ikony/` – PWA, działa bez internetu (three.js lokalnie w `lib/`).
 
 ## Nowy scenariusz (dla kolejnych wątków)
