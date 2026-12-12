@@ -360,4 +360,6 @@
     if (!/[?&]wynik/.test(location.search)) A().pokazAnimacje();
   });
   window.KREATOR_FRONTOW = { P, scenZawiasy, odp: () => odp };
+  // odświeżenie strony wraca na ten sam ekran kreatora (js/app.js, sessionStorage)
+  if (window.APLIKACJA && window.APLIKACJA.kreator) window.APLIKACJA.kreator("fronty", { P, odp: () => odp, ustaw: o => { odp = o; }, wczytaj });
 })();

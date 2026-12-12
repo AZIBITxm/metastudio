@@ -11,10 +11,27 @@
 <link rel="stylesheet" href="app.css">
 </head><body>
 
+<!-- nagłówek jak na stronie zandersatelier.com (index-pl.html / styles.css): napis na środku, menu hamburger z prawej -->
+<nav id="strona">
+  <a class="napis" href="../../index-pl.html" aria-label="Zanders Atelier – strona główna"><img src="ikony/zanders-napis-400.webp" srcset="ikony/zanders-napis-400.webp 400w, ikony/zanders-napis-800.webp 800w" sizes="240px" width="800" height="126" alt="Zanders Atelier — pracownia meblarska"></a>
+  <div class="menu-container">
+    <button class="menu-icon" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="menu-dropdown">
+      <a href="../../index-pl.html#foundation-support">Wsparcie</a>
+      <a href="../../index-pl.html#inspiracje">Inspiracje</a>
+      <a href="../../index-pl.html#realizations">Nasze Realizacje</a>
+      <a href="../../index-pl.html#about">O Nas</a>
+      <a href="../../index-pl.html#project">Katalog Materiałów</a>
+      <a href="../../index-pl.html#contact">Kontakt</a>
+      <a href="./" class="tu">Przymiar</a>
+    </div>
+  </div>
+</nav>
+<!-- pasek aplikacji -->
 <header id="top">
-  <button id="dom" class="ikona dom" aria-label="Strona główna" title="Strona główna">⌂<small>Start</small></button>
+  <button id="dom" class="ikona dom" aria-label="Start aplikacji" title="Start aplikacji">⌂<small>Start</small></button>
   <button id="wstecz" class="ikona" aria-label="Wstecz" title="Wstecz">←</button>
-  <div class="tytul"><img src="ikony/logo.png" alt="Zanders Atelier"><span id="naglowek">Przymiar – ustawienia</span></div>
+  <div class="tytul"><b>Przymiar – ustawienia przymiaru</b><span id="naglowek"></span></div>
   <span id="licznik"></span>
 </header>
 

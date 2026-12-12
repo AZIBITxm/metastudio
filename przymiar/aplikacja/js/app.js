@@ -8,18 +8,71 @@
   // ---------- ekrany ----------
   function pokaz(id, naglowek) {
     document.querySelectorAll(".ekran").forEach(e => e.hidden = e.id !== id);
-    $("naglowek").textContent = naglowek || "Przymiar – ustawienia";
+    $("naglowek").textContent = naglowek && naglowek !== "Przymiar – ustawienia" ? naglowek : "";
     $("licznik").textContent = "";
     $("wstecz").disabled = id === "ekr-start";
     $("dom").disabled = id === "ekr-start";
+    if (id === "ekr-start") { historia = []; if (poStarcie) zapisz(); } else uzbroj();
   }
-  function idzDo(krok) { historia.push(krok); krok(); }
-  $("dom").onclick = () => { historia = []; pokaz("ekr-start"); };
-  $("wstecz").onclick = () => {
+  function idzDo(krok) { historia.push(krok); krok(); zapisz(); }
+  function wsteczApp() {
     historia.pop();
     const k = historia[historia.length - 1];
-    if (k) k(); else { historia = []; pokaz("ekr-start"); }
-  };
+    if (k) { k(); zapisz(); } else pokaz("ekr-start");
+  }
+  $("dom").onclick = () => { pokaz("ekr-start"); if (uzbrojony) { ignoruj = true; history.back(); } };
+  $("wstecz").onclick = wsteczApp;
+
+  // ---------- wstecz telefonu / przeglądarki i odświeżenie (Pan Adam 12.12: nie wyrzucać z aplikacji) ----------
+  // W kreatorze trzymamy jeden dodatkowy wpis historii: gest „wstecz” zdejmuje go i robi krok wstecz w aplikacji,
+  // a jeśli nadal jesteśmy w kreatorze – wpis wraca. Dopiero na ekranie startowym „wstecz” wychodzi z aplikacji.
+  let uzbrojony = false, ignoruj = false, poStarcie = false;
+  function uzbroj() { if (!uzbrojony) { history.pushState({ przymiar: 1 }, ""); uzbrojony = true; } }
+  addEventListener("popstate", () => {
+    uzbrojony = false;
+    if (ignoruj) { ignoruj = false; return; }
+    if (document.querySelector(".menu-dropdown.active")) { zamknijMenu(); if (historia.length) uzbroj(); return; }
+    wsteczApp();
+  });
+  // Odświeżenie: bieżąca ścieżka kreatora (nazwy kroków) i odpowiedzi w sessionStorage, po przeładowaniu ten sam ekran.
+  // Kreatory zgłaszają się przez APLIKACJA.kreator(nazwa, {P, odp(), ustaw(o), wczytaj()}).
+  const KREATORY = {};
+  const KLUCZ = "przymiar-stan";
+  function nazwaKroku(k) {
+    if (k === gracz) return ["", "gracz"];
+    for (const [kr, d] of Object.entries(KREATORY)) for (const [nz, f] of Object.entries(d.P)) if (f === k) return [kr, nz];
+    return null;
+  }
+  function zapisz() {
+    try {
+      if (!historia.length) { sessionStorage.removeItem(KLUCZ); return; }
+      const nz = historia.map(nazwaKroku);
+      if (nz.some(x => !x)) return;            // krok spoza rejestru – nie zapisujemy
+      const kr = (nz.find(x => x[0]) || [""])[0];
+      if (!kr) return;
+      sessionStorage.setItem(KLUCZ, JSON.stringify({ kr, kroki: nz.map(x => x[1]), odp: KREATORY[kr].odp() }));
+    } catch (e) { /* prywatny tryb – bez zapisu */ }
+  }
+  function przywroc() {
+    poStarcie = true;
+    let st = null; try { st = JSON.parse(sessionStorage.getItem(KLUCZ) || "null"); } catch (e) { }
+    const d = st && KREATORY[st.kr];
+    if (!d || !st.kroki.length) return;
+    (d.wczytaj ? d.wczytaj() : Promise.resolve()).then(() => {
+      d.ustaw(st.odp || {});
+      const kroki = st.kroki.filter(n => n !== "gracz").map(n => d.P[n]);   // po odświeżeniu animacji – ekran wyniku
+      if (!kroki.length || kroki.some(f => typeof f !== "function")) return;
+      historia = kroki;
+      try { kroki[kroki.length - 1](); zapisz(); } catch (e) { historia = []; pokaz("ekr-start"); }
+    });
+  }
+
+  // ---------- menu strony (hamburger) ----------
+  const menuIk = document.querySelector(".menu-icon"), menuDr = document.querySelector(".menu-dropdown");
+  function zamknijMenu() { menuIk.classList.remove("active"); menuDr.classList.remove("active"); menuIk.setAttribute("aria-expanded", "false"); }
+  menuIk.onclick = e => { e.stopPropagation(); const a = !menuDr.classList.contains("active"); menuIk.classList.toggle("active", a); menuDr.classList.toggle("active", a); menuIk.setAttribute("aria-expanded", String(a)); };
+  document.addEventListener("click", e => { if (!e.target.closest(".menu-container")) zamknijMenu(); });
+  menuDr.querySelector(".tu").onclick = e => { e.preventDefault(); zamknijMenu(); $("dom").onclick(); };
 
   // ---------- pytanie: kafelki z obrazkami → wybór → „Dalej” ----------
   // Nic nie jest wybrane domyślnie: dopiero kafelek albo wpis uzupełnia pola i włącza „Dalej” (Pan Adam 09.12).
@@ -240,7 +293,7 @@
     const k = scen.kroki[i];
     $("g-tekst").textContent = k.tekst;
     $("g-uwaga").hidden = !k.uwaga; $("g-uwaga").textContent = k.uwaga || "";
-    $("licznik").textContent = `Krok ${i + 1} z ${n}`;
+    $("naglowek").textContent = `Animacja · krok ${i + 1} z ${n}`;      // licznik w drugiej linii paska – tytuł się mieści
     $("g-wstecz").disabled = i === 0;
     $("g-dalej").textContent = i === n - 1 ? "Zakończ ✓" : "Dalej ▶";
   }
@@ -248,7 +301,7 @@
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
   function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
-    if (historia[historia.length - 1] === gracz) historia.pop();
+    if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); }
     const p = powrot || { id: "ekr-wynik", naglowek: "Kreator szuflad" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");
@@ -257,10 +310,12 @@
 
   document.querySelector('[data-grupa="szuflady"]').insertAdjacentHTML("afterbegin", window.OBRAZKI.szafka([1, 1, 1]));
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = []; idzDo(P.producent); };
+  KREATORY.szuflady = { P, odp: () => odp, ustaw: o => { odp = o; } };
 
   // ---------- wspólne ekrany dla innych kreatorów (js/fronty.js) ----------
   window.APLIKACJA = {
     pytanie, idzDo, pokaz,
+    kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
     resetHistorii: () => { historia = []; },
     pokazWynik({ naglowek, html, scen: s }) {
       scen = s; pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
@@ -271,7 +326,7 @@
   };
 
   // ---------- dane i tryb offline ----------
-  fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; window.KREATOR_DANE = d; zDemo(); }).catch(() => { $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
+  fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; window.KREATOR_DANE = d; if (!zDemo()) przywroc(); poStarcie = true; }).catch(() => { poStarcie = true; $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   pokaz("ekr-start");
 
@@ -279,13 +334,14 @@
   // ?demo – od razu animacja pilota: GTV AXIS PRO, 3 szuflady zewnętrzne, równe fronty, według producenta
   // ?demo=piny – to samo na pinach 60 / 343 / 626; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
   function zDemo() {
-    const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return;
+    const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return /[?&]front=/.test(location.search);
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
         : typ === "plaskownik" ? { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: "przymiar", sposob: "plaskownik", tryb: "producent", n: 3, H, fronty: [283, 283, 142], nl: "450–550" }
         : { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: typ === "piny" ? "piny" : "wymiary", sposob: "listwa", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
     historia = []; idzDo(P.wynik); if (!/[?&]wynik/.test(location.search)) idzDo(gracz);
+    return true;
   }
 
 })();
