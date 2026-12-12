@@ -51,9 +51,10 @@
   // największe przesunięcie przymiaru od zera (dosunięty do oporu = kreska 0 na 0), przy którym trzymają go jeszcze 2 śruby w fasolkach
   function vmaxPrzymiaru() {
     const P = window.PRZYMIAR_D.SZ, inSl = x => P.SL_SEG.some(([a, b]) => x - 2 >= a - 1e-6 && x + 2 <= b + 1e-6);
-    // przymiar 276 (12.12): robocze śruby 13 · 37 · 156 (pierwsze trzy z BOLTS_PRI), przesuw w fasolkach 0 … 100
-    const rob = (P.BOLTS_PRI || P.P_BOLTS).slice(0, 3), VMAX = P.PL >= 276 ? 100 : P.SCALE;
-    let v = 0; while (v < VMAX && rob.map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2) v++;
+    // przymiar 12.12: mocowanie śrubami z BOLTS_PRI (teraz 13 + 161, po jednej w każdej fasolce) – przesuw wychodzi z modelu (ok. 94,75)
+    const rob = P.BOLTS_PRI || P.P_BOLTS, VMAX = P.SCALE;
+    const ok = v => rob.map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2;
+    let v = 0; while (v < VMAX && ok(v + 1)) v++;   // ostatnie całe mm, przy którym śruby są jeszcze w fasolkach
     return v;
   }
   // ---------- obliczenia ----------
@@ -264,7 +265,7 @@
       if (o.tryb === "piny" && pr.odn === "dol" && c1 >= 0 && !pk.ust.length && Math.abs(bazaDol - window.SILNIK.PRZ_KRAWEDZ - wien) < 0.5) {
         const j1 = m[c1], bylo = phys.findIndex(f => f.prz);
         phys.forEach(f => { f.prz = 0; });
-        phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = pr.bok === 1 ? 120 : 100;
+        phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = Math.min(pr.bok === 1 ? 120 : 100, vmaxPrzymiaru());   // nie dalej niż pozwalają fasolki
         K.push({ tekst: bylo >= 0
             ? `Przełóż czarny przymiar na płaskownik z pinem w otworze ${pr.cele[c1].pin} – teraz to płaskownik szuflady 1 – znowu od strony spodu korpusu, i dokręć śruby motylkowe przymiaru.`
             : `Przykręć czarny przymiar do płaskownika szuflady 1 od strony spodu korpusu i dokręć śruby motylkowe przymiaru – on da dokładny dystans od dołu.`,
