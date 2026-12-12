@@ -446,6 +446,8 @@ nav {
 .menu-dropdown a:nth-child(4) { transition-delay: 0.4s; }
 .menu-dropdown a:nth-child(5) { transition-delay: 0.5s; }
 .menu-dropdown a:nth-child(6) { transition-delay: 0.6s; }
+.menu-dropdown a:nth-child(7) { transition-delay: 0.7s; }
+.menu-dropdown a:nth-child(8) { transition-delay: 0.8s; }
 
 .menu-dropdown a:hover {
     background-color: rgba(237, 210, 173, 0.1);
