@@ -39,7 +39,8 @@
   function srodekNL(nl) { const v = String(nl).match(/\d+/g).map(Number); return (Math.min(...v) + Math.max(...v)) / 2; }
   function dwaOtwory(row) {
     const pierwszy = row.otwory.find(x => x.d === 37) || { d: 37, typ: "sys" };
-    const pol = srodekNL(row.nl) / 2, zasieg = vmaxPrzymiaru() + 202;   // 202 = ostatni otwór przymiaru od kreski 0
+    const PD = Object.keys((window.KREATOR_DANE || {}).kodyPrzymiaru || { 261: 1 }).map(Number);
+    const pol = srodekNL(row.nl) / 2, zasieg = vmaxPrzymiaru() + Math.max(...PD);   // ostatni otwór przymiaru od kreski 0 (przymiar 276: 261)
     let inne = row.otwory.filter(x => x.d > 37 + 40 && (PLK_SIATKA(x.d) || x.d <= zasieg));
     if (!inne.length) inne = row.otwory.filter(x => x.d > 37 + 40);     // nic w zasięgu – zostaje zaznaczenie miarką
     const blisko = arr => arr.slice().sort((a, b) => Math.abs(a.d - pol) - Math.abs(b.d - pol))[0];
@@ -50,7 +51,9 @@
   // największe przesunięcie przymiaru od zera (dosunięty do oporu = kreska 0 na 0), przy którym trzymają go jeszcze 2 śruby w fasolkach
   function vmaxPrzymiaru() {
     const P = window.PRZYMIAR_D.SZ, inSl = x => P.SL_SEG.some(([a, b]) => x - 2 >= a - 1e-6 && x + 2 <= b + 1e-6);
-    let v = 0; while (v < P.SCALE && (P.BOLTS_PRI || P.P_BOLTS).map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2) v++;
+    // przymiar 276 (12.12): robocze śruby 13 · 37 · 156 (pierwsze trzy z BOLTS_PRI), przesuw w fasolkach 0 … 100
+    const rob = (P.BOLTS_PRI || P.P_BOLTS).slice(0, 3), VMAX = P.PL >= 276 ? 100 : P.SCALE;
+    let v = 0; while (v < VMAX && rob.map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2) v++;
     return v;
   }
   // ---------- obliczenia ----------

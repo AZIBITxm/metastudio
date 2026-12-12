@@ -271,7 +271,7 @@
   };
 
   // ---------- dane i tryb offline ----------
-  fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; zDemo(); }).catch(() => { $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
+  fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; window.KREATOR_DANE = d; zDemo(); }).catch(() => { $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   pokaz("ekr-start");
 
