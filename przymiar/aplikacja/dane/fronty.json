@@ -24,7 +24,22 @@
       { "mm": 200, "kod": "U8", "t": "200 mm", "s": "zawias dalej od rogu frontu" }
     ],
     "liczbaZawiasow": { "spr": false, "uwaga": "Ile zawiasów na wysokich i ciężkich drzwiach – według tabeli Blum (do uzupełnienia). Aplikacja pokazuje zawias górny i dolny." },
-    "film": { "url": "", "spr": false }
+    "film": { "url": "", "spr": false },
+    "plytka": {
+      "opis": "Płytka montażowa (prowadnik krzyżowy) w boku szafki: dwa otwory 32 mm jeden nad drugim, punktowane naraz przez ząb czarnego przymiara (O29 nad wolnym dolnym kanalikiem płaskownika, O30 32 mm wyżej).",
+      "bok": { "H": 720, "G": 560 },
+      "ustawienia": [
+        { "mm": 100, "os": 103, "romb": 108.5, "odczytL": 118.5, "odczytP": 567.5 },
+        { "mm": 142, "os": 145, "romb": 150.5, "odczytL": 160.5, "odczytP": 525.5 },
+        { "mm": 200, "os": 203, "romb": 208.5, "odczytL": 218.5, "odczytP": 467.5 }],
+      "przymiar": {
+        "nakladany": { "t": "Front nakładany", "s": "front zakrywa przednią krawędź boku", "kreska": 10.5, "odPrzodu": 37, "spr": true },
+        "wpuszczany": { "t": "Front wpuszczany", "s": "front schowany między bokami", "kreska": 28.5, "odPrzodu": 55, "spr": false } },
+      "spr": true,
+      "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), romb 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
+      "uwagaWpuszczany": "Front wpuszczany: 55 mm od przedniej krawędzi boku (37 + 18) oraz zawias i prowadnik do frontu wpuszczanego – do potwierdzenia w karcie Blum.",
+      "uwagaDolna": "Płytka dolnego zawiasu: ustawienie od dolnej krawędzi boku nie jest jeszcze w tabeli ustawień – do potwierdzenia. Aplikacja pokazuje płytkę górnego zawiasu."
+    }
   },
   "aventos": [
     { "id": "hks", "nazwa": "AVENTOS HK-S", "s": "mała klapa uchylna do góry", "typ": "kat", "kolki": "U6", "punkty": "HK", "odBoku": 28.5,

@@ -15,7 +15,8 @@
   const ORANGE = 0xf07a1a;
   const E = {};
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
-  let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [];
+  let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null;
+  const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
   const clock0 = performance.now();
@@ -54,6 +55,7 @@
     if (k.tryb === "plk") { q = Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(0, 0, k.u0); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
+    if (k.bok) pos.x -= BOKX;                       // ułożenie na boku szafki (obok frontu)
     if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
     if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
     return { q, pos };
@@ -138,6 +140,18 @@
     ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); S.add(ground);
   }
 
+  // ---------- bok szafki (płytka montażowa zawiasu): lico wewnętrzne do góry, v = od przedniej krawędzi boku, u = od górnej ----------
+  function buildBok(B) {
+    if (bok) { S.remove(bok); bok = null; }
+    if (!B) return;
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(B.G, 18, B.H), [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE]);
+    m.position.set(-BOKX + B.G / 2, -9, B.H / 2); g.add(m);
+    const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 }));
+    ed.position.copy(m.position); g.add(ed);
+    bok = g; S.add(g);
+  }
+
   // ---------- płaskownik (ułożenie „plk”), tak samo jak js/silnik.js ----------
   function mkPlk() {
     const DR = makeDrawerRuler(SZ, R), g = new THREE.Group(), inner = new THREE.Group();
@@ -151,7 +165,7 @@
 
   // ---------- stan ----------
   function emptyState(nb) {
-    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, bolecPlk: { on: 0 }, zawiasy: [] };
+    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, zawiasy: [] };
   }
   function applyState(a, b, t) {
     const pa = poseOf(a.kat), pb = poseOf(b.kat);
@@ -169,6 +183,8 @@
       plk.g.visible = l < 0.999;
       const s = a.plk.on && b.plk.on ? lerp(a.plk.s, b.plk.s, ease(t)) : b.plk.on ? b.plk.s : a.plk.s;
       plk.g.position.set(s, 0, l * 140);
+      const pa = a.prz || {}, pb = b.prz || {}, sv = pa.on && pb.on ? lerp(pa.setv, pb.setv, ease(t)) : pb.on ? pb.setv : (pa.setv || 0);
+      plk.DR.place("A", sv, !!(t < 0.5 ? pa.on : pb.on));
       const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
       bolecPlk.visible = bl < 0.999; bolecPlk.position.set(7.5, -4 - bl * 60, -D.FACE - 13);
     }
@@ -196,7 +212,7 @@
   }
   function objById(id) {
     if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
-    if (id === "front") return front; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk;
+    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk;
     const m = /^bolec(\d)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
     return null;
   }
@@ -250,7 +266,8 @@
   }
   function holesOfStep(st, k) {          // otwory do punktowania – z układu listwy na front
     return (k.punktuj || []).map(h => {
-      const p = kfToFf(st.kat, new THREE.Vector3(h.x, -4, -h.y));
+      const p = kfToFf(st.kat, h.kf3 ? new THREE.Vector3(h.kf3[0], h.kf3[1], h.kf3[2]) : new THREE.Vector3(h.x, -4, -h.y));
+      if (h.kf3) return { u: p.z, v: p.x, kod: h.kod, ff: true };
       return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
     });
   }
@@ -281,7 +298,7 @@
   E.zaladuj = function (scen) {
     pokazCanvas(true);
     F = Object.assign({}, F, scen.front || {});
-    buildFront();
+    buildFront(); buildBok(scen.bok);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => S.remove(z.g)); zawiasy = [];
@@ -320,7 +337,8 @@
       if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => new THREE.Vector3(h.v, 1, h.u), "kod"); return; }
       addRingKF(h.x, h.y, h.duzy); if (h.kod) addLabel(h.kod, () => worldKF(h.x, h.y), "kod");
     });
-    an.tools.filter(t => t.typ === "punch").forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
+    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8); if (t.h.kod) addLabel(t.h.kod, () => new THREE.Vector3(t.v, 12, t.u), "kod"); });
+    an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
     if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
     (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : new THREE.Vector3(n.v, n.w || 2, n.u), n.cls || "napis"));
   }
@@ -409,6 +427,13 @@
     const arr = Array.isArray(src) ? src : [src];
     return arr.map(h => ({ x: czesc === "P" ? JOIN - h.x : h.x, y: h.y, r: h.r }));
   };
-  E.JOIN = JOIN;
+  E.JOIN = JOIN; E.BOKX = BOKX;
+  // 12.12: otwór czarnego przymiara (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
+  E.otworPrzymiara = function (kod, s, setv) {
+    const i = SZ.TAB_TXT.findIndex(t => t[0] === kod); if (i < 0) return null;
+    const h = SZ.TAB_HOLES[{ O29: 0, O30: 1, O31: 2, O32: 3 }[kod]];
+    const X = SZ.B + setv - SZ.KL + h[0], Y = SZ.EDGE_A + h[1];
+    return [s + SZ.W / 2 - Y, X + D.END, -D.FACE + SZ.T + SZ.PT];
+  };
   window.FRONTY_SILNIK = E;
 })();
