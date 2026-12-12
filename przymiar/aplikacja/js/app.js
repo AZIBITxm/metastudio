@@ -98,14 +98,31 @@
       if (!bt.wyl && wybrany !== undefined && JSON.stringify(wybrany) === JSON.stringify(bt.v)) { e.classList.add("wybrany"); wlacz(); }
       g.appendChild(e);
     });
-    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); }
+    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); if (err) err.textContent = ""; }
+    const liczba = x => parseFloat(String(x.value).replace(",", "."));
+    function sprawdz() {      // po wpisie: wylicz pole automatyczne, włącz „Dalej”, gdy wszystko wpisane i poprawne
+      const WY = pola.wylicz;
+      if (WY) {
+        const inne = inp.filter((x, i) => i !== WY.i);
+        if (inne.every(x => liczba(x) > 0)) {
+          const v = WY.f(inp.map(liczba)); inp[WY.i].value = fmt(v);
+          if (v < WY.min) { err.textContent = WY.za_malo(v); dal.disabled = true; return; }
+        } else inp[WY.i].value = "";
+      }
+      err.textContent = "";
+      dal.disabled = !inp.every(y => String(y.value).trim() !== "");
+    }
     if (pola) {
       if (pola.naglowek) { const h = document.createElement("p"); h.className = "opis"; h.textContent = pola.naglowek; w.appendChild(h); }
+      // pola.wylicz = {i, f(wartości), min, za_malo(v)} – to pole liczy się samo z pozostałych (Pan Adam 12.12: górny front)
+      const WY = pola.wylicz;
       inp = pola.etykiety.map((et, i) => {
         const lb = document.createElement("label");
-        lb.innerHTML = (pola.img ? pola.img(i) : "") + `<span>${et}</span>`;
+        const auto = WY && WY.i === i;
+        lb.innerHTML = (pola.img ? pola.img(i) : "") + `<span>${et}${auto ? `<small class="auto">wyliczone automatycznie</small>` : ""}</span>`;
         const x = document.createElement("input"); x.type = "text"; x.inputMode = "decimal"; x.value = "";
-        x.oninput = () => { zaznacz(null); if (inp.every(y => String(y.value).trim() !== "")) wlacz(); else dal.disabled = true; };
+        if (auto) { x.readOnly = true; x.tabIndex = -1; x.className = "auto"; lb.classList.add("auto"); }
+        else x.oninput = () => { zaznacz(null); sprawdz(); };
         lb.appendChild(x); w.appendChild(lb); return x;
       });
       err = document.createElement("div"); err.className = "blad"; w.appendChild(err);
@@ -181,9 +198,16 @@
         wybrany: zgodne ? zgodne.f : undefined,
         guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: O.szafka(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
         pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
-          img: i => O.szafka(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; } },
+          img: i => O.szafka(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; },
+          // górny front = korpus − pozostałe fronty − szczeliny (Pan Adam 12.12)
+          wylicz: n > 1 ? { i: n - 1, f: v => Math.round((dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)) * 10) / 10, min: 80,
+            za_malo: v => v <= 0
+              ? `Dolne fronty są za wysokie: razem ze szczelinami przekraczają korpus ${fmt(H)} mm o ${fmt(-v)} mm. Proszę je zmniejszyć.`
+              : `Na górny front zostaje tylko ${fmt(v)} mm – to za mało (najmniej 80 mm). Proszę zmniejszyć dolne fronty.` } : null },
         natychmiast: false, dalej: () => idzDo(P.nl) });
       if (odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); odp.fronty.forEach((v, i) => inp[i].value = fmt(v)); $("p-dalej").disabled = false; }
+      // ostatni front zawsze zgodny z korpusem (np. po zmianie wysokości korpusu)
+      if (n > 1 && odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); inp[n - 1].value = fmt(dost - odp.fronty.slice(0, n - 1).reduce((a, b) => a + b, 0)); }
     },
     nl() {
       const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);

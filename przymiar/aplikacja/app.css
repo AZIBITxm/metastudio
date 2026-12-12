@@ -107,3 +107,6 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #p-dalej[hidden]{display:none !important}
 @media (max-width:480px){header .tytul b{white-space:normal;font-size:14px;line-height:1.15}header .tytul span{font-size:12.5px}}
 @media (max-height:500px) and (orientation:landscape){#ekr-gracz{flex-direction:row}#panel{width:min(46%,380px);border-top:none;border-left:4px solid var(--or);overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px}#g-tekst{font-size:16px;min-height:0}.sterowanie{grid-template-columns:1fr 1fr}.sterowanie .glowny{grid-column:1 / span 2}.ster{min-height:44px;font-size:17px}header{padding:4px 12px}header .ikona{height:36px}}
+.wpisz label span{display:flex;flex-direction:column}
+.wpisz small.auto{font-size:14px;color:var(--szary);font-weight:400}
+.wpisz input.auto{background:#f1ece7;border-color:#cfc6bd;color:#555}
