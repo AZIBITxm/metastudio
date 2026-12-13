@@ -157,3 +157,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .sz-lista{clear:both;margin:12px 0 0;padding-left:22px;font-size:18px;line-height:1.6}
 .sz-inny{margin:4px 0 14px;font-size:16px}
 .sz-inny a{color:var(--szary)}
+.sz-rys{margin:8px 0 12px}
+.sz-rys svg.rysunek{max-width:360px}
+.karta.sz-blok{margin-top:10px}
+.sz-male{font-size:15px;color:var(--szary);margin:8px 0;line-height:1.4}

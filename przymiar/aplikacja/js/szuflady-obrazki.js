@@ -73,5 +73,28 @@
       + `<path d="M19 26v22M57 26v22" stroke="${OR}" stroke-width="3.4" stroke-linecap="round"/>`, "0 0 80 68", "mini ax duzy-obr");
   }
 
-  window.OBRAZKI_SZUFLADY = { rodzaj, szuflady, korpus, prowadnica, mocProwadnica, mocFront };
+  // Front od tyłu (strona wewnętrzna) z otworami mocowania: wysokości od dołu frontu po lewej, odległość od boku u dołu.
+  // ot – wysokości osi otworów od dołu frontu [mm] albo null (wymiar wzorem, np. FST + 22,5); bok – tekst
+  function frontOtwory(ot, bok, dolTekst) {
+    const W = 300, x0 = 92, fw = 190, y0 = 14, fh = 150, yb = y0 + fh;
+    const max = ot ? Math.max(...ot) : 40, sk = Math.min(1.6, (fh - 22) / max);
+    const ys = ot ? ot.map(v => yb - v * sk) : [yb - 40, yb - 72];
+    const xl = x0 + 26, xr = x0 + fw - 26;
+    const T = (x, y, t, o) => `<text x="${x}" y="${y}" font-family="system-ui,Arial" font-size="${(o && o.fs) || 12}" font-weight="${(o && o.fw) || 700}" fill="${(o && o.c) || CZ}" text-anchor="${(o && o.a) || "end"}">${t}</text>`;
+    let b = `<rect x="${x0}" y="${y0}" width="${fw}" height="${fh}" fill="${FR}" stroke="${CZ}" stroke-width="1.6"/>`;
+    b += T(x0 + fw / 2, y0 + 22, "front – strona wewnętrzna", { a: "middle", fs: 11, fw: 500, c: "#8a837c" });
+    ys.forEach((y, i) => {
+      [xl, xr].forEach(x => b += `<circle cx="${x}" cy="${y.toFixed(1)}" r="5" fill="${OR}"/>`);
+      b += `<path d="M${x0 - 6} ${y.toFixed(1)}H${xl - 7}" stroke="#8a837c" stroke-width=".8" stroke-dasharray="3 2"/>`;
+      b += T(x0 - 10, y + 4, ot ? String(ot[i]).replace(".", ",") : i === 0 ? dolTekst : "+ " + "…");
+    });
+    b += `<path d="M${x0 - 4} ${yb}H${x0 - 60}" stroke="#8a837c" stroke-width=".8"/>` + T(x0 - 10, yb + 14, "od dołu frontu", { fs: 10, fw: 500, c: "#8a837c" });
+    if (bok) {
+      b += `<path d="M${x0} ${yb + 10}V${yb + 22}M${xl} ${ys[0] + 8}V${yb + 22}M${x0} ${yb + 18}H${xl}" stroke="${OR}" stroke-width="1.2"/>`;
+      b += T(xl + 6, yb + 22, bok + " od boku", { a: "start", fs: 11, c: OR });
+    }
+    return svg(b, `0 0 ${W} ${yb + 30}`, "rysunek sz-rys-front");
+  }
+
+  window.OBRAZKI_SZUFLADY = { rodzaj, szuflady, korpus, prowadnica, mocProwadnica, mocFront, frontOtwory };
 })();

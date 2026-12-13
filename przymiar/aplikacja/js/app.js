@@ -163,6 +163,7 @@
   }
 
   // ---------- kreator szuflad ----------
+  let MOC_FRONTU = null;                                      // dane/szuflady-fronty.json – wczytywane przy pierwszym wejściu w „Front”
   const O = window.OBRAZKI, OS = window.OBRAZKI_SZUFLADY;     // OS – obrazki działu Szuflady (js/szuflady-obrazki.js, karta 01a)
   const P = {
     producent() {
@@ -253,14 +254,36 @@
         } });
       $("p-guziki").querySelectorAll(".duzy").forEach(e => e.classList.add("kafel"));    // dwa kafelki obok siebie (app.css, dział Szuflady)
     },
-    // Mocowanie frontu szuflady: wymiarów otworów nie ma jeszcze w danych producentów (karta 06) – nie zgadujemy
+    // Mocowanie frontu szuflady: otwory we froncie z dane/szuflady-fronty.json (rozdział 8 danych, wątek 06).
+    // System bez danych – „wymiary w przygotowaniu” (nie zgadujemy).
     front() {
       const prod = DANE.producenci.find(p => p.id === odp.prod), sys = prod.systemy.find(x => x.id === odp.sys);
-      const fr = (odp.fronty || []).map((v, i, a) => `<li>Szuflada ${i + 1}${i === 0 ? " (dolna)" : i === a.length - 1 ? " (górna)" : ""}: front ${fmt(v)} mm</li>`).reverse().join("");
-      pytanie({ tytul: "Mocowanie frontu", naglowek: "Szuflady", guziki: [], dalej: () => {},
-        opis: `<span class="sz-front">${OS.mocFront()}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm, szczeliny po ${fmt(DANE.wspolne.szczelina.mm)} mm.</span>`
-          + `<span class="ostrz sz-blok">ℹ Wymiary otworów mocowania frontu dla systemu ${prod.nazwa} ${sys.nazwa} są w przygotowaniu – zbieramy je z oficjalnych katalogów producenta. Do tego czasu proszę zamocować front według instrukcji producenta.</span>`
-          + (fr ? `<ul class="sz-lista">${fr}</ul>` : "") });
+      const pokazFront = MF => {
+        let d = MF && MF.systemy[odp.sys]; if (d && d.jak) d = MF.systemy[d.jak];
+        const fr = (odp.fronty || []).map((v, i, a) => `<li>Szuflada ${i + 1}${i === 0 ? " (dolna)" : i === a.length - 1 ? " (górna)" : ""}: front ${fmt(v)} mm</li>`).reverse().join("");
+        let h = `<span class="sz-front">${OS.mocFront()}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm, szczeliny po ${fmt(DANE.wspolne.szczelina.mm)} mm.</span>`;
+        if (!d) {
+          h += `<span class="ostrz sz-blok">ℹ Wymiary otworów mocowania frontu dla systemu ${prod.nazwa} ${sys.nazwa} są w przygotowaniu – zbieramy je z oficjalnych katalogów producenta. Do tego czasu proszę zamocować front według instrukcji producenta.</span>`;
+        } else {
+          const ot = w => w.dol == null ? null : w.rozstaw.reduce((a, r) => (a.push(Math.round((a[a.length - 1] + r) * 10) / 10), a), [w.dol]);
+          const w0 = d.warianty[0];
+          h += `<span class="sz-blok sz-rys">${OS.frontOtwory(ot(w0), d.bok ? d.bok.split(" (")[0] : null, w0.dolTekst)}</span>`;
+          h += `<span class="karta sz-blok"><b>Mocowanie:</b> ${d.mocowanie}<br><b>Otwór:</b> ${d.otwor}<br><b>Od boku:</b> ${d.bok ? `${d.bok} – ${d.bokOd}` : "w przygotowaniu"}</span>`;
+          d.warianty.forEach(w => {
+            const o = ot(w);
+            h += `<span class="karta sz-blok"><b>${w.nazwa}</b><br>Otwory od dołu frontu: <b>${o ? o.map(fmt).join(" · ") + " mm" : `${w.dolTekst}, potem co ${w.rozstaw.map(fmt).join(" · ")} mm`}</b>`
+              + `${o && w.dol ? `<br><small>pierwszy otwór ${fmt(w.dol)} mm nad dolną krawędzią frontu (najmniej), potem w górę ${w.rozstaw.map(r => "+" + fmt(r)).join(" ")}</small>` : ""}</span>`;
+          });
+          h += `<span class="sz-blok sz-male">Gdy front schodzi niżej niż spód szuflady, wszystkie otwory przesuwamy w górę o tyle samo.${d.skroty ? "" : ""}${/FA|NF|FAS/.test(d.bok || "") ? " FA / NF / FAS – nałożenie frontu na bok korpusu." : ""}${/FST/.test(JSON.stringify(d.warianty)) ? " FST – wymiar z katalogu Grass." : ""}</span>`;
+          if (d.uwaga) h += `<span class="ostrz sz-blok">${d.spr === false ? "⚠" : "ℹ"} ${d.uwaga}</span>`;
+          h += `<span class="sz-blok sz-male">Źródło: ${d.skad}.</span>`;
+        }
+        if (fr) h += `<ul class="sz-lista">${fr}</ul>`;
+        pytanie({ tytul: "Mocowanie frontu", naglowek: "Szuflady", guziki: [], dalej: () => {}, opis: h });
+      };
+      if (MOC_FRONTU) { pokazFront(MOC_FRONTU); return; }
+      pokazFront(null);      // od razu ekran, dane dochodzą po chwili
+      fetch("dane/szuflady-fronty.json", { cache: "no-cache" }).then(r => r.json()).then(d => { MOC_FRONTU = d; if ($("p-tytul").textContent === "Mocowanie frontu") pokazFront(d); }).catch(() => {});
     },
     // Sposób ustawienia NA KOŃCU, po wszystkich wymiarach (Pan Adam 09.12): aplikacja sprawdza, co się da, i podświetla najszybsze.
     metoda() {
