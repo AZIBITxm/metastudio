@@ -68,14 +68,14 @@
     // osie prowadnic
     let dol = sz; const sz_ = []; let komplet = null;
     if (o.tryb === "piny") {
-      // wariant standardowy: szuflady na pinach przyrządu 60 / 343 / 626 – oba boki symetrycznie, bez mierzenia
+      // wariant standardowy: szuflady na pinach przyrządu 60 / 346 / 632 – oba boki symetrycznie, bez mierzenia
       // Pan Adam 09.12: komplet – na dole płaskownik z czarnym przymiarem (szuflada 1 zawsze na pinie, przymiar oparty o wieniec),
       // w środku sam płaskownik, u góry płaskownik z czarnym przymiarem. Środkowy i górny ustawia się z wysokości frontów.
       // Po obróceniu na drugi bok górny przymiar jest na dole i znowu opiera się o wieniec – bez przekładania.
       const n = o.fronty.length, maFronty = o.fronty.every(f => f > 0);
       const row = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
       // Pan Adam 09.12 (ostatnia wersja): „przyrząd gotowy do pracy bez zmiany wymiaru” – płaskowniki zawsze na pinach
-      // 60 / 343 / 626 (przy 2 szufladach 60 i 626). Fronty tylko sprawdzają, czy każda oś wypada w swoim froncie.
+      // 60 / 346 / 632 (przy 2 szufladach 60 i 632). Fronty tylko sprawdzają, czy każda oś wypada w swoim froncie.
       const hs = n === 2 ? [bazy[0].s, bazy[2].s] : o.fronty.map((f, k) => bazy[k].s);
       if (maFronty) { let d = sz; o.fronty.forEach((f, k) => {
         if (hs[k] < d + 20 || hs[k] > d + f - 40) ostrz.push(`Szuflada ${k + 1}: pin ${fmt(hs[k])} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm).`);

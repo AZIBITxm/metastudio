@@ -373,7 +373,7 @@
 
   // ?demo – od razu przebieg pilota: GTV, 3 szuflady zewnętrzne, równe fronty
   // ?demo – od razu animacja pilota: GTV AXIS PRO, 3 szuflady zewnętrzne, równe fronty, według producenta
-  // ?demo=piny – to samo na pinach 60 / 343 / 626; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
+  // ?demo=piny – to samo na pinach 60 / 346 / 632; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
   function zDemo() {
     const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return /[?&]front=/.test(location.search);
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);

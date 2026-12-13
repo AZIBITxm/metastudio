@@ -13,26 +13,26 @@
      "kod": "U9"
     },
     {
-     "s": 343,
+     "s": 346,
      "kod": "U10"
     },
     {
-     "s": 626,
+     "s": 632,
      "kod": "U11"
     }
    ],
    "spr": true,
-   "skad": "Bazy pinów 60 / 343 / 626 od spodu korpusu (Blum i GTV, ustalenie z 04.12, poprawka 08.12)."
+   "skad": "Bazy pinów 60 / 346 / 632 od spodu korpusu (decyzja Pana Adama 13.12, wcześniej 343 / 626). Na drugim boku listwa stoi 6 mm wyżej (60 + 632 = 686 + 6), przymiar opiera się o wieniec – osie 60 / 346 / 632 na obu bokach."
   },
   "osNadDolemFrontu": {
    "mm": 57,
    "spr": true,
-   "skad": "Ustalenie 12.12 (koordynacja z Panem Adamem): oś prowadnicy = dolna krawędź frontu + 57. Zgodne z pinami 60 / 343 / 626: oś 1. szuflady 42 nad wieńcem 18 = 60; fronty 283 ze szczeliną 3 → 286 + 57 = 343, 569 + 57 = 626."
+   "skad": "Ustalenie 12.12 (koordynacja z Panem Adamem): oś prowadnicy = dolna krawędź frontu + 57. Zgodne z pinami 60 / 346 / 632: szczelina 3 pod pierwszym frontem, 3 + 57 = 60; fronty 283 → 289 + 57 = 346, 575 + 57 = 632."
   },
   "tolerancjaBazy": {
    "mm": 4,
    "spr": false,
-   "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używamy pinu (tak dobrano bazę 626 zamiast 629). Do potwierdzenia przez Pana Adama."
+   "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używamy pinu (ustalenie sprzed 13.12; od 13.12 bazy 346 / 632 trafiają dokładnie w fronty 283 + 283). Do potwierdzenia przez Pana Adama."
   },
   "pierwszyOtwor": {
    "mm": 37,
