@@ -39,22 +39,12 @@
   },
   "katy": [
    {
-    "kat": 110,
-    "t": "110°",
-    "s": "zawias standardowy",
-    "spr": true
-   },
-   {
-    "kat": 100,
-    "t": "100°",
-    "s": "zawias o mniejszym kącie otwarcia",
-    "spr": false
-   },
-   {
-    "kat": 155,
-    "t": "155°",
-    "s": "zawias o dużym kącie otwarcia",
-    "spr": false
+    "kat": "std",
+    "t": "Zawias 100° – 175°",
+    "s": "Blum, GTV, Häfele i inne · też z uskokiem pod szuflady",
+    "img": 110,
+    "spr": true,
+    "skad": "decyzja Pana Adama 14.12: jeden prowadnik i to samo wiercenie dla wszystkich kątów („to jest na jednym pikusiu robione”)"
    }
   ],
   "uwagaKat": "Wiercenie w instrukcji Blum MD-029 dotyczy zawiasów CLIP top. Czy zawias 100° i 155° ma dokładnie takie samo wiercenie na froncie (Ø35, 45 / 9,5, TB 5) – do potwierdzenia w karcie Blum.",
