@@ -115,8 +115,9 @@
       const C_ = (x, y, ...o) => c(fx(x), fy(y), ...o);
       const T_ = (x, y, str, o) => t(fx(x), fy(y) + (p.dol && o && o.dy ? o.dy : 0), str, Object.assign({}, o, { a: an((o && o.a) || "middle") }));
       const S_ = (x1, y1, x2, y2) => { const a1 = [fx(x1), fy(y1)], a2 = [fx(x2), fy(y2)]; return x1 === x2 ? strz(a1[0], Math.min(a1[1], a2[1]), a2[0], Math.max(a1[1], a2[1])) : strz(Math.min(a1[0], a2[0]), a1[1], Math.max(a1[0], a2[0]), a2[1]); };
-      const kraw = p.dol ? "spód" : "górną krawędź";
+      const kraw = p.dol ? "spód" : p.L ? "górę listwy" : "górną krawędź";
       let b = R_(x0, y0, BW, BH, DREWNO, "none", 0) + L_(x0, y0, x0 + BW, y0, CZ, 1.6) + L_(x0, y0, x0, y0 + BH, CZ, 1.6);
+      if (p.L) b += R_(x0, y0, BW, p.L * PX, "#d9c6a8", CZ, 1) + T_(x0 + BW - 6, y0 + p.L * PX / 2 + 4, `listwa ${fmt(p.L)}`, { fs: 11, fw: 700, a: "end" });
       b += R_(x0 - 7, y0 - 4, 14, BH - 30, ALU, "#8f969e", 1.2, 1.5);
       b += bolecZn(fx(x0), fy(y0 - 4)) + T_(x0 + 10, y0 - 9, `bolec o ${kraw}`, { fs: 12, fw: 800, a: "start", dy: 12 });
       const rb = p.us.romb, xo = x0 + p.pf.odPrzodu * PX;
@@ -162,7 +163,8 @@
   function szafka() {
     const s = (window.SZAFKA && window.SZAFKA.stan()) || { typ: "klas", H: 720, wystawanie: 0 };
     const wyst = s.typ === "poch" ? s.wystawanie : -3;            // klasyczna i wyższa: front 3 mm pod górą korpusu
-    return { typ: s.typ, Hk: s.H, wyst, dol: Math.round((s.H + wyst - odp.H) * 10) / 10, razem: s.razem };
+    const L = s.typ === "poch" && odp.listwa > 0 ? odp.listwa : 0;   // pochwyt z listwą na boku: bolec od góry opiera się na listwie (Pan Adam 13.12)
+    return { typ: s.typ, Hk: s.H, wyst, L, dol: Math.round((s.H + wyst - odp.H) * 10) / 10, razem: s.razem };
   }
   // ustawienie płytki dla wyliczonej osi: istniejące (100 / 142 / 200), gdy różnica do 1 mm; inaczej podziałka z wyliczonej osi
   function ustawPlytki(os) {
@@ -180,7 +182,7 @@
     const pG = otw(cz.g), pD = otw(cz.d), vOf = y => hak ? W - y : y;
     const cupG = { u: uFF(gor.kat, pG[0].x), v: vOf(pG[0].y) }, cupD = { u: uFF(dol.kat, pD[0].x), v: vOf(pD[0].y) };
     const jednym = Math.abs((dol.kat.x0 - gor.kat.x0) * (hak ? -1 : 1) - H) < 0.6;    // oba bolce naraz
-    const PY = Z.plytka, sz = szafka(), us = ustawPlytki(d - sz.wyst), usD = ustawPlytki(d + sz.dol), pf = PY.przymiar[odp.frontTyp || "nakladany"];
+    const PY = Z.plytka, sz = szafka(), us = ustawPlytki(d - sz.wyst + sz.L), usD = ustawPlytki(d + sz.dol), pf = PY.przymiar[odp.frontTyp || "nakladany"];
     const katB = { czesc: "L", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
     const pPrz = ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, us.odczytL, pf.kreska) }));
     const uP = pPrz.map(h => h.kf3[0] - katB.x0).sort((a, b) => a - b);
@@ -189,7 +191,7 @@
     return { Z, hak, H, W, d, kod, gor, dol, cz, pG, pD, vOf, cupG, cupD, jednym, PY, sz, us, usD, pf, katB, pPrz, uP, pPrzD, uPD };
   }
   function scenaBaza(q, kroki, extra) {
-    return Object.assign({ silnik: "FRONTY_SILNIK", front: { H: q.H, W: q.W }, bok: { H: q.sz.Hk, G: q.PY.bok.G }, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec],
+    return Object.assign({ silnik: "FRONTY_SILNIK", front: { H: q.H, W: q.W }, bok: { H: q.sz.Hk + q.sz.L, G: q.PY.bok.G }, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec],
       zawiasy: [{ u: q.cupG.u, v: q.cupG.v, hak: q.hak }, { u: q.cupD.u, v: q.cupD.v, hak: q.hak }], kroki,
       film: { url: q.Z.film.url, spr: q.Z.film.spr, opis: "film Blum – w przygotowaniu" } }, extra);
   }
@@ -237,7 +239,7 @@
     K({ tekst: `${bokN} szafki (po stronie zawiasów) – płytki montażowe zawiasów. Weź kątownik, płaskownik i czarny przymiar.` + (lewa ? " Lewy bok – wszystko lustrzanie: u góry koniec P kątownika." : ""),
       stan: { kat: Object.assign({ on: 0, obok: 1 }, katB) }, podswietl: ["bok", "L"], widok: { u: 200, v: vB(120), odl: 1100 } });
     const plytka = (u, pP, uu, dolna) => {
-      const kr = dolna ? "spód boku" : "górną krawędź boku";
+      const kr = dolna ? "spód boku" : sz.L ? `górę listwy (${fmt(sz.L)} mm na boku)` : "górną krawędź boku";
       if (dolna) K({ tekst: "Płytka dolnego zawiasu: obróć przyrząd. Teraz bolec opiera się o spód boku, a wymiary liczą się od spodu.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: { u: 200, v: vB(120), odl: 900 } });
       K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: 0, v: vB(0), odl: 360 } });
       K({ tekst: `Przyłóż kątownik cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o ${kr}.`,
@@ -276,6 +278,22 @@
         { t: "Zawiasy po prawej", s: "drzwi otwierają się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
         dalej: () => A().idzDo(P.szafka) });
     },
+    // pochwyt: bolec od góry o bok albo o listwę na boku (Pan Adam 13.12 – wariant dla siebie, domyślnie bok)
+    bolec() {
+      const Hk = szafka().Hk;
+      pyt({ tytul: "Bolec od góry opieram o", opis: "Płytka górnego zawiasu – skąd przyrząd mierzy.", wybrany: odp.listwa > 0 ? "listwa" : odp.listwa === 0 ? "bok" : undefined, guziki: [
+        { t: `Górę boku (${fmt(Hk)})`, s: "zwykle – bolec na górnej krawędzi boku", img: IMG.prowadnik(), v: "bok", ust: () => { odp.listwa = 0; } },
+        { t: `Listwę na boku (${fmt(Hk + (odp.listwa || 18))})`, s: `listwa ${fmt(odp.listwa || 18)} mm na górze boku – bolec na listwie`, img: IMG.prowadnik(), v: "listwa", ust: () => { odp.listwa = odp.listwa || 18; } }],
+        dalej: () => A().idzDo(odp.listwa > 0 ? P.listwa : P.odleglosc) });
+    },
+    listwa() {
+      const Hk = szafka().Hk;
+      pyt({ tytul: "Grubość listwy", opis: `Listwa na górze boku ${fmt(Hk)} mm. Bolec przyrządu opiera się na listwie.`, wybrany: odp.listwa === 18 ? 18 : undefined,
+        guziki: [{ t: "18 mm", s: `razem ${fmt(Hk + 18)} mm`, img: IMG.prowadnik(), v: 18, ust: () => { odp.listwa = 18; } }],
+        pola: { naglowek: "Inna grubość listwy:", etykiety: ["Grubość listwy (mm):"], min: 5, max: 60, wartosci: () => [odp.listwa], zapisz: v => { odp.listwa = v[0]; } },
+        dalej: () => A().idzDo(P.odleglosc) });
+      if (odp.listwa && odp.listwa !== 18) { const i = document.querySelector("#p-wpisz input"); if (i) { i.value = fmt(odp.listwa); document.getElementById("p-dalej").disabled = false; } }
+    },
     wysokosc() {
       const Hs = DF.wspolne.frontDrzwi.H;
       pyt({ tytul: "Wysokość frontu", opis: "Od górnej do dolnej krawędzi drzwi. Ilość zawiasów aplikacja dobierze sama według tabeli Blum.", wybrany: odp.H === Hs ? Hs : undefined,
@@ -304,7 +322,7 @@
       const Z = DF.zawiasy, k = Z.katy.find(x => x.kat === odp.kat) || Z.katy[0], pf = Z.plytka.przymiar[odp.frontTyp || "nakladany"];
       const n = ileZawiasow(odp.H), sr = srodkowe(odp.H, odp.odl), LZ = Z.liczbaZawiasow, wr = LZ.tabela.find(x => x.n === n);
       const sz = szafka(), szT = { klas: "szafka klasyczna", poch: "szafka z pochwytem", uch: "szafka wyższa z uchwytem" }[sz.typ] || "szafka klasyczna";
-      const opis = `<div class="karta"><h2>Zawias ${odp.odl} mm od krawędzi · front ${fmt(odp.H)} · ${szT} ${fmt(sz.Hk)}</h2>${Z.nazwa} ${k.t} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} stronie${sz.wyst > 0 ? ` · front wystaje ${fmt(sz.wyst)} mm ponad korpus` : ""} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`;
+      const opis = `<div class="karta"><h2>Zawias ${odp.odl} mm od krawędzi · front ${fmt(odp.H)} · ${szT} ${fmt(sz.Hk)}${sz.L ? `, bolec na listwie ${fmt(sz.Hk + sz.L)}` : ""}</h2>${Z.nazwa} ${k.t} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} stronie${sz.wyst > 0 ? ` · front wystaje ${fmt(sz.wyst)} mm ponad korpus` : ""}${sz.L ? ` · listwa ${fmt(sz.L)} mm na górze boku` : ""} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`;
       const kartaIlosc = `<div class="karta"><h2>Ilość zawiasów: ${n}</h2>Front do ${wr.doH} mm wysokości i do ${wr.kg.split("–")[1]} kg wagi – ${n} zawias${n < 5 ? "y" : "ów"}. ${LZ.uwaga}`
         + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od górnej krawędzi frontu do środka puszki. ${LZ.uwagaSrodek}` : "") + `<br><small>Źródło: ${LZ.skad}.</small></div>`;
       let scen, h = "";
@@ -315,8 +333,8 @@
           + `<li><b>Płaskownik – czarny przymiar:</b> na kreskę <b style="font-size:1.35em;color:#c0601a">${fmt(p.pf.kreska)}</b></li><li><b>Punktować:</b> otwory <b>O29 i O30</b> naraz</li></ol>`;
         const kontr = (u, wzor, gdzie) => `<small>kontrolnie: oś płytki ${wzor} = ${fmt(u.wyl)} mm od ${gdzie}${u.stale && Math.abs(u.wyl - u.os) > 0.05 ? ` – ustawienie ${fmt(u.os)} (1 mm wyrównuje regulacja zawiasu)` : ""}${u.stale ? "" : " – poza stałymi ustawieniami"}</small>`;
         h += opis;
-        h += `<div class="karta"><h2>Płytka górna – ${lewa ? "lewy" : "prawy"} bok</h2>${kroki(p.us, "górną krawędź boku")}${kontr(p.us, `${odp.odl} ${p.sz.wyst > 0 ? "− " + fmt(p.sz.wyst) : "+ " + fmt(-p.sz.wyst)}`, "góry boku")}</div>`;
-        h += `<div class="rys">${IMG.wynikProwadnik({ us: p.us, pf: p.pf, uP: p.uP, lewa })}<p class="podpis">Górny przedni róg boku od wewnątrz. Czarne kółko – bolec oparty o górną krawędź boku.</p></div>`;
+        h += `<div class="karta"><h2>Płytka górna – ${lewa ? "lewy" : "prawy"} bok</h2>${kroki(p.us, p.sz.L ? "górę listwy" : "górną krawędź boku")}${kontr(p.us, `${odp.odl} ${p.sz.wyst > 0 ? "− " + fmt(p.sz.wyst) : "+ " + fmt(-p.sz.wyst)}${p.sz.L ? " + " + fmt(p.sz.L) : ""}`, p.sz.L ? `góry listwy (${fmt(p.sz.Hk + p.sz.L)})` : "góry boku")}</div>`;
+        h += `<div class="rys">${IMG.wynikProwadnik({ us: p.us, pf: p.pf, uP: p.uP, lewa, L: p.sz.L })}<p class="podpis">Górny przedni róg boku od wewnątrz. Czarne kółko – bolec oparty o ${p.sz.L ? `górę listwy ${fmt(p.sz.L)} mm` : "górną krawędź boku"}.</p></div>`;
         h += `<div class="karta"><h2>Płytka dolna – przyrząd obrócony</h2>${kroki(p.usD, "spód boku")}${kontr(p.usD, `${odp.odl} + ${fmt(p.sz.dol)}`, "spodu boku")}</div>`;
         h += `<div class="rys">${IMG.wynikProwadnik({ us: p.usD, pf: p.pf, uP: p.uPD, lewa, dol: true })}<p class="podpis">Dolny przedni róg boku od wewnątrz. Czarne kółko – bolec oparty o spód boku.</p></div>`;
         h += kartaIlosc + `<div class="karta"><small>Źródło: ${PY.skad}; ${PY.skadSzafka}.</small></div>`;
@@ -344,7 +362,8 @@
     const s = window.SZAFKA.stan();
     if (typ === "klas") { A().idzDo(P.wysokosc); return; }
     odp.H = typ === "poch" ? s.razem : s.H - 7;                    // wyższa: front w obrębie korpusu, szczeliny 3 + 4 jak 713 na 720
-    A().idzDo(P.odleglosc);
+    if (typ !== "poch") delete odp.listwa;
+    A().idzDo(typ === "poch" ? P.bolec : P.odleglosc);
   } });
 
   // ---------- start z ekranu „Rodzaje okuć” ----------
@@ -360,7 +379,7 @@
     odp = { co: "zawiasy", kat: 110, strona: /[?&]lewe/.test(q) ? "lewe" : "prawe", H: typ === "listwa-jednym" ? 406 : 713, odl: 100,
       frontTyp: /[?&]wpuszczany/.test(q) ? "wpuszczany" : "nakladany", moc: /prowadnik/.test(typ) ? "prowadnik" : "zawias" };
     if (window.SZAFKA) {                                             // &pochwyt – 720 + front 755; &uch – korpus 780, front 773
-      if (/[?&]pochwyt/.test(q)) { window.SZAFKA.ustaw({ typ: "poch", H: 720, razem: 755 }); odp.H = 755; odp.odl = 142; }
+      if (/[?&](pochwyt|listwa(?!-))/.test(q)) { window.SZAFKA.ustaw({ typ: "poch", H: 720, razem: 755 }); odp.H = 755; odp.odl = 142; if (/[?&]listwa(?!-)/.test(q)) odp.listwa = 18; }
       else if (/[?&]uch/.test(q)) { window.SZAFKA.ustaw({ typ: "uch", H: 780 }); odp.H = 773; odp.odl = 142; }
       else window.SZAFKA.ustaw({ typ: "klas", H: 720 });
     }
