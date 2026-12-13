@@ -141,3 +141,19 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .kw[disabled] b,.kw[disabled] small{color:#a39c96}
 .kw[disabled] svg{opacity:.45}
 @media (max-height:500px) and (orientation:landscape){#dol .nav{min-height:42px;flex-direction:row;gap:6px;font-size:15px}#dol::before{height:24px}#etykieta{padding-top:4px;min-height:20px}}
+
+/* ---------- dział Szuflady (karta 01a) ---------- */
+#p-guziki .duzy.zobr:has(svg.ax){justify-content:flex-start}
+.duzy svg.mini.ax{width:92px}
+#p-opis svg.mini.ax{width:120px}
+#p-guziki:has(.kafel){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duzy.kafel{flex-direction:column;align-items:center;text-align:center;padding:12px 8px 16px}
+.duzy.kafel .txt{align-items:center}
+.duzy.kafel svg.mini{width:100%;max-width:150px}
+.duzy.kafel b{font-size:22px}
+.duzy.kafel small{font-size:14px}
+.sz-front{display:block;overflow:hidden;margin-bottom:12px}
+.sz-blok{display:block;clear:both}
+.sz-lista{clear:both;margin:12px 0 0;padding-left:22px;font-size:18px;line-height:1.6}
+.sz-inny{margin:4px 0 14px;font-size:16px}
+.sz-inny a{color:var(--szary)}

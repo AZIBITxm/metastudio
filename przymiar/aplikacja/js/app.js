@@ -163,7 +163,7 @@
   }
 
   // ---------- kreator szuflad ----------
-  const O = window.OBRAZKI;
+  const O = window.OBRAZKI, OS = window.OBRAZKI_SZUFLADY;     // OS – obrazki działu Szuflady (js/szuflady-obrazki.js, karta 01a)
   const P = {
     producent() {
       pytanie({ tytul: "Producent szuflad", wybrany: odp.prod,
@@ -173,21 +173,21 @@
     },
     system() {
       const prod = DANE.producenci.find(p => p.id === odp.prod);
-      pytanie({ tytul: `Który system ${prod.nazwa}?`, wybrany: odp.sys,
+      pytanie({ tytul: `System ${prod.nazwa}`, wybrany: odp.sys,
         guziki: prod.systemy.map(x => ({ t: x.nazwa, s: x.opis, v: x.id, ust: () => { if (odp.sys !== x.id) delete odp.nl; odp.sys = x.id; } }))
           .concat((prod.wPrzygotowaniu || []).map(n => ({ t: n, s: "dane w przygotowaniu", wyl: true }))),
         dalej: () => idzDo(P.rodzaj) });
     },
     rodzaj() {
-      pytanie({ tytul: "Jaki front szuflady?", wybrany: odp.rodzaj, guziki: [
-        { t: "Szuflada zewnętrzna", s: "front nachodzi na krawędź korpusu", img: O.rodzaj("zew"), v: "zew", ust: () => { odp.rodzaj = "zew"; } },
-        { t: "Szuflada wewnętrzna", s: "front schowany w korpusie", img: O.rodzaj("wew"), v: "wew", ust: () => { odp.rodzaj = "wew"; odp.podwojny = false; } },
-        { t: "Wewnętrzna z frontem podwójnym", s: "szuflada za dodatkowym frontem – otwory cofnięte ok. 5 mm w głąb (do potwierdzenia)", img: O.rodzaj("dwa"), v: "dwa", ust: () => { odp.rodzaj = "dwa"; } }],
+      pytanie({ tytul: "Rodzaj szuflady", wybrany: odp.rodzaj, guziki: [
+        { t: "Szuflada zewnętrzna", s: "front nachodzi na krawędź korpusu", img: OS.rodzaj("zew"), v: "zew", ust: () => { odp.rodzaj = "zew"; } },
+        { t: "Szuflada wewnętrzna", s: "front schowany w korpusie", img: OS.rodzaj("wew"), v: "wew", ust: () => { odp.rodzaj = "wew"; odp.podwojny = false; } },
+        { t: "Szuflada za frontem", s: "szuflada schowana za dodatkowym dużym frontem – otwory cofnięte ok. 5 mm w głąb (do potwierdzenia)", img: OS.rodzaj("dwa"), v: "dwa", ust: () => { odp.rodzaj = "dwa"; } }],
         dalej: () => idzDo(odp.rodzaj === "zew" ? P.liczba : P.cofniecie) });
     },
     cofniecie() {
       const dwa = odp.rodzaj === "dwa", typ = dwa ? DANE.wspolne.cofnieciePodwojne : { mm: DANE.wspolne.gruboscFrontu, spr: true };
-      pytanie({ tytul: "O ile cofnięte są otwory?", opis: dwa ? "Szuflada stoi za dodatkowym frontem. O tyle przesuwamy czarne przymiary w głąb." : "Zwykle o grubość frontu. O tyle przesuwamy kreskę 0 przymiaru.",
+      pytanie({ tytul: "Cofnięcie otworów", opis: dwa ? "Szuflada stoi za dodatkowym frontem. O tyle cofamy otwory w głąb korpusu." : "Zwykle o grubość frontu. O tyle cofamy otwory w głąb korpusu.",
         wybrany: odp.cofniecie === typ.mm ? typ.mm : undefined,
         guziki: [{ t: `${typ.mm} mm`, s: dwa ? "wartość robocza – do potwierdzenia" : "typowa grubość frontu", v: typ.mm, ust: () => { odp.cofniecie = typ.mm; } }],
         pola: { naglowek: "Albo wpisz inny wymiar:", etykiety: ["Cofnięcie (mm):"], min: 1, max: 150, wartosci: () => [odp.cofniecie], zapisz: v => { odp.cofniecie = v[0]; } },
@@ -196,14 +196,14 @@
     liczba() {
       const wz = { 1: [1], 2: [1, 1], 3: [1, 1, 1] };
       pytanie({ tytul: "Ilość szuflad", wybrany: odp.n, guziki: [
-        { t: "1 szuflada", s: "jeden duży front na dole – np. kosz na śmieci", img: O.szafka(wz[1]), v: 1 },
-        { t: "2 szuflady", s: "dwa fronty", img: O.szafka(wz[2]), v: 2 },
-        { t: "3 szuflady", s: "trzy fronty", img: O.szafka(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
+        { t: "1 szuflada", s: "jeden duży front – np. kosz na śmieci", img: OS.szuflady(wz[1]), v: 1 },
+        { t: "2 szuflady", s: "dwa fronty", img: OS.szuflady(wz[2]), v: 2 },
+        { t: "3 szuflady", s: "trzy fronty", img: OS.szuflady(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
         dalej: () => idzDo(P.korpus) });
     },
     korpus() {
       const H = DANE.wspolne.wysokoscKorpusu;
-      pytanie({ tytul: "Wysokość korpusu", opis: `${O.korpus()}<span>Wymiar zewnętrzny boku: od spodu korpusu do góry boku (bez nóżek).</span>`,
+      pytanie({ tytul: "Wysokość korpusu", opis: `${OS.korpus()}<span>Wymiar zewnętrzny boku: od spodu korpusu do góry boku (bez nóżek).</span>`,
         wybrany: odp.H === H ? H : odp.H ? "inna" : undefined,
         guziki: [{ t: `${H} mm`, s: "wymiar standardowy – szafka kuchenna dolna", v: H, ust: () => { odp.H = H; } }],
         pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1200, wartosci: () => [odp.H], zapisz: v => { if (v[0] !== odp.H) delete odp.fronty; odp.H = v[0]; } },
@@ -220,9 +220,9 @@
       const zgodne = odp.fronty && odp.fronty.length === n ? opcje.find(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)) : null;
       pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm.`,
         wybrany: zgodne ? zgodne.f : undefined,
-        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: O.szafka(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
+        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: OS.szuflady(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
         pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
-          img: i => O.szafka(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; },
+          img: i => OS.szuflady(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; },
           // górny front = korpus − pozostałe fronty − szczeliny (Pan Adam 12.12)
           wylicz: n > 1 ? { i: n - 1, f: v => Math.round((dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)) * 10) / 10, min: 80,
             za_malo: v => v <= 0
@@ -235,9 +235,32 @@
     },
     nl() {
       const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);
-      pytanie({ tytul: "Długość prowadnicy", opis: "Długość nominalna (NL) z opakowania prowadnicy.", wybrany: odp.nl,
+      pytanie({ tytul: "Długość prowadnicy", opis: `${OS.prowadnica()}<span>Długość nominalna (NL) – jest na opakowaniu prowadnicy.</span>`, wybrany: odp.nl,
         guziki: sys.prowadnice.map(p => ({ t: `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => fmt(x.d)).join(" · "), ust: () => { odp.nl = p.nl; } })),
-        dalej: () => idzDo(P.metoda) });
+        dalej: () => idzDo(P.mocowanie) });
+    },
+    // Mocowanie na końcu ścieżki (Pan Adam 13.12): dwa kafelki „Prowadnica” i „Front”; pomarańczowe = to, co montujemy
+    mocowanie() {
+      pytanie({ tytul: "Mocowanie", wybrany: odp.moc, guziki: [
+        { t: "Prowadnica", s: "otwory w boku korpusu – przyrząd na pinach", img: OS.mocProwadnica(), v: "prowadnica", ust: () => { odp.moc = "prowadnica"; } },
+        { t: "Front", s: "otwory mocowania frontu szuflady", img: OS.mocFront(), v: "front", ust: () => { odp.moc = "front"; } }],
+        dalej: () => {
+          if (odp.moc === "front") { idzDo(P.front); return; }
+          // na pinach jako pierwsza odpowiedź; gdy piny nie pasują – najszybszy możliwy sposób (zmiana małym linkiem na wyniku)
+          const m = metody().filter(x => x.ok), w = m.find(x => x.id === "piny") || m[0];
+          if (!w) { idzDo(P.metoda); return; }
+          odp.metoda = w.id; Object.assign(odp, w.odp); idzDo(P.wynik);
+        } });
+      $("p-guziki").querySelectorAll(".duzy").forEach(e => e.classList.add("kafel"));    // dwa kafelki obok siebie (app.css, dział Szuflady)
+    },
+    // Mocowanie frontu szuflady: wymiarów otworów nie ma jeszcze w danych producentów (karta 06) – nie zgadujemy
+    front() {
+      const prod = DANE.producenci.find(p => p.id === odp.prod), sys = prod.systemy.find(x => x.id === odp.sys);
+      const fr = (odp.fronty || []).map((v, i, a) => `<li>Szuflada ${i + 1}${i === 0 ? " (dolna)" : i === a.length - 1 ? " (górna)" : ""}: front ${fmt(v)} mm</li>`).reverse().join("");
+      pytanie({ tytul: "Mocowanie frontu", naglowek: "Szuflady", guziki: [], dalej: () => {},
+        opis: `<span class="sz-front">${OS.mocFront()}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm, szczeliny po ${fmt(DANE.wspolne.szczelina.mm)} mm.</span>`
+          + `<span class="ostrz sz-blok">ℹ Wymiary otworów mocowania frontu dla systemu ${prod.nazwa} ${sys.nazwa} są w przygotowaniu – zbieramy je z oficjalnych katalogów producenta. Do tego czasu proszę zamocować front według instrukcji producenta.</span>`
+          + (fr ? `<ul class="sz-lista">${fr}</ul>` : "") });
     },
     // Sposób ustawienia NA KOŃCU, po wszystkich wymiarach (Pan Adam 09.12): aplikacja sprawdza, co się da, i podświetla najszybsze.
     metoda() {
@@ -247,7 +270,7 @@
         return (x.odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o).kroki.length; } catch (e) { return 1e9; } };
       const naj = m.filter(x => x.ok).map(x => ({ x, k: kroki(x) })).sort((a, b) => a.k - b.k)[0];
       const obr = { piny: O.przyrzad("piny"), wymiary: O.przyrzad("podzialka"), przymiar: window.KREATOR_PLASKOWNIK ? window.KREATOR_PLASKOWNIK.obrazek() : "" };
-      pytanie({ tytul: "Sposób ustawienia", opis: "Aplikacja sprawdziła Pana wymiary. Najszybszy możliwy sposób jest zaznaczony.",
+      pytanie({ tytul: "Sposób ustawienia", opis: "Aplikacja sprawdziła wymiary. Najszybszy możliwy sposób jest zaznaczony.",
         wybrany: undefined,
         guziki: m.map(x => ({ t: x.t, s: x.s, img: obr[x.id], v: x.id, wyl: !x.ok, powod: x.powod, polecany: naj && x === naj.x ? "Najszybciej" : "", ust: () => { odp.metoda = x.id; Object.assign(odp, x.odp); } })),
         dalej: () => idzDo(P.wynik) });
@@ -261,6 +284,7 @@
       const rodzajTxt = odp.rodzaj === "zew" ? "szuflady zewnętrzne" : odp.rodzaj === "dwa" ? `szuflady wewnętrzne z frontem podwójnym, otwory cofnięte o ${fmt(odp.cofniecie)} mm (do potwierdzenia)` : `szuflady wewnętrzne, cofnięte o ${fmt(odp.cofniecie)} mm`;
       const tryb = { piny: "Listwa na pinach (obie strony)", wymiary: "Listwa z wymiarami", przymiar: "Przymiar (płaskownik + stopka C)" }[odp.metoda] || (odp.tryb === "piny" ? "Listwa na pinach" : "Listwa z wymiarami");
       let h = `<div class="rys">${w.rysunek || O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.podpis ? w.podpis : w.komplet ? "Dolny i górny płaskownik mają czarny przymiar na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
+      h += `<p class="sz-inny"><a href="#" id="sz-inny">Inny sposób ustawienia (podziałka, przymiar)</a></p>`;
       h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm · ${tryb}${w.plaskownik ? " · na płaskowniku z czarnym przymiarem, bez listwy" : ""}<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
@@ -270,6 +294,7 @@
           <div class="bok"><b>Drugi bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
       });
       $("w-tresc").innerHTML = h;
+      $("sz-inny").onclick = e => { e.preventDefault(); idzDo(P.metoda); };
       ustawFilm($("w-film"), $("w-film-opis"));
     },
   };
