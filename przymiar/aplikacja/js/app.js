@@ -122,7 +122,10 @@
       if (!bt.wyl && wybrany !== undefined && JSON.stringify(wybrany) === JSON.stringify(bt.v)) { e.classList.add("wybrany"); wlacz(); }
       g.appendChild(e);
     });
-    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); if (err) err.textContent = ""; }
+    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); if (err) err.textContent = "";
+      const PO = pola.podpowiedz; if (PO && inp[PO.i]) { inp[PO.i].dataset.recznie = ""; const sg = podp(); if (sg != null && inp[PO.i].value !== "" && inp[PO.i].value !== fmt(sg)) inp[PO.i].dataset.recznie = "1"; sprawdz(); } }
+    // pola.podpowiedz = {i, f(wartości), tekst(podpowiedź, wpisane)} – pole podpowiadane, zawsze można wpisać z ręki (Pan Adam 13.12)
+    function podp() { const PO = pola.podpowiedz, inne = inp.filter((x, i) => i !== PO.i); return inne.every(x => liczba(x) > 0) ? PO.f(inp.map(liczba)) : null; }
     const liczba = x => parseFloat(String(x.value).replace(",", "."));
     function sprawdz() {      // po wpisie: wylicz pole automatyczne, włącz „Dalej”, gdy wszystko wpisane i poprawne
       const WY = pola.wylicz;
@@ -133,6 +136,12 @@
           if (v < WY.min) { err.textContent = WY.za_malo(v); dal.disabled = true; return; }
         } else inp[WY.i].value = "";
       }
+      const PO = pola.podpowiedz;
+      if (PO) {
+        const x = inp[PO.i], sg = podp();
+        if (!x.dataset.recznie) x.value = sg != null && sg > 0 ? fmt(sg) : "";
+        x.parentNode.querySelector(".pp").textContent = sg == null ? "" : PO.tekst(sg, x.value.trim() === "" ? null : liczba(x));
+      }
       err.textContent = "";
       dal.disabled = !inp.every(y => String(y.value).trim() !== "");
     }
@@ -142,15 +151,15 @@
       const WY = pola.wylicz;
       inp = pola.etykiety.map((et, i) => {
         const lb = document.createElement("label");
-        const auto = WY && WY.i === i;
-        lb.innerHTML = (pola.img ? pola.img(i) : "") + `<span>${et}${auto ? `<small class="auto">wyliczone automatycznie</small>` : ""}</span>`;
+        const auto = WY && WY.i === i, pp = pola.podpowiedz && pola.podpowiedz.i === i;
+        lb.innerHTML = (pola.img ? pola.img(i) : "") + `<span>${et}${auto ? `<small class="auto">wyliczone automatycznie</small>` : ""}${pp ? `<small class="auto pp"></small>` : ""}</span>`;
         const x = document.createElement("input"); x.type = "text"; x.inputMode = "decimal"; x.value = "";
         if (auto) { x.readOnly = true; x.tabIndex = -1; x.className = "auto"; lb.classList.add("auto"); }
-        else x.oninput = () => { zaznacz(null); sprawdz(); };
+        else x.oninput = () => { if (pp) x.dataset.recznie = x.value.trim() ? "1" : ""; zaznacz(null); sprawdz(); };
         lb.appendChild(x); w.appendChild(lb); return x;
       });
       err = document.createElement("div"); err.className = "blad"; w.appendChild(err);
-      if (wybrany !== undefined) wypelnij();
+      if (wybrany !== undefined || (pola.wypelnij && pola.wartosci())) { wypelnij(); if (wybrany === undefined) sprawdz(); }
     }
     dal.onclick = () => {
       if (pola) {
@@ -199,40 +208,44 @@
       pytanie({ tytul: "Ilość szuflad", wybrany: odp.n, guziki: [
         { t: "1 szuflada", s: "jeden duży front – np. kosz na śmieci", img: OS.szuflady(wz[1]), v: 1 },
         { t: "2 szuflady", s: "dwa fronty", img: OS.szuflady(wz[2]), v: 2 },
-        { t: "3 szuflady", s: "trzy fronty", img: OS.szuflady(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; domyslne(); } })),
-        dalej: () => idzDo(P.nl) });
+        { t: "3 szuflady", s: "trzy fronty", img: OS.szuflady(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
+        dalej: () => { odp.innyWymiar = false; idzDo(P.szafka); } });
     },
     korpus() {
       const H = DANE.wspolne.wysokoscKorpusu;
       pytanie({ tytul: "Wysokość korpusu", opis: `${OS.korpus()}<span>Wymiar zewnętrzny boku: od spodu korpusu do góry boku (bez nóżek).</span>`,
         wybrany: odp.H === H ? H : odp.H ? "inna" : undefined,
-        guziki: [{ t: `${H} mm`, s: "wymiar standardowy – szafka kuchenna dolna", v: H, ust: () => { odp.H = H; } }],
-        pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1200, wartosci: () => [odp.H], zapisz: v => { if (v[0] !== odp.H) delete odp.fronty; odp.H = v[0]; } },
+        guziki: [{ t: `${H} mm`, s: "wymiar standardowy – szafka kuchenna dolna", v: H, ust: () => { if (odp.H !== H) delete odp.fronty; odp.H = H; window.SZAFKA.ustaw({ typ: "klas", H }); odp.szafka = window.SZAFKA.stan(); } }],
+        pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1200, wartosci: () => [odp.H], zapisz: v => { if (v[0] !== odp.H) delete odp.fronty; odp.H = v[0]; window.SZAFKA.ustaw({ typ: "klas", H: v[0] }); odp.szafka = window.SZAFKA.stan(); } },
         dalej: () => idzDo(P.fronty) });
     },
     fronty() {
-      const n = odp.n, H = odp.H, s = DANE.wspolne.szczelina.mm, dost = H - (n + 1) * s;
+      const n = odp.n, s = DANE.wspolne.szczelina.mm, dost = dostFrontow(), H = odp.H, sz = odp.szafka || { typ: "klas" };
       const podzial = wagi => { const suma = wagi.reduce((a, b) => a + b, 0); const f = wagi.map(w => Math.floor(dost * w / suma)); f[f.length - 1] += dost - f.reduce((a, b) => a + b, 0); return f; };
       const maly = 142, dwaDuze = [(dost - maly) / 2, (dost - maly) / 2, maly].map(Math.floor);
       dwaDuze[1] = dost - maly - dwaDuze[0];
-      const opcje = n === 1 ? [{ t: "Jeden front na całą wysokość", f: [dost] }]
+      let opcje = n === 1 ? [{ t: "Jeden front na całą wysokość", f: [dost] }]
         : n === 2 ? [{ t: "Dwa równe fronty", f: podzial([1, 1]) }, { t: "Duży na dole, mały u góry", f: [dost - maly, maly] }]
         : [{ t: "Trzy równe fronty", f: podzial([1, 1, 1]) }, { t: "Dwa duże i mały u góry", f: dwaDuze }, { t: "Duży na dole i dwa mniejsze", f: podzial([5, 2, 2]) }];
+      // szafka z pochwytem / wyższa: dolne fronty pod piny (283 + 283), górny wychodzi (Pan Adam 13.12)
+      if (sz.typ !== "klas" && n > 1) {
+        const pf = frontyNaPinach();
+        opcje = [{ t: n === 2 ? "Dolny front pod piny, górny wychodzi" : "Dwa dolne pod piny, górny wychodzi", f: pf, pol: "Na pinach" }].concat(opcje.filter(o => JSON.stringify(o.f) !== JSON.stringify(pf)));
+      }
       const zgodne = odp.fronty && odp.fronty.length === n ? opcje.find(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)) : null;
-      pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm.`,
+      const wym = sz.typ === "poch" ? `fronty razem ${fmt(sz.razem)} mm (korpus ${fmt(H)} mm, górny front wystaje ponad korpus)` : `korpus ${fmt(H)} mm`;
+      pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm. Wymiar: ${wym}.`,
         wybrany: zgodne ? zgodne.f : undefined,
-        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: OS.szuflady(o.f), v: o.f, ust: () => { odp.fronty = o.f.slice(); } })),
+        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: OS.szuflady(o.f), v: o.f, polecany: o.pol || "", ust: () => { odp.fronty = o.f.slice(); } })),
         pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
-          img: i => OS.szuflady(Array(n).fill(1), { hl: i }), min: 60, max: 1000, wartosci: () => odp.fronty, zapisz: v => { odp.fronty = v; },
-          // górny front = korpus − pozostałe fronty − szczeliny (Pan Adam 12.12)
-          wylicz: n > 1 ? { i: n - 1, f: v => Math.round((dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)) * 10) / 10, min: 80,
-            za_malo: v => v <= 0
-              ? `Dolne fronty są za wysokie: razem ze szczelinami przekraczają korpus ${fmt(H)} mm o ${fmt(-v)} mm. Proszę je zmniejszyć.`
-              : `Na górny front zostaje tylko ${fmt(v)} mm – to za mało (najmniej 80 mm). Proszę zmniejszyć dolne fronty.` } : null },
-        natychmiast: false, dalej: () => idzDo(odp.rodzaj === "zew" ? P.mocowanie : P.cofniecie) });
-      if (odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); odp.fronty.forEach((v, i) => inp[i].value = fmt(v)); $("p-dalej").disabled = false; }
-      // ostatni front zawsze zgodny z korpusem (np. po zmianie wysokości korpusu)
-      if (n > 1 && odp.fronty && odp.fronty.length === n && !zgodne) { const inp = $("p-wpisz").querySelectorAll("input"); inp[n - 1].value = fmt(dost - odp.fronty.slice(0, n - 1).reduce((a, b) => a + b, 0)); }
+          img: i => OS.szuflady(Array(n).fill(1), { hl: i }), min: 30, max: 1500, wartosci: () => odp.fronty && odp.fronty.length === n ? odp.fronty : null, zapisz: v => { odp.fronty = v; },
+          wypelnij: true,
+          // górny front wychodzi z wymiaru, ale zawsze można go wpisać z ręki – nic nie blokuje (Pan Adam 13.12)
+          podpowiedz: n > 1 ? { i: n - 1, f: v => Math.round((dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)) * 10) / 10,
+            tekst: (sg, w) => sg <= 0 ? `dolne fronty przekraczają wymiar o ${fmt(-sg)} mm – górny proszę wpisać z ręki`
+              : w == null || Math.abs(w - sg) < 0.05 ? `do wymiaru zostaje ${fmt(sg)} mm – można wpisać inny`
+              : `do wymiaru zostaje ${fmt(sg)} mm, wpisane ${fmt(w)} – o ${fmt(Math.abs(w - sg))} mm ${w > sg ? "więcej" : "mniej"}` } : null },
+        natychmiast: false, dalej: () => idzDo(!odp.innyWymiar ? P.nl : odp.rodzaj === "zew" ? P.mocowanie : P.cofniecie) });
     },
     nl() {
       const sys = DANE.producenci.find(p => p.id === odp.prod).systemy.find(x => x.id === odp.sys);
@@ -281,7 +294,7 @@
         if (fr) h += `<ul class="sz-lista">${fr}</ul>`;
         h += `<span class="sz-blok sz-inny"><a href="#" id="sz-wymiar">Inny wymiar korpusu lub frontów</a></span>`;
         pytanie({ tytul: "Mocowanie frontu", naglowek: "Szuflady", guziki: [], dalej: () => {}, opis: h });
-        $("sz-wymiar").onclick = e => { e.preventDefault(); idzDo(P.korpus); };
+        $("sz-wymiar").onclick = e => { e.preventDefault(); odp.innyWymiar = true; idzDo(P.szafka); };
       };
       if (MOC_FRONTU) { pokazFront(MOC_FRONTU); return; }
       pokazFront(null);      // od razu ekran, dane dochodzą po chwili
@@ -312,6 +325,13 @@
       h += `<p class="sz-inny"><a href="#" id="sz-inny">Inny sposób ustawienia (podziałka, przymiar)</a> · <a href="#" id="sz-wymiar">Inny wymiar</a></p>`;
       h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).</div>`;
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
+      // szafka z pochwytem / wyższa (Pan Adam 13.12): szuflady od dołu, zmienia się tylko miejsce nad górną szufladą
+      const szf = odp.szafka || { typ: "klas" }, gorna = w.szuflady[w.szuflady.length - 1];
+      if (szf.wystawanie > 0) h += `<div class="ostrz">ℹ Górny front wystaje ${fmt(szf.wystawanie)} mm ponad korpus ${fmt(odp.H)} mm.</div>`;
+      if (gorna && odp.n > 1) {
+        const wolne = Math.round((odp.H - DANE.wspolne.gruboscWienca.mm - gorna.h) * 10) / 10;
+        h += `<div class="ostrz">ℹ Nad osią szuflady ${gorna.k + 1} do wieńca górnego zostaje ok. ${fmt(wolne)} mm – ${wolne < 100 ? "zmieści się tylko niska szuflada" : "zmieści się wyższa szuflada"}. Ustawienia przyrządu to nie zmienia.</div>`;
+      }
       // szczegóły techniczne schowane (przegląd 13.12: wynik = rysunek z pinami + Instrukcja interaktywna)
       h += `<details class="sz-szczegoly"><summary>Szczegóły</summary><div class="karta">${tryb}${w.plaskownik ? " · na płaskowniku z czarnym przymiarem, bez listwy" : ""}. Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
@@ -323,13 +343,34 @@
       h += `</details>`;
       $("w-tresc").innerHTML = h;
       $("sz-inny").onclick = e => { e.preventDefault(); idzDo(P.metoda); };
-      $("sz-wymiar").onclick = e => { e.preventDefault(); idzDo(P.korpus); };
+      $("sz-wymiar").onclick = e => { e.preventDefault(); odp.innyWymiar = true; idzDo(P.szafka); };
       ustawFilm($("w-film"), $("w-film-opis"));
     },
   };
+  // Rodzaj szafki (wspólny ekran, js/szafka.js): klasyczna – jak dotąd; z pochwytem / wyższa – ekran frontów (dolne pod piny)
+  window.SZAFKA.kroki(P, { naglowek: "Szuflady", dalej: typ => {
+    const st = window.SZAFKA.stan(), klucz = `${st.typ}|${st.H}|${st.razem || ""}|${odp.n}`;
+    odp.szafka = st; odp.H = st.H;
+    if (odp.frontyDla !== klucz) { delete odp.fronty; odp.frontyDla = klucz; }
+    if (typ === "klas") { if (odp.innyWymiar) { idzDo(P.korpus); return; } domyslne(); idzDo(P.nl); return; }
+    if (!odp.fronty || odp.fronty.length !== odp.n) odp.fronty = odp.n > 1 ? frontyNaPinach() : [dostFrontow()];
+    idzDo(P.fronty);
+  } });
+  // miejsce na fronty: klasyczna i wyższa – korpus minus szczeliny (pod dolnym i nad górnym); z pochwytem – fronty razem minus szczeliny między nimi
+  function dostFrontow() {
+    const s = DANE.wspolne.szczelina.mm, sz = odp.szafka;
+    return sz && sz.typ === "poch" ? sz.razem - (odp.n - 1) * s : odp.H - (odp.n + 1) * s;
+  }
+  // dolne fronty pod piny 60 / 346 / 632 (oś = dół frontu + 57): 3 szuflady 283 + 283, 2 szuflady 569; górny – reszta
+  function frontyNaPinach() {
+    const s = DANE.wspolne.szczelina.mm, b = DANE.wspolne.bazy.lista.map(x => x.s), dost = dostFrontow();
+    const dol = odp.n === 2 ? [b[2] - b[0] - s] : [b[1] - b[0] - s, b[2] - b[1] - s];
+    return dol.concat([Math.round((dost - dol.reduce((a, c) => a + c, 0)) * 10) / 10]);
+  }
   // korpus 720 i równe fronty bez pytania (przegląd 13.12, karta 01a) – inne wymiary linkiem „Inny wymiar”
   function domyslne() {
     if (!odp.H) odp.H = DANE.wspolne.wysokoscKorpusu;
+    if (!odp.szafka) odp.szafka = { typ: "klas", H: odp.H, wystawanie: 0 };
     if (!odp.fronty || odp.fronty.length !== odp.n) {
       const dost = odp.H - (odp.n + 1) * DANE.wspolne.szczelina.mm, f = Array(odp.n).fill(Math.floor(dost / odp.n));
       f[f.length - 1] += dost - f.reduce((a, b) => a + b, 0); odp.fronty = f;

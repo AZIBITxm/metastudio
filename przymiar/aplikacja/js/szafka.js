@@ -1,0 +1,87 @@
+// Wspólny ekran „Rodzaj szafki” (karta 01a, szkic v2 zaakceptowany przez Pana Adama 13.12).
+// Używają go działy Szuflady (js/app.js) i Zawiasy (js/zawiasy.js, karta 01b).
+//   Klasyczna – korpus 720, fronty w obrębie korpusu;
+//   Z pochwytem – korpus 720 + listewka pod blatem, górny front wystaje ponad korpus;
+//   Wyższa z uchwytem – pod blat 90 cm, korpus np. 780 (800, 820), fronty w obrębie korpusu.
+// Wspólna wartość dla innych działów: SZAFKA.stan() → { typ, H, razem, wystawanie }
+//   typ: "klas" | "poch" | "uch"; H – wysokość korpusu (mm); razem – fronty razem ze szczelinami (tylko „poch”);
+//   wystawanie – o ile górny front wystaje ponad korpus (mm), 0 gdy nie wystaje. Trzymane w sessionStorage („przymiar-szafka”).
+// Użycie w kreatorze: SZAFKA.kroki(P, { naglowek: "Zawiasy", dalej: typ => APLIKACJA.idzDo(P.nastepny) })
+//   dodaje do P kroki szafka / szafkaPoch / szafkaUch (nazwy potrzebne do zapisu ścieżki po odświeżeniu).
+(function () {
+  "use strict";
+  const KLUCZ = "przymiar-szafka", SZ = 3;                 // szczelina pod dolnym frontem i między frontami (dane/szuflady.json)
+  const DOMYSLNE = { klas: { H: 720 }, poch: { H: 720, razem: 755 }, uch: { H: 780 } };
+  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  let stan = null;
+  try { stan = JSON.parse(sessionStorage.getItem(KLUCZ) || "null"); } catch (e) { }
+  function ustaw(s) {
+    s.wystawanie = s.typ === "poch" ? Math.max(0, Math.round((SZ + s.razem - s.H) * 10) / 10) : 0;
+    stan = s;
+    try { sessionStorage.setItem(KLUCZ, JSON.stringify(s)); } catch (e) { }
+  }
+
+  // mały obrazek w aksonometrii (pomarańczowe = to, czym się różni)
+  function obrazek(typ) {
+    const o = "#e8761b", tk = typ === "uch" ? 14 : 26;
+    let s = '<svg class="mini ax" viewBox="0 0 92 92" aria-hidden="true">';
+    if (typ === "poch") s += '<polygon points="16,12 66,12 78,4 28,4" fill="#777" stroke="#333"/>'
+      + `<rect x="20" y="12" width="42" height="${tk - 12}" fill="#bbb" stroke="#555"/>`;
+    s += `<polygon points="20,${tk} 62,${tk} 74,${tk - 8} 32,${tk - 8}" fill="#eee" stroke="#555"/>`
+      + `<polygon points="62,${tk} 74,${tk - 8} 74,80 62,88" fill="#d8d2c8" stroke="#555"/>`
+      + `<rect x="20" y="${tk}" width="42" height="${88 - tk}" fill="#f4efe8" stroke="#555"/>`;
+    const g = typ === "poch" ? 17 : tk + 1;
+    [[64, 23], [40, 23], [g, 39 - g]].forEach(([y, h], n) => {
+      const hl = n === 2 && typ === "poch";
+      s += `<rect x="21" y="${y}" width="40" height="${h}" fill="#fff" stroke="${hl ? o : "#555"}" stroke-width="${hl ? 2 : 1}"/>`;
+      if (typ !== "poch") s += `<rect x="34" y="${y + 4}" width="14" height="2.5" rx="1" fill="${typ === "uch" ? o : "#555"}"/>`;
+    });
+    return s + '<rect x="24" y="88" width="4" height="4" fill="#555"/><rect x="54" y="88" width="4" height="4" fill="#555"/></svg>';
+  }
+
+  function rodzaj({ naglowek, dalej }) {
+    const A = window.APLIKACJA;
+    A.pytanie({ tytul: "Rodzaj szafki", naglowek, wybrany: stan ? stan.typ : undefined, guziki: [
+      { t: "Klasyczna", s: "korpus 720, fronty w obrębie korpusu", img: obrazek("klas"), v: "klas" },
+      { t: "Z pochwytem", s: "korpus 720 + listewka pod blatem, górny front wystaje ponad korpus", img: obrazek("poch"), v: "poch" },
+      { t: "Wyższa z uchwytem", s: "pod blat 90 cm – korpus np. 780, fronty w obrębie korpusu", img: obrazek("uch"), v: "uch" }]
+      .map(b => Object.assign(b, { ust: () => {
+        if (!stan || stan.typ !== b.v) ustaw(Object.assign({ typ: b.v }, DOMYSLNE[b.v]));
+      } })),
+      dalej: () => dalej(stan.typ) });
+  }
+  function pochwyt({ naglowek, dalej }) {
+    const A = window.APLIKACJA, d = DOMYSLNE.poch, s = stan && stan.typ === "poch" ? stan : null;
+    A.pytanie({ tytul: "Szafka z pochwytem", naglowek,
+      opis: "Górny front wystaje ponad korpus i zakrywa listewkę pod blatem. Fronty razem – od dołu dolnego frontu do góry górnego, ze szczelinami.",
+      wybrany: s && s.H === d.H && s.razem === d.razem ? "std" : undefined,
+      guziki: [{ t: `Korpus ${d.H} mm, fronty razem ${d.razem} mm`, s: `front wystaje ${fmt(SZ + d.razem - d.H)} mm ponad korpus`, v: "std", ust: () => ustaw({ typ: "poch", H: d.H, razem: d.razem }) }],
+      pola: { naglowek: "Albo wpisz inne wymiary:", etykiety: ["Wysokość korpusu (mm):", "Fronty razem ze szczelinami (mm):", "Front wystaje ponad korpus (mm):"],
+        min: 1, max: 1500, wartosci: () => s ? [s.H, s.razem, SZ + s.razem - s.H] : [],
+        wylicz: { i: 2, f: v => Math.round((SZ + v[1] - v[0]) * 10) / 10, min: 0.1,
+          za_malo: () => "Fronty nie wystają ponad korpus – proszę wybrać szafkę klasyczną albo wyższą z uchwytem." },
+        zapisz: v => ustaw({ typ: "poch", H: v[0], razem: v[1] }) },
+      natychmiast: false, dalej });
+  }
+  function uchwyt({ naglowek, dalej }) {
+    const A = window.APLIKACJA, d = DOMYSLNE.uch, s = stan && stan.typ === "uch" ? stan : null;
+    A.pytanie({ tytul: "Wysokość korpusu", naglowek, opis: "Szafka wyższa pod blat 90 cm, fronty w obrębie korpusu.",
+      wybrany: s ? (s.H === d.H ? d.H : "inna") : undefined,
+      guziki: [{ t: `${d.H} mm`, s: "najczęściej spotykany; można wpisać 800, 820 lub inny", v: d.H, ust: () => ustaw({ typ: "uch", H: d.H }) }],
+      pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1500, wartosci: () => [s ? s.H : d.H], zapisz: v => ustaw({ typ: "uch", H: v[0] }) },
+      dalej });
+  }
+
+  window.SZAFKA = {
+    stan: () => stan ? Object.assign({}, stan) : null,
+    ustaw: s => ustaw(Object.assign({}, s)),
+    obrazek,
+    kroki(P, { naglowek, dalej }) {
+      const idz = k => window.APLIKACJA.idzDo(k);
+      P.szafka = () => rodzaj({ naglowek, dalej: typ => typ === "klas" ? dalej("klas") : idz(typ === "poch" ? P.szafkaPoch : P.szafkaUch) });
+      P.szafkaPoch = () => pochwyt({ naglowek, dalej: () => dalej("poch") });
+      P.szafkaUch = () => uchwyt({ naglowek, dalej: () => dalej("uch") });
+      return P;
+    },
+  };
+})();
