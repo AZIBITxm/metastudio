@@ -1,5 +1,5 @@
 // Tryb offline: wszystkie pliki aplikacji w pamięci telefonu. Po zmianie plików podbić WERSJA.
-const WERSJA = "przymiar-app-37";
+const WERSJA = "przymiar-app-38";
 const PLIKI = ["./", "index.html", "app.css", "manifest.webmanifest", "lib/three.min.js", "lib/OrbitControls.js",
   "js/modele.js", "js/silnik.js", "js/obrazki.js", "js/szuflady-obrazki.js", "js/szuflady.js", "js/szuflady-plaskownik.js", "js/szafka.js", "js/app.js", "js/fronty-silnik.js", "js/fronty.js", "js/zawiasy.js", "dane/szuflady.json", "dane/szuflady-fronty.json", "dane/fronty.json", "dane/zawiasy.json",
   "ikony/logo.png", "ikony/zanders-napis-400.webp", "ikony/zanders-napis-800.webp", "ikony/ikona-192.png", "ikony/ikona-512.png"];
