@@ -161,3 +161,5 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .sz-rys svg.rysunek{max-width:360px}
 .karta.sz-blok{margin-top:10px}
 .sz-male{font-size:15px;color:var(--szary);margin:8px 0;line-height:1.4}
+.sz-szczegoly{margin:10px 0}
+.sz-szczegoly summary{cursor:pointer;color:var(--szary);font-size:16px;padding:8px 0}
