@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikony/ikona-192.png">
 <link rel="apple-touch-icon" href="ikony/ikona-192.png">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 </head><body>
 
 <!-- nagłówek jak na stronie zandersatelier.com (index-pl.html / styles.css): napis na środku, menu hamburger z prawej -->
@@ -27,29 +27,44 @@
     </div>
   </div>
 </nav>
-<!-- pasek aplikacji -->
-<header id="top">
-  <button id="dom" class="ikona dom" aria-label="Start aplikacji" title="Start aplikacji">⌂<small>Start</small></button>
-  <button id="wstecz" class="ikona" aria-label="Wstecz" title="Wstecz">←</button>
-  <div class="tytul"><b>Przymiar – ustawienia przymiaru</b><span id="naglowek"></span></div>
-  <span id="licznik"></span>
-</header>
+<!-- rysunki kafelków (lekka aksonometria; pomarańczowe = to, co montujemy) – Pan Adam 13.12 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="ax-szafka"><polygon points="20,18 32,10 72,10 60,18" fill="#f6efe6" stroke="#333" stroke-width="1.3"/><polygon points="60,18 72,10 72,52 60,60" fill="#e3d3bf" stroke="#333" stroke-width="1.3"/><rect x="20" y="18" width="40" height="42" fill="#fff" stroke="#333" stroke-width="1.3"/></g>
+  <g id="ax-nozki" fill="#333"><rect x="22" y="60" width="3" height="5"/><rect x="55" y="60" width="3" height="5"/><rect x="68" y="53" width="3" height="5"/></g>
+</defs></svg>
 
+<!-- etykieta działu i kroku (bez przycisków – nawigacja jest na dole) -->
+<p id="etykieta"><span id="naglowek"></span><span id="licznik"></span></p>
 <main>
-  <!-- ekran startowy -->
+
+  <!-- start: sposób montażu -->
   <section id="ekr-start" class="ekran">
-    <h1>Co chce Pan ustawić?</h1>
+    <h1>Sposób montażu</h1>
     <div class="guziki">
-      <button class="duzy zobr" data-grupa="szuflady"><span class="txt"><b>Szuflady</b><small>prowadnice w boku szafki</small></span></button>
-      <button class="duzy" disabled><b>Zawiasy</b><small>wkrótce</small></button>
-      <button class="duzy" disabled><b>Podnośniki AVENTOS</b><small>wkrótce</small></button>
-      <button class="duzy" disabled><b>Uchwyty</b><small>wkrótce</small></button>
-      <button class="duzy zobr" data-grupa="fronty"><span class="txt"><b>Fronty</b><small>zawiasy Blum CLIP top i podnośniki AVENTOS – otwory na froncie</small></span></button>
+      <button class="duzy zobr polecany" id="s-pelny"><svg class="mini" viewBox="0 0 70 62"><rect x="52" y="2" width="9" height="58" fill="#d6d6d6" stroke="#333"/><g fill="#f4f4f4" stroke="#333"><rect x="8" y="6" width="46" height="6"/><rect x="8" y="20" width="46" height="6"/><rect x="8" y="34" width="46" height="6"/><rect x="8" y="48" width="46" height="6"/></g><rect x="8" y="12" width="24" height="3" fill="#222"/><rect x="8" y="54" width="24" height="3" fill="#222"/><g fill="#e8761b"><circle cx="56" cy="9" r="2.6"/><circle cx="56" cy="23" r="2.6"/><circle cx="56" cy="37" r="2.6"/><circle cx="56" cy="51" r="2.6"/></g></svg>
+        <span class="txt"><em class="znaczek">Na pinach</em><b>Pełny przyrząd</b><small>listwa: 2 kątowniki + 4 płaskowniki z czarnymi przymiarami</small></span></button>
+      <button class="duzy zobr" disabled><svg class="mini" viewBox="0 0 70 62"><rect x="6" y="24" width="58" height="8" fill="#f4f4f4" stroke="#333"/><rect x="6" y="32" width="30" height="5" fill="#222"/></svg>
+        <span class="txt"><em class="znaczek szary">wkrótce</em><b>Jeden płaskownik</b><small>płaskownik z czarnym przymiarem</small></span></button>
+      <button class="duzy zobr" disabled><svg class="mini" viewBox="0 0 70 62"><rect x="6" y="20" width="58" height="18" fill="#fff" stroke="#333"/><path d="M12 20v7M18 20v4M24 20v7M30 20v4M36 20v7M42 20v4M48 20v7M54 20v4M60 20v7" stroke="#333"/><text x="35" y="52" font-size="11" text-anchor="middle" fill="#333">37 · 261</text></svg>
+        <span class="txt"><em class="znaczek szary">wkrótce · bezpłatnie</em><b>Same wymiary</b><small>bez przyrządu – położenie otworów od krawędzi</small></span></button>
     </div>
     <p class="stopka">Aplikacja pokazuje, jak ustawić Przymiar Zanders Atelier. <a href="https://zandersatelier.com/" target="_blank" rel="noopener">zandersatelier.com</a></p>
   </section>
 
-  <!-- pytanie kreatora -->
+  <!-- rodzaje okuć (pełny przyrząd) -->
+  <section id="ekr-okucia" class="ekran" hidden>
+    <h1>Rodzaje okuć</h1>
+    <div class="siatka">
+      <button class="kw" data-grupa="szuflady"><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><g fill="#f3e6d6" stroke="#333" stroke-width="1.2"><rect x="22" y="20" width="36" height="12"/><rect x="22" y="33.5" width="36" height="12"/><rect x="22" y="47" width="36" height="11.5"/></g><path d="M34 26h12M34 39.5h12M34 53h12" stroke="#333" stroke-width="2"/></svg><b>Szuflady</b><small>korpus i front</small></button>
+      <button class="kw" data-grupa="zawiasy"><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><g stroke="#e8761b" stroke-width="1.6" fill="none" stroke-dasharray="2.5 2"><circle cx="28" cy="27" r="4.5"/><circle cx="28" cy="51" r="4.5"/></g><rect x="20.5" y="18.5" width="39" height="41" fill="#f3e6d6" fill-opacity=".45" stroke="#333" stroke-width="1.3"/></svg><b>Zawiasy</b><small>front i płytka w boku</small></button>
+      <button class="kw" data-grupa="podnosniki"><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><rect x="23" y="21" width="34" height="37" fill="#e8dccb"/><path d="M27 23 L33 34M53 23 L47 34" stroke="#e8761b" stroke-width="3.5" stroke-linecap="round"/><polygon points="20,18 60,18 63,52 23,58" fill="#f3e6d6" fill-opacity=".55" stroke="#333" stroke-width="1.3"/><path d="M34 52h12" stroke="#333" stroke-width="2"/></svg><b>Systemy podnośników</b><small>front otwierany do góry</small></button>
+      <button class="kw" disabled><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><polygon points="22,20 30,15 30,57 22,58" fill="#f3e6d6" stroke="#333"/><path d="M36 39h16M47 35l5 4-5 4" stroke="#333" stroke-width="1.6" fill="none"/></svg><em class="znaczek szary">wkrótce</em><b>Drzwi chowane</b><small>wsuwane w bok szafki</small></button>
+      <button class="kw" disabled><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><rect x="22" y="20" width="36" height="38.5" fill="#f3e6d6" stroke="#333"/><rect x="30" y="29" width="20" height="3" rx="1.5" fill="#333"/></svg><em class="znaczek szary">wkrótce</em><b>Uchwyty i gałki</b><small>rozstaw 96–320</small></button>
+      <button class="kw" disabled><svg viewBox="0 0 80 68"><use href="#ax-szafka"/><use href="#ax-nozki"/><rect x="23" y="21" width="34" height="36" fill="#faf6f0" stroke="#333"/><g fill="#333"><circle cx="27" cy="27" r="1.2"/><circle cx="27" cy="33" r="1.2"/><circle cx="27" cy="39" r="1.2"/><circle cx="27" cy="45" r="1.2"/><circle cx="27" cy="51" r="1.2"/></g><path d="M24 40h32" stroke="#333" stroke-width="2"/></svg><em class="znaczek szary">do decyzji</em><b>Półki – system 32</b><small>rząd otworów</small></button>
+    </div>
+  </section>
+
+<!-- pytanie kreatora -->
   <section id="ekr-pytanie" class="ekran" hidden>
     <h1 id="p-tytul"></h1>
     <p id="p-opis" class="opis"></p>
@@ -63,7 +78,7 @@
     <h1>Ustawienia przyrządu</h1>
     <div id="w-koniec" class="gotowe" hidden></div>
     <div class="guziki gora">
-      <button class="duzy glowny" id="w-start"><b>▶ Pokaż animację</b><small>krok po kroku</small></button>
+      <button class="duzy glowny" id="w-start"><b>▶ Instrukcja interaktywna</b><small>krok po kroku, z animacją 3D</small></button>
       <a class="duzy" id="w-film" target="_blank" rel="noopener"><b>Instrukcja montażu</b><small id="w-film-opis">film producenta</small></a>
     </div>
     <div id="w-tresc"></div>
@@ -76,25 +91,32 @@
       <p id="g-tekst"></p>
       <p id="g-uwaga" hidden></p>
       <div class="sterowanie">
-        <button id="g-wstecz" class="ster">◀ Wstecz</button>
-        <button id="g-powtorz" class="ster">↻ Powtórz</button>
-        <button id="g-dalej" class="ster glowny">Dalej ▶</button>
+        <button id="g-wstecz" class="ster" hidden>◀ Wstecz</button>
+        <button id="g-powtorz" class="ster">↻ Powtórz ruch</button>
+        <button id="g-dalej" class="ster glowny" hidden>Dalej ▶</button>
       </div>
     </div>
   </section>
 
 </main>
 
+<!-- nawigacja na dole: Wstecz · Strona główna · Dalej (Pan Adam 13.12); nad nią tło z białego w przezroczyste -->
+<nav id="dol">
+  <button id="wstecz" class="nav"><span>◀</span>Wstecz</button>
+  <button id="dom" class="nav"><span>⌂</span>Strona główna</button>
+  <button id="dalej" class="nav glowny"><span>▶</span><i>Dalej</i></button>
+</nav>
+
 <div id="blad" hidden>Nie udało się uruchomić widoku 3D na tym urządzeniu.</div>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="js/modele.js?v=23"></script>
-<script src="js/silnik.js?v=23"></script>
-<script src="js/obrazki.js?v=23"></script>
-<script src="js/szuflady.js?v=23"></script>
-<script src="js/szuflady-plaskownik.js?v=23"></script>
-<script src="js/app.js?v=23"></script>
-<script src="js/fronty-silnik.js?v=23"></script>
-<script src="js/fronty.js?v=23"></script>
+<script src="js/modele.js?v=24"></script>
+<script src="js/silnik.js?v=24"></script>
+<script src="js/obrazki.js?v=24"></script>
+<script src="js/szuflady.js?v=24"></script>
+<script src="js/szuflady-plaskownik.js?v=24"></script>
+<script src="js/app.js?v=24"></script>
+<script src="js/fronty-silnik.js?v=24"></script>
+<script src="js/fronty.js?v=24"></script>
 </body></html>

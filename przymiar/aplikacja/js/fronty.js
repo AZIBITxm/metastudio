@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
-  const NAG = "Kreator frontów";
+  let NAG = "Zawiasy";       // etykieta działu nad tytułem: „Zawiasy” albo „Systemy podnośników” (szkielet 13.12)
   let DF = null, odp = {};
 
   // ---------- rysunki (SVG, ten sam styl co js/obrazki.js) ----------
@@ -346,9 +346,11 @@
 
   // ---------- start z ekranu głównego ----------
   function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/fronty.json", { cache: "no-cache" }).then(r => r.json()).then(d => (DF = d)); }
-  function start() { wczytaj().then(() => { odp = {}; A().resetHistorii(); A().idzDo(P.co); }); }
-  const kafel = document.querySelector('[data-grupa="fronty"]');
-  if (kafel) { kafel.insertAdjacentHTML("afterbegin", IMG.zawias()); kafel.onclick = start; }
+  // szkielet 13.12: osobne kafelki „Zawiasy” i „Systemy podnośników” na ekranie „Rodzaje okuć” – pytanie „Co mocujemy?” odpada
+  function start(co) { wczytaj().then(() => { odp = { co }; NAG = co === "zawiasy" ? "Zawiasy" : "Systemy podnośników"; A().resetHistorii(); A().idzDo(co === "zawiasy" ? P.kat : P.aventos); }); }
+  const kZaw = document.querySelector('[data-grupa="zawiasy"]'), kPod = document.querySelector('[data-grupa="podnosniki"]');
+  if (kZaw) kZaw.onclick = () => start("zawiasy");
+  if (kPod) kPod.onclick = () => start("aventos");
 
   // ?front=zawiasy | listwa | listwa-jednym | hks | hktop | hkxs | hl | hs | hf  – od razu animacja (zrzuty, sprawdzanie); &wynik – tylko podsumowanie
   const m = /[?&]front=([\w-]+)/.exec(location.search);
@@ -356,10 +358,11 @@
     const typ = m[1];
     if (typ.startsWith("zawias") || typ.startsWith("listwa")) odp = { co: "zawiasy", kat: 110, strona: "prawe", H: typ === "listwa-jednym" ? 406 : 713, odl: 100, frontTyp: /[?&]wpuszczany/.test(location.search) ? "wpuszczany" : "nakladany", przyrzad: typ.startsWith("listwa") ? "listwa" : "jeden" };
     else { const a = DF.aventos.find(x => x.id === typ) || DF.aventos[0]; odp = { co: "aventos", av: a.id, war: a.warianty ? a.warianty[0].id : undefined, przyrzad: /[?&]listwa/.test(location.search) ? "listwa" : "jeden" }; }
+    NAG = odp.co === "aventos" ? "Systemy podnośników" : "Zawiasy";
     A().resetHistorii(); A().idzDo(P.wynik);
     if (!/[?&]wynik/.test(location.search)) A().pokazAnimacje();
   });
   window.KREATOR_FRONTOW = { P, scenZawiasy, odp: () => odp };
   // odświeżenie strony wraca na ten sam ekran kreatora (js/app.js, sessionStorage)
-  if (window.APLIKACJA && window.APLIKACJA.kreator) window.APLIKACJA.kreator("fronty", { P, odp: () => odp, ustaw: o => { odp = o; }, wczytaj });
+  if (window.APLIKACJA && window.APLIKACJA.kreator) window.APLIKACJA.kreator("fronty", { P, odp: () => odp, ustaw: o => { odp = o; NAG = o.co === "aventos" ? "Systemy podnośników" : "Zawiasy"; }, wczytaj });
 })();

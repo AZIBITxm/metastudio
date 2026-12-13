@@ -110,3 +110,34 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .wpisz label span{display:flex;flex-direction:column}
 .wpisz small.auto{font-size:14px;color:var(--szary);font-weight:400}
 .wpisz input.auto{background:#f1ece7;border-color:#cfc6bd;color:#555}
+
+/* ---------- szkielet 13.12 (Pan Adam): bez paska z przyciskami u góry, nawigacja na dole, kafelki w aksonometrii ---------- */
+#etykieta{flex:none;margin:0;padding:10px 16px 0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--or-ciemny);min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etykieta #licznik{margin-left:8px;color:var(--szary);font-size:13px}
+#etykieta #licznik:empty{display:none}
+.ekran{padding-top:6px;padding-bottom:56px}
+#dol{flex:none;position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:4px 10px calc(12px + env(safe-area-inset-bottom));background:var(--tlo)}
+#dol::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:48px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,250,245,0),var(--tlo))}
+#dol .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border:3px solid var(--or);border-radius:14px;background:#fff;color:var(--ciemny);font:inherit;font-size:16px;font-weight:700;line-height:1.1;cursor:pointer;padding:4px}
+#dol .nav span{font-size:20px;line-height:1}
+#dol .nav i{font-style:normal}
+#dol .nav.glowny{background:var(--or);color:#fff;border-color:var(--or-ciemny)}
+#dol .nav[disabled]{border-color:#ddd;background:#f6f3f0;color:#bbb;cursor:default}
+#dol .nav:active:not([disabled]){transform:translateY(1px)}
+#ekr-gracz #panel{padding-bottom:10px}
+#panel .sterowanie{grid-template-columns:1fr}
+#panel .ster[hidden]{display:none}
+#p-dalej{display:none !important}          /* „Dalej” jest w dolnej nawigacji */
+.duzy .znaczek.szary,.kw .znaczek.szary{background:#a39c96}
+.siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px}
+.kw{display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid var(--or);border-radius:16px;background:#fff;color:var(--ciemny);font:inherit;padding:8px 6px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.kw svg{width:100%;max-width:140px;height:96px}
+.kw b{font-size:17px;line-height:1.2}
+.kw small{font-size:13px;color:var(--szary)}
+.kw .znaczek{font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:999px;padding:1px 9px;margin:2px 0}
+.kw:hover:not([disabled]){background:var(--or-jasny)}
+.kw:active:not([disabled]){transform:translateY(1px)}
+.kw[disabled]{border-color:#ddd;background:#f6f3f0;cursor:default}
+.kw[disabled] b,.kw[disabled] small{color:#a39c96}
+.kw[disabled] svg{opacity:.45}
+@media (max-height:500px) and (orientation:landscape){#dol .nav{min-height:42px;flex-direction:row;gap:6px;font-size:15px}#dol::before{height:24px}#etykieta{padding-top:4px;min-height:20px}}

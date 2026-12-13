@@ -9,12 +9,32 @@
   // ---------- ekrany ----------
   function pokaz(id, naglowek) {
     document.querySelectorAll(".ekran").forEach(e => e.hidden = e.id !== id);
-    $("naglowek").textContent = naglowek && naglowek !== "Przymiar – ustawienia" ? naglowek : "";
+    $("naglowek").textContent = naglowek && naglowek !== "Przymiar – ustawienia" ? naglowek : "Przymiar Zanders Atelier";
     $("licznik").textContent = "";
     $("wstecz").disabled = id === "ekr-start";
     $("dom").disabled = id === "ekr-start";
     if (id === "ekr-start") { historia = []; if (poStarcie) zapisz(); } else uzbroj();
+    odswiezDol();
   }
+  // ---------- szkielet 13.12: rodzaje okuć i dolna nawigacja (Wstecz · Strona główna · Dalej) ----------
+  function okucia() { pokaz("ekr-okucia", "Pełny przyrząd"); }
+  $("s-pelny").onclick = () => idzDo(okucia);
+  const widoczny = () => { const e = [...document.querySelectorAll(".ekran")].find(x => !x.hidden); return e ? e.id : ""; };
+  // „Dalej” na dole: na pytaniu = „Dalej” kreatora, na wyniku = start instrukcji, w instrukcji = następny krok
+  function odswiezDol() {
+    const id = widoczny(), d = $("dalej"), t = d.querySelector("i");
+    if (id === "ekr-pytanie") { d.disabled = $("p-dalej").disabled; t.textContent = "Dalej"; }
+    else if (id === "ekr-wynik") { d.disabled = false; t.textContent = "Instrukcja"; }
+    else if (id === "ekr-gracz") { d.disabled = false; t.textContent = $("g-dalej").textContent.startsWith("Zakończ") ? "Zakończ" : "Dalej"; }
+    else { d.disabled = true; t.textContent = "Dalej"; }
+  }
+  new MutationObserver(odswiezDol).observe($("p-dalej"), { attributes: true, attributeFilter: ["disabled", "hidden"] });
+  $("dalej").onclick = () => {
+    const id = widoczny();
+    if (id === "ekr-pytanie") $("p-dalej").click();
+    else if (id === "ekr-wynik") $("w-start").click();
+    else if (id === "ekr-gracz") $("g-dalej").click();
+  };
   function idzDo(krok) { historia.push(krok); krok(); zapisz(); }
   function wsteczApp() {
     historia.pop();
@@ -22,7 +42,8 @@
     if (k) { k(); zapisz(); } else pokaz("ekr-start");
   }
   $("dom").onclick = () => { pokaz("ekr-start"); if (uzbrojony) { ignoruj = true; history.back(); } };
-  $("wstecz").onclick = wsteczApp;
+  // w instrukcji „Wstecz” cofa o krok animacji; na pierwszym kroku wraca do wyniku
+  $("wstecz").onclick = () => { if (widoczny() === "ekr-gracz" && !$("g-wstecz").disabled) $("g-wstecz").click(); else wsteczApp(); };
 
   // ---------- wstecz telefonu / przeglądarki i odświeżenie (Pan Adam 12.12: nie wyrzucać z aplikacji) ----------
   // W kreatorze trzymamy jeden dodatkowy wpis historii: gest „wstecz” zdejmuje go i robi krok wstecz w aplikacji,
@@ -41,6 +62,7 @@
   const KLUCZ = "przymiar-stan";
   function nazwaKroku(k) {
     if (k === gracz) return ["", "gracz"];
+    if (k === okucia) return ["", "okucia"];
     for (const [kr, d] of Object.entries(KREATORY)) for (const [nz, f] of Object.entries(d.P)) if (f === k) return [kr, nz];
     return null;
   }
@@ -50,18 +72,19 @@
       const nz = historia.map(nazwaKroku);
       if (nz.some(x => !x)) return;            // krok spoza rejestru – nie zapisujemy
       const kr = (nz.find(x => x[0]) || [""])[0];
-      if (!kr) return;
+      if (!kr) { if (nz.length === 1 && nz[0][1] === "okucia") sessionStorage.setItem(KLUCZ, JSON.stringify({ kr: "", kroki: ["okucia"] })); return; }
       sessionStorage.setItem(KLUCZ, JSON.stringify({ kr, kroki: nz.map(x => x[1]), odp: KREATORY[kr].odp() }));
     } catch (e) { /* prywatny tryb – bez zapisu */ }
   }
   function przywroc() {
     poStarcie = true;
     let st = null; try { st = JSON.parse(sessionStorage.getItem(KLUCZ) || "null"); } catch (e) { }
+    if (st && st.kr === "" && st.kroki[0] === "okucia") { historia = [okucia]; okucia(); return; }
     const d = st && KREATORY[st.kr];
     if (!d || !st.kroki.length) return;
     (d.wczytaj ? d.wczytaj() : Promise.resolve()).then(() => {
       d.ustaw(st.odp || {});
-      const kroki = st.kroki.filter(n => n !== "gracz").map(n => d.P[n]);   // po odświeżeniu animacji – ekran wyniku
+      const kroki = st.kroki.filter(n => n !== "gracz").map(n => n === "okucia" ? okucia : d.P[n]);   // po odświeżeniu animacji – ekran wyniku
       if (!kroki.length || kroki.some(f => typeof f !== "function")) return;
       historia = kroki;
       try { kroki[kroki.length - 1](); zapisz(); } catch (e) { historia = []; pokaz("ekr-start"); }
@@ -81,7 +104,7 @@
   // Kafelek od razu przechodzi dalej (Pan Adam 09.12); wyjątek natychmiast:false (wysokości frontów) – tam wybór + „Dalej”.
   function pytanie({ tytul, opis, guziki, pola, dalej, wybrany, naglowek, natychmiast }) {
     natychmiast = natychmiast !== false;
-    pokaz("ekr-pytanie", naglowek || "Kreator szuflad");
+    pokaz("ekr-pytanie", naglowek || "Szuflady");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
     const g = $("p-guziki"); g.innerHTML = "";
@@ -172,7 +195,7 @@
     },
     liczba() {
       const wz = { 1: [1], 2: [1, 1], 3: [1, 1, 1] };
-      pytanie({ tytul: "Ile szuflad w szafce?", wybrany: odp.n, guziki: [
+      pytanie({ tytul: "Ilość szuflad", wybrany: odp.n, guziki: [
         { t: "1 szuflada", s: "jeden duży front na dole – np. kosz na śmieci", img: O.szafka(wz[1]), v: 1 },
         { t: "2 szuflady", s: "dwa fronty", img: O.szafka(wz[2]), v: 2 },
         { t: "3 szuflady", s: "trzy fronty", img: O.szafka(wz[3]), v: 3 }].map(b => Object.assign(b, { ust: () => { if (odp.n !== b.v) delete odp.fronty; odp.n = b.v; } })),
@@ -230,7 +253,7 @@
         dalej: () => idzDo(P.wynik) });
     },
     wynik() {
-      pokaz("ekr-wynik", "Kreator szuflad"); $("w-koniec").hidden = true;
+      pokaz("ekr-wynik", "Szuflady"); $("w-koniec").hidden = true;
       const o2 = Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj });
       scen = (odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o2);
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
@@ -302,7 +325,7 @@
     if (!scen) return;
     const wid = [...document.querySelectorAll(".ekran")].find(e => !e.hidden);
     if (wid && wid.id !== "ekr-gracz") powrot = { id: wid.id, naglowek: $("naglowek").textContent };
-    pokaz("ekr-gracz", "Animacja");
+    pokaz("ekr-gracz", "Instrukcja interaktywna");
     const nazwa = scen.silnik || "SILNIK";
     SIL = window[nazwa];
     document.querySelectorAll("#scena > canvas, #scena > div").forEach(e => { e.style.display = (e.dataset.silnik || "SILNIK") === nazwa ? "" : "none"; });
@@ -318,30 +341,30 @@
     const k = scen.kroki[i];
     $("g-tekst").textContent = k.tekst;
     $("g-uwaga").hidden = !k.uwaga; $("g-uwaga").textContent = k.uwaga || "";
-    $("naglowek").textContent = `Animacja · krok ${i + 1} z ${n}`;      // licznik w drugiej linii paska – tytuł się mieści
+    $("naglowek").textContent = "Instrukcja interaktywna"; $("licznik").textContent = `krok ${i + 1} z ${n}`;
     $("g-wstecz").disabled = i === 0;
     $("g-dalej").textContent = i === n - 1 ? "Zakończ ✓" : "Dalej ▶";
+    odswiezDol();
   }
   $("g-dalej").onclick = () => krok(SIL.biezacy() + 1);
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
   function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
     if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); }
-    const p = powrot || { id: "ekr-wynik", naglowek: "Kreator szuflad" };
+    const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");
     if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Teraz nawierć otwory i zamontuj okucia według instrukcji producenta."); k.hidden = false; }
   }
 
-  document.querySelector('[data-grupa="szuflady"]').insertAdjacentHTML("afterbegin", window.OBRAZKI.szafka([1, 1, 1]));
-  document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = []; idzDo(P.producent); };
+  document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = [okucia]; idzDo(P.producent); };
   KREATORY.szuflady = { P, odp: () => odp, ustaw: o => { odp = o; } };
 
   // ---------- wspólne ekrany dla innych kreatorów (js/fronty.js) ----------
   window.APLIKACJA = {
     pytanie, idzDo, pokaz,
     kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
-    resetHistorii: () => { historia = []; },
+    resetHistorii: () => { historia = [okucia]; },      // kreatory startują z ekranu „Rodzaje okuć”
     pokazWynik({ naglowek, html, scen: s }) {
       scen = s; pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;

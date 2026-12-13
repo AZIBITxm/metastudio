@@ -372,6 +372,7 @@
     buildCabinet();
     (function loop(now) {
       requestAnimationFrame(loop);
+      if (!canvas.offsetParent) return;      // ekran instrukcji schowany – nie rysujemy (bateria telefonu, szkielet 13.12)
       if (camTw) {
         const u = ease(clamp((now - camTw.t0) / camTw.dur, 0, 1));
         cam.position.lerpVectors(camTw.p0, camTw.p1, u); ctl.target.lerpVectors(camTw.q0, camTw.q1, u);
