@@ -79,8 +79,34 @@
    }
   ],
   "liczbaZawiasow": {
-   "spr": false,
-   "uwaga": "Ile zawiasów na wysokich i ciężkich drzwiach – według tabeli Blum (do uzupełnienia). Aplikacja pokazuje zawias górny i dolny."
+   "tabela": [
+    {
+     "doH": 750,
+     "kg": "4–6",
+     "n": 2
+    },
+    {
+     "doH": 1500,
+     "kg": "6–12",
+     "n": 3
+    },
+    {
+     "doH": 2100,
+     "kg": "12–17",
+     "n": 4
+    },
+    {
+     "doH": 2500,
+     "kg": "17–22",
+     "n": 5
+    }
+   ],
+   "szerokosc": 600,
+   "szerokoscPlus": 650,
+   "spr": true,
+   "skad": "Blum, katalog i podręcznik techniczny 2024–2025, s. 722 „Number of hinges” (wykres: wysokość frontu FH do 750 / 1500 / 2100 / 2500 mm, waga frontu FG 4–6 / 6–12 / 12–17 / 17–22 kg, szerokość frontu FB 600 mm) oraz ea.blum.com „Number of hinges” (szerokość do 650 mm – jeden zawias więcej; wagę liczyć z uchwytem)",
+   "uwaga": "Ilość zawiasów według tabeli Blum dla frontu szerokości do 600 mm. Decyduje wysokość albo waga frontu – która wymaga więcej zawiasów. Ciężki front (lustro, szkło, lity materiał) albo szerszy do 650 mm – jeden zawias więcej. Wagę liczyć razem z uchwytem.",
+   "uwagaSrodek": "Środkowe zawiasy – równo między górnym a dolnym. Ustawienie środkowych zawiasów na pinach jest w przygotowaniu."
   },
   "film": {
    "url": "",
