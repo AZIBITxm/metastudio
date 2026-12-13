@@ -109,24 +109,33 @@
     // bok szafki od wewnątrz (przód po lewej): kątownik przy przedniej krawędzi, bolec o górę boku,
     // płaskownik z czarnym przymiarem, otwory płytki O29 i O30 (pomarańczowe)
     wynikProwadnik(p) {
-      const PX = 1.1, x0 = 92, y0 = 34, BW = 290, BH = 180, U = u => y0 + u * PX;   // fragment boku przy górnym przednim rogu
-      let b = r(x0, y0, BW, BH, DREWNO, "none", 0) + l(x0, y0, x0 + BW, y0, CZ, 1.6) + l(x0, y0, x0, y0 + BH, CZ, 1.6);
-      b += t(x0 + BW / 2 + 10, y0 + BH - 6, "bok szafki od wewnątrz – górny przedni róg", { fs: 11, c: SZ, fw: 500 });
-      b += r(x0 - 7, y0 - 4, 14, BH - 30, ALU, "#8f969e", 1.2, 1.5);                    // kątownik – cienkie ramię przy przedniej krawędzi
-      b += bolecZn(x0, y0 - 4) + t(x0 + 10, y0 - 9, "bolec o górną krawędź", { fs: 12, fw: 800, a: "start" });
+      // p.lewa – lewy bok (drzwi lewe): lustro, przód po prawej; p.dol – płytka dolna: przyrząd obrócony, bolec o spód boku
+      const PX = 1.1, x0 = 92, y0 = 34, BW = 290, U = u => y0 + u * PX, yd0 = U(p.uP[1]) + 30;    // yd0 – linia wymiaru od przedniej krawędzi
+      const BH = Math.max(180, yd0 + 26 - y0), HT = y0 + BH + 4, DH = p.dol ? 26 : 0;
+      const fx = x => p.lewa ? 400 - x : x, fy = y => p.dol ? HT + DH - y : y, an = a => !p.lewa || a === "middle" ? a : a === "start" ? "end" : "start";
+      const R_ = (x, y, w, h, ...o) => r(Math.min(fx(x), fx(x + w)), Math.min(fy(y), fy(y + h)), w, h, ...o);
+      const L_ = (x1, y1, x2, y2, ...o) => l(fx(x1), fy(y1), fx(x2), fy(y2), ...o);
+      const C_ = (x, y, ...o) => c(fx(x), fy(y), ...o);
+      const T_ = (x, y, str, o) => t(fx(x), fy(y) + (p.dol && o && o.dy ? o.dy : 0), str, Object.assign({}, o, { a: an((o && o.a) || "middle") }));
+      const S_ = (x1, y1, x2, y2) => { const a1 = [fx(x1), fy(y1)], a2 = [fx(x2), fy(y2)]; return x1 === x2 ? strz(a1[0], Math.min(a1[1], a2[1]), a2[0], Math.max(a1[1], a2[1])) : strz(Math.min(a1[0], a2[0]), a1[1], Math.max(a1[0], a2[0]), a2[1]); };
+      const kraw = p.dol ? "spód" : "górną krawędź";
+      let b = R_(x0, y0, BW, BH, DREWNO, "none", 0) + L_(x0, y0, x0 + BW, y0, CZ, 1.6) + L_(x0, y0, x0, y0 + BH, CZ, 1.6);
+      b += R_(x0 - 7, y0 - 4, 14, BH - 30, ALU, "#8f969e", 1.2, 1.5);
+      b += bolecZn(fx(x0), fy(y0 - 4)) + T_(x0 + 10, y0 - 9, `bolec o ${kraw}`, { fs: 12, fw: 800, a: "start", dy: 12 });
       const rb = p.us.romb, xo = x0 + p.pf.odPrzodu * PX;
-      b += at(r(x0 - 7, U(rb - 17), 260, 34 * PX, ALU, "#8f969e", 1.2, 1.5), `fill-opacity=".95"`);        // płaskownik 34
-      b += at(r(x0 + 12, U(rb - 34), 236, 32 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);          // czarny przymiar
-      b += at(r(xo - 9, U(rb - 6), 18, 23 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);             // ząb
-      b += `<path d="M${x0 + 7} ${U(rb)} l9 -5 v10 z" fill="${CZ}"/>` + t(x0 + 150, U(rb + 17) + 16, `romb na ${fmt(p.us.odczytL)} · przymiar na ${fmt(p.pf.kreska)}`, { fs: 11, fw: 700, c: "#5b6168" });
-      const ys = p.uP.map(U);                                            // uP[0] = O30 (bliżej góry), uP[1] = O29 (w zębie)
-      ys.forEach((y, i) => { b += c(xo, y, 5.5, ORJ, OR, 2.6); b += t(xo + 12, y + 4.5, i ? "O29" : "O30", { fs: 12.5, fw: 800, c: i ? CZ : "#fff", a: "start" }); });
-      b += l(x0 - 9, ys[1], x0 - 50, ys[1], SZ, 0.8, "3 2") + l(x0 - 9, ys[0], x0 - 22, ys[0], SZ, 0.8, "3 2");
-      b += strz(x0 - 50, y0, x0 - 50, ys[1]) + t(x0 - 54, (y0 + ys[1]) / 2 + 22, fmt(p.uP[1]), { fs: 15, fw: 800, c: OR, a: "end" });
-      b += strz(x0 - 22, y0, x0 - 22, ys[0]) + t(x0 - 26, (y0 + ys[0]) / 2 + 5, fmt(p.uP[0]), { fs: 15, fw: 800, c: OR, a: "end" });
+      b += at(R_(x0 - 7, U(rb - 17), 260, 34 * PX, ALU, "#8f969e", 1.2, 1.5), `fill-opacity=".95"`);
+      b += at(R_(x0 + 12, U(rb - 34), 236, 32 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);
+      b += at(R_(xo - 9, U(rb - 6), 18, 23 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);
+      b += `<polygon points="${fx(x0 + 7)},${fy(U(rb))} ${fx(x0 + 16)},${fy(U(rb) - 5)} ${fx(x0 + 16)},${fy(U(rb) + 5)}" fill="${CZ}"/>`;
+      b += T_(x0 + 150, U(rb + 17) + 16, `romb na ${fmt(p.lewa ? p.us.odczytP : p.us.odczytL)} · przymiar na ${fmt(p.pf.kreska)}`, { fs: 11, fw: 700, c: "#5b6168", dy: 12 });
+      const ys = p.uP.map(U);
+      ys.forEach((y, i) => { b += C_(xo, y, 5.5, ORJ, OR, 2.6); b += T_(xo + 12, y + 4.5, i ? "O29" : "O30", { fs: 12.5, fw: 800, c: i ? CZ : "#fff", a: "start", dy: 9 }); });
+      b += L_(x0 - 9, ys[1], x0 - 50, ys[1], SZ, 0.8, "3 2") + L_(x0 - 9, ys[0], x0 - 22, ys[0], SZ, 0.8, "3 2");
+      b += S_(x0 - 50, y0, x0 - 50, ys[1]) + T_(x0 - 54, (y0 + ys[1]) / 2 + 22, fmt(p.uP[1]), { fs: 15, fw: 800, c: OR, a: "end", dy: 10 });
+      b += S_(x0 - 22, y0, x0 - 22, ys[0]) + T_(x0 - 26, (y0 + ys[0]) / 2 + 5, fmt(p.uP[0]), { fs: 15, fw: 800, c: OR, a: "end", dy: 10 });
       const yd = ys[1] + 30;
-      b += l(xo, ys[1] + 7, xo, yd + 5, SZ, 0.8, "3 2") + strz(x0, yd, xo, yd) + t((x0 + xo) / 2, yd + 17, fmt(p.pf.odPrzodu), { fs: 15, fw: 800, c: OR });
-      return svg(`0 0 400 ${y0 + BH + 4}`, b, "rysunek");
+      b += L_(xo, ys[1] + 7, xo, yd + 5, SZ, 0.8, "3 2") + S_(x0, yd, xo, yd) + T_((x0 + xo) / 2, yd + 17, fmt(p.pf.odPrzodu), { fs: 15, fw: 800, c: OR, dy: 0 });
+      return svg(`0 0 400 ${HT + DH}`, b, "rysunek");
     },
   };
 
@@ -151,6 +160,18 @@
   const koniecDla = (gora, hak) => (gora ? !hak : !!hak) ? "L" : "P";
   function uFF(kat, x) { return kat.hak ? kat.u0 - (x - kat.x0) : x - kat.x0 + kat.u0; }
 
+  // szafka z js/szafka.js (karta 01a): góra frontu względem góry korpusu i dół frontu nad spodem boku
+  function szafka() {
+    const s = (window.SZAFKA && window.SZAFKA.stan()) || { typ: "klas", H: 720, wystawanie: 0 };
+    const wyst = s.typ === "poch" ? s.wystawanie : -3;            // klasyczna i wyższa: front 3 mm pod górą korpusu
+    return { typ: s.typ, Hk: s.H, wyst, dol: Math.round((s.H + wyst - odp.H) * 10) / 10, razem: s.razem };
+  }
+  // ustawienie płytki dla wyliczonej osi: istniejące (100 / 142 / 200), gdy różnica do 1 mm; inaczej podziałka z wyliczonej osi
+  function ustawPlytki(os) {
+    const n = DF.zawiasy.plytka.ustawienia.find(x => Math.abs(x.os - os) <= 1);
+    if (n) return Object.assign({ wyl: os, stale: true }, n);
+    return { wyl: os, stale: false, os, romb: os + 5.5, odczytL: os + 15.5, odczytP: 670.5 - os };
+  }
   // wspólne wyliczenia (front i płytka)
   function policz() {
     const Z = DF.zawiasy, hak = odp.strona === "lewe" ? 1 : 0, H = odp.H, W = DF.wspolne.frontDrzwi.W, d = odp.odl;
@@ -161,14 +182,16 @@
     const pG = otw(cz.g), pD = otw(cz.d), vOf = y => hak ? W - y : y;
     const cupG = { u: uFF(gor.kat, pG[0].x), v: vOf(pG[0].y) }, cupD = { u: uFF(dol.kat, pD[0].x), v: vOf(pD[0].y) };
     const jednym = Math.abs((dol.kat.x0 - gor.kat.x0) * (hak ? -1 : 1) - H) < 0.6;    // oba bolce naraz
-    const PY = Z.plytka, us = PY.ustawienia.find(x => x.mm === d), pf = PY.przymiar[odp.frontTyp || "nakladany"];
+    const PY = Z.plytka, sz = szafka(), us = ustawPlytki(d - sz.wyst), usD = ustawPlytki(d + sz.dol), pf = PY.przymiar[odp.frontTyp || "nakladany"];
     const katB = { czesc: "L", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
     const pPrz = ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, us.odczytL, pf.kreska) }));
     const uP = pPrz.map(h => h.kf3[0] - katB.x0).sort((a, b) => a - b);
-    return { Z, hak, H, W, d, kod, gor, dol, cz, pG, pD, vOf, cupG, cupD, jednym, PY, us, pf, katB, pPrz, uP };
+    const pPrzD = ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, usD.odczytL, pf.kreska) }));
+    const uPD = pPrzD.map(h => h.kf3[0] - katB.x0).sort((a, b) => a - b);
+    return { Z, hak, H, W, d, kod, gor, dol, cz, pG, pD, vOf, cupG, cupD, jednym, PY, sz, us, usD, pf, katB, pPrz, uP, pPrzD, uPD };
   }
   function scenaBaza(q, kroki, extra) {
-    return Object.assign({ silnik: "FRONTY_SILNIK", front: { H: q.H, W: q.W }, bok: q.PY.bok, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec],
+    return Object.assign({ silnik: "FRONTY_SILNIK", front: { H: q.H, W: q.W }, bok: { H: q.sz.Hk, G: q.PY.bok.G }, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec],
       zawiasy: [{ u: q.cupG.u, v: q.cupG.v, hak: q.hak }, { u: q.cupD.u, v: q.cupD.v, hak: q.hak }], kroki,
       film: { url: q.Z.film.url, spr: q.Z.film.spr, opis: "film Blum – w przygotowaniu" } }, extra);
   }
@@ -210,23 +233,30 @@
 
   // ---------- scenariusz: Prowadnik (płytka montażowa w boku szafki) – kątownik L, płaskownik, ząb przymiara ----------
   function scenProwadnik() {
-    const q = policz(), { us, pf, katB, pPrz, uP, PY } = q, BX = S().BOKX, vB = v => -BX + v;
+    const q = policz(), { us, usD, pf, katB, pPrz, uP, pPrzD, uPD, sz } = q, BX = S().BOKX, vB = v => -BX + v;
+    const lewa = odp.strona === "lewe", bokN = lewa ? "Lewy bok" : "Prawy bok", od = u => fmt(lewa ? u.odczytP : u.odczytL);
     const kroki = [], K = o => kroki.push(o);
-    K({ tekst: "Bok szafki po stronie zawiasów – płytka montażowa zawiasu. Weź kątownik L, płaskownik i czarny przymiar.",
+    K({ tekst: `${bokN} szafki (po stronie zawiasów) – płytki montażowe zawiasów. Weź kątownik, płaskownik i czarny przymiar.` + (lewa ? " Lewy bok – wszystko lustrzanie: u góry koniec P kątownika." : ""),
       stan: { kat: Object.assign({ on: 0, obok: 1 }, katB) }, podswietl: ["bok", "L"], widok: { u: 200, v: vB(120), odl: 1100 } });
-    K({ tekst: "Włóż bolec w otwór bolca na końcu L – od wewnątrz kąta, przez cienkie ramię.", stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: 0, v: vB(0), odl: 360 } });
-    K({ tekst: "Przyłóż kątownik cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o górną krawędź boku.",
-      stan: { kat: { on: 1, obok: 0 } }, podswietl: ["L"], widok: { u: 60, v: vB(30), odl: 520 }, napisy: [{ t: "bolec o górną krawędź boku", u: 0, v: vB(3), w: 10 }] });
-    K({ tekst: `Załóż płaskownik i przesuń go, aż romb wskaże na podziałce kątownika ${fmt(us.odczytL)}. Romb stoi wtedy ${fmt(us.romb)} mm od górnej krawędzi boku. Dokręć motylki.`,
-      stan: { plk: { on: 1, s: us.odczytL } }, podswietl: ["plk"], odczyt: fmt(us.odczytL), widok: { u: us.romb, v: vB(60), odl: 520 } });
-    K({ tekst: `Przykręć czarny przymiar do płaskownika od strony góry boku i przesuń go na kreskę ${fmt(pf.kreska)} (${maleLit(pf.t)}). Ząb przymiara schodzi do dolnej krawędzi płaskownika.`,
-      stan: { prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: us.romb - 10, v: vB(pf.odPrzodu + 20), odl: 380 } });
-    K({ tekst: `Zaznacz punktakiem oba otwory płytki naraz: O29 w zębie przymiara i O30 – 32 mm wyżej. To ${fmt(pf.odPrzodu)} mm od przedniej krawędzi boku, ${fmt(uP[0])} i ${fmt(uP[1])} mm od górnej krawędzi.`,
-      punktuj: pPrz, widok: { u: us.os, v: vB(pf.odPrzodu), odl: 300 }, czas: 700 });
-    K({ tekst: "Zdejmij przyrząd. Otwory płytki górnego zawiasu są zaznaczone.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } },
-      widok: { u: 200, v: vB(120), odl: 900 }, uwaga: PY.uwagaDolna });
-    return scenaBaza(q, kroki, { zawiasy: [], wynik: { us, pf, uP },
-      koniec: "Otwory płytki montażowej w boku są zaznaczone. Nawierć je i przykręć prowadnik według instrukcji Blum." });
+    const plytka = (u, pP, uu, dolna) => {
+      const kr = dolna ? "spód boku" : "górną krawędź boku";
+      if (dolna) K({ tekst: "Płytka dolnego zawiasu: obróć przyrząd. Teraz bolec opiera się o spód boku, a wymiary liczą się od spodu.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: { u: 200, v: vB(120), odl: 900 } });
+      K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: 0, v: vB(0), odl: 360 } });
+      K({ tekst: `Przyłóż kątownik cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o ${kr}.`,
+        stan: { kat: { on: 1, obok: 0 } }, podswietl: ["L"], widok: { u: 60, v: vB(30), odl: 520 }, napisy: [{ t: `bolec o ${kr}`, u: 0, v: vB(3), w: 10 }] });
+      K({ tekst: `Załóż płaskownik i przesuń go, aż romb wskaże na podziałce kątownika ${od(u)}. Romb stoi wtedy ${fmt(u.romb)} mm od ${dolna ? "spodu" : "górnej krawędzi"} boku. Dokręć motylki.`,
+        stan: { plk: { on: 1, s: u.odczytL } }, podswietl: ["plk"], odczyt: od(u), widok: { u: u.romb, v: vB(60), odl: 520 } });
+      K({ tekst: `Przykręć czarny przymiar do płaskownika i przesuń go na kreskę ${fmt(pf.kreska)} (${maleLit(pf.t)}). Ząb przymiara schodzi do dolnej krawędzi płaskownika.`,
+        stan: { prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: u.romb - 10, v: vB(pf.odPrzodu + 20), odl: 380 } });
+      K({ tekst: `Zaznacz punktakiem oba otwory płytki naraz: O29 w zębie przymiara i O30 obok. To ${fmt(pf.odPrzodu)} mm od przedniej krawędzi boku, ${fmt(uu[0])} i ${fmt(uu[1])} mm od ${dolna ? "spodu" : "górnej krawędzi"}.`,
+        punktuj: pP, widok: { u: u.os, v: vB(pf.odPrzodu), odl: 300 }, czas: 700 });
+    };
+    plytka(us, pPrz, uP, false);
+    plytka(usD, pPrzD, uPD, true);
+    K({ tekst: "Zdejmij przyrząd. Otwory płytek górnego i dolnego zawiasu są zaznaczone.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } },
+      widok: { u: 200, v: vB(120), odl: 900 } });
+    return scenaBaza(q, kroki, { zawiasy: [], wynik: { us, usD, pf, uP, uPD, sz, lewa },
+      koniec: "Otwory płytek montażowych w boku są zaznaczone. Nawierć je i przykręć prowadniki według instrukcji Blum." });
   }
 
   // ---------- pytania ----------
@@ -246,7 +276,7 @@
       pyt({ tytul: "Strona zawiasów", opis: "Patrząc na zamknięte drzwi od przodu.", wybrany: odp.strona, guziki: [
         { t: "Zawiasy po lewej", s: "drzwi otwierają się w lewo", img: IMG.strona("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
         { t: "Zawiasy po prawej", s: "drzwi otwierają się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
-        dalej: () => A().idzDo(P.wysokosc) });
+        dalej: () => A().idzDo(P.szafka) });
     },
     wysokosc() {
       const Hs = DF.wspolne.frontDrzwi.H;
@@ -257,8 +287,9 @@
       if (odp.H && odp.H !== Hs) { const i = document.querySelector("#p-wpisz input"); if (i) { i.value = fmt(odp.H); document.getElementById("p-dalej").disabled = false; } }
     },
     odleglosc() {
+      const poch = szafka().typ === "poch";
       pyt({ tytul: "Odległość zawiasu od krawędzi", opis: "Od górnej i od dolnej krawędzi frontu do środka puszki. Każda odległość ma swój otwór na bolec w listwie.", wybrany: odp.odl,
-        guziki: DF.zawiasy.odleglosci.map(o => ({ t: o.t, s: `${o.s} – bolec w otworze ${o.kod}`, img: IMG.odleglosc(o.mm), v: o.mm, ust: () => { odp.odl = o.mm; } })),
+        guziki: DF.zawiasy.odleglosci.map(o => ({ t: o.t, s: `${poch && o.mm === 142 ? "zalecane przy szafce z pochwytem" : o.s} – bolec w otworze ${o.kod}`, img: IMG.odleglosc(o.mm), v: o.mm, ust: () => { odp.odl = o.mm; } })),
         dalej: () => {
           if (odp.H - 2 * odp.odl < 50) { alert(`Front ${fmt(odp.H)} mm jest za niski na dwa zawiasy ${odp.odl} mm od góry i od dołu. Proszę wybrać mniejszą odległość.`); return; }
           A().idzDo(P.mocowanie);
@@ -274,18 +305,23 @@
     wynik() {
       const Z = DF.zawiasy, k = Z.katy.find(x => x.kat === odp.kat) || Z.katy[0], pf = Z.plytka.przymiar[odp.frontTyp || "nakladany"];
       const n = ileZawiasow(odp.H), sr = srodkowe(odp.H, odp.odl), LZ = Z.liczbaZawiasow, wr = LZ.tabela.find(x => x.n === n);
-      const opis = `<div class="karta"><b>${Z.nazwa} ${k.t}</b> · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} stronie · front ${fmt(odp.H)} mm · ${odp.odl} mm od góry i od dołu · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`;
+      const sz = szafka(), szT = { klas: "szafka klasyczna", poch: "szafka z pochwytem", uch: "szafka wyższa z uchwytem" }[sz.typ] || "szafka klasyczna";
+      const opis = `<div class="karta"><b>${Z.nazwa} ${k.t}</b> · ${szT}, korpus ${fmt(sz.Hk)} mm${sz.wyst > 0 ? `, front wystaje ${fmt(sz.wyst)} mm` : ""} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} stronie · front ${fmt(odp.H)} mm · ${odp.odl} mm od góry i od dołu · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`;
       const kartaIlosc = `<div class="karta"><h2>Ilość zawiasów: ${n}</h2>Front do ${wr.doH} mm wysokości i do ${wr.kg.split("–")[1]} kg wagi – ${n} zawias${n < 5 ? "y" : "ów"}. ${LZ.uwaga}`
         + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od górnej krawędzi frontu do środka puszki. ${LZ.uwagaSrodek}` : "") + `<br><small>Źródło: ${LZ.skad}.</small></div>`;
       let scen, h = "";
       if (odp.moc === "prowadnik") {
-        scen = scenProwadnik(); const p = scen.wynik, PY = Z.plytka;
-        h += `<div class="rys">${IMG.wynikProwadnik(p)}<p class="podpis">Czarne kółko to bolec w kątowniku, oparty o górną krawędź boku. Pomarańczowe kółka to otwory płytki do punktowania.</p></div>` + opis + kartaIlosc;
-        h += `<div class="karta"><h2>Ustawienie przyrządu</h2>Kątownik L cienkim ramieniem do przedniej krawędzi boku, bolec o górną krawędź boku. Romb płaskownika na <b>${fmt(p.us.odczytL)}</b> (gdy u góry jest koniec P – <b>${fmt(p.us.odczytP)}</b>). Czarny przymiar na kreskę <b>${fmt(p.pf.kreska)}</b>.</div>`;
-        h += `<div class="karta"><h2>Punktowanie</h2>Otwory <b>O29 i O30</b> naraz: ${fmt(p.pf.odPrzodu)} mm od przedniej krawędzi boku, ${fmt(p.uP[0])} i ${fmt(p.uP[1])} mm od górnej krawędzi. Gdy przymiar jest obrócony – O31 i O32.<br><small>Źródło: ${PY.skad}.</small></div>`;
+        scen = scenProwadnik(); const p = scen.wynik, PY = Z.plytka, lewa = p.lewa, bokN = lewa ? "lewym" : "prawym";
+        const ust = (u, gdzie) => u.stale ? (Math.abs(u.wyl - u.os) > 0.05 ? `wyliczone ${fmt(u.wyl)} mm, ustawienie <b>${fmt(u.os)}</b> od ${gdzie} (jak zawias ${u.mm}; 1 mm różnicy wyrównuje regulacja zawiasu)` : `ustawienie <b>${fmt(u.os)}</b> od ${gdzie} (jak zawias ${u.mm})`)
+          : `<b>${fmt(u.os)}</b> od ${gdzie} – poza stałymi ustawieniami, według podziałki`;
+        const romb = u => `Romb płaskownika na <b>${fmt(lewa ? u.odczytP : u.odczytL)}</b> (koniec ${lewa ? "P" : "L"} przy krawędzi z bolcem)`;
+        h += `<div class="rys">${IMG.wynikProwadnik({ us: p.us, pf: p.pf, uP: p.uP, lewa })}<p class="podpis">Płytka górnego zawiasu – ${lewa ? "lewy" : "prawy"} bok od wewnątrz, górny przedni róg. Czarne kółko to bolec w kątowniku, oparty o górną krawędź boku. Pomarańczowe kółka to otwory płytki do punktowania.</p></div>` + opis + kartaIlosc;
+        h += `<div class="karta"><h2>Płytka górna</h2>${odp.odl} mm od góry frontu${p.sz.wyst > 0 ? ` − ${fmt(p.sz.wyst)} mm wystawania frontu` : ` + ${fmt(-p.sz.wyst)} mm (front pod górą korpusu)`}: ${ust(p.us, "górnej krawędzi boku")}.<br>Kątownik cienkim ramieniem do przedniej krawędzi boku, bolec o górną krawędź boku. ${romb(p.us)}. Czarny przymiar na kreskę <b>${fmt(p.pf.kreska)}</b>.<br>Punktować <b>O29 i O30</b> naraz: ${fmt(p.pf.odPrzodu)} mm od przedniej krawędzi, ${fmt(p.uP[0])} i ${fmt(p.uP[1])} mm od górnej krawędzi.</div>`;
+        h += `<div class="rys">${IMG.wynikProwadnik({ us: p.usD, pf: p.pf, uP: p.uPD, lewa, dol: true })}<p class="podpis">Płytka dolnego zawiasu – ${lewa ? "lewy" : "prawy"} bok od wewnątrz, dolny przedni róg. Przyrząd obrócony, bolec oparty o spód boku.</p></div>`;
+        h += `<div class="karta"><h2>Płytka dolna</h2>${odp.odl} mm od dołu frontu + ${fmt(p.sz.dol)} mm (dół frontu nad spodem boku): ${ust(p.usD, "spodu boku")}.<br>Obróć przyrząd: bolec o spód boku. ${romb(p.usD)}. Przymiar na kreskę <b>${fmt(p.pf.kreska)}</b>. Punktować O29 i O30: ${fmt(p.uPD[0])} i ${fmt(p.uPD[1])} mm od spodu.<br><small>Źródło: ${PY.skad}; ${PY.skadSzafka}.</small></div>`;
+        if (lewa) h += info("Drzwi lewe: płytki w lewym boku, ustawienie lustrzane – u góry koniec P kątownika. Animacja 3D pokazuje prawy bok, wymiary są te same.");
         h += info("Romb na podziałce i kreska przymiara to ustawienie tymczasowe. Gdy przyrząd dostanie piny pod płytkę zawiasu, aplikacja przejdzie na piny.");
         if (!p.pf.spr) h += ostrz(PY.uwagaWpuszczany);
-        h += ostrz(PY.uwagaDolna);
       } else {
         scen = scenZawias(); const w = scen.wynik;
         h += `<div class="rys">${IMG.wynikFront(w)}<p class="podpis">Czarne kółka to bolce w otworach ${w.kod} listwy, oparte o krawędź frontu. Pomarańczowe – puszki Ø35 i otwory na wkręty.</p></div>` + opis + kartaIlosc;
@@ -302,6 +338,14 @@
     },
   };
 
+  // wspólny ekran „Rodzaj szafki” (js/szafka.js, karta 01a): klasyczna – pytanie o wysokość frontu; z pochwytem i wyższa – front z wymiarów szafki
+  if (window.SZAFKA) window.SZAFKA.kroki(P, { naglowek: NAG, dalej: typ => {
+    const s = window.SZAFKA.stan();
+    if (typ === "klas") { A().idzDo(P.wysokosc); return; }
+    odp.H = typ === "poch" ? s.razem : s.H - 7;                    // wyższa: front w obrębie korpusu, szczeliny 3 + 4 jak 713 na 720
+    A().idzDo(P.odleglosc);
+  } });
+
   // ---------- start z ekranu „Rodzaje okuć” ----------
   function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/zawiasy.json", { cache: "no-cache" }).then(r => r.json()).then(d => (DF = d)); }
   function start() { wczytaj().then(() => { odp = { co: "zawiasy" }; A().resetHistorii(); A().idzDo(P.kat); }); }
@@ -314,6 +358,11 @@
     const typ = m[1], q = location.search;
     odp = { co: "zawiasy", kat: 110, strona: /[?&]lewe/.test(q) ? "lewe" : "prawe", H: typ === "listwa-jednym" ? 406 : 713, odl: 100,
       frontTyp: /[?&]wpuszczany/.test(q) ? "wpuszczany" : "nakladany", moc: /prowadnik/.test(typ) ? "prowadnik" : "zawias" };
+    if (window.SZAFKA) {                                             // &pochwyt – 720 + front 755; &uch – korpus 780, front 773
+      if (/[?&]pochwyt/.test(q)) { window.SZAFKA.ustaw({ typ: "poch", H: 720, razem: 755 }); odp.H = 755; odp.odl = 142; }
+      else if (/[?&]uch/.test(q)) { window.SZAFKA.ustaw({ typ: "uch", H: 780 }); odp.H = 773; odp.odl = 142; }
+      else window.SZAFKA.ustaw({ typ: "klas", H: 720 });
+    }
     A().resetHistorii(); A().idzDo(P.wynik);
     if (!/[?&]wynik/.test(q)) A().pokazAnimacje();
   });

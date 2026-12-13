@@ -81,7 +81,7 @@
   "liczbaZawiasow": {
    "tabela": [
     {
-     "doH": 750,
+     "doH": 800,
      "kg": "4–6",
      "n": 2
     },
@@ -105,8 +105,9 @@
    "szerokoscPlus": 650,
    "spr": true,
    "skad": "Blum, katalog i podręcznik techniczny 2024–2025, s. 722 „Number of hinges” (wykres: wysokość frontu FH do 750 / 1500 / 2100 / 2500 mm, waga frontu FG 4–6 / 6–12 / 12–17 / 17–22 kg, szerokość frontu FB 600 mm) oraz ea.blum.com „Number of hinges” (szerokość do 650 mm – jeden zawias więcej; wagę liczyć z uchwytem)",
-   "uwaga": "Ilość zawiasów według tabeli Blum dla frontu szerokości do 600 mm. Decyduje wysokość albo waga frontu – która wymaga więcej zawiasów. Ciężki front (lustro, szkło, lity materiał) albo szerszy do 650 mm – jeden zawias więcej. Wagę liczyć razem z uchwytem.",
-   "uwagaSrodek": "Środkowe zawiasy – równo między górnym a dolnym. Ustawienie środkowych zawiasów na pinach jest w przygotowaniu."
+   "uwaga": "Ilość zawiasów według tabeli Blum dla frontu szerokości do 600 mm (2 zawiasy do 800 mm – decyzja Pana Adama). Ciężki front (lustro, szkło, lity materiał) albo szerszy do 650 mm – jeden zawias więcej. Wagę liczyć razem z uchwytem.",
+   "uwagaSrodek": "Środkowe zawiasy – równo między górnym a dolnym. Ustawienie środkowych zawiasów na pinach jest w przygotowaniu.",
+   "decyzja": "Pan Adam 13.12: fronty 755 i 773 – 2 zawiasy, nie 3. Próg 2 zawiasów przesunięty z 750 (wykres Blum) na 800 mm."
   },
   "film": {
    "url": "",
@@ -160,7 +161,7 @@
    "spr": true,
    "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), romb 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
    "uwagaWpuszczany": "Front wpuszczany: 55 mm od przedniej krawędzi boku (37 + 18) oraz zawias i prowadnik do frontu wpuszczanego – do potwierdzenia w karcie Blum.",
-   "uwagaDolna": "Płytka dolnego zawiasu: ustawienie od dolnej krawędzi boku nie jest jeszcze w tabeli ustawień – do potwierdzenia. Aplikacja pokazuje płytkę górnego zawiasu."
+   "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)"
   }
  }
 }
