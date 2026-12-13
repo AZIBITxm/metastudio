@@ -68,10 +68,15 @@
       T_STOPKI.forEach(T => c = c.concat(zP({ m: "stopka", od: "gora", T }, H - T)));
       return c;
     }
+    // 12.12 (zgłoszenie Pana Adama): płaskownik ani czarny przymiar nie mogą wejść w wieniec dolny / górny
+    const PW2 = window.PRZYMIAR_D.SZ.W / 2, sufit = H - wien;
+    const miesci = c => c.a - PW2 >= wien - 0.01 && c.a + PW2 <= sufit + 0.01
+      && (c.side !== "dol" || c.a - KR >= wien - 0.01) && (c.side !== "gora" || c.a + KR <= sufit + 0.01);
     const szuflady = hs.map((h, k) => {
-      const ok = kandydaci(k).filter(c => Math.abs(c.h - h) <= tol + 1e-9);
+      const ok = kandydaci(k).filter(c => Math.abs(c.h - h) <= tol + 1e-9 && miesci(c));
       ok.sort((a, b) => Math.abs(a.h - h) - Math.abs(b.h - h));
-      const u = ok[0] || { m: "miarka", h, a: zp ? h - OFF : h, side: zp ? "gora" : null };
+      const mk = zp ? [{ m: "miarka", h, a: h - OFF, side: "gora" }, { m: "miarka", h, a: h + OFF, side: "dol" }].find(miesci) : null;
+      const u = ok[0] || mk || { m: "miarka", h, a: zp ? h - OFF : h, side: zp ? "gora" : null };
       return Object.assign(u, { k, front: o.fronty[k] || 0, baza: null });
     });
     const mk = szuflady.filter(d => d.m === "miarka"), lista = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " i " + a[a.length - 1];

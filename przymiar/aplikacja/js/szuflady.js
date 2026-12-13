@@ -113,7 +113,9 @@
       boki[bok] = sz_.map(d => {
         for (const odn of ["dol", "b1", "b2"]) {
           if (odn !== "dol" && H < JOIN - 40) continue;
-          const s = Xh[bok][odn](d.h) + przOff;
+          // 12.12: na drugim boku listwa jest obrócona – przymiar zakładamy jako „B” (otwory znowu pod osią płaskownika),
+          // więc płaskownik stoi zawsze NAD osią szuflady i nie wchodzi w wieniec dolny (zgłoszenie Pana Adama)
+          const s = Xh[bok][odn](d.h) + (bok === 2 ? -przOff : przOff);
           const pin = !wew && odn === "dol" && d.baza ? bazy.find(b => Math.abs(b.s - s) < 0.01) : null;
           if (pin || okS(s)) return { k: d.k, odn, s, pin: pin ? pin.kod : null };
         }
@@ -231,7 +233,11 @@
       // płaskowniki, które przeszkadzają – zdejmij
       phys.forEach((f, j) => {
         if (uzyte.has(j) || !f.on) return;
-        const kolizja = pr.cele.some(c => Math.abs(c.s - f.s) < 42);
+        // 12.12: także gdy w tym położeniu listwy wszedłby w wieniec dolny albo górny
+        const H = o.H, wien = dane.wspolne.gruboscWienca.mm, pol = window.PRZYMIAR_D.SZ.W / 2;
+        const fiz = pr.bok === 1 ? f.s + (pr.odn === "b1" ? H + 10 - JOIN : pr.odn === "b2" ? H + 50 - JOIN : 0)
+                                 : (pr.odn === "b1" ? H + 10 : pr.odn === "b2" ? H + 50 : JOIN) - f.s;
+        const kolizja = pr.cele.some(c => Math.abs(c.s - f.s) < 42) || fiz - pol < wien - 0.01 || fiz + pol > H - wien + 0.01;
         if (kolizja) { f.on = 0; f.pin = null;
           K.push({ tekst: `Odkręć płaskownik z odczytu ${fmt(f.s)} i odłóż go – w tym ustawieniu przeszkadza.`, stan: { plk: plkSt(), pin: pinSt() }, widok: { odl: 1100 } }); }
       });
@@ -297,18 +303,19 @@
       if (pk.ust.length) {
         if (Math.abs(OFF) > 0.01 && !wew) {      // otwory przymiaru leżą poza osią rzędu płaskownika – przestaw płaskowniki
           akt.forEach(x => {
-            const f = phys[x.j], s2 = f.s + OFF;
+            const sg = pr.bok === 1 ? 1 : -1;      // bok 2: listwa obrócona – przesunięcie w górę to −OFF na podziałce, przymiar „B”
+            const f = phys[x.j], s2 = f.s + sg * OFF;
             if (!okS(s2)) { K.push({ tekst: `Szuflada ${x.c.k + 1}: po przesunięciu na odczyt ${fmt(s2)} śruby trafiają w przerwę szczeliny – otwory spoza rzędu płaskownika zaznacz miarką.`, widok: { plk: x.j, odl: 400 } }); x.pomin = true; return; }
             const wasPin = f.pin; f.s = s2; f.pin = null;
-            const kier = pr.bok === 1 ? "w górę" : "w dół", gdzie = pr.bok === 1 ? "niżej" : "wyżej";
+            const kier = "w górę", gdzie = "niżej";
             const pierwszy = !akt.some(y => y.przes); x.przes = true;
-            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
+            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
               stan: { plk: plkSt(), pin: pinSt() }, podswietl: ["plk" + x.j], odczyt: { plk: x.j, s: fmt(s2) }, widok: { plk: x.j, odl: 260 } });
           });
         }
         const ak2 = akt.filter(x => !x.pomin);
         pk.ust.forEach((u, ui) => {
-          ak2.forEach(x => { phys[x.j].prz = 1; phys[x.j].setv = u.v; });
+          ak2.forEach(x => { phys[x.j].prz = pr.bok === 2 ? "B" : "A"; phys[x.j].setv = u.v; });
           K.push({ tekst: ui === 0 ? `Załóż przymiar ${naPl}: kreska 0 przymiaru na ${fmt(u.v)} na podziałce płaskownika, i dokręć śruby motylkowe przymiaru.`
                                    : `Poluzuj śruby motylkowe przymiaru i przesuń go tak, żeby kreska 0 była na ${fmt(u.v)}, potem dokręć.`,
             stan: { plk: plkSt() }, podswietl: ak2.map(x => "prz" + x.j), widok: { plk: ak2[0] ? ak2[0].j : 0, d: u.v + 60, odl: 360 } });

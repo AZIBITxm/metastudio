@@ -345,7 +345,7 @@
   };
 
   // ---------- start z ekranu głównego ----------
-  function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/fronty.json").then(r => r.json()).then(d => (DF = d)); }
+  function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/fronty.json", { cache: "no-cache" }).then(r => r.json()).then(d => (DF = d)); }
   function start() { wczytaj().then(() => { odp = {}; A().resetHistorii(); A().idzDo(P.co); }); }
   const kafel = document.querySelector('[data-grupa="fronty"]');
   if (kafel) { kafel.insertAdjacentHTML("afterbegin", IMG.zawias()); kafel.onclick = start; }

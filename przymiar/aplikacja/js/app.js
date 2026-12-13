@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
+  const WERSJA_STRONY = document.currentScript && new URL(document.currentScript.src).searchParams.get("v");
   const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
   let DANE = null, odp = {}, historia = [], scen = null, gotowy3D = false;
 
@@ -350,8 +351,24 @@
   };
 
   // ---------- dane i tryb offline ----------
-  fetch("dane/szuflady.json").then(r => r.json()).then(d => { DANE = d; window.KREATOR_DANE = d; if (!zDemo()) przywroc(); poStarcie = true; }).catch(() => { poStarcie = true; $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
+  fetch("dane/szuflady.json", { cache: "no-cache" }).then(r => r.json()).then(d => { DANE = d; window.KREATOR_DANE = d; if (!zDemo()) przywroc(); poStarcie = true; }).catch(() => { poStarcie = true; $("blad").textContent = "Nie udało się wczytać danych aplikacji."; $("blad").hidden = false; });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // 12.12: telefon potrafi pokazać starą wersję z pamięci (np. karta przywrócona po czasie). Porównujemy wersję strony
+  // (?v= tego skryptu, podbija podbij_wersje.py) z sw.js na serwerze – jeśli serwer ma nowszą, przeładowanie (stan ekranu
+  // wraca z sessionStorage). Sprawdzamy przy starcie i przy każdym powrocie do karty.
+  function sprawdzWersje() {
+    if (!location.protocol.startsWith("http") || !WERSJA_STRONY) return;
+    fetch("sw.js", { cache: "no-store" }).then(r => r.text()).then(t => {
+      const m = /przymiar-app-(\d+)/.exec(t); if (!m || m[1] === WERSJA_STRONY) return;
+      const k = "przymiar-przeladowano-" + m[1];
+      if (sessionStorage.getItem(k)) return;          // raz na wersję – bez pętli przeładowań
+      sessionStorage.setItem(k, "1");
+      Promise.resolve(navigator.serviceWorker && navigator.serviceWorker.getRegistration()).then(g => g && g.update()).catch(() => {})
+        .then(() => location.reload());
+    }).catch(() => {});
+  }
+  sprawdzWersje();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sprawdzWersje(); });
   pokaz("ekr-start");
 
   // ?demo – od razu przebieg pilota: GTV, 3 szuflady zewnętrzne, równe fronty

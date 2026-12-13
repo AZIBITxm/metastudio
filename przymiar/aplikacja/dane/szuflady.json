@@ -25,9 +25,9 @@
    "skad": "Bazy pinów 60 / 343 / 626 od spodu korpusu (Blum i GTV, ustalenie z 04.12, poprawka 08.12)."
   },
   "osNadDolemFrontu": {
-   "mm": 54,
-   "spr": false,
-   "skad": "Z ustalenia 04.12 (korpus 720, fronty 283/283/140): oś prowadnicy = dolna krawędź frontu + 54. Do potwierdzenia z kartą GTV i Blum."
+   "mm": 57,
+   "spr": true,
+   "skad": "Ustalenie 12.12 (koordynacja z Panem Adamem): oś prowadnicy = dolna krawędź frontu + 57. Zgodne z pinami 60 / 343 / 626: oś 1. szuflady 42 nad wieńcem 18 = 60; fronty 283 ze szczeliną 3 → 286 + 57 = 343, 569 + 57 = 626."
   },
   "tolerancjaBazy": {
    "mm": 4,

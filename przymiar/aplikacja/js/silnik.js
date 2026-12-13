@@ -384,6 +384,7 @@
       ctl.update(); R.render(S, cam); placeLabels();
     })(performance.now());
   };
+  E.stanKroku = i => { applyState(states[i], states[i], 1); LG.updateMatrixWorld(true); };   // do automatycznych sprawdzeń (kolizje)
   E.debug = () => ({ R, S, cam, ctl, root, LG, gL, gP, plk, pins, cab, states, steps });
   window.SILNIK = E;
 })();
