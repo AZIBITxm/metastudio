@@ -1,0 +1,140 @@
+{
+ "opis": "Dział Zawiasy (wydzielony z fronty.json 13.12): Blum CLIP top na froncie i płytka montażowa w boku. Wymiary z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 i karty instrukcji przyrządu (12.12). spr: false = do potwierdzenia przez Pana Adama.",
+ "wspolne": {
+  "nalozenie": {
+   "mm": 16,
+   "spr": true,
+   "skad": "założenie projektu: płyta 18, nałożenie frontu 16 (FAo = SFA = 16)"
+  },
+  "frontDrzwi": {
+   "H": 713,
+   "W": 446
+  }
+ },
+ "zawiasy": {
+  "nazwa": "Blum CLIP top",
+  "puszka": {
+   "fi": 35,
+   "glebMin": 10.5,
+   "glebMax": 13,
+   "odKrawedzi": 22.5,
+   "TB": 5,
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 4: puszka Ø35, głębokość od 10,5 do 13; TB 5 → środek puszki 22,5 od krawędzi frontu"
+  },
+  "wkrety": {
+   "rozstaw": 45,
+   "odPuszki": 9.5,
+   "opis": "wkręty Blum 3,5 × 17",
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 4: rozstaw 45, 9,5 za środkiem puszki, wkręty 3,5 × 17"
+  },
+  "wiertloWkrety": {
+   "opis": "średnica wiertła pod wkręty 3,5 × 17",
+   "spr": false
+  },
+  "nalozenieTB5": {
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 3: TB 5 i prowadnik 0 mm → nałożenie 16 mm"
+  },
+  "katy": [
+   {
+    "kat": 110,
+    "t": "110°",
+    "s": "zawias standardowy",
+    "spr": true
+   },
+   {
+    "kat": 100,
+    "t": "100°",
+    "s": "zawias o mniejszym kącie otwarcia",
+    "spr": false
+   },
+   {
+    "kat": 155,
+    "t": "155°",
+    "s": "zawias o dużym kącie otwarcia",
+    "spr": false
+   }
+  ],
+  "uwagaKat": "Wiercenie w instrukcji Blum MD-029 dotyczy zawiasów CLIP top. Czy zawias 100° i 155° ma dokładnie takie samo wiercenie na froncie (Ø35, 45 / 9,5, TB 5) – do potwierdzenia w karcie Blum.",
+  "odleglosci": [
+   {
+    "mm": 100,
+    "kod": "U6",
+    "t": "100 mm",
+    "s": "najczęściej – drzwi szafek kuchennych"
+   },
+   {
+    "mm": 142,
+    "kod": "U7",
+    "t": "142 mm",
+    "s": "gdy front jest wyższy od korpusu (np. front 755 na korpusie 713)"
+   },
+   {
+    "mm": 200,
+    "kod": "U8",
+    "t": "200 mm",
+    "s": "zawias dalej od rogu frontu"
+   }
+  ],
+  "liczbaZawiasow": {
+   "spr": false,
+   "uwaga": "Ile zawiasów na wysokich i ciężkich drzwiach – według tabeli Blum (do uzupełnienia). Aplikacja pokazuje zawias górny i dolny."
+  },
+  "film": {
+   "url": "",
+   "spr": false
+  },
+  "plytka": {
+   "opis": "Płytka montażowa (prowadnik krzyżowy) w boku szafki: dwa otwory 32 mm jeden nad drugim, punktowane naraz przez ząb czarnego przymiara (O29 nad wolnym dolnym kanalikiem płaskownika, O30 32 mm wyżej).",
+   "bok": {
+    "H": 720,
+    "G": 560
+   },
+   "ustawienia": [
+    {
+     "mm": 100,
+     "os": 103,
+     "romb": 108.5,
+     "odczytL": 118.5,
+     "odczytP": 567.5
+    },
+    {
+     "mm": 142,
+     "os": 145,
+     "romb": 150.5,
+     "odczytL": 160.5,
+     "odczytP": 525.5
+    },
+    {
+     "mm": 200,
+     "os": 203,
+     "romb": 208.5,
+     "odczytL": 218.5,
+     "odczytP": 467.5
+    }
+   ],
+   "przymiar": {
+    "nakladany": {
+     "t": "Front nakładany",
+     "s": "front zakrywa przednią krawędź boku",
+     "kreska": 10.5,
+     "odPrzodu": 37,
+     "spr": true
+    },
+    "wpuszczany": {
+     "t": "Front wpuszczany",
+     "s": "front schowany między bokami",
+     "kreska": 28.5,
+     "odPrzodu": 55,
+     "spr": false
+    }
+   },
+   "spr": true,
+   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), romb 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
+   "uwagaWpuszczany": "Front wpuszczany: 55 mm od przedniej krawędzi boku (37 + 18) oraz zawias i prowadnik do frontu wpuszczanego – do potwierdzenia w karcie Blum.",
+   "uwagaDolna": "Płytka dolnego zawiasu: ustawienie od dolnej krawędzi boku nie jest jeszcze w tabeli ustawień – do potwierdzenia. Aplikacja pokazuje płytkę górnego zawiasu."
+  }
+ }
+}
