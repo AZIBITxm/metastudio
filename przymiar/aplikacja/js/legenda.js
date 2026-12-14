@@ -11,18 +11,18 @@
   // ---------- opisy pinów i otworów (14.12 po południu, P3: styl techniczny, bezosobowo, pełne zdania) ----------
   // p: punkty w układzie części [x, y] na wierzchu; r: 1 – w ścianie grubego ramienia listwy (oś 38 pod górną krawędzią)
   // typ: trzpien | bolec | pin | sruba | mufa – model wkładany w otwór po kliknięciu; otwor | okno | opor – bez modelu
-  // d – „Przeznaczenie”, w – „W otwory wkłada się” (albo „Wyposażenie”, gdy wl: 1)
+  // d – „Przeznaczenie”, w – „W otwory wkłada się” (dla wszystkich pozycji; wl: 1 – bez modelu we wspólnym widoku)
   const JAK = {
-    trzpien: "Trzpień stalowy Ø5 z grubszą główką. Trzpień wkłada się od góry; główka opiera się o powierzchnię części, a trzpień wystaje pod spód i tworzy bazę oporową.",
-    bolec: "Bolec oporowy: stalowy trzpień Ø5 z cienkim kołnierzem. Bolec wkłada się od góry; kołnierz pozostaje na powierzchni listwy, a trzpień wystaje pod spód i opiera się o krawędź płyty.",
-    pin: "Pin ustalający: krótki stalowy trzpień Ø5 bez kołnierza, osadzony na wcisk.",
-    otwor: "Otwór przelotowy Ø4. Przez otwór punktuje się materiał punktakiem.",
-    okno: "Otwór w kształcie rombu. Wierzchołek otworu wskazuje odczyt na podziałce.",
-    sruba: "Śruba M4 z łbem motylkowym albo z gałką. Śrubę dokręca się ręcznie, bez narzędzi.",
-    mufa: "Tuleja gwintowana M4 wprasowana w element. W tuleję wkręca się trzpień M4 z gałką gwiaździstą.",
-    opor: "Płaska, prostopadła ścianka elementu na całej jego długości.",
+    trzpien: "Trzpień jest stalowy, ma średnicę 5 mm i grubszą główkę. Trzpień wkłada się w otwór od góry. Główka opiera się o powierzchnię części, a trzpień wystaje od spodu i tworzy bazę oporową.",
+    bolec: "Bolec oporowy jest stalowym trzpieniem Ø5 z cienkim kołnierzem. Bolec wkłada się w otwór od góry. Kołnierz pozostaje na powierzchni listwy, a trzpień wystaje od spodu i opiera się o krawędź płyty.",
+    pin: "Pin ustalający jest krótkim stalowym trzpieniem Ø5 bez kołnierza. Pin jest osadzony na wcisk.",
+    otwor: "Otwór jest przelotowy i ma średnicę 4 mm. Przez otwór zaznacza się punktakiem miejsce wiercenia.",
+    okno: "Otwór ma kształt rombu. Wierzchołek rombu wskazuje odczyt na podziałce.",
+    sruba: "Śruba M4 ma łeb motylkowy albo gałkę. Śrubę dokręca się ręcznie, bez narzędzi.",
+    mufa: "Tuleja gwintowana M4 jest wprasowana w element. W tuleję wkręca się trzpień M4 z gałką gwiaździstą.",
+    opor: "Powierzchnia oporowa jest płaską, prostopadłą ścianką elementu na całej jego długości.",
   };
-  const BRAK = "Brak. Otwór służy wyłącznie do punktowania.";
+  const BRAK = "Nic. Otwory służą wyłącznie do punktowania.";
   function LISTWA(P) {
     // P = true – listwa prawa (położenie otworów z modelu listwy P)
     const k = P
@@ -34,69 +34,69 @@
     const kE = P ? ["U14", "U15"] : ["U12", "U13"];
     return [
       { k: "U1, U2", typ: "trzpien", p: [k.U1, k.U2], l: ["U1", "U2"],
-        d: "Otwory ustalające dla zawiasu uzupełniającego (szafka narożnikowa, etap 2). Trzpienie opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 10 mm.",
-        w: "2 trzpienie Ø5 z główką, po jednym w otworach U1 i U2." },
+        d: "Otwory U1 i U2 służą do ustawienia listwy kątowej przy zawiasie uzupełniającym (szafka narożnikowa, etap 2). Trzpienie w otworach opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 10 mm.",
+        w: "2 trzpienie Ø5 z główką, po jednym w każdym otworze." },
       { k: "U3, U4", typ: "trzpien", p: [k.U3, k.U4], l: ["U3", "U4"],
-        d: "Otwory ustalające dla zawiasu mini Ø26. Trzpienie opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 12 mm.",
-        w: "2 trzpienie Ø5 z główką, po jednym w otworach U3 i U4." },
+        d: "Otwory U3 i U4 służą do ustawienia listwy kątowej przy zawiasie mini Ø26. Trzpienie w otworach opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 12 mm.",
+        w: "2 trzpienie Ø5 z główką, po jednym w każdym otworze." },
       { k: "U5", typ: "trzpien", p: [k.U5],
-        d: "Otwór ustalający dla podnośnika AVENTOS. Trzpień opiera się o górną krawędź frontu; następnie punktuje się otwory O5 i O6 albo O3 i O4.",
+        d: "Otwór U5 służy do ustawienia listwy kątowej przy podnośniku AVENTOS. Trzpień w otworze opiera się o górną krawędź frontu. Następnie punktuje się otwory O5 i O6 albo O3 i O4.",
         w: "1 trzpień Ø5 z główką." },
       { k: "U6, U7, U8", typ: "bolec", p: [k.U6, k.U7, k.U8], l: ["U6 = 100", "U7 = 142", "U8 = 200"],
-        d: "Otwory bolca oporowego dla zawiasu. Bolec opiera się o górną albo dolną krawędź frontu. Otwór dobiera się według odległości zawiasu od krawędzi frontu: U6 dla 100 mm, U7 dla 142 mm, U8 dla 200 mm.",
-        w: "Bolec oporowy w jednym z otworów U6, U7 albo U8. Przy wierceniu frontu bolce wkłada się w obie listwy jednocześnie: jeden dla zawiasu górnego, drugi dla zawiasu dolnego." },
+        d: "Otwory U6, U7 i U8 służą do osadzenia bolca oporowego przy punktowaniu zawiasów na froncie. Bolec opiera się o górną albo dolną krawędź frontu. Otwór dobiera się według odległości zawiasu od krawędzi frontu: U6 dla 100 mm, U7 dla 142 mm, U8 dla 200 mm.",
+        w: "Bolec oporowy, w jeden z otworów U6, U7 albo U8. Przy wierceniu frontu bolce wkłada się w obie listwy jednocześnie: jeden dla zawiasu górnego, drugi dla zawiasu dolnego." },
       { k: kE.join(", "), typ: "bolec", p: [k.KE, k.KE2], l: kE,
-        d: `Otwory bolca oporowego dla prowadnika zawiasu na boku szafki. Bolec opiera się o górną krawędź boku, a przy przyrządzie obróconym o dolną krawędź. Otwór ${kE[0]} leży 7 mm od końca listwy ${P ? "P" : "L"}, otwór ${kE[1]} 47,5 mm od końca; otworu ${kE[1]} używa się, gdy przy krawędzi boku znajduje się przeszkoda.`,
-        w: `Bolec oporowy wkładany od wewnętrznej strony kąta, przez cienkie ramię, w otwór ${kE[0]} albo ${kE[1]}.` },
+        d: `Otwory ${kE[0]} i ${kE[1]} służą do osadzenia bolca oporowego przy punktowaniu prowadnika zawiasu na boku szafki. Bolec opiera się o górną krawędź boku, a przy przyrządzie obróconym o dolną krawędź boku. Otwór ${kE[0]} leży 7 mm od końca listwy ${P ? "P" : "L"}, a otwór ${kE[1]} 47,5 mm od końca. Otworu ${kE[1]} używa się, gdy przy krawędzi boku znajduje się przeszkoda.`,
+        w: `Bolec oporowy, w otwór ${kE[0]} albo ${kE[1]}. Bolec wkłada się od wewnętrznej strony kąta, przez cienkie ramię.` },
       { k: piny.map(x => x.k).join(", "), typ: "pin", r: 1, p: piny.map(x => [x.x, 38]), l: piny.map(x => `${x.k} = ${x.h}`),
-        d: `Otwory pinu płaskownika dla szuflad. W otwór wchodzi pin ustalający U16 płaskownika, co ustala płaskownik na wysokości ${piny.map(x => x.h).join(" albo ")} mm od dołu szafki.`,
-        w: "Pin ustalający U16 płaskownika. Otwór znajduje się w ściance grubego ramienia, w osi 38 mm pod górną krawędzią." },
+        d: `${piny.length > 1 ? "Otwory" : "Otwór"} ${piny.map(x => x.k).join(" i ")} ${piny.length > 1 ? "służą" : "służy"} do ustalenia płaskownika przy szufladach. W otwór wchodzi pin ustalający U16 płaskownika i ustala płaskownik na wysokości ${piny.map(x => x.h).join(" albo ")} mm od dołu szafki.`,
+        w: `Pin ustalający U16 płaskownika. ${piny.length > 1 ? "Otwory znajdują się" : "Otwór znajduje się"} w ściance grubego ramienia, z osią 38 mm pod górną krawędzią listwy.` },
       { k: "O1", typ: "otwor", p: [k.O1].concat(k.W1), l: ["O1 puszka", "wkręt", "wkręt"], wl: 1,
-        d: "Otwory do punktowania zawiasu Ø35: środek puszki oraz 2 otwory wkrętów mocujących (rozstaw 45 mm, 9,5 mm od osi puszki).", w: BRAK },
+        d: "Otwory O1 służą do punktowania zawiasu z puszką Ø35: środka puszki oraz 2 otworów wkrętów mocujących. Otwory wkrętów mają rozstaw 45 mm i leżą 9,5 mm od osi puszki.", w: BRAK },
       { k: "O2", typ: "otwor", p: [k.O2].concat(k.W3), l: ["O2 puszka", "wkręt", "wkręt"], wl: 1,
-        d: "Otwory do punktowania zawiasu mini Ø26: środek puszki oraz 2 otwory wkrętów mocujących.", w: BRAK },
-      { k: "O3, O4", typ: "otwor", p: [k.O3, k.O4], l: ["O3", "O4"], wl: 1, d: "Otwory do punktowania punktów mocowania podnośnika AVENTOS HK-XS na froncie.", w: BRAK },
-      { k: "O5, O6", typ: "otwor", p: [k.O5, k.O6], l: ["O5", "O6"], wl: 1, d: "Otwory do punktowania punktów mocowania podnośników AVENTOS HK-S i HK top na froncie.", w: BRAK },
+        d: "Otwory O2 służą do punktowania zawiasu mini z puszką Ø26: środka puszki oraz 2 otworów wkrętów mocujących.", w: BRAK },
+      { k: "O3, O4", typ: "otwor", p: [k.O3, k.O4], l: ["O3", "O4"], wl: 1, d: "Otwory O3 i O4 służą do zaznaczania punktów mocowania podnośnika AVENTOS HK-XS na froncie.", w: BRAK },
+      { k: "O5, O6", typ: "otwor", p: [k.O5, k.O6], l: ["O5", "O6"], wl: 1, d: "Otwory O5 i O6 służą do zaznaczania punktów mocowania podnośników AVENTOS HK-S i HK top na froncie.", w: BRAK },
       { k: "Otwory łączące", typ: "sruba", p: k.J, wl: 1,
-        d: "Otwory łączące w grubym ramieniu. Przez otwory skręca się listwę kątową lewą z prawą; po skręceniu długość przyrządu wynosi 686 mm.", w: "2 śruby łączące." },
+        d: "Otwory łączące w grubym ramieniu służą do skręcenia listwy kątowej lewej z prawą. Po skręceniu długość przyrządu wynosi 686 mm.", w: "2 śruby łączące." },
     ];
   }
   function PLK() {
     const S = D().SZ;
     return [
-      { k: "O7 – O14", typ: "otwor", p: S.HOLES_LIN.map(x => [x, S.YC]), l: S.HOLES_LIN.map((x, i) => `O${7 + i}`), wl: 1,
-        d: "Otwory do punktowania szuflad i prowadnic. Rząd otworów w rozstawie 32 mm: 37, 69, 101, 133, 165, 197, 229 i 261 mm od przedniej krawędzi boku.", w: BRAK },
+      { k: "O7 do O14", typ: "otwor", p: S.HOLES_LIN.map(x => [x, S.YC]), l: S.HOLES_LIN.map((x, i) => `O${7 + i}`), wl: 1,
+        d: "Otwory O7 do O14 służą do punktowania otworów szuflad i prowadnic. Otwory tworzą rząd w rozstawie 32 mm: 37, 69, 101, 133, 165, 197, 229 i 261 mm od przedniej krawędzi boku.", w: BRAK },
       { k: "Otwór pomiarowy", typ: "okno", p: [[36, 17]], wl: 1,
-        d: "Otwór pomiarowy. Wierzchołek otworu wskazuje odczyt na podziałce listwy kątowej (na przykład 118,5) i wyznacza położenie płaskownika.",
-        w: "Brak. Przez otwór widoczna jest podziałka listwy kątowej." },
+        d: "Otwór pomiarowy służy do odczytu położenia płaskownika na podziałce listwy kątowej. Wierzchołek otworu wskazuje odczyt (na przykład 118,5) i wyznacza położenie płaskownika.",
+        w: "Nic. Przez otwór widoczna jest podziałka listwy kątowej." },
       { k: "U16", typ: "pin", p: [S.PIN_BAZA], wl: 1,
-        d: "Pin ustalający płaskownika. Pin wchodzi w otwór U9, U10 albo U11 listwy kątowej i ustala płaskownik na wysokości 60, 346 albo 632 mm od dołu szafki (szuflady).",
-        w: "Pin Ø5 osadzony na stałe w płaskowniku." },
+        d: "Pin U16 służy do ustalenia płaskownika na listwie kątowej. Pin wchodzi w otwór U9, U10 albo U11 listwy kątowej i ustala płaskownik na wysokości 60, 346 albo 632 mm od dołu szafki (szuflady).",
+        w: "Nic. Pin Ø5 jest osadzony w płaskowniku na stałe." },
       { k: "U17, U18", typ: "trzpien", p: S.KOLKI, l: ["U17", "U18"],
-        d: "Otwory ustalające. Ustalają pozycję przymiaru w przypadku korzystania z przymiaru bez listwy kątowej.",
+        d: "Otwory ustalające U17 i U18 ustalają pozycję przymiaru w przypadku korzystania z przymiaru bez listwy kątowej.",
         w: "2 trzpienie Ø5 z główką. Przedmiot dosuwa się do trzpieni, co daje bazę wymiarową." },
       { k: "U19, U20", typ: "pin", p: S.ST_PINS, l: ["U19", "U20"],
-        d: "Otwory ustalające stopki C i elementu prowadzącego. Trzpienie stopki albo elementu prowadzącego wchodzą w te otwory i ustalają położenie płaskownika.",
+        d: "Otwory ustalające U19 i U20 służą do ustalenia płaskownika na stopce C albo na elemencie prowadzącym. Trzpienie stopki albo elementu prowadzącego wchodzą w te otwory i ustalają położenie płaskownika.",
         w: "Trzpienie Ø5 stopki C albo elementu prowadzącego." },
       { k: "Otwory mocujące", typ: "sruba", p: S.MNT, wl: 1,
-        d: "Otwory mocujące Ø4,5 z pogłębieniem. Przez otwory przykręca się płaskownik do stopki C albo do elementu prowadzącego.",
+        d: "Otwory mocujące Ø4,5 z pogłębieniem służą do przykręcenia płaskownika do stopki C albo do elementu prowadzącego.",
         w: "Trzpień M4 z gałką gwiaździstą." },
       { k: "Szczeliny", typ: "sruba", p: [[116, S.YS[0]], [243, S.YS[1]]], wl: 1,
-        d: "Szczeliny prowadzące. W szczelinach przesuwają się śruby motylkowe elementu uzupełniającego, co pozwala ustawić element na wybranej kresce.",
-        w: "Śruby M4 z łbem motylkowym; łeb śruby znajduje się w kanale od spodu płaskownika." },
+        d: "Szczeliny prowadzące służą do przesuwania elementu uzupełniającego po płaskowniku. W szczelinach przesuwają się śruby motylkowe elementu uzupełniającego, co pozwala ustawić element na wybranej kresce.",
+        w: "Śruby M4 z łbem motylkowym. Łeb śruby znajduje się w kanale od spodu płaskownika." },
     ];
   }
   function PRZ() {
     const S = D().SZ, kody = ["O15", "O16", "O17", "O18", "O19", "O20", "O21", "O22", "O23", "O27", "O28"], wym = [5, 16, 37, 69, 101, 133, 165, 197, 229, 250, 261];
     return [
       { k: "O29, O30", typ: "otwor", p: [S.TAB_HOLES[0], S.TAB_HOLES[1]], l: ["O29", "O30"], wl: 1,
-        d: "Otwory prowadnika zawiasu w zębie elementu uzupełniającego. Przy prowadniku krzyżowym punktuje się jednocześnie oba otwory O29 i O30 (rozstaw 32 mm). Przy prowadniku prostym i GTV otwór O29 wyznacza znacznik osi na 37 mm.", w: BRAK },
+        d: "Otwory O29 i O30 w zębie elementu uzupełniającego służą do punktowania prowadnika zawiasu. Przy prowadniku krzyżowym punktuje się jednocześnie oba otwory (rozstaw 32 mm). Przy prowadniku prostym i GTV otwór O29 wyznacza znacznik osi na 37 mm.", w: BRAK },
       { k: "O31, O32", typ: "otwor", p: [S.TAB_HOLES[2], S.TAB_HOLES[3]], l: ["O31", "O32"], wl: 1,
-        d: "Otwory prowadnika zawiasu w drugim zębie. Pełnią tę samą funkcję co otwory O29 i O30 po obróceniu elementu o 180°.", w: BRAK },
-      { k: "O15 – O28", typ: "otwor", p: S.P_HOLES.map(x => [x, S.P_YH]), l: kody.map((c, i) => `${c} · ${wym[i]}`), wl: 1,
-        d: "Otwory do punktowania z wymiarem od krawędzi: 5, 16, 37, 69 … 261 mm. Cały rząd jest dostępny bez przesuwania elementu.", w: BRAK },
+        d: "Otwory O31 i O32 w drugim zębie służą do punktowania prowadnika zawiasu. Pełnią tę samą funkcję co otwory O29 i O30 po obróceniu elementu o 180°.", w: BRAK },
+      { k: "O15 do O28", typ: "otwor", p: S.P_HOLES.map(x => [x, S.P_YH]), l: kody.map((c, i) => `${c} · ${wym[i]}`), wl: 1,
+        d: "Otwory O15 do O28 służą do punktowania z wymiarem od krawędzi: 5, 16, 37, 69, 101, 133, 165, 197, 229, 250 i 261 mm. Cały rząd jest dostępny bez przesuwania elementu.", w: BRAK },
       { k: "Śruby motylkowe", typ: "sruba", p: [[13, S.P_YB], [161, S.P_YB]], wl: 1,
-        d: "Śruby mocujące element uzupełniający do płaskownika. Po ustawieniu kreski elementu (na przykład 10,5) na podziałce płaskownika śruby dokręca się ręcznie.",
+        d: "Śruby motylkowe służą do mocowania elementu uzupełniającego do płaskownika. Po ustawieniu kreski elementu (na przykład 10,5) na podziałce płaskownika śruby dokręca się ręcznie.",
         w: "2 śruby M4 z łbem motylkowym." },
     ];
   }
@@ -105,24 +105,24 @@
   const EP = { X: [0, 44], Y: [-33, 67], H: 15 };
   const PROW = () => [
     { k: "Otwory mocujące", typ: "mufa", p: D().SZ.MNT, wl: 1,
-      d: "Otwory mocujące z tuleją gwintowaną M4. Do otworów przykręca się płaskownik przez jego otwory mocujące Ø4,5.",
-      w: "2 tuleje gwintowane M4 osadzone na stałe; płaskownik mocuje się trzpieniem M4 z gałką gwiaździstą." },
+      d: "Otwory mocujące z tuleją gwintowaną M4 służą do przykręcenia płaskownika do elementu prowadzącego. Płaskownik przykręca się przez jego otwory mocujące Ø4,5.",
+      w: "Trzpień M4 z gałką gwiaździstą. Tuleje gwintowane M4 są osadzone w elemencie na stałe." },
     { k: "Trzpienie ustalające", typ: "pin", p: D().SZ.ST_PINS, wl: 1,
-      d: "Trzpienie ustalające. Trzpienie wchodzą w otwory U19 i U20 płaskownika i ustalają jego położenie na elemencie prowadzącym.",
-      w: "2 trzpienie Ø5 osadzone na stałe, wystające 5 mm ponad powierzchnię elementu." },
+      d: "Trzpienie ustalające służą do ustalenia płaskownika na elemencie prowadzącym. Trzpienie wchodzą w otwory U19 i U20 płaskownika.",
+      w: "Nic. 2 trzpienie Ø5 są osadzone na stałe i wystają 5 mm ponad powierzchnię elementu." },
     { k: "Powierzchnia oporowa", typ: "opor", p: [[EP.X[1], EP.Y[0] + 10], [EP.X[1], 17], [EP.X[1], EP.Y[1] - 10]], wl: 1,
-      d: "Powierzchnia oporowa. Element dosuwa się powierzchnią oporową do krawędzi płyty, na przykład do przedniej krawędzi boku; daje to bazę wymiarową dla płaskownika bez listwy kątowej.",
-      w: "Brak." },
+      d: "Powierzchnia oporowa służy jako baza wymiarowa dla płaskownika bez listwy kątowej. Element dosuwa się powierzchnią oporową do krawędzi płyty, na przykład do przedniej krawędzi boku.",
+      w: "Nic. Powierzchnia oporowa nie ma otworów." },
   ];
 
   const CZESCI = [
-    { id: "L", t: "Listwa kątowa lewa", s: "360 mm · aluminium", o: "Listwa kątowa lewa (L), długość 360 mm, aluminium. Cienkie ramię zawiera otwory i podziałkę; grube ramię opiera się o krawędź frontu albo boku. Po skręceniu z listwą prawą długość przyrządu wynosi 686 mm.", kody: () => LISTWA(false) },
-    { id: "P", t: "Listwa kątowa prawa", s: "366 mm · aluminium", o: "Listwa kątowa prawa (P), długość 366 mm, aluminium. Listwa jest lustrzanym odbiciem listwy lewej i ma zakładkę do skręcenia. W ściance grubego ramienia znajdują się otwory pinu U10 i U11 dla szuflad.", kody: () => LISTWA(true) },
-    { id: "przymiar", t: "Przymiar", s: "płaskownik + element uzupełniający", o: "Przymiar składa się z płaskownika i elementu uzupełniającego, skręconych śrubami motylkowymi. Komplet zawiera 4 przymiary.",
+    { id: "L", t: "Listwa kątowa lewa", s: "długość 360 mm, aluminium", o: "Listwa kątowa lewa (L) ma długość 360 mm i jest wykonana z aluminium. Cienkie ramię zawiera otwory i podziałkę, a grube ramię opiera się o krawędź frontu albo boku. Po skręceniu z listwą prawą długość przyrządu wynosi 686 mm.", kody: () => LISTWA(false) },
+    { id: "P", t: "Listwa kątowa prawa", s: "długość 366 mm, aluminium", o: "Listwa kątowa prawa (P) ma długość 366 mm i jest wykonana z aluminium. Listwa jest lustrzanym odbiciem listwy lewej i ma zakładkę do skręcenia. W ściance grubego ramienia znajdują się otwory pinu U10 i U11 dla szuflad.", kody: () => LISTWA(true) },
+    { id: "przymiar", t: "Przymiar", s: "płaskownik i element uzupełniający", o: "Przymiar składa się z płaskownika i elementu uzupełniającego, skręconych śrubami motylkowymi. Komplet zawiera 4 przymiary.",
       kody: () => PLK().filter(x => /Otwór pomiarowy|U16|U17/.test(x.k)).map(x => Object.assign({ plk: 1 }, x)).concat(PRZ()) },
-    { id: "plk", t: "Płaskownik", s: "322 × 34 · aluminium 6 mm", o: "Płaskownik 322 × 34 mm, aluminium 6 mm. Płaskownik ma otwór pomiarowy do odczytu na podziałce listwy kątowej, rząd otworów O7 do O14 i pin ustalający U16.", kody: PLK },
-    { id: "prz", t: "Element uzupełniający", s: "276 × 40 · tworzywo", o: "Element uzupełniający 276 × 40 mm z tworzywa, z grawerem podziałki, przesuwany po płaskowniku. W zębach elementu znajdują się otwory prowadnika O29 i O30.", kody: PRZ },
-    { id: "prow", t: "Element prowadzący", s: "44 × 100 × 15 · tworzywo", o: "Element prowadzący umożliwia pracę przymiarem bez listwy kątowej. Płaskownik przykręca się do elementu prowadzącego, a element dosuwa się powierzchnią oporową do krawędzi płyty. Wymiary 44 × 100 × 15 mm, tworzywo POM.", kody: PROW },
+    { id: "plk", t: "Płaskownik", s: "322 × 34 mm, aluminium 6 mm", o: "Płaskownik ma wymiary 322 × 34 mm, grubość 6 mm i jest wykonany z aluminium. Płaskownik ma otwór pomiarowy do odczytu na podziałce listwy kątowej, rząd otworów O7 do O14 i pin ustalający U16.", kody: PLK },
+    { id: "prz", t: "Element uzupełniający", s: "276 × 40 mm, tworzywo", o: "Element uzupełniający ma wymiary 276 × 40 mm i jest wykonany z tworzywa. Na elemencie jest wygrawerowana podziałka, a element przesuwa się po płaskowniku. W zębach elementu znajdują się otwory prowadnika O29 i O30.", kody: PRZ },
+    { id: "prow", t: "Element prowadzący", s: "44 × 100 × 15 mm, tworzywo POM", o: "Element prowadzący służy do pracy przymiarem bez listwy kątowej. Płaskownik przykręca się do elementu prowadzącego, a element dosuwa się powierzchnią oporową do krawędzi płyty. Element ma wymiary 44 × 100 × 15 mm i jest wykonany z tworzywa POM.", kody: PROW },
   ];
 
   // ---------- scena ----------
@@ -259,8 +259,8 @@
     const o = document.getElementById("op-opis"); if (!o || !czesc) return;
     const def = czesc.def, it = kod != null ? def.kody()[kod] : null;
     o.innerHTML = it
-      ? `<h2>${it.k}</h2><p><b>Przeznaczenie:</b> ${it.d}</p><p><b>${it.wl ? "Wyposażenie" : "W otwory wkłada się"}:</b> ${it.w}</p>${JAK[it.typ] ? `<p><b>Jak wygląda:</b> ${JAK[it.typ]}</p>` : ""}`
-      : `<h2>${def.t}</h2><p>${def.o}</p><p class="op-pod">Opis pinu albo otworu wyświetla się po kliknięciu szarej kropki na modelu albo przycisku na liście. Model obraca się palcem.</p>`;
+      ? `<h2>${it.k}</h2><p><b>Przeznaczenie:</b> ${it.d}</p><p><b>W otwory wkłada się:</b> ${it.w}</p>${JAK[it.typ] ? `<p><b>Jak wygląda:</b> ${JAK[it.typ]}</p>` : ""}`
+      : `<h2>${def.t}</h2><p>${def.o}</p><p class="op-pod">Opis pinu albo otworu wyświetla się po kliknięciu punktu na modelu albo przycisku na liście. Model obraca się przesunięciem palca.</p>`;
   }
   function petla() {
     if (biegnie) return; biegnie = true;
