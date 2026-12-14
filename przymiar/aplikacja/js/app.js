@@ -412,6 +412,7 @@
       opis.textContent = ok ? (f.opis || "film producenta") : (f.opis || "film – w przygotowaniu"); return;
     }
     const prod = DANE.producenci.find(p => p.id === odp.prod);
+    if (!prod) { a.classList.add("wyl"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); opis.textContent = "film – w przygotowaniu"; return; }   // wynik bez scenariusza (np. zawiasy)
     const ok = prod.film && prod.film.spr;
     a.classList.toggle("wyl", !ok);
     if (ok) { a.href = prod.film.url; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }

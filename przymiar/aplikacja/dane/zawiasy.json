@@ -54,9 +54,38 @@
     "mini": true,
     "spr": true,
     "skad": "plan zawiasów v5 (Pan Adam 14.12): mini Ø26 jest już w listwie kątowej – kołki U3 U4, front +12, otwór O2, wkręty W3 W4 (karty listewek prawa/lewa); prowadnik jak w CLIP"
+   },
+   {
+    "kat": "155",
+    "t": "Blum 155° (zerowy uskok)",
+    "s": "szafka narożnikowa – pierwszy front",
+    "img": 155,
+    "osobno": true,
+    "spr": true,
+    "uwaga": "Blum 155°: prowadnik ten sam co przy 110° (37/32), dodatkowy wkręt w środku prowadnika (min. 20 mm); puszka TB 3–8, głębokość min. 11,7.",
+    "skad": "DANE - zawiasy równoległy, uzupełniający, 155-175 (wątek 06, katalog Blum 2024/2025 s. 85 i 152)"
+   },
+   {
+    "kat": "uzup",
+    "t": "Zawias uzupełniający Blum 79T8500",
+    "s": "szafka narożnikowa – drugi front, prowadnik na pierwszym froncie",
+    "img": 60,
+    "osobno": true,
+    "spr": true,
+    "uwaga": "Zawias uzupełniający: kołki U1 U2 („ZUP”, front +10), prowadnik 37/32 na sąsiednim froncie, w osi zawiasu, luz 1 mm.",
+    "skad": "plan zawiasów v5 (Pan Adam 14.12) i DANE wątku 06 (Blum corner bi-fold hinge, GTV uzupełniający A = 37)"
+   },
+   {
+    "kat": "rown",
+    "t": "Zawias równoległy",
+    "s": "szafka wnękowa – GTV prowadnik 20, Blum 37",
+    "img": 95,
+    "osobno": true,
+    "spr": true,
+    "skad": "DANE - zawiasy równoległy (GTV HCKT A = 20, Blum do ślepego narożnika 37/32 + dystans wg blendy)"
    }
   ],
-  "uwagaKat": "Wiercenie w instrukcji Blum MD-029 dotyczy zawiasów CLIP top. Czy zawias 100° i 155° ma dokładnie takie samo wiercenie na froncie (Ø35, 45 / 9,5, TB 5) – do potwierdzenia w karcie Blum.",
+  "uwagaKat": "Wiercenie frontu takie samo dla zawiasów Blum 100°–175°: puszka Ø35, wkręty 45 / 9,5, TB 3–8 (155° i 170° – ten sam schemat, katalog Blum 2024/2025).",
   "odleglosci": [
    {
     "mm": 100,
@@ -170,16 +199,17 @@
     },
     "wpuszczany": {
      "t": "Front wpuszczany",
-     "s": "front schowany między bokami",
-     "kreska": 28.5,
-     "odPrzodu": 55,
-     "spr": false
+     "s": "front schowany między bokami – prowadnik 37 + grubość + 1",
+     "kreska": 29.5,
+     "odPrzodu": 56,
+     "spr": true
     }
    },
    "spr": true,
    "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), romb 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
-   "uwagaWpuszczany": "Front wpuszczany: 55 mm od przedniej krawędzi boku (37 + 18) oraz zawias i prowadnik do frontu wpuszczanego – do potwierdzenia w karcie Blum.",
-   "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)"
+   "uwagaWpuszczany": "Front wpuszczany: prowadnik 37 + grubość frontu + 1 mm od przedniej krawędzi boku (18 mm → 56, kreska elementu uzupełniającego 29,5). Zawias do frontu wpuszczanego (Blum CLIP top, nałożenie 0).",
+   "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)",
+   "skadV5": "plan zawiasów v5 (Pan Adam 14.12): wpuszczany 37 + grubość + 1 (GTV), prosty Blum 20/32 na osi (katalog s. 150), kreska elementu uzupełniającego = odległość otworu od krawędzi − 26,5 (37 → 10,5; 0 = 26,5)"
   }
  }
 }
