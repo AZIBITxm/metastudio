@@ -437,9 +437,9 @@
         K({ tekst: `Punktakiem zaznacz otwory O29 i O30 ${kto} przymiaru – znaczniki wysokości (${fmt(pf.M)} mm od krawędzi).`,
           punktuj: pk, widok: { u: U(u.os), v: vB(pf.M), odl: 320, przod: P }, czas: 700 });
         const uOs = U(u.wyl != null ? u.wyl : u.os), ls = [uOs - 16, uOs + 16];
-        K({ tekst: "Zdejmij listwę i poprowadź ołówkiem poziomą linię przez każde zaznaczenie.", stan: { kat: { on: 0, obok: 1 } },
+        K({ tekst: "Zdejmij listwę i poprowadź poziomą linię przez każde zaznaczenie.", stan: { kat: { on: 0, obok: 1 } },
           linie: ls.map(x => ({ u: x, v0: vB(0), v1: vB(110) })), widok: { u: uOs, v: vB(50), odl: 420, przod: P } });
-        K({ tekst: `Na każdej linii odmierz ${fmt(pf.A)} mm od przedniej krawędzi boku i zaznacz punkt punktakiem.`,
+        K({ tekst: `Na każdej linii odmierz ${fmt(pf.A)} mm od przedniej krawędzi boku. Zaznacz to miejsce punktakiem.`,
           punktuj: ls.map(x => ({ uv: [x, vB(pf.A)], kod: `${fmt(pf.A)}` })), widok: { u: uOs, v: vB(50), odl: 380, przod: P }, czas: 700 });
       } else K({ tekst: `Punktakiem zaznacz na boku oba otwory ${kto} przymiaru: O29 i O30.`, punktuj: pk, widok: { u: U(u.os), v: vB(pf.odPrzodu), odl: 320, przod: P }, czas: 700 });
     };
@@ -451,17 +451,17 @@
       // przymiar leży wtedy na drugim końcu listwy (plk2), a pierwszy przejazd to geometryczny „dolny” (po obrocie – góra boku).
       const pG = odw ? { plk: "plk2", prz: "prz2", s: us.odczytL, w: JOIN - us.odczytL, o: "odczyt2" } : { plk: "plk", prz: "prz", s: us.odczytL, w: us.odczytL, o: "odczyt" };
       const pD = odw ? { plk: "plk", prz: "prz", s: usD.odczytL, w: usD.odczytL, o: "odczyt" } : { plk: "plk2", prz: "prz2", s: usD.odczytL, w: JOIN - usD.odczytL, o: "odczyt2" };
-      K({ tekst: `Ustaw otwór pomiarowy płaskownika górnego przymiaru na ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
+      K({ tekst: `Ustaw otwór pomiarowy płaskownika górnego przymiaru przy wartości ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
         stan: { [pG.plk]: { on: 1, s: pG.s } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w) });
       K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem} (${rodzaj}).`,
         stan: { [pG.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w, 420) });
-      K({ tekst: `Ustaw otwór pomiarowy płaskownika dolnego przymiaru na ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
+      K({ tekst: `Ustaw otwór pomiarowy płaskownika dolnego przymiaru przy wartości ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
         stan: { [pD.plk]: { on: 1, s: pD.s } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w) });
       K({ tekst: `Ustaw element uzupełniający dolnego przymiaru na ${elem}.`,
         stan: { [pD.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w, 420) });
       K({ tekst: `Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki (${maleLit(bokN)}${odw ? ", przyrząd do góry nogami" : ""}). Zacznij od górnego przymiaru.`,
         stan: { korpus: { on: 1 } }, podswietl: ["bok"], widok: cel });
-      const bolecT = `Włóż bolec w otwór na końcu ${E1} listwy. Przełóż go przez cienkie ramię, od wewnętrznej strony kąta.`;
+      const bolecT = `Wsuń bolec przez cienkie ramię listwy, od wewnętrznej strony kąta, do otworu na końcu ${E1}.`;
       const przekT = `Zdejmij listwę. Przełóż bolec z końca ${E1} do otworu na końcu ${E2}.`;
       if (!odw) {
         K({ tekst: bolecT, stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: zBolca(10, false) });
@@ -495,7 +495,7 @@
         const um = ustawPlytki(uG(m), pf.prosty);
         K({ tekst: `${i ? "Odsuń przymiar. " : ""}Na czole boku, czyli jego przedniej krawędzi, zaznacz ołówkiem kreskę ${odDolu(m)} mm od spodu boku (${m.t}).`,
           stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [{ t: odDolu(m), u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz] }) });
-        K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź, a kreska ${odDolu(m)} mm była widoczna w wierzchołku rombu (otworu pomiarowego płaskownika).`, odczyt: dymS(m),
+        K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź. Ustaw go tak, by kreska ${odDolu(m)} mm była widoczna w wierzchołku rombu (otworze pomiarowym płaskownika).`, odczyt: dymS(m),
           stan: { kat: { on: 1, obok: 0 }, plk: { s: um.odczytL } }, podswietl: ["plk"], widok: Object.assign(naCzole(uK(m), 210), { kier: [-0.75, 1.0, -0.2 * kz] }) });
         K({ tekst: `Punktakiem zaznacz oba otwory: ${kodyP}.`, punktuj: otwP(um), widok: { u: uG(m), v: vB(pf.odPrzodu), odl: 320, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
       });
