@@ -1,5 +1,5 @@
 {
- "opis": "Dział Systemy podnośników: mocowanie frontu i podnośnika (bok korpusu) AVENTOS (zawiasy od 13.12 w zawiasy.json). Wymiary wyłącznie z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 (CLIP top), MD-005 (HK-S), MD-007 (HK-XS), MD-039 (HK top) i katalogu Blum 2024. Pozycje otworów i kołków przyrządu liczone z modelu kątownika (js/modele.js). spr: false = do potwierdzenia przez Pana Adama.",
+ "opis": "Dział Systemy podnośników: mocowanie frontu i podnośnika (bok korpusu) AVENTOS (zawiasy od 13.12 w zawiasy.json). Wymiary wyłącznie z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 (CLIP top), MD-005 (HK-S), MD-007 (HK-XS), MD-039 (HK top) i katalogu Blum 2024. Pozycje otworów i kołków przyrządu liczone z modelu listwy kątowej (js/modele.js). spr: false = do potwierdzenia przez Pana Adama.",
  "wspolne": {
   "nalozenie": {
    "mm": 16,
@@ -82,7 +82,7 @@
    "odBoku": 31.5,
    "spr": false,
    "skad": "Blum MD-007: 125,5 + D + K + FAo od góry frontu, rozstaw 32, SFA + 15,5 od boku",
-   "uwaga": "Na kątowniku wychodzi 141,5 i 173,5 od góry frontu, czyli wzór Blum przy D + K = 0. Wartości D i K zależą od zawiasu i frontu – do potwierdzenia przed wierceniem.",
+   "uwaga": "Na listwie kątowej wychodzi 141,5 i 173,5 od góry frontu, czyli wzór Blum przy D + K = 0. Wartości D i K zależą od zawiasu i frontu – do potwierdzenia przed wierceniem.",
    "bok": {
     "pion": true,
     "odWienca": true,
@@ -150,7 +150,7 @@
      },
      {
       "odGory": 127,
-      "ustal": "trzpień stopki C w otworze 127 albo nowy pin kątownika 137 / 549 – czeka na decyzję"
+      "ustal": "trzpień stopki C w otworze 127 albo nowy pin listwy kątowej 137 / 549 – czeka na decyzję"
      }
     ],
     "odPrzodu": [
@@ -185,7 +185,7 @@
      },
      {
       "odGory": 127,
-      "ustal": "trzpień stopki C w otworze 127 albo nowy pin kątownika 137 / 549 – czeka na decyzję"
+      "ustal": "trzpień stopki C w otworze 127 albo nowy pin listwy kątowej 137 / 549 – czeka na decyzję"
      }
     ],
     "odPrzodu": [
@@ -216,7 +216,7 @@
        },
        {
         "odGory": 180,
-        "ustal": "nowy pin kątownika 190 / 456 – czeka na decyzję"
+        "ustal": "nowy pin listwy kątowej 190 / 456 – czeka na decyzję"
        }
       ],
       "odPrzodu": [
@@ -263,5 +263,5 @@
   "url": "",
   "spr": false
  },
- "uwagaBok": "Wymiary otworów w boku są z katalogu Blum. Przyrząd na bok korpusu jest w przygotowaniu: stopka C v2 i nowe piny kątownika czekają na akceptację Pana Adama. Dlatego nie ma jeszcze instrukcji interaktywnej."
+ "uwagaBok": "Wymiary otworów w boku są z katalogu Blum. Przyrząd na bok korpusu jest w przygotowaniu: stopka C v2 i nowe piny listwy kątowej czekają na akceptację Pana Adama. Dlatego nie ma jeszcze instrukcji interaktywnej."
 }

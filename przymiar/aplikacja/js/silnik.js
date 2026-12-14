@@ -67,7 +67,7 @@
     return g;
   }
   // bolec – stalowa podpórka Ø5 z kołnierzykiem, wkładana od środka kąta w cienkie ramię (oś wzdłuż Y)
-  // ⚠ otworów bolca (U12–U15) nie ma jeszcze w modelu kątownika – bolec rysowany osobno w miejscu z tabeli ustawień.
+  // ⚠ otworów bolca (U12–U15) nie ma jeszcze w modelu listwy kątowej – bolec rysowany osobno w miejscu z tabeli ustawień.
   function mBolec() {
     const g = new THREE.Group();
     const c = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 24), STEEL); c.position.y = 2; g.add(c);

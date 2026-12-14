@@ -1,6 +1,6 @@
 // WYGENEROWANE – nie edytować ręcznie.
 // Źródło: przymiar/zlozenie.html (strona_zlozenie.py), skrypt: wyciagnij_modele.py.
-// makePiece – kątownik L / P, makeDrawerRuler – płaskownik 7 + przymiar 8 + stopka C.
+// makePiece – listwa kątowa L / P, makeDrawerRuler – płaskownik 7 + przymiar 8 + stopka C.
 function makePiece(GEO, R, mat, edgeMat) {
   const grp = new THREE.Group();
   const circ = (x, y, r) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, Math.PI * 2, true); return p; };
@@ -35,7 +35,7 @@ function makePiece(GEO, R, mat, edgeMat) {
   // obie ze szczeliną na przestrzał (oś SZ od górnej powierzchni); w P wystaje jako zakładka X 0–40
   function slotPath(q) { const p = new THREE.Path(), r = GEO.SW / 2, x0 = q[0], x1 = q[1], h = -GEO.SZ;
     p.moveTo(x0, h - r); p.lineTo(x1, h - r); p.absarc(x1, h, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(x0, h + r); p.absarc(x0, h, r, Math.PI / 2, Math.PI * 1.5, false); return p; }
-  function slab(poly, yFrom, yTo, withSlot) {     // kształt w (X, wysokość), grubość wzdłuż Y kątownika (z = −Y)
+  function slab(poly, yFrom, yTo, withSlot) {     // kształt w (X, wysokość), grubość wzdłuż Y listwy kątowej (z = −Y)
     const sh = new THREE.Shape(); poly.forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath();
     if (withSlot) { GEO.SX.forEach(q => sh.holes.push(slotPath(q)));
       (GEO.PINS || []).forEach(x => { const c = new THREE.Path(); c.absarc(x, -GEO.PINZ, GEO.PIND / 2, 0, Math.PI * 2, false); sh.holes.push(c); }); }
@@ -68,7 +68,7 @@ function makePiece(GEO, R, mat, edgeMat) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(h.r, 28), holeMat); d.rotation.x = -Math.PI / 2;
     d.position.set(h.x, -GEO.T4 + 0.05, -h.y); grp.add(d); });
   // v33: podziałka grawerowana na licu zebrania u góry (L 0–320, P 320–686 z zakładką)
-  // v41: dno pola – alu frezowane, odcień bliski kątownika (bez białego – Pan Adam)
+  // v41: dno pola – alu frezowane, odcień bliski listwy kątowej (bez białego – Pan Adam)
   { const sh = new THREE.Shape(); GEO.POLE.forEach((q, i) => i ? sh.lineTo(q[0], -q[1]) : sh.moveTo(q[0], -q[1])); sh.closePath();
     const polMat = new THREE.MeshStandardMaterial({color: 0xc9cdd2, metalness: 0.35, roughness: 0.32, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2});
     const fm = new THREE.Mesh(new THREE.ShapeGeometry(sh), polMat); fm.position.z = -(gu + GEO.PD) + 0.005; grp.add(fm); }
@@ -105,9 +105,9 @@ function makePiece(GEO, R, mat, edgeMat) {
 }
 function makeDrawerRuler(P, R) {
   const W = new THREE.Group();
-const ALU = new THREE.MeshStandardMaterial({color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide});   // 08.12: ten sam materiał co kątownik frontu (strona_3d.py)
+const ALU = new THREE.MeshStandardMaterial({color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide});   // 08.12: ten sam materiał co listwa kątowa frontu (strona_3d.py)
 const ALU_POL = new THREE.MeshStandardMaterial({color: 0xeef1f4, metalness: 0.85, roughness: 0.14});                   // ścianki frezowane (otwory, szczeliny, kanały, romb) – alu polerowane
-const ALU_EDGE = new THREE.LineBasicMaterial({color: 0x30343a});                                                     // krawędzie jak na kątowniku
+const ALU_EDGE = new THREE.LineBasicMaterial({color: 0x30343a});                                                     // krawędzie jak na listwie kątowej
 const BLK = new THREE.MeshStandardMaterial({color: 0x1c1d20, metalness: 0.0, roughness: 0.55});
 const NYL = new THREE.MeshStandardMaterial({color: 0xf1eee2, metalness: 0.0, roughness: 0.6});
 const WHT = new THREE.MeshBasicMaterial({color: 0xffffff});
@@ -136,7 +136,7 @@ function lstLayer(z0, z1, kind) {
   LST.add(ext(s, z0, z1, [ALU, ALU_POL]));        // wierzch / spód – zwykłe alu, ścianki z frezu – polerowane
 }
 lstLayer(0, P.CH_D, "bot"); lstLayer(P.CH_D, P.T - P.GR[4], "mid"); lstLayer(P.T - P.GR[4], P.T - P.POLE_D, "top"); lstLayer(P.T - P.POLE_D, P.T, "skin");
-{ // zewnętrzne boki i czoła płaskownika – zwykłe alu (przykrywają polerowane ścianki obrysu) + krawędzie jak na kątowniku
+{ // zewnętrzne boki i czoła płaskownika – zwykłe alu (przykrywają polerowane ścianki obrysu) + krawędzie jak na listwie kątowej
   const e = 0.02, sides = [[P.L / 2, -e, P.L, Math.PI / 2, 0], [P.L / 2, P.W + e, P.L, -Math.PI / 2, 0], [-e, P.W / 2, P.W, 0, -Math.PI / 2], [P.L + e, P.W / 2, P.W, 0, Math.PI / 2]];
   sides.forEach(([x, y, len, rx, ry]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, P.T), ALU);
     m.rotation.set(rx, ry, 0, "XYZ"); if (ry) m.rotation.set(Math.PI / 2, ry, 0, "XYZ"); m.position.set(x, y, P.T / 2); LST.add(m); });
@@ -222,7 +222,7 @@ function przymiar() {
   const g2 = new THREE.ExtrudeGeometry(s2, {depth: P.PT, bevelEnabled: false, curveSegments: 28});
   const top = new THREE.Mesh(g2, [new THREE.MeshStandardMaterial({map: t, roughness: 0.55}), BLK]);
   top.position.z = zs; G.add(top);
-  // zejścia kresek w dół: ściana Y 0 (do liniału listwy) i czoła X 0 / X PL w osi otworów (do taśmy kątownika)
+  // zejścia kresek w dół: ściana Y 0 (do liniału listwy) i czoła X 0 / X PL w osi otworów (do taśmy listwy kątowej)
   const d = 0.04;
   P.P_HOLES.forEach(x => G.add(box(x - ew / 2, -d, zs, x + ew / 2, 0.02, P.PH + 0.01, WHT)));
   G.add(box(-d, P.P_YH - ew / 2, 0, 0.02, P.P_YH + ew / 2, P.PH + 0.01, WHT));

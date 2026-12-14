@@ -1,6 +1,6 @@
 // Silnik 3D – FRONTY (zawiasy CLIP top, mocowanie frontu AVENTOS).
 // Osobny od js/silnik.js (szuflady w korpusie), ale ten sam styl i te same modele przyrządu z js/modele.js
-// (makePiece – kątownik L / P, makeDrawerRuler – płaskownik). Nic nie jest rysowane od nowa poza frontem i narzędziami.
+// (makePiece – listwa kątowa L / P, makeDrawerRuler – płaskownik). Nic nie jest rysowane od nowa poza frontem i narzędziami.
 //
 // Układy:
 //  FF – układ frontu (świat three.js): X = v (szerokość frontu, 0 = krawędź po stronie zawiasów), Y = w (w górę, lico frontu w = 0),
@@ -63,7 +63,7 @@
   function kfToFf(k, p, jakJest) { const o = poseOf(jakJest ? k : Object.assign({}, k, { on: 1, obok: 0 })); return p.clone().applyQuaternion(o.q).add(o.pos); }
 
   // ---------- modele kupne i narzędzia ----------
-  function mBolecU() {     // bolec w otworze U kątownika (ułożenie „kat”): łeb nad płytą, trzpień w dół przez płytę
+  function mBolecU() {     // bolec w otworze U listwy kątowej (ułożenie „kat”): łeb nad płytą, trzpień w dół przez płytę
     const g = new THREE.Group();
     const h = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 8, 24), BOLEC_M); h.position.y = 4; g.add(h);
     const s = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 22, 20), BOLEC_M); s.position.y = -11; g.add(s);
@@ -223,7 +223,7 @@
 
   // ---------- etykiety i pierścienie ----------
   function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; }
-  function addRingKF(x, y, big) {        // pierścień na otworze kątownika (w układzie listwy, na wierzchu płyty)
+  function addRingKF(x, y, big) {        // pierścień na otworze listwy kątowej (w układzie listwy, na wierzchu płyty)
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
     r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
   }
@@ -413,7 +413,7 @@
   E.pokaz = pokazCanvas;
   E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F });
 
-  // ---------- pozycje otworów kątownika z modelu (w układzie listwy) ----------
+  // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
   // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.
   const LH = D.L.holes;
   const byName = n => LH.filter(h => h.n === n).sort((a, b) => a.x - b.x);
@@ -428,7 +428,7 @@
     return arr.map(h => ({ x: czesc === "P" ? JOIN - h.x : h.x, y: h.y, r: h.r }));
   };
   E.JOIN = JOIN; E.BOKX = BOKX;
-  // 12.12: otwór czarnego przymiara (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
+  // 12.12: otwór elementu uzupełniającego (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
   E.otworPrzymiara = function (kod, s, setv) {
     const i = SZ.TAB_TXT.findIndex(t => t[0] === kod); if (i < 0) return null;
     const h = SZ.TAB_HOLES[{ O29: 0, O30: 1, O31: 2, O32: 3 }[kod]];

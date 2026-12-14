@@ -1,7 +1,7 @@
-// Kreator szuflad – wariant BEZ LISTWY: sam płaskownik z czarnym przymiarem i stopką ustalającą C (Pan Adam 09.12, odpowiedź „B”).
+// Kreator szuflad – wariant BEZ LISTWY: sam płaskownik z elementem uzupełniającym i stopką ustalającą C (Pan Adam 09.12, odpowiedź „B”).
 // Jeden płaskownik, szuflada po szufladzie, najpierw pierwszy bok, potem drugi (ustawienia te same).
 // Sposoby ustawienia wysokości (oś płaskownika od spodu korpusu):
-//  - „przymiar”: czarny przymiar na zerach od strony spodu, oparty na wieńcu dolnym → wieniec + PRZ_KRAWEDZ (18 + 42 = 60);
+//  - „przymiar”: element uzupełniający na zerach od strony spodu, oparty na wieńcu dolnym → wieniec + PRZ_KRAWEDZ (18 + 42 = 60);
 //  - „krawedz”: płaskownik dolną krawędzią na wieńcu → wieniec + 17 (INSTRUKCJA §5: „płaskownik krawędzią na wieńcu”);
 //  - „stopka”: stopka C, trzpień w otworze T (36 · 63 · 74 · 90 · 116 · 127) oparty o krawędź boku → T od spodu albo H − T;
 //  - „miarka”: kreska ołówkiem na przedniej krawędzi boku, czubek rombu płaskownika na kresce.
@@ -24,7 +24,7 @@
 
   // ---------- obliczenia ----------
   // zp („przez przymiar”): szuflady wewnętrzne albo otwór spoza rzędu płaskownika – wtedy WSZYSTKIE otwory punktujemy przez
-  // czarny przymiar, a jego otwory leżą PRZ_OFF (25) od osi płaskownika: przymiar „od góry” → otwory 25 wyżej, „od spodu” → niżej.
+  // element uzupełniający, a jego otwory leżą PRZ_OFF (25) od osi płaskownika: przymiar „od góry” → otwory 25 wyżej, „od spodu” → niżej.
   // Szuflada 1: płaskownik krawędzią na wieńcu (oś 18 + 17 = 35), przymiar od góry → otwory 35 + 25 = 60 (INSTRUKCJA §5, „oś 42”).
   // d.h = wysokość otworów (oś prowadnicy), d.a = oś płaskownika, d.side = strona przymiara ("dol" | "gora" | null).
   function policz(dane, o) {
@@ -68,7 +68,7 @@
       T_STOPKI.forEach(T => c = c.concat(zP({ m: "stopka", od: "gora", T }, H - T)));
       return c;
     }
-    // 12.12 (zgłoszenie Pana Adama): płaskownik ani czarny przymiar nie mogą wejść w wieniec dolny / górny
+    // 12.12 (zgłoszenie Pana Adama): płaskownik ani element uzupełniający nie mogą wejść w wieniec dolny / górny
     const PW2 = window.PRZYMIAR_D.SZ.W / 2, sufit = H - wien;
     const miesci = c => c.a - PW2 >= wien - 0.01 && c.a + PW2 <= sufit + 0.01
       && (c.side !== "dol" || c.a - KR >= wien - 0.01) && (c.side !== "gora" || c.a + KR <= sufit + 0.01);
@@ -80,10 +80,10 @@
       return Object.assign(u, { k, front: o.fronty[k] || 0, baza: null });
     });
     const mk = szuflady.filter(d => d.m === "miarka"), lista = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " i " + a[a.length - 1];
-    if (mk.length) info.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem czarnego przymiara i stopki C, więc ustawiamy je kreską: zaznacz ją miarką i ołówkiem na przedniej krawędzi boku i przyłóż płaskownik czubkiem rombu na kreskę.`);
+    if (mk.length) info.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem elementu uzupełniającego i stopki C, więc ustawiamy je kreską: zaznacz ją miarką i ołówkiem na przedniej krawędzi boku i przyłóż płaskownik czubkiem rombu na kreskę.`);
     const gora = szuflady.find(d => d.m === "stopka" && d.od === "gora");
     if (gora) info.push(`Szuflada ${gora.k + 1}: trzpień stopki opiera się o górną krawędź boku. Jeśli wieniec górny leży na bokach i zasłania ich górne krawędzie, ustaw ją kreską miarką.`);
-    if (zp) info.push(`${wew ? `Szuflady wewnętrzne – otwory cofnięte o ${fmt(cof)} mm` : "Otwory spoza rzędu płaskownika"}: wszystkie otwory punktujemy przez czarny przymiar. Jego otwory leżą ${fmt(OFF)} mm od osi płaskownika, dlatego płaskownik stoi o tyle niżej albo wyżej niż oś szuflady.`);
+    if (zp) info.push(`${wew ? `Szuflady wewnętrzne – otwory cofnięte o ${fmt(cof)} mm` : "Otwory spoza rzędu płaskownika"}: wszystkie otwory punktujemy przez element uzupełniający. Jego otwory leżą ${fmt(OFF)} mm od osi płaskownika, dlatego płaskownik stoi o tyle niżej albo wyżej niż oś szuflady.`);
     // przymiar wzdłuż głębokości: kreska 0 na v, otwór p → v + p od przedniej krawędzi
     let pk = null;
     if (zp) {
@@ -91,8 +91,8 @@
       pk = KS().pokrycie(dwa.map(x => x.t), PD, KS().vmaxPrzymiaru());
       if (pk.poza.length) ostrz.push(`${pk.poza.length === 1 ? "Otwór" : "Otwory"} ${pk.poza.map(fmt).join(" i ")} mm od przedniej krawędzi ${pk.poza.length === 1 ? "jest" : "są"} poza zasięgiem przymiara – zaznacz ${pk.poza.length === 1 ? "go" : "je"} miarką na obu bokach.`);
     }
-    const strP = d => d.side ? ` Czarny przymiar od strony ${d.side === "gora" ? "góry" : "spodu"} korpusu${zp ? `, otwory ${fmt(d.h)} mm od spodu` : ""}.` : "";
-    const opis = d => (d.m === "przymiar" ? `czarny przymiar na wieńcu dolnym, oś ${fmt(d.h)} mm`
+    const strP = d => d.side ? ` Element uzupełniający od strony ${d.side === "gora" ? "góry" : "spodu"} korpusu${zp ? `, otwory ${fmt(d.h)} mm od spodu` : ""}.` : "";
+    const opis = d => (d.m === "przymiar" ? `element uzupełniający na wieńcu dolnym, oś ${fmt(d.h)} mm`
       : d.m === "krawedz" ? `płaskownik krawędzią na wieńcu dolnym, oś płaskownika ${fmt(d.a)} mm`
       : d.m === "stopka" ? `stopka C, trzpień w otworze T${d.T} oparty o ${d.od === "gora" ? "górną" : "dolną"} krawędź boku`
       : `kreska miarką ${fmt(d.a)} mm od spodu, romb płaskownika na kresce`) + (d.m === "przymiar" ? "" : strP(d));
@@ -124,32 +124,32 @@
     const wPlk = (d, odl) => ({ plk: 0, d: 60, odl: odl || 520, przod: 0.6 });
 
     const potrzebne = ["płaskownik"];
-    if (w.szuflady.some(d => d.side)) potrzebne.push("czarny przymiar");
+    if (w.szuflady.some(d => d.side)) potrzebne.push("element uzupełniający");
     if (w.szuflady.some(d => d.m === "stopka")) potrzebne.push("stopkę C z trzpieniem");
     if (w.szuflady.some(d => d.m !== "stopka")) potrzebne.push("dwa kołki oparcia R1 i R2");
     if (w.szuflady.some(d => d.m === "miarka")) potrzebne.push("miarkę i ołówek");
     potrzebne.push("punktak");
     const d0 = w.szuflady[0];
-    K.push({ tekst: `Proszę przygotować: ${potrzebne.slice(0, -1).join(", ")} i ${potrzebne[potrzebne.length - 1]}. Kątowniki nie są potrzebne – szuflady ustawiamy po kolei samym płaskownikiem.`,
+    K.push({ tekst: `Proszę przygotować: ${potrzebne.slice(0, -1).join(", ")} i ${potrzebne[potrzebne.length - 1]}. Listwy kątowe nie są potrzebne – szuflady ustawiamy po kolei samym płaskownikiem.`,
       stan: st(1, d0, { plk: [{ on: 1, s: lf(1, d0.a), prz: 0, setv: 0 }], kolki: 0, stopka: { on: 0 } }), podswietl: ["plk0"], widok: wPlk(d0, 620) });
 
     [1, 2].forEach(bok => {
-      if (bok === 2) K.push({ tekst: "Teraz drugi bok szafki. Ustawienia są takie same – płaskownik przykładasz lustrzanie, a czarny przymiar zakładasz po tej samej stronie (od spodu albo od góry korpusu) co na pierwszym boku.",
+      if (bok === 2) K.push({ tekst: "Teraz drugi bok szafki. Ustawienia są takie same – płaskownik przykładasz lustrzanie, a element uzupełniający zakładasz po tej samej stronie (od spodu albo od góry korpusu) co na pierwszym boku.",
         stan: st(2, w.szuflady[n - 1]), widok: { cel: "korpus", odl: 1700 }, czas: 2400 });
       w.szuflady.forEach((d, i) => {
         const pd = i ? w.szuflady[i - 1] : bok === 2 ? w.szuflady[n - 1] : null, prev = pd ? pd.m : null;
         const zStopki = prev === "stopka" && d.m !== "stopka" ? "Zdejmij stopkę C. " : "";
         const mialPrz = !!(pd && pd.side), mialKol = prev && prev !== "stopka";
         const nr = n === 1 ? "szuflady" : `szuflady ${d.k + 1}`;
-        const zdejmijPrz = mialPrz && !d.side ? "Zdejmij czarny przymiar. " : "";
+        const zdejmijPrz = mialPrz && !d.side ? "Zdejmij element uzupełniający. " : "";
         const zalozPrz = d.side && d.m !== "przymiar"
-          ? (mialPrz && pd.side === d.side ? "" : `${mialPrz ? "Przełóż czarny przymiar na stronę" : "Przykręć czarny przymiar do płaskownika od strony"} ${d.side === "gora" ? "góry" : "spodu"} korpusu, kreska 0 na ${fmt(curV)} na podziałce płaskownika, i dokręć śruby motylkowe. `) : "";
+          ? (mialPrz && pd.side === d.side ? "" : `${mialPrz ? "Przełóż element uzupełniający na stronę" : "Przykręć element uzupełniający do płaskownika od strony"} ${d.side === "gora" ? "góry" : "spodu"} korpusu, kreska 0 na ${fmt(curV)} na podziałce płaskownika, i dokręć śruby motylkowe. `) : "";
         const otwTxt = zp ? ` Otwory przymiara wypadają ${fmt(d.h)} mm od spodu – to oś ${nr}.` : ` Oś ${nr} wypada ${fmt(d.h)} mm od spodu korpusu.`;
         const przyloz = (tekst, widok) => K.push({ tekst, stan: { listwa: { bok, odn: "dol", stol: 0 } }, podswietl: d.side ? ["prz0"] : ["plk0"], widok, czas: 2000 });
         if (d.m === "przymiar") {
-          K.push({ tekst: `${zStopki}Przykręć czarny przymiar do płaskownika od strony spodu korpusu, dosunięty do oporu (kreska 0 na 0), i dokręć śruby motylkowe. Włóż kołki R1 i R2 w otwory przy końcu płaskownika – oprą się o przednią krawędź boku.`,
+          K.push({ tekst: `${zStopki}Przykręć element uzupełniający do płaskownika od strony spodu korpusu, dosunięty do oporu (kreska 0 na 0), i dokręć śruby motylkowe. Włóż kołki R1 i R2 w otwory przy końcu płaskownika – oprą się o przednią krawędź boku.`,
             stan: st(bok, d), podswietl: ["prz0"], widok: wPlk(d), czas: 1800 });
-          przyloz(`Przyłóż płaskownik do ${BOKU[bok]} szafki: kołki R1 i R2 do przedniej krawędzi boku, i opuść go, aż czarny przymiar oprze się na wieńcu dolnym. Oś ${nr} wypada wtedy ${fmt(d.h)} mm od spodu korpusu – bez mierzenia.`,
+          przyloz(`Przyłóż płaskownik do ${BOKU[bok]} szafki: kołki R1 i R2 do przedniej krawędzi boku, i opuść go, aż element uzupełniający oprze się na wieńcu dolnym. Oś ${nr} wypada wtedy ${fmt(d.h)} mm od spodu korpusu – bez mierzenia.`,
             { plk: 0, d: 100, odl: 800, przod: 0.5, gora: 0.05 });
         } else if (d.m === "krawedz") {
           K.push({ tekst: `${zStopki}${zdejmijPrz}${zalozPrz}Włóż kołki R1 i R2 w otwory przy końcu płaskownika – oprą się o przednią krawędź boku.`, stan: st(bok, d), podswietl: d.side ? ["prz0"] : ["plk0"], widok: wPlk(d) });
@@ -216,12 +216,12 @@
       b += l(sx - 50 + k * 14, y, sx - 50 + k * 14, yOf(0), OR, 1.4);
       b += t(sx + 128, y - 2, `Szuflada ${k + 1}`, { a: "start", fs: 12, fw: 800, c: OR });
       b += t(sx + 128, y + 12, `${fmt(d.h)} mm od spodu`, { a: "start", fs: 11 });
-      b += t(sx + 128, y + 25, (d.m === "przymiar" ? "czarny przymiar na wieńcu" : d.m === "krawedz" ? "płaskownik na wieńcu" : d.m === "stopka" ? `stopka C, trzpień T${d.T}` : "kreska miarką") + (w.zp ? ", otwory przez przymiar" : ""), { a: "start", fs: 9.5, c: SZR, fw: 500 });
+      b += t(sx + 128, y + 25, (d.m === "przymiar" ? "el. uzupełniający na wieńcu" : d.m === "krawedz" ? "płaskownik na wieńcu" : d.m === "stopka" ? `stopka C, trzpień T${d.T}` : "kreska miarką") + (w.zp ? ", otwory przez przymiar" : ""), { a: "start", fs: 9.5, c: SZR, fw: 500 });
     });
     b += t(sx - 30, yOf(0) + 16, "od spodu korpusu", { fs: 10, c: SZR, fw: 500 });
     return `<svg class="rysunek" viewBox="0 0 400 ${H * PX + 50}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${b}</svg>`;
   }
-  // miniatura kafelka: płaskownik z czarnym przymiarem i stopką (bez listwy)
+  // miniatura kafelka: płaskownik z elementem uzupełniającym i stopką (bez listwy)
   function obrazek() {
     let b = r(18, 40, 70, 12, "#f1f2f4", CZ, 1.3) + r(26, 52, 44, 8, "#2b2b2b", CZ, 1);
     b += r(8, 14, 10, 64, "#3a3a3a", CZ, 1) + `<circle cx="13" cy="8" r="3" fill="#fff" stroke="${CZ}" stroke-width="1.2"/>`;

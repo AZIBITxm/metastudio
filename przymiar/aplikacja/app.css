@@ -130,11 +130,11 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #p-dalej{display:none !important}          /* „Dalej” jest w dolnej nawigacji */
 .duzy .znaczek.szary,.kw .znaczek.szary{background:#a39c96}
 .siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px}
-.kw{display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid var(--or);border-radius:16px;background:#fff;color:var(--ciemny);font:inherit;padding:8px 6px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
-.kw svg{width:100%;max-width:140px;height:96px}
-.kw b{font-size:17px;line-height:1.2}
+.kw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:3px solid var(--or);border-radius:16px;background:#fff;color:var(--ciemny);font:inherit;padding:8px 6px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.kw svg{display:block;width:100%;height:auto;aspect-ratio:80/68;flex:1 1 auto}
+.kw b{display:block;width:100%;font-size:17px;line-height:1.2;text-align:center}
 .kw small{font-size:13px;color:var(--szary)}
-.kw .znaczek{font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:999px;padding:1px 9px;margin:2px 0}
+.kw .znaczek{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:999px;padding:1px 9px;margin:2px 0}
 .kw:hover:not([disabled]){background:var(--or-jasny)}
 .kw:active:not([disabled]){transform:translateY(1px)}
 .kw[disabled]{border-color:#ddd;background:#f6f3f0;cursor:default}

@@ -63,7 +63,7 @@
     for (let y = 8; y < 90; y += 4) b += l(66, y, y % 20 === 0 ? 72 : 70, y, hl === "podzialka" ? OR : SZ, hl === "podzialka" ? 1.4 : 0.8);
     [78, 48, 18].forEach((y, i) => {
       b += r(10, y - 4, 56, 8, "#f1f2f4", CZ, 1.3, 1);
-      if (i !== 1) b += r(14, y + 4, 40, 6, "#2b2b2b", CZ, 1);                 // czarne przymiary na dole i u góry
+      if (i !== 1) b += r(14, y + 4, 40, 6, "#2b2b2b", CZ, 1);                 // elementy uzupełniające na dole i u góry
       b += `<circle cx="72" cy="${y}" r="${hl === "piny" ? 4.2 : 2.4}" fill="${hl === "piny" ? OR : "#fff"}" stroke="${hl === "piny" ? OR : CZ}" stroke-width="1.4"/>`;
     });
     return svg(100, 96, b);
@@ -87,7 +87,7 @@
       const y = yOf(d.h);
       b += r(sx + 6, y - 17 * PX, 100, 34 * PX, "#f4f5f7", CZ, 1.3, 1.5);
       const czarny = komplet && (k === 0 || k === n - 1);
-      if (czarny) {     // widoczna część czarnego przymiaru: od krawędzi płaskownika do krawędzi przymiaru (42 mm od osi)
+      if (czarny) {     // widoczna część elementu uzupełniającego: od krawędzi płaskownika do krawędzi przymiaru (42 mm od osi)
         const dol = k === 0, a1 = 17 * PX, a2 = KR * PX;
         b += r(sx + 14, dol ? y + a1 : y - a2, 80, a2 - a1, "#2b2b2b", CZ, 1);
       }
@@ -97,7 +97,7 @@
       const opis = d.baza ? `pin ${d.baza.kod} · ${fmt(d.h)} mm` : `odczyt ${fmt(d.h)} mm`;
       b += t(sx + 128, y - 2, `Szuflada ${k + 1}`, { a: "start", fs: 12, fw: 800, c: OR });
       b += t(sx + 128, y + 12, opis, { a: "start", fs: 11 });
-      if (czarny) b += t(sx + 128, y + 25, k === 0 ? "czarny przymiar na wieńcu" : "czarny przymiar (dół na 2. boku)", { a: "start", fs: 9.5, c: SZ, fw: 500 });
+      if (czarny) b += t(sx + 128, y + 25, k === 0 ? "el. uzupełniający na wieńcu" : "el. uzupełniający (dół na 2. boku)", { a: "start", fs: 9.5, c: SZ, fw: 500 });
     });
     b += t(sx - 30, yOf(0) + 16, "od spodu korpusu", { fs: 10, c: SZ, fw: 500 });
     return svg(400, H * PX + 50, b, "rysunek");

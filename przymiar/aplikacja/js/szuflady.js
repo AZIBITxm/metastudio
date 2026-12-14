@@ -1,10 +1,10 @@
 // Kreator szuflad: odpowiedzi → obliczenia → lista kroków dla silnika.
-// Konfiguracja: dwa kątowniki skręcone w listwę + 1, 2 albo 3 płaskowniki, wszystkie szuflady naraz.
+// Konfiguracja: dwa listwy kątowe skręcone w listwę + 1, 2 albo 3 płaskowniki, wszystkie szuflady naraz.
 (function () {
   "use strict";
   const D = window.PRZYMIAR_D;
   const JOIN = D.JOIN;
-  // dozwolone osie płaskownika: obie śruby (±11) muszą trafić w szczelinę kątownika
+  // dozwolone osie płaskownika: obie śruby (±11) muszą trafić w szczelinę listwy kątowej
   const SLOTS = D.L.SX.concat(D.P.SX.map(([a, b]) => [a + D.SHIFT, b + D.SHIFT]));
   const okS = s => SLOTS.some(([a, b]) => s >= a + 11 - 1e-6 && s <= b - 11 + 1e-6);
   const BOK = { 1: "pierwszy bok", 2: "drugi bok" };
@@ -69,8 +69,8 @@
     let dol = sz; const sz_ = []; let komplet = null;
     if (o.tryb === "piny") {
       // wariant standardowy: szuflady na pinach przyrządu 60 / 346 / 632 – oba boki symetrycznie, bez mierzenia
-      // Pan Adam 09.12: komplet – na dole płaskownik z czarnym przymiarem (szuflada 1 zawsze na pinie, przymiar oparty o wieniec),
-      // w środku sam płaskownik, u góry płaskownik z czarnym przymiarem. Środkowy i górny ustawia się z wysokości frontów.
+      // Pan Adam 09.12: komplet – na dole płaskownik z elementem uzupełniającym (szuflada 1 zawsze na pinie, przymiar oparty o wieniec),
+      // w środku sam płaskownik, u góry płaskownik z elementem uzupełniającym. Środkowy i górny ustawia się z wysokości frontów.
       // Po obróceniu na drugi bok górny przymiar jest na dole i znowu opiera się o wieniec – bez przekładania.
       const n = o.fronty.length, maFronty = o.fronty.every(f => f > 0);
       const row = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
@@ -85,7 +85,7 @@
       if (kompletOk) {
         komplet = { dx: hs[n - 1] + hs[0] - JOIN };
         const gora = hs[n - 1] + window.SILNIK.PRZ_KRAWEDZ, sufit = H - W.gruboscWienca.mm;
-        if (gora > sufit + 0.01) ostrz.push(`Górny czarny przymiar sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
+        if (gora > sufit + 0.01) ostrz.push(`Górny element uzupełniający sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
       }
       if (hSys && bazy[0].s > hSys + 0.5)
         info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
@@ -175,24 +175,24 @@
       const pkt = () => [].concat(...hs.map((_, j) => kody.map(k => ({ plk: j, d: k.d, kod: k.kod }))));
       const pinTxt = wynik.szuflady.filter(d => d.baza).map(d => `płaskownik szuflady ${d.k + 1} na pinie ${d.baza.kod}`).join(", ");
       const K2 = [];
-      K2.push({ tekst: `Przygotuj komplet: kątowniki L i P skręcone w listwę, na niej ${n} płaskowniki (${pinTxt}). Na dolnym i górnym płaskowniku czarny przymiar dosunięty do krawędzi płaskownika, na zerach.`,
+      K2.push({ tekst: `Przygotuj komplet: listwy kątowe lewa i prawa skręcone razem, na niej ${n} płaskowniki (${pinTxt}). Na dolnym i górnym płaskowniku element uzupełniający dosunięty do krawędzi płaskownika, na zerach.`,
         stan: { zlacze: 1, plk: st, pin: pins }, podswietl: ["prz0", "prz" + (n - 1)], widok: { odl: 1300 }, czas: 2200 });
       wynik.szuflady.forEach(d => { if (d.k && !d.baza)
         K2.push({ tekst: `Ustaw płaskownik szuflady ${d.k + 1} tak, żeby romb wskazywał ${fmt(d.h)} – to wynika z wysokości frontów – i dokręć śruby motylkowe.`,
           podswietl: ["plk" + d.k], odczyt: { plk: d.k, s: fmt(d.h) }, widok: { plk: d.k, odl: 230 } }); });
-      K2.push({ tekst: "Przyłóż komplet do pierwszego boku szafki: cienkie ramię do przedniej krawędzi boku, i opuść go, aż dolny czarny przymiar oprze się na wieńcu dolnym.",
+      K2.push({ tekst: "Przyłóż komplet do pierwszego boku szafki: cienkie ramię do przedniej krawędzi boku, i opuść go, aż dolny element uzupełniający oprze się na wieńcu dolnym.",
         stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
       K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
-      K2.push({ tekst: "Obróć komplet na drugi bok szafki – górny czarny przymiar jest teraz na dole – i opuść go, aż oprze się na wieńcu dolnym.",
+      K2.push({ tekst: "Obróć komplet na drugi bok szafki – górny element uzupełniający jest teraz na dole – i opuść go, aż oprze się na wieńcu dolnym.",
         stan: { listwa: { bok: 2, odn: "dol", stol: 0, dx } }, podswietl: ["prz" + (n - 1)], widok: { cel: "korpus", odl: 1700 }, czas: 3200 });
       K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
       K2.push({ tekst: "Zdejmij komplet – miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: 2, odn: "dol", stol: 1, dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
       return K2;
     }
 
-    K.push({ tekst: `Proszę przygotować kątownik L, kątownik P, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", czarny przymiar" : ""}, piny i punktak.`,
+    K.push({ tekst: `Proszę przygotować listwę kątową lewą, listwę kątową prawą, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", element uzupełniający" : ""}, piny i punktak.`,
       podswietl: ["L", "P"], widok: { odl: 1300 } });
-    K.push({ tekst: "Skręć kątownik L z kątownikiem P dwiema śrubami złącza, tak żeby powstała jedna listwa.",
+    K.push({ tekst: "Skręć listwę kątową lewą z listwą kątową prawą dwiema śrubami złącza, tak żeby powstała jedna listwa.",
       stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 },
       napisy: [{ t: "koniec L", lf: [0, -60, 0] }, { t: "koniec P", lf: [JOIN, -60, 0] }] });
 
@@ -263,7 +263,7 @@
             widok: { plk: j, odl: c.pin ? 420 : 230 }, czas: 2000 });
         }
       });
-      // pierwsza szuflada na pinie: czarny przymiar od strony spodu opiera się na wieńcu dolnym – dystans od dołu bez mierzenia
+      // pierwsza szuflada na pinie: element uzupełniający od strony spodu opiera się na wieńcu dolnym – dystans od dołu bez mierzenia
       // (Pan Adam 09.12). Z modelu: dolna krawędź przymiaru jest PRZ_KRAWEDZ (42) pod osią płaskownika → 60 − 42 = 18 = wieniec.
       let oparcie = false;
       const c1 = pr.cele.findIndex(c => c.k === 0 && c.pin);
@@ -273,21 +273,21 @@
         phys.forEach(f => { f.prz = 0; });
         phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = Math.min(pr.bok === 1 ? 120 : 100, vmaxPrzymiaru());   // nie dalej niż pozwalają fasolki
         K.push({ tekst: bylo >= 0
-            ? `Przełóż czarny przymiar na płaskownik z pinem w otworze ${pr.cele[c1].pin} – teraz to płaskownik szuflady 1 – znowu od strony spodu korpusu, i dokręć śruby motylkowe przymiaru.`
-            : `Przykręć czarny przymiar do płaskownika szuflady 1 od strony spodu korpusu i dokręć śruby motylkowe przymiaru – on da dokładny dystans od dołu.`,
+            ? `Przełóż element uzupełniający na płaskownik z pinem w otworze ${pr.cele[c1].pin} – teraz to płaskownik szuflady 1 – znowu od strony spodu korpusu, i dokręć śruby motylkowe przymiaru.`
+            : `Przykręć element uzupełniający do płaskownika szuflady 1 od strony spodu korpusu i dokręć śruby motylkowe przymiaru – on da dokładny dystans od dołu.`,
           stan: { plk: plkSt() }, podswietl: ["prz" + j1], widok: { plk: j1, d: 200, odl: 420 } });
         oparcie = true;
       }
       // przyłożenie do boku
       listwa = { bok: pr.bok, odn: pr.odn, stol: 0 };
       const tekstPrzyloz = oparcie
-        ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i opuść ją, aż czarny przymiar oprze się na wieńcu dolnym – wtedy pierwsza szuflada ma idealny dystans od dołu.`
+        ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i opuść ją, aż element uzupełniający oprze się na wieńcu dolnym – wtedy pierwsza szuflada ma idealny dystans od dołu.`
         : pr.odn === "dol"
         ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, koniec ${pr.bok === 1 ? "L" : "P"} równo ze spodem korpusu.`
         : `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i dosuń ją, aż bolec oprze się o górę korpusu.`;
       K.push({ tekst: tekstPrzyloz, stan: { listwa }, podswietl: ["listwa"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
       if (oparcie) { const j1 = m[c1];
-        K.push({ tekst: "Sprawdź, że czarny przymiar leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
+        K.push({ tekst: "Sprawdź, że element uzupełniający leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
           widok: { plk: j1, d: 160, odl: 700, przod: 0.5, gora: 0.05 } }); }
       // punktowanie: najpierw otwory płaskownika, potem przez przymiar
       const akt = pr.cele.map((c, i) => ({ c, j: m[i] }));

@@ -104,7 +104,7 @@
    "spr": false
   },
   "plytka": {
-   "opis": "Płytka montażowa (prowadnik krzyżowy) w boku szafki: dwa otwory 32 mm jeden nad drugim, punktowane naraz przez ząb czarnego przymiara (O29 nad wolnym dolnym kanalikiem płaskownika, O30 32 mm wyżej).",
+   "opis": "Płytka montażowa (prowadnik krzyżowy) w boku szafki: dwa otwory 32 mm jeden nad drugim, punktowane naraz przez ząb elementu uzupełniającego (O29 nad wolnym dolnym kanalikiem płaskownika, O30 32 mm wyżej).",
    "bok": {
     "H": 720,
     "G": 560

@@ -1,7 +1,7 @@
 // Tryb offline: wszystkie pliki aplikacji w pamięci telefonu. Po zmianie plików podbić WERSJA.
-const WERSJA = "przymiar-app-40";
+const WERSJA = "przymiar-app-41";
 const PLIKI = ["./", "index.html", "app.css", "manifest.webmanifest", "lib/three.min.js", "lib/OrbitControls.js",
-  "js/modele.js", "js/silnik.js", "js/obrazki.js", "js/szuflady-obrazki.js", "js/szuflady.js", "js/szuflady-plaskownik.js", "js/szafka.js", "js/app.js", "js/fronty-silnik.js", "js/fronty.js", "js/zawiasy.js", "dane/szuflady.json", "dane/szuflady-fronty.json", "dane/fronty.json", "dane/zawiasy.json",
+  "js/modele.js", "js/silnik.js", "js/obrazki.js", "js/szuflady-obrazki.js", "js/szuflady.js", "js/szuflady-plaskownik.js", "js/szafka.js", "js/app.js", "js/fronty-silnik.js", "js/fronty.js", "js/zawiasy.js", "js/legenda.js", "dane/szuflady.json", "dane/szuflady-fronty.json", "dane/fronty.json", "dane/zawiasy.json",
   "ikony/logo.png", "ikony/zanders-napis-400.webp", "ikony/zanders-napis-800.webp", "ikony/ikona-192.png", "ikony/ikona-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== WERSJA).map(x => caches.delete(x))))); self.clients.claim(); });
