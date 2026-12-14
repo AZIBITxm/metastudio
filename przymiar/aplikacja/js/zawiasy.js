@@ -520,8 +520,8 @@
     const L = DF.zawiasy.odleglosci.map(o => o.mm).sort((a, b) => a - b);
     if (kilka()) return { w: null };
     const sz = szafka(), wyst = gora ? Math.max(0, sz.gora) : Math.max(0, -sz.dol);
-    if (!(wyst > 0)) return { w: null };
-    const w = L.find(d => d - wyst >= 97) || L[L.length - 1], os = r1(w - wyst);
+    if (!(wyst >= 20)) return { w: null };          // Pan Adam 14.12: poniżej 20 mm wystawania zostaje 100 bez podpowiedzi
+    const w = L.find(d => d > 100 && d - wyst >= 97) || L[L.length - 1], os = r1(w - wyst);
     const kon = gora ? "ponad korpus" : "poniżej korpusu";
     const tx = os >= 97 ? `Front wystaje ${fmt(wyst)} mm ${kon} – przy 100 mm oś puszki wypadłaby ${fmt(r1(100 - wyst))} mm od krawędzi korpusu. Podpowiedź: <b>${fmt(w)} mm</b>.`
       : `Front wystaje ${fmt(wyst)} mm ${kon} – nawet przy ${fmt(w)} mm oś puszki wypada tylko ${fmt(os)} mm od krawędzi korpusu (zwykle co najmniej 97 mm).`;
