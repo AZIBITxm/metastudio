@@ -56,10 +56,10 @@
       opis: "Górny front wystaje ponad korpus i zakrywa listewkę pod blatem. Fronty razem – od dołu dolnego frontu do góry górnego, ze szczelinami.",
       wybrany: s && s.H === d.H && s.razem === d.razem ? "std" : undefined,
       guziki: [{ t: `Korpus ${d.H} mm, fronty razem ${d.razem} mm`, s: `front wystaje ${fmt(SZ + d.razem - d.H)} mm ponad korpus`, v: "std", ust: () => ustaw({ typ: "poch", H: d.H, razem: d.razem }) }],
-      pola: { naglowek: "Albo wpisz inne wymiary:", etykiety: ["Wysokość korpusu (mm):", "Fronty razem ze szczelinami (mm):", "Front wystaje ponad korpus (mm):"],
+      pola: { naglowek: "Inne wymiary:", etykiety: ["Wysokość korpusu (mm):", "Fronty razem ze szczelinami (mm):", "Front wystaje ponad korpus (mm):"],
         min: 1, max: 1500, wartosci: () => s ? [s.H, s.razem, SZ + s.razem - s.H] : [],
         wylicz: { i: 2, f: v => Math.round((SZ + v[1] - v[0]) * 10) / 10, min: 0.1,
-          za_malo: () => "Fronty nie wystają ponad korpus – proszę wybrać szafkę klasyczną albo wyższą z uchwytem." },
+          za_malo: () => "Fronty nie wystają ponad korpus. W takim przypadku wybiera się szafkę klasyczną albo wyższą z uchwytem." },
         zapisz: v => ustaw({ typ: "poch", H: v[0], razem: v[1] }) },
       natychmiast: false, dalej });
   }

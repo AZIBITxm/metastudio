@@ -90,7 +90,7 @@
       if (hSys && bazy[0].s > hSys + 0.5)
         info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
       if (hSys && bazy[0].s < hSys - 0.5)
-        ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm – wybierz wariant „według producenta”.`);
+        ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm. W takim przypadku wybiera się wariant „według producenta”.`);
       dol = 0;
     } else {
       // wariant według producenta: szuflada 1 na wysokości z katalogu, kolejne o tyle samo nad dolną krawędzią swojego frontu
@@ -175,24 +175,24 @@
       const pkt = () => [].concat(...hs.map((_, j) => kody.map(k => ({ plk: j, d: k.d, kod: k.kod }))));
       const pinTxt = wynik.szuflady.filter(d => d.baza).map(d => `płaskownik szuflady ${d.k + 1} na pinie ${d.baza.kod}`).join(", ");
       const K2 = [];
-      K2.push({ tekst: `Przygotuj komplet: listwy kątowe lewa i prawa skręcone razem, na niej ${n} płaskowniki (${pinTxt}). Na dolnym i górnym płaskowniku element uzupełniający dosunięty do krawędzi płaskownika, na zerach.`,
+      K2.push({ tekst: `Komplet przygotowuje się z listew kątowych lewej i prawej skręconych razem, z ${n} płaskownikami (${pinTxt}). Na dolnym i górnym płaskowniku element uzupełniający dosunięty do krawędzi płaskownika, na zerach.`,
         stan: { zlacze: 1, plk: st, pin: pins }, podswietl: ["prz0", "prz" + (n - 1)], widok: { odl: 1300 }, czas: 2200 });
       wynik.szuflady.forEach(d => { if (d.k && !d.baza)
-        K2.push({ tekst: `Ustaw płaskownik szuflady ${d.k + 1} tak, żeby otwór pomiarowy wskazywał ${fmt(d.h)} – to wynika z wysokości frontów – i dokręć śruby motylkowe.`,
+        K2.push({ tekst: `Płaskownik szuflady ${d.k + 1} ustawia się tak, aby otwór pomiarowy wskazywał ${fmt(d.h)} (wartość wynika z wysokości frontów), i dokręca śruby motylkowe.`,
           podswietl: ["plk" + d.k], odczyt: { plk: d.k, s: fmt(d.h) }, widok: { plk: d.k, odl: 230 } }); });
-      K2.push({ tekst: "Przyłóż komplet do pierwszego boku szafki: cienkie ramię do przedniej krawędzi boku, i opuść go, aż dolny element uzupełniający oprze się na wieńcu dolnym.",
+      K2.push({ tekst: "Komplet przykłada się do pierwszego boku szafki cienkim ramieniem do przedniej krawędzi boku i opuszcza, aż dolny element uzupełniający oprze się na wieńcu dolnym.",
         stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
-      K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
-      K2.push({ tekst: "Obróć komplet na drugi bok szafki – górny element uzupełniający jest teraz na dole – i opuść go, aż oprze się na wieńcu dolnym.",
+      K2.push({ tekst: `Punktuje się otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
+      K2.push({ tekst: "Komplet obraca się na drugi bok szafki (górny element uzupełniający znajduje się teraz na dole) i opuszcza, aż oprze się na wieńcu dolnym.",
         stan: { listwa: { bok: 2, odn: "dol", stol: 0, dx } }, podswietl: ["prz" + (n - 1)], widok: { cel: "korpus", odl: 1700 }, czas: 3200 });
-      K2.push({ tekst: `Punktuj otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
-      K2.push({ tekst: "Zdejmij komplet – miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: 2, odn: "dol", stol: 1, dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
+      K2.push({ tekst: `Punktuje się otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
+      K2.push({ tekst: "Komplet zdejmuje się. Miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: 2, odn: "dol", stol: 1, dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
       return K2;
     }
 
-    K.push({ tekst: `Proszę przygotować listwę kątową lewą, listwę kątową prawą, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", element uzupełniający" : ""}, piny i punktak.`,
+    K.push({ tekst: `Do pracy potrzebne są: listwa kątowa lewa, listwa kątowa prawa, ${n === 1 ? "jeden płaskownik" : n + " płaskowniki"}${pk.ust.length || o.tryb === "piny" ? ", element uzupełniający" : ""}, piny i punktak.`,
       podswietl: ["L", "P"], widok: { odl: 1300 } });
-    K.push({ tekst: "Skręć listwę kątową lewą z listwą kątową prawą dwiema śrubami złącza, tak żeby powstała jedna listwa.",
+    K.push({ tekst: "Listwę kątową lewą skręca się z listwą kątową prawą dwiema śrubami złącza, tak aby powstała jedna listwa.",
       stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 },
       napisy: [{ t: "koniec L", lf: [0, -60, 0] }, { t: "koniec P", lf: [JOIN, -60, 0] }] });
 
@@ -208,22 +208,22 @@
       // listwa na stół
       if (prev) {
         listwa = Object.assign({}, listwa, { stol: 1 });
-        K.push({ tekst: `Zdejmij listwę z ${BOKU[prev.bok]} szafki i połóż ją przed sobą.`, stan: { listwa }, widok: { odl: 1500 } });
+        K.push({ tekst: `Listwę zdejmuje się z ${BOKU[prev.bok]} szafki i odkłada na stół.`, stan: { listwa }, widok: { odl: 1500 } });
       }
       if (listwa.bok !== pr.bok) {
         listwa = { bok: pr.bok, odn: listwa.odn, stol: 1 };
-        K.push({ tekst: "Obróć listwę tak, żeby koniec P był na dole – teraz ustawiamy drugi bok szafki.",
+        K.push({ tekst: "Listwę obraca się tak, aby koniec P znalazł się na dole. Teraz ustawia się drugi bok szafki.",
           stan: { listwa }, podswietl: ["listwa"], widok: { odl: 1500 }, czas: 2200 });
       }
       // bolec
       if (pr.odn === "dol" && bolecOn) {
-        bolecOn = false; K.push({ tekst: "Wyjmij bolec z listwy.", stan: { bolec: { on: 0 } }, widok: { odl: 700 } });
+        bolecOn = false; K.push({ tekst: "Bolec wyjmuje się z listwy.", stan: { bolec: { on: 0 } }, widok: { odl: 700 } });
       }
       if (pr.odn !== "dol") {
         const koniec = pr.bok === 1 ? "P" : "L";
         const b = dane.bolec.find(x => x.koniec === koniec && (pr.odn === "b1") === (x.x === 7.5 || x.x === 678.5));
         bolecOn = true;
-        K.push({ tekst: `Włóż bolec w otwór ${b.kod} przy końcu ${koniec} listwy, od wewnętrznej strony kąta.`,
+        K.push({ tekst: `Bolec wkłada się w otwór ${b.kod} przy końcu ${koniec} listwy, od wewnętrznej strony kąta.`,
           stan: { bolec: { on: 1, x: b.x } }, podswietl: ["bolec"], widok: { lf: [b.x, 0, 0], odl: 380 },
           otwory: [{ lf: [b.x, -4, 3], kod: b.kod, duzy: true }], _bolec: b.x });
       }
@@ -239,7 +239,7 @@
                                  : (pr.odn === "b1" ? H + 10 : pr.odn === "b2" ? H + 50 : JOIN) - f.s;
         const kolizja = pr.cele.some(c => Math.abs(c.s - f.s) < 42) || fiz - pol < wien - 0.01 || fiz + pol > H - wien + 0.01;
         if (kolizja) { f.on = 0; f.pin = null;
-          K.push({ tekst: `Odkręć płaskownik z odczytu ${fmt(f.s)} i odłóż go – w tym ustawieniu przeszkadza.`, stan: { plk: plkSt(), pin: pinSt() }, widok: { odl: 1100 } }); }
+          K.push({ tekst: `Płaskownik z odczytu ${fmt(f.s)} odkręca się i odkłada, ponieważ w tym ustawieniu przeszkadza.`, stan: { plk: plkSt(), pin: pinSt() }, widok: { odl: 1100 } }); }
       });
       pr.cele.forEach((c, i) => {
         const j = m[i], f = phys[j], nm = nazwa(c.k), wasOn = f.on, wasPin = f.pin;
@@ -249,15 +249,15 @@
         const st = { plk: plkSt(), pin: pinSt() };
         const pinLf = [c.s, D.END + 6, 18];
         if (!wasOn) {
-          if (c.pin) K.push({ tekst: `Przyłóż ${nm} do listwy tak, żeby pin przeszedł przez otwór U16 płaskownika do otworu ${c.pin} listwy, i dokręć śruby motylkowe.`,
+          if (c.pin) K.push({ tekst: `${nm.charAt(0).toUpperCase() + nm.slice(1)} przykłada się do listwy tak, aby pin przeszedł przez otwór U16 płaskownika do otworu ${c.pin} listwy, i dokręca śruby motylkowe.`,
             stan: st, podswietl: ["plk" + j, "pin" + j], otwory: [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }], widok: { plk: j, odl: 420 } });
-          else K.push({ tekst: `Przykręć ${nm} do listwy i przesuń go tak, żeby otwór pomiarowy wskazywał ${fmt(c.s)} na podziałce listwy, potem dokręć śruby motylkowe.`,
+          else K.push({ tekst: `${nm.charAt(0).toUpperCase() + nm.slice(1)} przykręca się do listwy i przesuwa tak, aby otwór pomiarowy wskazywał ${fmt(c.s)} na podziałce listwy, a następnie dokręca śruby motylkowe.`,
             stan: st, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(c.s) }, widok: { plk: j, odl: 230 } });
         } else {
-          let t = `Poluzuj śruby motylkowe płaskownika z odczytu ${fmt(old)}`;
-          if (wasPin) t += ` i wyjmij pin z otworu ${wasPin}`;
-          t += c.pin ? `, przesuń go tak, żeby pin wszedł w otwór ${c.pin} (teraz to ${nm}), i dokręć śruby.`
-                     : `, przesuń go tak, żeby otwór pomiarowy wskazywał ${fmt(c.s)} (teraz to ${nm}), i dokręć śruby.`;
+          let t = `Śruby motylkowe płaskownika z odczytu ${fmt(old)} luzuje się`;
+          if (wasPin) t += `, pin wyjmuje się z otworu ${wasPin}`;
+          t += c.pin ? `, a płaskownik przesuwa tak, aby pin wszedł w otwór ${c.pin} (teraz jest to ${nm}), i dokręca śruby.`
+                     : `, a płaskownik przesuwa tak, aby otwór pomiarowy wskazywał ${fmt(c.s)} (teraz jest to ${nm}), i dokręca śruby.`;
           K.push({ tekst: t, stan: st, podswietl: ["plk" + j].concat(c.pin ? ["pin" + j] : []),
             otwory: c.pin ? [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }] : [], odczyt: c.pin ? null : { plk: j, s: fmt(c.s) },
             widok: { plk: j, odl: c.pin ? 420 : 230 }, czas: 2000 });
@@ -273,21 +273,21 @@
         phys.forEach(f => { f.prz = 0; });
         phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = Math.min(pr.bok === 1 ? 120 : 100, vmaxPrzymiaru());   // nie dalej niż pozwalają fasolki
         K.push({ tekst: bylo >= 0
-            ? `Przełóż element uzupełniający na płaskownik z pinem w otworze ${pr.cele[c1].pin} – teraz to płaskownik szuflady 1 – znowu od strony spodu korpusu, i dokręć śruby motylkowe przymiaru.`
-            : `Przykręć element uzupełniający do płaskownika szuflady 1 od strony spodu korpusu i dokręć śruby motylkowe przymiaru – on da dokładny dystans od dołu.`,
+            ? `Element uzupełniający przekłada się na płaskownik z pinem w otworze ${pr.cele[c1].pin} (teraz jest to płaskownik szuflady 1), ponownie od strony spodu korpusu, i dokręca śruby motylkowe przymiaru.`
+            : `Element uzupełniający przykręca się do płaskownika szuflady 1 od strony spodu korpusu i dokręca śruby motylkowe przymiaru. Element zapewnia dokładny dystans od dołu.`,
           stan: { plk: plkSt() }, podswietl: ["prz" + j1], widok: { plk: j1, d: 200, odl: 420 } });
         oparcie = true;
       }
       // przyłożenie do boku
       listwa = { bok: pr.bok, odn: pr.odn, stol: 0 };
       const tekstPrzyloz = oparcie
-        ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i opuść ją, aż element uzupełniający oprze się na wieńcu dolnym – wtedy pierwsza szuflada ma idealny dystans od dołu.`
+        ? `Listwę przykłada się do ${BOKU[pr.bok]} szafki cienkim ramieniem do przedniej krawędzi boku i opuszcza, aż element uzupełniający oprze się na wieńcu dolnym. Pierwsza szuflada ma wtedy dokładny dystans od dołu.`
         : pr.odn === "dol"
-        ? `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, koniec ${pr.bok === 1 ? "L" : "P"} równo ze spodem korpusu.`
-        : `Przyłóż listwę do ${BOKU[pr.bok]} szafki: cienkie ramię do przedniej krawędzi boku, i dosuń ją, aż bolec oprze się o górę korpusu.`;
+        ? `Listwę przykłada się do ${BOKU[pr.bok]} szafki cienkim ramieniem do przedniej krawędzi boku, z końcem ${pr.bok === 1 ? "L" : "P"} równo ze spodem korpusu.`
+        : `Listwę przykłada się do ${BOKU[pr.bok]} szafki cienkim ramieniem do przedniej krawędzi boku i dosuwa, aż bolec oprze się o górę korpusu.`;
       K.push({ tekst: tekstPrzyloz, stan: { listwa }, podswietl: ["listwa"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
       if (oparcie) { const j1 = m[c1];
-        K.push({ tekst: "Sprawdź, że element uzupełniający leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
+        K.push({ tekst: "Element uzupełniający musi leżeć na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
           widok: { plk: j1, d: 160, odl: 700, przod: 0.5, gora: 0.05 } }); }
       // punktowanie: najpierw otwory płaskownika, potem przez przymiar
       const akt = pr.cele.map((c, i) => ({ c, j: m[i] }));
@@ -297,7 +297,7 @@
       const opisOtw = (arr, prz) => arr.map(x => `${x.kod} (${prz ? (x.d ? fmt(x.d) + " mm od kreski 0" : "przy kresce 0") : fmt(x.d) + " mm"}${x.typ || ""})`).join(", ").replace(/, ([^,]*)$/, " i $1");
       if (siatka.length) {
         const kody = siatka.map(x => ({ kod: dane.kodyPlaskownika[x.t], d: x.t, typ: typOtw(x.t) }));
-        K.push({ tekst: `Punktuj ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw(kody)} ${ktore}.`,
+        K.push({ tekst: `Punktuje się ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw(kody)} ${ktore}.`,
           punktuj: [].concat(...akt.map(x => kody.map(k => ({ plk: x.j, d: k.d, kod: k.kod })))), widok: { odl: 1000, przod: 0.45 } });
       }
       if (pk.ust.length) {
@@ -305,33 +305,33 @@
           akt.forEach(x => {
             const sg = pr.bok === 1 ? 1 : -1;      // bok 2: listwa obrócona – przesunięcie w górę to −OFF na podziałce, przymiar „B”
             const f = phys[x.j], s2 = f.s + sg * OFF;
-            if (!okS(s2)) { K.push({ tekst: `Szuflada ${x.c.k + 1}: po przesunięciu na odczyt ${fmt(s2)} śruby trafiają w przerwę szczeliny – otwory spoza rzędu płaskownika zaznacz miarką.`, widok: { plk: x.j, odl: 400 } }); x.pomin = true; return; }
+            if (!okS(s2)) { K.push({ tekst: `Szuflada ${x.c.k + 1}: po przesunięciu na odczyt ${fmt(s2)} śruby trafiają w przerwę szczeliny, dlatego otwory spoza rzędu płaskownika zaznacza się miarką.`, widok: { plk: x.j, odl: 400 } }); x.pomin = true; return; }
             const wasPin = f.pin; f.s = s2; f.pin = null;
             const kier = "w górę", gdzie = "niżej";
             const pierwszy = !akt.some(y => y.przes); x.przes = true;
-            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
+            K.push({ tekst: !pierwszy ? `W ten sam sposób ${wasPin ? `wyjmuje się pin z otworu ${wasPin}, ` : ""}przesuwa się płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} (otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)}) i dokręca śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmuje się pin z otworu ${wasPin}, ` : ""}luzuje płaskownik szuflady ${x.c.k + 1} i przesuwa go o ${fmt(Math.abs(OFF))} mm ${kier} (otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)}), a następnie dokręca śruby.`,
               stan: { plk: plkSt(), pin: pinSt() }, podswietl: ["plk" + x.j], odczyt: { plk: x.j, s: fmt(s2) }, widok: { plk: x.j, odl: 260 } });
           });
         }
         const ak2 = akt.filter(x => !x.pomin);
         pk.ust.forEach((u, ui) => {
           ak2.forEach(x => { phys[x.j].prz = pr.bok === 2 ? "B" : "A"; phys[x.j].setv = u.v; });
-          K.push({ tekst: ui === 0 ? `Załóż przymiar ${naPl}: kreska 0 przymiaru na ${fmt(u.v)} na podziałce płaskownika, i dokręć śruby motylkowe przymiaru.`
-                                   : `Poluzuj śruby motylkowe przymiaru i przesuń go tak, żeby kreska 0 była na ${fmt(u.v)}, potem dokręć.`,
+          K.push({ tekst: ui === 0 ? `Przymiar zakłada się ${naPl} z kreską 0 przymiaru na ${fmt(u.v)} na podziałce płaskownika i dokręca śruby motylkowe przymiaru.`
+                                   : `Śruby motylkowe przymiaru luzuje się, przymiar przesuwa tak, aby kreska 0 znalazła się na ${fmt(u.v)}, a następnie dokręca śruby.`,
             stan: { plk: plkSt() }, podswietl: ak2.map(x => "prz" + x.j), widok: { plk: ak2[0] ? ak2[0].j : 0, d: u.v + 60, odl: 360 } });
           const kody = u.otw.map(z => ({ kod: dane.kodyPrzymiaru[z.p], d: z.p, typ: typOtw(z.t), t: z.t }));
-          K.push({ tekst: `Punktuj ${kody.length === 1 ? "otwór" : "otwory"} przymiaru ${opisOtw(kody, true)} ${ktore} – ${kody.length === 1 ? "wypada" : "wypadają"} na ${kody.map(k => fmt(k.t)).join(" i ")} mm od przedniej krawędzi.`,
+          K.push({ tekst: `Punktuje się ${kody.length === 1 ? "otwór" : "otwory"} przymiaru ${opisOtw(kody, true)} ${ktore}; ${kody.length === 1 ? "wypada" : "wypadają"} na ${kody.map(k => fmt(k.t)).join(" i ")} mm od przedniej krawędzi.`,
             punktuj: [].concat(...ak2.map(x => kody.map(k => ({ plk: x.j, d: k.d, kod: k.kod, prz: 1 })))), widok: { odl: 1000, przod: 0.45 } });
         });
         ak2.forEach(x => { phys[x.j].prz = 0; });
-        K.push({ tekst: n === 1 ? "Zdejmij przymiar z płaskownika." : "Zdejmij przymiary z płaskowników.", stan: { plk: plkSt() }, widok: { odl: 1000 } });
+        K.push({ tekst: n === 1 ? "Przymiar zdejmuje się z płaskownika." : "Przymiary zdejmuje się z płaskowników.", stan: { plk: plkSt() }, widok: { odl: 1000 } });
       }
       if (pk.poza.length && pr === przebiegi[0])
-        K.push({ tekst: `${pk.poza.length === 1 ? "Otwór" : "Otwory"} ${pk.poza.map(fmt).join(" i ")} mm od przedniej krawędzi ${pk.poza.length === 1 ? "jest" : "są"} poza zasięgiem przyrządu – zaznacz ${pk.poza.length === 1 ? "go" : "je"} miarką na obu bokach.`, widok: { odl: 1000 } });
+        K.push({ tekst: `${pk.poza.length === 1 ? "Otwór" : "Otwory"} ${pk.poza.map(fmt).join(" i ")} mm od przedniej krawędzi ${pk.poza.length === 1 ? "jest" : "są"} poza zasięgiem przyrządu; ${pk.poza.length === 1 ? "zaznacza się go" : "zaznacza się je"} miarką na obu bokach.`, widok: { odl: 1000 } });
     });
 
     listwa = Object.assign({}, listwa, { stol: 1 });
-    K.push({ tekst: "Zdejmij listwę – miejsca wszystkich otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: Object.assign({}, listwa, { ukryta: 1 }), oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
+    K.push({ tekst: "Listwę zdejmuje się. Miejsca wszystkich otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: Object.assign({}, listwa, { ukryta: 1 }), oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
     return K;
   }
 

@@ -130,26 +130,26 @@
     const u = p1.map(h => uFF(s1.kat, h.x)).sort((a, b) => a - b);
     const kroki = [], K = o => kroki.push(o);
     const nazwa1 = listwa ? "listwy kątowe" : "listwę kątową lewą";
-    K({ tekst: listwa ? "Weź obie listwy kątowe skręcone razem." : "Weź listwę kątową lewą. Pierwszą stronę frontu robi listwa kątowa lewa, drugą – listwa kątowa prawa.",
+    K({ tekst: listwa ? "Do pracy potrzebne są obie listwy kątowe skręcone razem." : "Do pracy potrzebna jest listwa kątowa lewa. Pierwszą stronę frontu wykonuje się listwą kątową lewą, drugą listwą kątową prawą.",
       stan: { kat: Object.assign({ czesc: listwa ? "listwa" : "L", on: 0, obok: 1 }, s1.kat) }, podswietl: [listwa ? "listwa" : "L"], widok: { kf: [s1.bolec.x, 20], odl: 600 } });
-    K({ tekst: `Włóż bolec w otwór ${sys.kolki}.`, stan: { bolce: [{ on: 1 }] }, otwory: [{ x: s1.bolec.x, y: s1.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["bolec0"], widok: { kf: [s1.bolec.x, 20], odl: 420 } });
-    K({ tekst: `Przyłóż ${nazwa1} do frontu klapy: grube ramię do bocznej krawędzi, bolec do górnej krawędzi frontu.`,
+    K({ tekst: `Bolec wkłada się w otwór ${sys.kolki}.`, stan: { bolce: [{ on: 1 }] }, otwory: [{ x: s1.bolec.x, y: s1.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["bolec0"], widok: { kf: [s1.bolec.x, 20], odl: 420 } });
+    K({ tekst: `${nazwa1.charAt(0).toUpperCase() + nazwa1.slice(1)} przykłada się do frontu klapy grubym ramieniem do bocznej krawędzi; bolec opiera się o górną krawędź frontu.`,
       stan: { kat: { on: 1, obok: 0 } }, podswietl: [listwa ? "listwa" : "L"], widok: { u: 120, v: W - 70, odl: 560 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: W - s1.bolec.y, w: 12 }] });
-    K({ tekst: `Zaznacz punktakiem dwa otwory ${kody.join(" i ")}${sys.id === "hkxs" ? " pod podnośnik AVENTOS HK-XS (nie zawias do drzwi)" : ""}: ${fmt(u[0])} i ${fmt(u[1])} mm od górnej krawędzi, ${fmt(sys.odBoku)} mm od boku frontu.`, punktuj: p1, widok: { u: u[0] + 16, v: W - 40, odl: 380 } });
+    K({ tekst: `Punktakiem zaznacza się 2 otwory ${kody.join(" i ")}${sys.id === "hkxs" ? " pod podnośnik AVENTOS HK-XS (nie zawias do drzwi)" : ""}: ${fmt(u[0])} i ${fmt(u[1])} mm od górnej krawędzi, ${fmt(sys.odBoku)} mm od boku frontu.`, punktuj: p1, widok: { u: u[0] + 16, v: W - 40, odl: 380 } });
     if (listwa) {
-      K({ tekst: `Podnieś listwę i obróć ją. Przełóż bolec w otwór ${sys.kolki} na drugim końcu.`, stan: { kat: Object.assign({ on: 0 }, s2.kat), bolce: [{ on: 0 }, { on: 1 }] },
+      K({ tekst: `Listwę podnosi się i obraca. Bolec przekłada się w otwór ${sys.kolki} na drugim końcu.`, stan: { kat: Object.assign({ on: 0 }, s2.kat), bolce: [{ on: 0 }, { on: 1 }] },
         otwory: [{ x: s2.bolec.x, y: s2.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["bolec1"], widok: { kf: [s2.bolec.x, 20], odl: 520 } });
     } else {
-      K({ tekst: `Zdejmij listwę kątową lewą. Weź listwę kątową prawą i włóż bolec w otwór ${sys.kolki}.`, stan: { kat: Object.assign({ czesc: "P", on: 0, obok: 1 }, s2.kat), bolce: [{ on: 0 }, { on: 1 }] },
+      K({ tekst: `Listwę kątową lewą zdejmuje się. W listwę kątową prawą wkłada się bolec, w otwór ${sys.kolki}.`, stan: { kat: Object.assign({ czesc: "P", on: 0, obok: 1 }, s2.kat), bolce: [{ on: 0 }, { on: 1 }] },
         otwory: [{ x: s2.bolec.x, y: s2.bolec.y, kod: sys.kolki, duzy: true }], podswietl: ["P", "bolec1"], widok: { kf: [s2.bolec.x, 20], odl: 520 } });
     }
-    K({ tekst: `Przyłóż ${listwa ? "listwy kątowe" : "listwę kątową prawą"} do drugiej bocznej krawędzi frontu, bolcem do górnej krawędzi.`, stan: { kat: { on: 1, obok: 0 } },
+    K({ tekst: `${listwa ? "Listwy kątowe przykłada" : "Listwę kątową prawą przykłada"} się do drugiej bocznej krawędzi frontu, bolcem do górnej krawędzi.`, stan: { kat: { on: 1, obok: 0 } },
       podswietl: [listwa ? "listwa" : "P"], widok: { u: 120, v: 70, odl: 560 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: s2.bolec.y, w: 12 }] });
-    K({ tekst: `Zaznacz punktakiem dwa otwory ${kody.join(" i ")} po drugiej stronie – symetrycznie.`, punktuj: p2, widok: { u: u[0] + 16, v: 40, odl: 380 } });
-    K({ tekst: `Zdejmij przyrząd. Cztery punkty mocowania frontu ${sys.nazwa} są zaznaczone – po dwa z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, widok: {} });
+    K({ tekst: `Punktakiem zaznacza się 2 otwory ${kody.join(" i ")} po drugiej stronie, symetrycznie.`, punktuj: p2, widok: { u: u[0] + 16, v: 40, odl: 380 } });
+    K({ tekst: `Przyrząd zdejmuje się. Cztery punkty mocowania frontu ${sys.nazwa} są zaznaczone, po 2 z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, widok: {} });
     return { silnik: "FRONTY_SILNIK", front: { H, W }, bolce: [s1.bolec, s2.bolec], kroki, wynik: { punkty: p1.map(h => ({ u: uFF(s1.kat, h.x), kod: h.kod })).sort((a, b) => a.u - b.u), odBoku: sys.odBoku, bolec: sys.kolki },
       film: { url: DF.film.url, spr: DF.film.spr, opis: "film Blum – w przygotowaniu" },
-      koniec: `Punkty mocowania frontu są zaznaczone. Przykręć mocowanie frontu ${sys.nazwa} według instrukcji Blum.` };
+      koniec: `Punkty mocowania frontu są zaznaczone. Mocowanie frontu ${sys.nazwa} przykręca się według instrukcji Blum.` };
   }
 
   // ---------- scenariusz: AVENTOS HL / HS / HF (listwa kątowa + płaskownik, odczyt z tabeli) ----------
@@ -157,11 +157,11 @@
     const H = DF.wspolne.frontKlapa.H, W = DF.wspolne.frontKlapa.W;
     const kat = { czesc: "L", tryb: "plk", hak: 0, x0: 10, u0: 0 };
     const kroki = [], K = o => kroki.push(o);
-    K({ tekst: "Weź listwę kątową lewą i płaskownik.", stan: { kat: Object.assign({ on: 0, obok: 1 }, kat) }, podswietl: ["L"], widok: { kf: [60, 20], odl: 700 } });
-    K({ tekst: "Włóż bolec w otwór bolca na końcu L – od wewnątrz kąta, przez cienkie ramię.", stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { kf: [10, 0], odl: 360 } });
-    K({ tekst: "Przyłóż listwę kątową cienkim ramieniem do bocznej krawędzi frontu. Bolec oprzyj o górną krawędź frontu – to jest zero.",
+    K({ tekst: "Do pracy potrzebne są listwa kątowa lewa i płaskownik.", stan: { kat: Object.assign({ on: 0, obok: 1 }, kat) }, podswietl: ["L"], widok: { kf: [60, 20], odl: 700 } });
+    K({ tekst: "Bolec wkłada się w otwór bolca na końcu L, od wewnętrznej strony kąta, przez cienkie ramię.", stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { kf: [10, 0], odl: 360 } });
+    K({ tekst: "Listwę kątową przykłada się cienkim ramieniem do bocznej krawędzi frontu. Bolec opiera się o górną krawędź frontu; to położenie jest zerem.",
       stan: { kat: { on: 1, obok: 0 } }, podswietl: ["L"], widok: { u: 60, v: 30, odl: 520 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: 3, w: 10 }] });
-    K({ tekst: `Załóż płaskownik i przesuń go tak, żeby otwór pomiarowy wskazywał na podziałce listwy kątowej odczyt ${fmt(war.odczyt)}. Dokręć motylki.`,
+    K({ tekst: `Płaskownik zakłada się i przesuwa tak, aby otwór pomiarowy wskazywał na podziałce listwy kątowej odczyt ${fmt(war.odczyt)}. Następnie dokręca się motylki.`,
       stan: { plk: { on: 1, s: war.odczyt } }, podswietl: ["plk"], odczyt: fmt(war.odczyt), widok: { u: war.wymiar, v: 60, odl: 520 } });
     K({ tekst: `Płaskownik leży teraz ${fmt(war.wymiar)} mm od górnej krawędzi frontu – tyle podaje Blum dla ${sys.nazwa}${war.t.startsWith("Ramię") ? ", " + maleLit(war.t) : ""}.`,
       podswietl: ["plk"], widok: { u: war.wymiar, v: 120, odl: 640 }, uwaga: DF.uwagaPlk });
@@ -200,7 +200,7 @@
     },
     // --- wyjątek: inny wymiar frontu na podziałce (mały link na wyniku) ---
     inny() {
-      pyt({ tytul: "Inny wymiar", opis: "Tylko dla nietypowego frontu. Przyrząd ustawiamy wtedy na podziałce, nie na pinach.", guziki: [], wybrany: odp.inny,
+      pyt({ tytul: "Inny wymiar", opis: "Tylko dla nietypowego frontu. Przyrząd ustawia się wtedy na podziałce, nie na pinach.", guziki: [], wybrany: odp.inny,
         pola: { etykiety: ["Od górnej krawędzi frontu do otworów (mm)"], min: 20, max: 300, wartosci: () => odp.inny != null ? [odp.inny] : null, zapisz: v => { odp.inny = v[0]; } },
         dalej: () => A().idzDo(P.wynikInny) });
     },
@@ -214,11 +214,11 @@
       if (odp.moc === "podnosnik") {
         const bok = bokAkt(); bezInstr = true;
         scen = { silnik: "FRONTY_SILNIK", kroki: [], film: { url: DF.film.url, spr: DF.film.spr, opis: "film Blum – w przygotowaniu" } };
-        h += `<div class="rys">${IMG.wynikBok(bok)}<p class="podpis">Pomarańczowe kółka to otwory pod podnośnik. Kod O to otwór płaskownika, przez który punktujemy, liczba – odległość od przedniej krawędzi boku.</p></div>`;
+        h += `<div class="rys">${IMG.wynikBok(bok)}<p class="podpis">Pomarańczowe kółka to otwory pod podnośnik. Kod O oznacza otwór płaskownika, przez który się punktuje; liczba oznacza odległość od przedniej krawędzi boku.</p></div>`;
         h += `<div class="karta">${nazwa} · podnośnik · bok korpusu</div>`;
         if (bok.pion) h += `<div class="karta"><h2>Dwa otwory jeden nad drugim</h2>${fmt(bok.odPrzodu[0])} mm od przedniej krawędzi boku: górny ${fmt(bok.rzedy[0].odGory)} mm pod wieńcem, drugi ${fmt(bok.rzedy[1].odGory - bok.rzedy[0].odGory)} mm niżej.<br><small>Źródło: ${bok.skad}.</small></div>`;
         else bok.rzedy.forEach((q, i) => {
-          h += `<div class="karta"><h2>${bok.rzedy.length > 1 ? (i ? "Rząd dolny" : "Rząd górny") + " – " : ""}${fmt(q.odGory)} mm od górnej krawędzi boku</h2>Wysokość: ${q.ustal}.<br>Punktować w płaskowniku: ${bok.odPrzodu.map(d => `<b>${kodO(d)} | ${fmt(d)}</b>`).join(" · ")} od przedniej krawędzi.${i === bok.rzedy.length - 1 ? `<br><small>Źródło: ${bok.skad}.</small>` : ""}</div>`;
+          h += `<div class="karta"><h2>${bok.rzedy.length > 1 ? (i ? "Rząd dolny" : "Rząd górny") + " – " : ""}${fmt(q.odGory)} mm od górnej krawędzi boku</h2>Wysokość: ${q.ustal}.<br>W płaskowniku punktuje się otwory: ${bok.odPrzodu.map(d => `<b>${kodO(d)} | ${fmt(d)}</b>`).join(" · ")} od przedniej krawędzi.${i === bok.rzedy.length - 1 ? `<br><small>Źródło: ${bok.skad}.</small>` : ""}</div>`;
         });
         h += `<div class="karta"><h2>Drugi bok</h2>Te same wymiary – lustrzanie.</div>`;
         h += info(DF.uwagaBok);
@@ -227,7 +227,7 @@
         scen = scenAventosKat(a); const w = scen.wynik;
         h += `<div class="rys">${IMG.wynikAventos(w)}<p class="podpis">Czarne kółko to bolec ${a.kolki} oparty o górną krawędź frontu. Pomarańczowe kropki to punkty mocowania frontu – po dwa z każdej strony, symetrycznie.</p></div>` + link;
         h += `<div class="karta">${nazwa} · mocowanie frontu · dwie listwy kątowe skręcone razem (686)</div>`;
-        h += `<div class="karta"><h2>Pierwsza strona frontu</h2>Listwa, koniec L, bolec w otworze <b>${a.kolki}</b> oparty o górną krawędź frontu. Punktować ${w.punkty.map(pk => `<b>${pk.kod} | ${fmt(pk.u)}</b>`).join(" i ")} mm od górnej krawędzi, ${fmt(a.odBoku)} mm od boku.</div>`;
+        h += `<div class="karta"><h2>Pierwsza strona frontu</h2>Listwa koniec L; bolec w otworze <b>${a.kolki}</b> opiera się o górną krawędź frontu. Punktuje się ${w.punkty.map(pk => `<b>${pk.kod} | ${fmt(pk.u)}</b>`).join(" i ")} mm od górnej krawędzi, ${fmt(a.odBoku)} mm od boku.</div>`;
         h += `<div class="karta"><h2>Druga strona frontu</h2>Ta sama listwa obrócona, koniec P, bolec w otworze <b>${a.kolki}</b>. Te same otwory – symetrycznie.<br><small>Źródło: ${a.skad}.</small></div>`;
         if (a.wyjasnienie) h = info(a.wyjasnienie) + h;
         if (a.uwaga) h += ostrz(a.uwaga);
@@ -236,7 +236,7 @@
         scen = scenAventosPlk(a, wr);
         h += `<div class="rys">${IMG.wynikAventos(scen.wynik)}</div>` + (inny ? "" : link);
         h += `<div class="karta">${nazwa} · mocowanie frontu${inny ? " · inny wymiar" : ""}</div>`;
-        h += `<div class="karta"><h2>Ustawienie</h2>Listwa kątowa lewa cienkim ramieniem do bocznej krawędzi frontu, bolec ${wr.bolec} oparty o górną krawędź frontu. Płaskownik na odczycie <b>${fmt(wr.odczyt)}</b> – to ${fmt(wr.wymiar)} mm od górnej krawędzi.<br><small>${inny ? "Wymiar wpisany ręcznie – wyjątek, podziałka zamiast pinów." : `Źródło: ${a.skad}; odczyt według tabeli ustawień (koniec L do góry).`}</small></div>`;
+        h += `<div class="karta"><h2>Ustawienie</h2>Listwa kątowa lewa przylega cienkim ramieniem do bocznej krawędzi frontu, bolec ${wr.bolec} opiera się o górną krawędź frontu. Płaskownik na odczycie <b>${fmt(wr.odczyt)}</b> – to ${fmt(wr.wymiar)} mm od górnej krawędzi.<br><small>${inny ? "Wymiar wpisany ręcznie – wyjątek, podziałka zamiast pinów." : `Źródło: ${a.skad}; odczyt według tabeli ustawień (koniec L do góry).`}</small></div>`;
         h += a.typ === "plk" ? ostrz(DF.uwagaPlk) : info(`Otwory frontu ${a.nazwa}: dwa w rozstawie 32 mm, ${fmt(a.odBoku)} mm od boku frontu.`);
         if (a.typ === "plk") h += info("Na froncie tych podnośników piny nie pasują – wysokości z katalogu leżą zbyt blisko siebie i innych pinów. Zostaje podziałka.");
       }

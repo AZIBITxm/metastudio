@@ -32,7 +32,7 @@
   "tolerancjaBazy": {
    "mm": 4,
    "spr": false,
-   "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używamy pinu (ustalenie sprzed 13.12; od 13.12 bazy 346 / 632 trafiają dokładnie w fronty 283 + 283). Do potwierdzenia przez Pana Adama."
+   "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używa się pinu (ustalenie sprzed 13.12; od 13.12 bazy 346 / 632 trafiają dokładnie w fronty 283 + 283). Do potwierdzenia przez Pana Adama."
   },
   "pierwszyOtwor": {
    "mm": 37,
@@ -51,7 +51,7 @@
   "zrodloDanych": "TERAZ W PRACY/DANE - szuflady wszystkich producentów.md (09.12)",
   "dwaOtwory": {
    "spr": true,
-   "skad": "Pan Adam 09.12: punktujemy tylko 2 otwory na prowadnicę – pierwszy 37 i jeden mniej więcej w połowie długości (otwór z tabeli producenta najbliżej NL/2). Resztę wkrętów montażysta przykręca sam."
+   "skad": "Pan Adam 09.12: punktuje się tylko 2 otwory na prowadnicę – pierwszy 37 i jeden mniej więcej w połowie długości (otwór z tabeli producenta najbliżej NL/2). Resztę wkrętów montażysta przykręca sam."
   },
   "cofnieciePodwojne": {
    "mm": 5,
@@ -149,7 +149,7 @@
       "min": false
      },
      "skad": "GTV Axis_Pro_karta_techniczna.pdf s. 6–7",
-     "uwaga": "Karta podaje dwa rzędy otworów: 32 i 44 mm od wieńca. Drugiego rzędu nie robimy (decyzja Pana Adama 09.12)."
+     "uwaga": "Karta podaje dwa rzędy otworów: 32 i 44 mm od wieńca. Drugiego rzędu nie wykonuje się (decyzja Pana Adama 09.12)."
     },
     {
      "id": "modernbox",
@@ -317,7 +317,7 @@
       "min": false
      },
      "skad": "Katalog GTV s. 184–190 (rozdz. 2.8)",
-     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie robimy). Szuflada wewnętrzna: wkręt w drugi otwór – 46 mm od krawędzi (37 + 9)."
+     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie wykonuje się). Szuflada wewnętrzna: wkręt w drugi otwór – 46 mm od krawędzi (37 + 9)."
     }
    ],
    "wPrzygotowaniu": [
@@ -3125,7 +3125,7 @@
       "min": true
      },
      "skad": "Grass katalog s. 239 (V8), s. 351 (V13) (rozdz. 4.3)",
-     "uwaga": "70 kg: dodatkowo otwory 10 i 28 z przodu oraz dolny rząd 284 / 380 / 412 – nie punktujemy (2 otwory na prowadnicę)."
+     "uwaga": "70 kg: dodatkowo otwory 10 i 28 z przodu oraz dolny rząd 284 / 380 / 412 – nie punktuje się ich (2 otwory na prowadnicę)."
     }
    ],
    "wPrzygotowaniu": [
@@ -3268,7 +3268,7 @@
       "min": false
      },
      "skad": "Rejs katalog s. 125 (rozdz. 6.3)",
-     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie robimy). Szuflada wewnętrzna: 37 albo 46 mm – rysunki w katalogu niezgodne, do sprawdzenia."
+     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie wykonuje się). Szuflada wewnętrzna: 37 albo 46 mm – rysunki w katalogu niezgodne, do sprawdzenia."
     }
    ],
    "wPrzygotowaniu": [

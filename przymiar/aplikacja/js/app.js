@@ -164,7 +164,7 @@
     dal.onclick = () => {
       if (pola) {
         const v = inp.map(x => parseFloat(String(x.value).replace(",", ".")));
-        if (v.some(x => !(x >= pola.min && x <= pola.max))) { err.textContent = `Proszę wpisać wymiar od ${pola.min} do ${pola.max} mm.`; return; }
+        if (v.some(x => !(x >= pola.min && x <= pola.max))) { err.textContent = `Dopuszczalny wymiar: od ${pola.min} do ${pola.max} mm.`; return; }
         pola.zapisz(v);
       }
       dalej();
@@ -197,10 +197,10 @@
     },
     cofniecie() {
       const dwa = odp.rodzaj === "dwa", typ = dwa ? DANE.wspolne.cofnieciePodwojne : { mm: DANE.wspolne.gruboscFrontu, spr: true };
-      pytanie({ tytul: "Cofnięcie otworów", opis: dwa ? "Szuflada stoi za dodatkowym frontem. O tyle cofamy otwory w głąb korpusu." : "Zwykle o grubość frontu. O tyle cofamy otwory w głąb korpusu.",
+      pytanie({ tytul: "Cofnięcie otworów", opis: dwa ? "Szuflada stoi za dodatkowym frontem. O tę wartość cofa się otwory w głąb korpusu." : "Zwykle o grubość frontu. O tę wartość cofa się otwory w głąb korpusu.",
         wybrany: odp.cofniecie === typ.mm ? typ.mm : undefined,
         guziki: [{ t: `${typ.mm} mm`, s: dwa ? "wartość robocza – do potwierdzenia" : "typowa grubość frontu", v: typ.mm, ust: () => { odp.cofniecie = typ.mm; } }],
-        pola: { naglowek: "Albo wpisz inny wymiar:", etykiety: ["Cofnięcie (mm):"], min: 1, max: 150, wartosci: () => [odp.cofniecie], zapisz: v => { odp.cofniecie = v[0]; } },
+        pola: { naglowek: "Inny wymiar:", etykiety: ["Cofnięcie (mm):"], min: 1, max: 150, wartosci: () => [odp.cofniecie], zapisz: v => { odp.cofniecie = v[0]; } },
         dalej: () => idzDo(P.mocowanie) });
     },
     liczba() {
@@ -237,13 +237,13 @@
       pytanie({ tytul: "Wysokości frontów", opis: `Liczone od dołu, szczeliny po ${s} mm. Wymiar: ${wym}.`,
         wybrany: zgodne ? zgodne.f : undefined,
         guziki: opcje.map(o => ({ t: o.t, s: o.f.map(fmt).join(" + ") + " mm", img: OS.szuflady(o.f), v: o.f, polecany: o.pol || "", ust: () => { odp.fronty = o.f.slice(); } })),
-        pola: { naglowek: "Albo wpisz wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
+        pola: { naglowek: "Inne wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} – mm:`),
           img: i => OS.szuflady(Array(n).fill(1), { hl: i }), min: 30, max: 1500, wartosci: () => odp.fronty && odp.fronty.length === n ? odp.fronty : null, zapisz: v => { odp.fronty = v; },
           wypelnij: true,
           // górny front wychodzi z wymiaru, ale zawsze można go wpisać z ręki – nic nie blokuje (Pan Adam 13.12)
           podpowiedz: n > 1 ? { i: n - 1, f: v => Math.round((dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)) * 10) / 10,
-            tekst: (sg, w) => sg <= 0 ? `dolne fronty przekraczają wymiar o ${fmt(-sg)} mm – górny proszę wpisać z ręki`
-              : w == null || Math.abs(w - sg) < 0.05 ? `do wymiaru zostaje ${fmt(sg)} mm – można wpisać inny`
+            tekst: (sg, w) => sg <= 0 ? `dolne fronty przekraczają wymiar o ${fmt(-sg)} mm; wymiar górnego frontu podaje się ręcznie`
+              : w == null || Math.abs(w - sg) < 0.05 ? `do wymiaru zostaje ${fmt(sg)} mm; dopuszczalna jest inna wartość`
               : `do wymiaru zostaje ${fmt(sg)} mm, wpisane ${fmt(w)} – o ${fmt(Math.abs(w - sg))} mm ${w > sg ? "więcej" : "mniej"}` } : null },
         natychmiast: false, dalej: () => idzDo(!odp.innyWymiar ? P.nl : odp.rodzaj === "zew" ? P.mocowanie : P.cofniecie) });
     },
@@ -276,7 +276,7 @@
         const fr = (odp.fronty || []).map((v, i, a) => `<li>Szuflada ${i + 1}${i === 0 ? " (dolna)" : i === a.length - 1 ? " (górna)" : ""}: front ${fmt(v)} mm</li>`).reverse().join("");
         let h = `<span class="sz-front">${OS.mocFront()}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm, szczeliny po ${fmt(DANE.wspolne.szczelina.mm)} mm.</span>`;
         if (!d) {
-          h += `<span class="ostrz sz-blok">ℹ Wymiary otworów mocowania frontu dla systemu ${prod.nazwa} ${sys.nazwa} są w przygotowaniu – zbieramy je z oficjalnych katalogów producenta. Do tego czasu proszę zamocować front według instrukcji producenta.</span>`;
+          h += `<span class="ostrz sz-blok">ℹ Wymiary otworów mocowania frontu dla systemu ${prod.nazwa} ${sys.nazwa} są w przygotowaniu i pochodzą z oficjalnych katalogów producenta. Do tego czasu front mocuje się według instrukcji producenta.</span>`;
         } else {
           const ot = w => w.dol == null ? null : w.rozstaw.reduce((a, r) => (a.push(Math.round((a[a.length - 1] + r) * 10) / 10), a), [w.dol]);
           const w0 = d.warianty[0];
@@ -287,7 +287,7 @@
             h += `<span class="karta sz-blok"><b>${w.nazwa}</b><br>Otwory od dołu frontu: <b>${o ? o.map(fmt).join(" · ") + " mm" : `${w.dolTekst}, potem co ${w.rozstaw.map(fmt).join(" · ")} mm`}</b>`
               + `${o && w.dol ? `<br><small>pierwszy otwór ${fmt(w.dol)} mm nad dolną krawędzią frontu (najmniej), potem w górę ${w.rozstaw.map(r => "+" + fmt(r)).join(" ")}</small>` : ""}</span>`;
           });
-          h += `<span class="sz-blok sz-male">Gdy front schodzi niżej niż spód szuflady, wszystkie otwory przesuwamy w górę o tyle samo.${d.skroty ? "" : ""}${/FA|NF|FAS/.test(d.bok || "") ? " FA / NF / FAS – nałożenie frontu na bok korpusu." : ""}${/FST/.test(JSON.stringify(d.warianty)) ? " FST – wymiar z katalogu Grass." : ""}</span>`;
+          h += `<span class="sz-blok sz-male">Gdy front schodzi niżej niż spód szuflady, wszystkie otwory przesuwa się w górę o tę samą wartość.${d.skroty ? "" : ""}${/FA|NF|FAS/.test(d.bok || "") ? " FA / NF / FAS – nałożenie frontu na bok korpusu." : ""}${/FST/.test(JSON.stringify(d.warianty)) ? " FST – wymiar z katalogu Grass." : ""}</span>`;
           if (d.uwaga) h += `<span class="ostrz sz-blok">${d.spr === false ? "⚠" : "ℹ"} ${d.uwaga}</span>`;
           h += `<span class="sz-blok sz-male">Źródło: ${d.skad}.</span>`;
         }
@@ -323,7 +323,7 @@
       const tryb = { piny: "Listwa na pinach (obie strony)", wymiary: "Listwa z wymiarami", przymiar: "Przymiar (płaskownik + stopka C)" }[odp.metoda] || (odp.tryb === "piny" ? "Listwa na pinach" : "Listwa z wymiarami");
       let h = `<div class="rys">${w.rysunek || O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.podpis ? w.podpis : w.komplet ? "Dolny i górny płaskownik mają element uzupełniający na zerach. Dolny opiera się o wieniec – to ustawia szufladę 1. Po obróceniu na drugi bok górny przymiar jest na dole." : "Pomarańczowe kółko = pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
       h += `<p class="sz-inny"><a href="#" id="sz-inny">Inny sposób ustawienia (podziałka, przymiar)</a> · <a href="#" id="sz-wymiar">Inny wymiar</a></p>`;
-      h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Punktujemy 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).</div>`;
+      h += `<div class="karta"><b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · korpus ${fmt(odp.H)} mm · prowadnice ${odp.nl} mm<br>Punktuje się 2 otwory od przedniej krawędzi: <b>${scen.dwa.map(x => fmt(x.d + (odp.rodzaj !== "zew" ? odp.cofniecie : 0))).join(" i ")} mm</b> (pierwszy i mniej więcej w połowie prowadnicy – pozostałe wkręty montażysta przykręca sam).</div>`;
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
       // szafka z pochwytem / wyższa (Pan Adam 13.12): szuflady od dołu, zmienia się tylko miejsce nad górną szufladą
       const szf = odp.szafka || { typ: "klas" }, gorna = w.szuflady[w.szuflady.length - 1];
@@ -458,7 +458,7 @@
     const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");
-    if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Teraz nawierć otwory i zamontuj okucia według instrukcji producenta."); k.hidden = false; }
+    if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Następnie nawierca się otwory i montuje okucia według instrukcji producenta."); k.hidden = false; }
   }
 
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = [okucia]; idzDo(P.producent); };
