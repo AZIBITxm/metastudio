@@ -168,3 +168,14 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #p-guziki .duzy.zobr:has(svg.zaw){justify-content:flex-start}
 #p-guziki .sekcja{margin:14px 2px 0;padding-top:12px;border-top:2px dashed #d9c9b6;font-size:17px;font-weight:800;color:var(--ciemny)}
 #p-guziki .sekcja:first-child{margin-top:0;padding-top:0;border-top:0}
+
+/* 14.12 rano L1–L4: opis przyrządu w „Pełny przyrząd” – części w 3D, piny i otwory */
+.op-wejscie{width:100%;max-width:900px;margin:0 0 14px}
+.op-czesci{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.op-czesci button{font:inherit;text-align:left;padding:6px 9px;border:2px solid #eadfd4;border-radius:12px;background:#fff;cursor:pointer;line-height:1.2}
+.op-czesci button b{display:block;font-size:14px}.op-czesci button small{color:#8a837c;font-size:12px}
+.op-czesci button.wyb,.op-kody button.wyb{border-color:var(--or,#e8761b);background:#fff1e4}
+.op-3d{position:relative;height:300px;border:2px solid #eadfd4;border-radius:14px;background:radial-gradient(#fffaf4,#f1e8dc);overflow:hidden}
+.op-kody{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.op-kody button{font:700 15px system-ui,Segoe UI,Arial;padding:7px 11px;border:2px solid #eadfd4;border-radius:20px;background:#fff;cursor:pointer}
+.op-opis p{margin:6px 0}.op-opis .op-pod{color:#8a837c;font-size:15px}
