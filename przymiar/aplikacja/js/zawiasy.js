@@ -496,23 +496,48 @@
   // v63 (Pan Adam): pierwsza odległość z wyborem kierunku – front powyżej / poniżej dolnej krawędzi szafki
   // (szafka wisząca: ten sam ekran dla górnej krawędzi – front poniżej / wystaje ponad). Bez minusów: wystawanie wpisuje się dodatnio.
   function odl1Kier(k, et) {
+    // v66 (Pan Adam): każdy kafelek ma pod sobą własne pole; między opcjami kreska. Kafelek albo wpis wybiera opcję.
     if (odp[k] == null && odp.kier1 !== "wyst") odp[k] = 3;                       // domyślnie front 3 mm w obrysie
-    const dol = k === "od", v = odp[k], kier = v != null ? (v < 0 ? "wyst" : "w") : (odp.kier1 || "w");
+    const dol = k === "od", v0 = odp[k];
+    let kier = v0 != null ? (v0 < 0 ? "wyst" : "w") : (odp.kier1 || "w");
     const nazwa = dol ? "dolnej" : "górnej", nazwaB = dol ? "dolną" : "górną";
     const T = { w: dol ? "Front powyżej dolnej krawędzi szafki" : "Front poniżej górnej krawędzi szafki", wyst: dol ? "Front poniżej dolnej krawędzi szafki" : "Front powyżej górnej krawędzi szafki" };
-    const ustK = x => () => { if (kier !== x) { odp.kier1 = x; odp[k] = x === "w" ? 3 : null; } P.odl1(); };
+    const ET = { w: `Odległość od ${nazwa} krawędzi (mm):`, wyst: `O ile front wystaje poza ${nazwaB} krawędź (mm):` };
+    const pola = {}, liczba = x => parseFloat(String(x.value).replace(",", "."));
+    const wybierz = (x, podpowiedz) => {
+      kier = x; odp.kier1 = x;
+      document.querySelectorAll("#p-guziki .duzy").forEach((b, i) => b.classList.toggle("wybrany", ["w", "wyst"][i] === x));
+      Object.keys(pola).forEach(y => { pola[y].parentNode.style.opacity = y === x ? "" : "0.45"; });   // pole drugiej opcji przygaszone
+      if (podpowiedz && x === "w" && pola.w.value.trim() === "") pola.w.value = "3";
+      const err = document.getElementById("z-blad1"); if (err) err.textContent = "";
+      document.getElementById("p-dalej").disabled = !(liczba(pola[x]) >= 0);
+    };
     pyt({ tytul: et, opis: `Front względem ${nazwa} krawędzi szafki. Dopuszczalna jest inna wartość.`, wybrany: kier, natychmiast: false,
       guziki: [
-        { t: T.w, s: "zwykle 3 mm · może być 0 i inna", img: IMG.odstep(dol ? "dol" : "gora", false), v: "w", ust: ustK("w") },
-        { t: T.wyst, s: `wpisuje się, o ile front wystaje poza ${nazwaB} krawędź`, img: IMG.odstep(dol ? "dol" : "gora", true), v: "wyst", ust: ustK("wyst") }],
-      pola: { naglowek: kier === "w" ? T.w + ":" : T.wyst + ":", etykiety: [kier === "w" ? `Odległość od ${nazwa} krawędzi (mm):` : `O ile front wystaje poza ${nazwaB} krawędź (mm):`],
-        min: 0, max: 300, wypelnij: true, wartosci: () => [odp[k] == null ? null : Math.abs(odp[k])], zapisz: x => { odp[k] = kier === "w" ? x[0] : -x[0]; } },
+        { t: T.w, s: "zwykle 3 mm · może być 0 i inna", img: IMG.odstep(dol ? "dol" : "gora", false), v: "w", ust: () => wybierz("w", true) },
+        { t: T.wyst, s: `wpisuje się, o ile front wystaje poza ${nazwaB} krawędź`, img: IMG.odstep(dol ? "dol" : "gora", true), v: "wyst", ust: () => wybierz("wyst", true) }],
       dalej: () => {
-        if (odp[k] == null) return;
+        const x = liczba(pola[kier]), err = document.getElementById("z-blad1");
+        if (!(x >= 0 && x <= 300)) { err.textContent = "Dopuszczalny wymiar: od 0 do 300 mm."; return; }
+        odp[k] = kier === "w" ? x : -x;
         const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
         odp[k2] = w * zn;
         A().idzDo(P.odl2);
       } });
+    const g = document.getElementById("p-guziki"), przyciski = g.querySelectorAll(".duzy");
+    ["w", "wyst"].forEach((x, i) => {
+      const box = document.createElement("div"); box.className = "wpisz"; box.style.marginTop = "6px";
+      const lb = document.createElement("label"); lb.innerHTML = `<span>${ET[x]}</span>`;
+      const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "decimal";
+      inp.value = kier === x && v0 != null ? fmt(Math.abs(v0)) : "";
+      inp.oninput = () => wybierz(x, false);
+      lb.appendChild(inp); box.appendChild(lb); pola[x] = inp;
+      przyciski[i].after(box);
+      if (i === 0) { const hr = document.createElement("hr"); hr.style.cssText = "border:0;border-top:2px solid #d9cfc4;margin:18px 0 10px"; box.after(hr); }
+    });
+    const err = document.createElement("div"); err.className = "blad"; err.id = "z-blad1"; err.style.cssText = "color:#b3261e;font-size:17px"; g.appendChild(err);
+    Object.keys(pola).forEach(y => { pola[y].parentNode.style.opacity = y === kier ? "" : "0.45"; });
+    const dal = document.getElementById("p-dalej"); dal.hidden = false; dal.disabled = !(liczba(pola[kier]) >= 0);
   }
   // v63 (Pan Adam): podpowiedź otworu bolca (U6 100 / U7 142 / U8 200) – gdy front wystaje poza korpus na danym końcu, oś puszki
   // ma wypaść na korpusie co najmniej 97 mm od jego krawędzi (jak 100 − 3 w standardzie); każdy koniec osobno
