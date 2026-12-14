@@ -13,7 +13,7 @@
     $("licznik").textContent = "";
     $("wstecz").disabled = id === "ekr-start";
     $("dom").disabled = id === "ekr-start";
-    if (id === "ekr-start") { historia = []; if (poStarcie) zapisz(); } else uzbroj();
+    if (id === "ekr-start") { historia = []; if (poStarcie) zapisz(); }
     odswiezDol();
   }
   // ---------- szkielet 13.12: rodzaje okuć i dolna nawigacja (Wstecz · Strona główna · Dalej) ----------
@@ -35,25 +35,25 @@
     else if (id === "ekr-wynik") $("w-start").click();
     else if (id === "ekr-gracz") $("g-dalej").click();
   };
-  function idzDo(krok) { historia.push(krok); krok(); zapisz(); }
+  function idzDo(krok) { historia.push(krok); wejdz(); krok(); zapisz(); }
   function wsteczApp() {
     historia.pop();
     const k = historia[historia.length - 1];
     if (k) { k(); zapisz(); } else pokaz("ekr-start");
   }
-  $("dom").onclick = () => { pokaz("ekr-start"); if (uzbrojony) { ignoruj = true; history.back(); } };
-  // w instrukcji „Wstecz” cofa o krok animacji; na pierwszym kroku wraca do wyniku
-  $("wstecz").onclick = () => { if (widoczny() === "ekr-gracz" && !$("g-wstecz").disabled) $("g-wstecz").click(); else wsteczApp(); };
+  $("dom").onclick = () => { const n = wpisy; pokaz("ekr-start"); if (n > 0) { ignoruj = true; history.go(-n); } };
+  // w instrukcji „Wstecz” cofa o krok animacji; na pierwszym kroku wraca do wyniku; poza tym – krok wstecz przez historię przeglądarki
+  $("wstecz").onclick = () => { if (widoczny() === "ekr-gracz" && !$("g-wstecz").disabled) $("g-wstecz").click(); else if (wpisy > 0) history.back(); else wsteczApp(); };
 
   // ---------- wstecz telefonu / przeglądarki i odświeżenie (Pan Adam 12.12: nie wyrzucać z aplikacji) ----------
-  // W kreatorze trzymamy jeden dodatkowy wpis historii: gest „wstecz” zdejmuje go i robi krok wstecz w aplikacji,
-  // a jeśli nadal jesteśmy w kreatorze – wpis wraca. Dopiero na ekranie startowym „wstecz” wychodzi z aplikacji.
-  let uzbrojony = false, ignoruj = false, poStarcie = false;
-  function uzbroj() { if (!uzbrojony) { history.pushState({ przymiar: 1 }, ""); uzbrojony = true; } }
-  addEventListener("popstate", () => {
-    uzbrojony = false;
+  // Poprawka Z5 (Pan Adam 14.12): każdy ekran kreatora to osobny wpis historii, dodany przy kliknięciu (Chrome pomija wpisy
+  // dodane bez gestu). Gest „wstecz” = jeden ekran wstecz; dopiero na ekranie startowym „wstecz” wychodzi z aplikacji.
+  let wpisy = (history.state && history.state.przymiar) || 0, ignoruj = false, poStarcie = false;
+  function wejdz() { wpisy++; history.pushState({ przymiar: wpisy }, ""); }
+  addEventListener("popstate", e => {
+    wpisy = (e.state && e.state.przymiar) || 0;
     if (ignoruj) { ignoruj = false; return; }
-    if (document.querySelector(".menu-dropdown.active")) { zamknijMenu(); if (historia.length) uzbroj(); return; }
+    if (document.querySelector(".menu-dropdown.active")) { zamknijMenu(); wejdz(); return; }
     wsteczApp();
   });
   // Odświeżenie: bieżąca ścieżka kreatora (nazwy kroków) i odpowiedzi w sessionStorage, po przeładowaniu ten sam ekran.
@@ -454,7 +454,7 @@
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
   function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
-    if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); }
+    if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); if (wpisy > 0) { ignoruj = true; history.back(); } }
     const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");

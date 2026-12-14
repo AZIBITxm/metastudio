@@ -40,16 +40,16 @@
   "katy": [
    {
     "kat": "std",
-    "t": "Zwykły Ø35 – 100° – 175°",
-    "s": "Blum, GTV, Häfele i inne · też z uskokiem pod szuflady",
+    "t": "Zawias normalny Ø35 (100° – 175°)",
+    "s": "Blum, GTV, Häfele i inne",
     "img": 110,
     "spr": true,
     "skad": "decyzja Pana Adama 14.12: jeden prowadnik i to samo wiercenie dla wszystkich kątów („to jest na jednym pikusiu robione”)"
    },
    {
     "kat": "mini",
-    "t": "Mini Ø26",
-    "s": "kołki U3 i U4 · front odsunięty o 12 · prowadnik jak w zwykłym",
+    "t": "Zawias mini Ø26",
+    "s": "mniejsza puszka · front odsunięty o 12 mm",
     "img": 110,
     "mini": true,
     "spr": true,
@@ -78,7 +78,7 @@
    {
     "kat": "rown",
     "t": "Zawias równoległy",
-    "s": "szafka wnękowa – GTV prowadnik 20, Blum 37",
+    "s": "GTV albo Blum – własne ustawienia prowadnika",
     "img": 95,
     "osobno": true,
     "spr": true,
@@ -199,7 +199,7 @@
     },
     "wpuszczany": {
      "t": "Front wpuszczany",
-     "s": "front schowany między bokami – prowadnik 37 + grubość + 1",
+     "s": "front między bokami szafki",
      "kreska": 29.5,
      "odPrzodu": 56,
      "spr": true
