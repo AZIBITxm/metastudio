@@ -40,11 +40,20 @@
   "katy": [
    {
     "kat": "std",
-    "t": "Zawias 100° – 175°",
+    "t": "Zwykły Ø35 – 100° – 175°",
     "s": "Blum, GTV, Häfele i inne · też z uskokiem pod szuflady",
     "img": 110,
     "spr": true,
     "skad": "decyzja Pana Adama 14.12: jeden prowadnik i to samo wiercenie dla wszystkich kątów („to jest na jednym pikusiu robione”)"
+   },
+   {
+    "kat": "mini",
+    "t": "Mini Ø26",
+    "s": "kołki U3 i U4 · front odsunięty o 12 · prowadnik jak w zwykłym",
+    "img": 110,
+    "mini": true,
+    "spr": true,
+    "skad": "plan zawiasów v5 (Pan Adam 14.12): mini Ø26 jest już w listwie kątowej – kołki U3 U4, front +12, otwór O2, wkręty W3 W4 (karty listewek prawa/lewa); prowadnik jak w CLIP"
    }
   ],
   "uwagaKat": "Wiercenie w instrukcji Blum MD-029 dotyczy zawiasów CLIP top. Czy zawias 100° i 155° ma dokładnie takie samo wiercenie na froncie (Ø35, 45 / 9,5, TB 5) – do potwierdzenia w karcie Blum.",
@@ -97,7 +106,26 @@
    "skad": "Blum, katalog i podręcznik techniczny 2024–2025, s. 722 „Number of hinges” (wykres: wysokość frontu FH do 750 / 1500 / 2100 / 2500 mm, waga frontu FG 4–6 / 6–12 / 12–17 / 17–22 kg, szerokość frontu FB 600 mm) oraz ea.blum.com „Number of hinges” (szerokość do 650 mm – jeden zawias więcej; wagę liczyć z uchwytem)",
    "uwaga": "Ilość zawiasów według tabeli Blum dla frontu szerokości do 600 mm (2 zawiasy do 800 mm – decyzja Pana Adama). Ciężki front (lustro, szkło, lity materiał) albo szerszy do 650 mm – jeden zawias więcej. Wagę liczyć razem z uchwytem.",
    "uwagaSrodek": "Środkowe zawiasy – równo między górnym a dolnym. Ustawienie środkowych zawiasów na pinach jest w przygotowaniu.",
-   "decyzja": "Pan Adam 13.12: fronty 755 i 773 – 2 zawiasy, nie 3. Próg 2 zawiasów przesunięty z 750 (wykres Blum) na 800 mm."
+   "decyzja": "Pan Adam 13.12: fronty 755 i 773 – 2 zawiasy, nie 3. Próg 2 zawiasów przesunięty z 750 (wykres Blum) na 800 mm.",
+   "podpowiedz": [
+    {
+     "doH": 900,
+     "n": 2
+    },
+    {
+     "doH": 1600,
+     "n": 3
+    },
+    {
+     "doH": 2000,
+     "n": 4
+    },
+    {
+     "doH": 2400,
+     "n": 5
+    }
+   ],
+   "skadPodpowiedz": "plan zawiasów v5, quiz Pana Adama 14.12: podpowiedź według tabeli Bluma – do 900 → 2, do 1600 → 3, do 2000 → 4, do 2400 → 5; zawsze można zmienić"
   },
   "film": {
    "url": "",

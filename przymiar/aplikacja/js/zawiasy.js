@@ -32,11 +32,13 @@
 
   const IMG = {
     // rodzaj zawiasu: otwarta szafka, drzwi otwarte o kąt st, zawiasy na pomarańczowo
-    kat(st) {
+    kat(st, mini) {
       const a = st * Math.PI / 180, dx = 40 * Math.cos(a) - 19 * Math.sin(a), dy = 13 * Math.sin(a);
       let b = SZAFKA + pg("20,18 32,10 32,52 20,60", "#efe3d3");
       b += pg(`20,18 20,60 ${20 + dx},${60 + dy} ${20 + dx},${18 + dy}`, FR, K3, 1.3, 0.92);
-      b += c(20.5, 25, 2.6, OR, OR, 1) + c(20.5, 53, 2.6, OR, OR, 1);
+      const rp = mini ? 1.7 : 2.6;
+      b += c(20.5, 25, rp, OR, OR, 1) + c(20.5, 53, rp, OR, OR, 1);
+      if (mini) b += t(48, 58, "Ø26", { fs: 10, fw: 800, c: OR });
       b += t(48, 42, st + "°", { fs: 14, fw: 800, c: OR });
       return svg("-28 0 108 74", b);
     },
@@ -89,6 +91,53 @@
       return svg(AX, b);
     },
 
+    // rodzaj szafki: dolna (stojąca, nóżki), górna (wisząca, ściana i listwa), słupek (wysoka)
+    szafka(typ) {
+      if (typ === "slupek") {
+        let b = pg("24,10 32,4 58,4 50,10", "#f6efe6") + pg("50,10 58,4 58,62 50,68", "#e3d3bf") + r(24, 10, 26, 58, FR, K3, 1.3);
+        b += l(27, 39, 47, 39, K3, 0.8) + l(46, 22, 46, 30, K3, 1.6) + l(46, 46, 46, 54, K3, 1.6);
+        return svg("0 0 80 72", b);
+      }
+      if (typ === "gorna") {
+        let b = r(4, 2, 72, 4, "#ece6df", "none", 0) + l(4, 6, 76, 6, SZ, 1) + pg("18,16 28,10 64,10 54,16", "#f6efe6") + pg("54,16 64,10 64,46 54,52", "#e3d3bf") + r(18, 16, 36, 36, FR, K3, 1.3);
+        b += l(48, 40, 48, 47, K3, 1.8) + t(40, 66, "na ścianie", { fs: 9, fw: 600, c: SZ });
+        return svg("0 0 80 72", b);
+      }
+      return svg(AX, SZAFKA + r(21, 20, 37, 38.5, FR, K3, 1.3) + l(52, 24, 52, 31, K3, 1.8));
+    },
+    // odstęp frontu od krawędzi szafki (góra albo dół), wystaje – front poza obrysem
+    odstep(gdzie, wystaje) {
+      const g = gdzie === "gora", d = wystaje ? 9 : 4;
+      const yf1 = g ? (wystaje ? 16 - d : 16 + d) : 16, yf2 = g ? 68 : (wystaje ? 68 + d : 68 - d);
+      let b = r(30, 16, 34, 52, "#f6efe6", K3, 1.2) + r(22, yf1, 34, yf2 - yf1, FR, K3, 1.4);
+      const yk = g ? 16 : 68, yfk = g ? yf1 : yf2;
+      b += l(56, yk, 74, yk, OR, 1) + l(56, yfk, 74, yfk, OR, 1) + strz(70, Math.min(yk, yfk), 70, Math.max(yk, yfk));
+      b += t(46, g ? 12 : 82, "szafka", { fs: 8, fw: 600, c: SZ }) + t(38, 44, "front", { fs: 9, fw: 700, c: K3 });
+      return svg("0 0 86 86", b);
+    },
+    // liczba zawiasów: front z zawiasami
+    zawiasyN(n) {
+      let b = r(30, 4, 30, 88, FR, K3, 1.4, 1.5);
+      for (let i = 0; i < n; i++) b += c(38, 14 + i * 68 / (n - 1), 4.2, ORJ, OR, 1.8);
+      return svg("0 0 90 96", b);
+    },
+    // zawiasy 3+: front i wymiary od dolnej krawędzi do każdej puszki
+    zawiasyOdDolu(n) {
+      let b = r(120, 8, 60, 150, FR, K3, 1.4, 1.5);
+      for (let i = 0; i < n; i++) {
+        const y = 146 - i * 128 / (n - 1), x = 104 - i * 14;
+        b += c(134, y, 5.5, ORJ, OR, 2) + l(x, y, 128, y, SZ, 0.8, "3 2") + strz(x, y, x, 158) + t(x - 4, y + (i ? 12 : -4), String(i + 1), { fs: 11, fw: 800, c: OR, a: "end" });
+      }
+      b += l(40, 158, 120, 158, SZ, 0.8, "3 2") + t(186, 160, "dół frontu", { fs: 10, fw: 600, c: SZ, a: "start" });
+      return svg("0 0 280 168", b, "rysunek");
+    },
+    // mocowanie na froncie obok (szafka narożnikowa): dwa fronty pod kątem, prowadnik na sąsiednim froncie
+    prowadnikFront() {
+      let b = pg("10,16 40,10 40,60 10,66", FR) + pg("40,10 70,16 70,66 40,60", "#ead9c2");
+      b += pg("43,22 50,23.5 50,30 43,28.5", OR, OR, 1) + pg("43,44 50,45.5 50,52 43,50.5", OR, OR, 1);
+      return svg(AX, b);
+    },
+
     // ---------- wynik: rysunki z pinami ----------
     // front od wewnątrz, listwa przy krawędzi zawiasów, bolce (czarne) oparte o krawędź, otwory (pomarańczowe)
     wynikFront(w) {
@@ -108,12 +157,12 @@
       w.zaw.forEach((z, i) => {
         const y = y0 + z.u * PX, x = kr + sg * 22.5 * k;
         b += c(x, y, 17.5 * k, ORJ, OR, 2.2) + c(x + sg * 9.5 * k, y - 22.5 * k, 2, OR, OR) + c(x + sg * 9.5 * k, y + 22.5 * k, 2, OR, OR);
-        b += t(x + sg * 26 * k + sg * 6, y + 5, "O1", { fs: 13, fw: 800, c: OR, a: lewa ? "start" : "end" });
+        b += t(x + sg * 26 * k + sg * 6, y + 5, w.otw || "O1", { fs: 13, fw: 800, c: OR, a: lewa ? "start" : "end" });
       });
-      (w.srodek || []).forEach(u => {                      // środkowe zawiasy – przerywaną linią (bez pinów)
-        const y = y0 + u * PX, x = kr + sg * 22.5 * k, dx = lewa ? x0 + Wd + 22 : x0 - 22;
+      (w.srodek || []).forEach(zd => {                     // środkowe zawiasy – przerywaną linią (bez pinów), wymiar od dołu frontu
+        const u = w.H - zd, y = y0 + u * PX, x = kr + sg * 22.5 * k, dx = lewa ? x0 + Wd + 22 : x0 - 22;
         b += c(x, y, 17.5 * k, ORJ, OR, 2, "4 3") + l(x, y, dx, y, SZ, 0.8, "3 2");
-        b += t(dx + (lewa ? 7 : -7), y + 5, `${fmt(u)} od góry`, { fs: 12, fw: 700, c: OR, a: lewa ? "start" : "end" });
+        b += t(dx + (lewa ? 7 : -7), y + 5, `${fmt(zd)} od dołu`, { fs: 12, fw: 700, c: OR, a: lewa ? "start" : "end" });
       });
       return svg(`0 0 400 ${Math.round(H + 78)}`, b, "rysunek");
     },
@@ -169,9 +218,10 @@
     if (v != null && !jest) { const i = document.querySelector("#p-wpisz input"); if (i) { i.value = String(v).replace(".", ","); document.getElementById("p-dalej").disabled = false; } }
   }
   const maleLit = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const mini = () => odp.kat === "mini";
   // ilość zawiasów według wysokości frontu (tabela Blum, dane/zawiasy.json) i środki puszek liczone od górnej krawędzi
-  function ileZawiasow(H) { const T = DF.zawiasy.liczbaZawiasow.tabela; return (T.find(x => H <= x.doH) || T[T.length - 1]).n; }
-  function srodkowe(H, dG, dD) { const n = ileZawiasow(H), o = []; for (let i = 1; i < n - 1; i++) o.push(dG + i * (H - dG - dD) / (n - 1)); return o; }
+  // środkowe zawiasy (3+): od dolnej krawędzi frontu, z ekranu „Zawiasy – od dołu frontu”
+  const srodkowe = () => (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []);
 
   // ułożenie listwy kątowej na krawędzi frontu dla otworu bolca (koniec L albo P listwy)
   // gora: true – bolec o górną krawędź; hak: 0 – krawędź v = 0 (zawiasy po prawej, patrząc z przodu), 1 – krawędź v = W
@@ -257,7 +307,7 @@
     K({ tekst: `Nawierć cienkim wiertłem otwory na wkręty ${Z.wkrety.opis.replace("wkręty ", "")} w zaznaczonych punktach.`, wiertlo: wkr(gor.kat, pG).concat(wkr(dol.kat, pD)),
       widok: { u: cupG.u, v: cupG.v, odl: 360 }, uwaga: "Średnica wiertła pod wkręty – do potwierdzenia w karcie Blum." });
     K({ tekst: "Włóż zawiasy: puszka w otwór, ramię zawiasu prostopadle do krawędzi frontu. Przykręć wkrętami.", stan: { zawiasy: [0, 1] }, widok: { u: H / 2, v: hak ? W - 120 : 120, odl: Math.max(900, H * 1.5) } });
-    return scenaBaza(q, kroki, { wynik: { hak, H, zaw: [cupG, cupD], kodG, kodD, jednym, cz: q.cz, srodek: srodkowe(H, dG, odp.odlD) },
+    return scenaBaza(q, kroki, { wynik: { hak, H, zaw: [cupG, cupD], kodG, kodD, jednym, cz: q.cz, srodek: srodkowe(), otw: mini() ? "O2" : "O1" },
       koniec: "Otwory pod puszki i wkręty są gotowe. Zamontuj zawiasy według instrukcji Blum." });
   }
 
@@ -289,11 +339,39 @@
       koniec: "Otwory płytek montażowych w boku są zaznaczone. Nawierć je i przykręć prowadniki według instrukcji Blum." });
   }
 
-  // ---------- pytania ----------
+  // ---------- pytania (plan zawiasów v5, Pan Adam 14.12) ----------
+  // rodzaj szafki → rodzaj zawiasu → front → strona → położenie frontu → bok → front → odległość 1 → odległość 2 (wyliczona)
+  // → ile zawiasów → odległości zawiasów → mocowanie → wynik
+  const POL = {     // położenie frontu: pierwsza odległość i druga (wyliczana) – klucz w odp, nazwa pola, znak (wystaje = ujemny margines)
+    rowno: [["od", "Odległość frontu od dolnej krawędzi szafki", 1], ["odG", "Odległość frontu od górnej krawędzi szafki", 1]],
+    gora: [["od", "Odległość frontu od dolnej krawędzi szafki", 1], ["odG", "O ile front wystaje ponad górną krawędź szafki", -1]],
+    dol: [["odG", "Odległość frontu od górnej krawędzi szafki", 1], ["od", "O ile front wystaje poniżej dolnej krawędzi szafki", -1]],
+  };
+  // podpowiedzi (zawsze do zmiany): górna z frontem wystającym na dole – 3 od góry, 18 na dole; dolna z frontem wystającym u góry – 3 od dołu, np. 38 u góry
+  const PODP = { rowno: [[3], [3, 4]], gora: [[3], [38]], dol: [[3], [18]] };
+  const drugaWyl = () => { const [p1, p2] = POL[odp.pol], v1 = odp[p1[0]]; return r1(((odp.bok || 720) - odp.H - v1) * p2[2]); };
+  function niezgodne() {          // różnica w mm: bok − (front + odległości z marginesami); 0 – wymiary się zgadzają
+    if (odp.od == null || odp.odG == null || !odp.H) return 0;
+    return r1((odp.bok || 720) - odp.H - odp.od - odp.odG);
+  }
+  const tekstNiezgodne = d => `Wymiar się nie zgadza: bok ${fmt(odp.bok)} ≠ front ${fmt(odp.H)} + odległości od dołu (${fmt(odp.od)}) i od góry (${fmt(odp.odG)}) – różnica <b>${fmt(Math.abs(d))} mm</b>.`;
+  function ilePodp(H) { const T = DF.zawiasy.liczbaZawiasow.podpowiedz; return (T.find(x => H <= x.doH) || T[T.length - 1]).n; }
+  function rozloz(n) { const H = odp.H, a = 100, b = H - 100, o = []; for (let i = 0; i < n; i++) o.push(r1(a + i * (b - a) / (n - 1))); return o; }
+
   const P = {
+    // krok 1: rodzaj szafki (podział dolne / górne zostaje – ludzie łatwiej klikną); słupek – etap 6
+    szafka() {
+      const ust = s => () => { if (odp.szafka !== s) { delete odp.pol; delete odp.od; delete odp.odG; } odp.szafka = s; };
+      pyt({ tytul: "Rodzaj szafki", wybrany: odp.szafka, guziki: [
+        { t: "Szafki dolne (stojące)", img: IMG.szafka("dolna"), v: "dolna", ust: ust("dolna") },
+        { t: "Szafki górne (wiszące)", img: IMG.szafka("gorna"), v: "gorna", ust: ust("gorna") },
+        { t: "Słupek", img: IMG.szafka("slupek"), v: "slupek", wyl: true, powod: "wkrótce", ust: ust("slupek") }],
+        dalej: () => A().idzDo(P.kat) });
+    },
+    // krok 4: rodzaj zawiasu – zwykły Ø35 (100°–175°) albo mini Ø26
     kat() {
       pyt({ tytul: "Rodzaj zawiasu", wybrany: odp.kat,
-        guziki: DF.zawiasy.katy.map(k => ({ t: k.t, s: k.s + (k.spr ? "" : " – wiercenie do potwierdzenia"), img: IMG.kat(k.img || 110), v: k.kat, ust: () => { odp.kat = k.kat; } })),
+        guziki: DF.zawiasy.katy.map(k => ({ t: k.t, s: k.s + (k.spr ? "" : " – wiercenie do potwierdzenia"), img: IMG.kat(k.img || 110, k.mini), v: k.kat, ust: () => { odp.kat = k.kat; } })),
         dalej: () => A().idzDo(P.frontTyp) });
     },
     frontTyp() {
@@ -306,73 +384,121 @@
       pyt({ tytul: "Strona zawiasów", opis: "Patrząc na zamknięte drzwi od przodu.", wybrany: odp.strona, guziki: [
         { t: "Zawiasy po lewej", s: "drzwi otwierają się w lewo", img: IMG.strona("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
         { t: "Zawiasy po prawej", s: "drzwi otwierają się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
-        dalej: () => A().idzDo(P.uklad) });
+        dalej: () => A().idzDo(P.polozenie) });
     },
-    // układ frontu (Pan Adam 14.12): dolna czy górna szafka nie ma znaczenia – liczą się marginesy frontu od dołu i od góry
-    // (ujemny = front wystaje poza obrys szafki). Wysokość frontu = bok − od dołu − od góry, aplikacja tylko ją pokazuje.
-    uklad() {
-      const ust = u => () => { if (odp.uklad !== u) { delete odp.od; delete odp.odG; } odp.uklad = u; };
-      pyt({ tytul: "Układ frontu", wybrany: odp.uklad, guziki: [
-        { t: "Klasycznie", s: "front w obrysie szafki · 3 od dołu, 4 od góry", img: IMG.uklad("klas"), v: "klas", ust: ust("klas") },
-        { t: "Wystaje z dołu", s: "np. szafka górna z frontem opuszczonym o 18", img: IMG.uklad("dol"), v: "dol", ust: ust("dol") },
-        { t: "Wystaje z góry", s: "np. szafka z pochwytem – front 38 ponad bokiem", img: IMG.uklad("gora"), v: "gora", ust: ust("gora") },
-        { t: "Inaczej", s: "marginesy wpisane ręcznie", img: IMG.uklad("inaczej"), v: "inaczej", ust: ust("inaczej") }],
-        dalej: () => {
-          if (odp.uklad === "klas") { Object.assign(odp, { bok: 720, od: 3, odG: 4 }); policzH(); A().idzDo(P.gorny); return; }
-          A().idzDo(P.bok);
-        } });
+    // krok 7: położenie frontu na obrazkach
+    polozenie() {
+      const ust = u => () => { if (odp.pol !== u) { delete odp.od; delete odp.odG; } odp.pol = u; };
+      const g = odp.szafka === "gorna";
+      pyt({ tytul: "Położenie frontu", wybrany: odp.pol, guziki: [
+        { t: "Na równo", s: "front w obrysie szafki", img: IMG.uklad("klas"), v: "rowno", ust: ust("rowno") },
+        { t: "Wystaje u góry", s: g ? "front wyżej niż szafka" : "np. szafka z pochwytem", img: IMG.uklad("gora"), v: "gora", ust: ust("gora") },
+        { t: "Wystaje na dole", s: g ? "np. front opuszczony o 18" : "front niżej niż szafka", img: IMG.uklad("dol"), v: "dol", ust: ust("dol") }],
+        dalej: () => A().idzDo(P.bok) });
     },
+    // krok 8: wymiary – od elementu, na którym jest prowadnik (tu: bok korpusu)
     bok() {
-      mm({ tytul: "Wysokość boku", opis: "Od spodu do góry boku. Z listwą na boku – razem z listwą (np. 720 + 18 = 738).",
+      mm({ tytul: "Wysokość boku", opis: "Od spodu do góry boku szafki – tam przykręcamy prowadnik. Z listwą na boku – razem z listwą (np. 720 + 18 = 738).",
         klucz: "bok", min: 200, max: 2500, et: "Wysokość boku (mm):", img: IMG.prowadnik(),
-        lista: [[720, "szafka 720"], [780, "szafka wyższa pod blat 90"]], dalej: () => A().idzDo(P.odDolu) });
+        lista: [[720, "szafka 720"], [780, "szafka wyższa pod blat 90"]], dalej: () => A().idzDo(P.wysokosc) });
     },
-    odDolu() {
-      const d = odp.uklad === "dol";
-      mm({ tytul: "Odległość frontu od dolnej krawędzi szafki", opis: "Front wystaje poniżej szafki – z minusem (np. −18).",
-        klucz: "od", min: -300, max: 300, et: "Od dołu (mm, wystaje – z minusem):", img: IMG.uklad("klas"),
-        lista: (d ? [[-18, "front wystaje 18 mm w dół", "−18 mm", IMG.uklad("dol")]] : []).concat([[3, "zwykle"], [0, "równo ze spodem boku"]]).concat(d ? [] : [[-18, "front wystaje 18 mm w dół", "−18 mm", IMG.uklad("dol")]]),
-        dalej: () => A().idzDo(P.odGory) });
+    wysokosc() {
+      mm({ tytul: "Wysokość frontu", klucz: "H", min: 100, max: 2500, et: "Wysokość frontu (mm):", img: IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
+        lista: [[713, "na równo z szafką 720"], [755, "z pochwytem"], [773, "szafka 780"]], dalej: () => A().idzDo(P.odl1) });
     },
-    odGory() {
-      const g = odp.uklad === "gora";
-      mm({ tytul: "Odległość frontu od górnej krawędzi szafki", opis: "Front wystaje ponad szafkę – z minusem (np. −38 przy pochwycie).",
-        klucz: "odG", min: -300, max: 300, et: "Od góry (mm, wystaje – z minusem):", img: IMG.uklad("klas"),
-        lista: g ? [[-38, "front wystaje 38 mm w górę (pochwyt)", "−38 mm", IMG.uklad("gora")], [3, "zwykle"]] : [[3, "zwykle"]],
-        dalej: () => {
-          policzH();
-          if (odp.H < 150) { alert(`Front wychodzi ${fmt(odp.H)} mm (bok ${fmt(odp.bok)}, od dołu ${fmt(odp.od)}, od góry ${fmt(odp.odG)}). Proszę sprawdzić marginesy.`); return; }
-          A().idzDo(P.gorny);
+    odl1() {
+      const [k, et] = POL[odp.pol][0];
+      mm({ tytul: et, opis: "Podpowiedź można zmienić.", klucz: k, min: 0, max: 300, et: et + " (mm):", img: IMG.odstep(k === "od" ? "dol" : "gora", false),
+        lista: PODP[odp.pol][0].map(v => [v, "zwykle"]), dalej: () => {
+          const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
+          odp[k2] = w * zn;         // druga odległość – wyliczona (można zmienić na następnym ekranie)
+          A().idzDo(P.odl2);
         } });
+    },
+    // druga odległość: wyliczona z boku, frontu i pierwszej odległości; po zmianie – „wymiar się nie zgadza” z różnicą
+    odl2() {
+      const [k, et, zn] = POL[odp.pol][1], wyl = drugaWyl(), wpis = r1(odp[k] * zn);
+      const lista = [[wyl, "wyliczone z boku i frontu", `${fmt(wyl)} mm`]].concat(PODP[odp.pol][1].filter(v => v !== wyl).map(v => [v, "podpowiedź"]));
+      const zapis = v => { odp[k] = v * zn; };
+      pyt({ tytul: et, opis: `Wyliczone: bok ${fmt(odp.bok)} − front ${fmt(odp.H)} − ${fmt(odp[POL[odp.pol][0][0]])} = <b>${fmt(wyl)} mm</b>. Można zmienić.<div id="z-niezg"></div>`,
+        wybrany: lista.some(x => x[0] === wpis) ? wpis : undefined,
+        guziki: lista.map(([w, s, tt]) => ({ t: tt || `${fmt(w)} mm`, s, img: IMG.odstep(k === "od" ? "dol" : "gora", zn < 0), v: w, ust: () => zapis(w) })),
+        pola: { naglowek: "Albo wpisz:", etykiety: [et + " (mm):"], min: -300, max: 300, wypelnij: true, wartosci: () => [wpis], zapisz: x => zapis(x[0]) },
+        dalej: () => {
+          const d = niezgodne();
+          if (d && !confirm(`Wymiar się nie zgadza – różnica ${fmt(Math.abs(d))} mm (bok ${fmt(odp.bok)}, front ${fmt(odp.H)}). Liczyć dalej z wpisanymi odległościami?`)) return;
+          A().idzDo(P.ile);
+        } });
+      const i = document.querySelector("#p-wpisz input"), z = document.getElementById("z-niezg");
+      const pokazN = () => { const v = parseFloat(String(i.value).replace(",", ".")); if (!(v === v)) { z.innerHTML = ""; return; }
+        const stare = odp[k]; odp[k] = v * zn; const d = niezgodne(), tx = d ? tekstNiezgodne(d) : ""; odp[k] = stare; z.innerHTML = d ? ostrz(tx) : ""; };
+      if (i) { i.addEventListener("input", pokazN); pokazN(); }
+    },
+    // krok 9: najpierw liczba zawiasów (podpowiedź z wysokości frontu, tabela Bluma), potem odległości
+    ile() {
+      const n0 = ilePodp(odp.H), v = odp.n || n0;
+      pyt({ tytul: "Ile zawiasów?", opis: `Front ${fmt(odp.H)} mm – według tabeli Bluma <b>${n0}</b>. Ciężki front (lustro, szkło) albo szerszy – jeden więcej.`,
+        wybrany: [2, 3, 4, 5].includes(v) ? v : undefined,
+        guziki: [2, 3, 4, 5].map(n => ({ t: `${n} zawias${n < 5 ? "y" : "ów"}`, polecany: n === n0 ? "podpowiedź" : "", img: IMG.zawiasyN(n), v: n, ust: () => { if (odp.n !== n) delete odp.zaw; odp.n = n; } })),
+        pola: { naglowek: "Albo wpisz:", etykiety: ["Liczba zawiasów:"], min: 2, max: 8, wartosci: () => [odp.n], zapisz: x => { const n = Math.round(x[0]); if (odp.n !== n) delete odp.zaw; odp.n = n; } },
+        dalej: () => A().idzDo(odp.n > 2 ? P.zawiasyOdDolu : P.gorny) });
     },
     gorny() {
-      mm({ tytul: "Górny zawias", opis: `Od górnej krawędzi frontu do środka puszki.<br><b>Front: ${fmt(odp.H)} mm</b> <small>(bok ${fmt(odp.bok)}, od dołu ${fmt(odp.od)}, od góry ${fmt(odp.odG)})</small>`, klucz: "odlG", min: 40, max: 1200, et: "Górny zawias (mm):", odl: "g",
+      mm({ tytul: "Górny zawias", opis: `Od górnej krawędzi frontu do środka puszki. <small>Front ${fmt(odp.H)} mm.</small>`, klucz: "odlG", min: 40, max: 1200, et: "Górny zawias (mm):", odl: "g",
         lista: DF.zawiasy.odleglosci.map(o => [o.mm, `bolec w otworze ${o.kod}`]), dalej: () => A().idzDo(P.dolny) });
     },
     dolny() {
       mm({ tytul: "Dolny zawias", opis: "Od dolnej krawędzi frontu do środka puszki.", klucz: "odlD", min: 40, max: 1200, et: "Dolny zawias (mm):", odl: "d",
         lista: DF.zawiasy.odleglosci.map(o => [o.mm, `bolec w otworze ${o.kod}`]), dalej: () => {
           if (odp.H - odp.odlG - odp.odlD < 50) { alert(`Front ${fmt(odp.H)} mm jest za niski na zawiasy ${fmt(odp.odlG)} mm od góry i ${fmt(odp.odlD)} mm od dołu. Proszę wpisać mniejsze odległości.`); return; }
+          delete odp.zaw; A().idzDo(P.mocowanie);
+        } });
+    },
+    // 3 i więcej zawiasów: każdy od dołu frontu do środka puszki
+    zawiasyOdDolu() {
+      const n = odp.n, z0 = odp.zaw && odp.zaw.length === n ? odp.zaw : rozloz(n);
+      const ust = z => { odp.zaw = z; odp.odlD = z[0]; odp.odlG = r1(odp.H - z[n - 1]); };
+      pyt({ tytul: "Zawiasy – od dołu frontu", opis: `Od dolnej krawędzi frontu do środka każdej puszki. <small>Front ${fmt(odp.H)} mm.</small>${IMG.zawiasyOdDolu(n)}`,
+        wybrany: odp.zaw && JSON.stringify(odp.zaw) === JSON.stringify(rozloz(n)) ? "rowno" : undefined,
+        guziki: [{ t: "Równo rozłożone", s: `100 od dołu i od góry: ${rozloz(n).map(fmt).join(" · ")}`, img: IMG.zawiasyN(n), v: "rowno", ust: () => ust(rozloz(n)) }],
+        pola: { naglowek: "Albo wpisz:", etykiety: z0.map((_, i) => `Zawias ${i + 1}${i === 0 ? " (najniższy)" : i === n - 1 ? " (najwyższy)" : ""} – od dołu (mm):`), min: 20, max: 2500, wypelnij: true,
+          wartosci: () => z0, zapisz: x => ust(x.map(r1)) },
+        dalej: () => {
+          const z = odp.zaw, zle = z.some((v, i) => i && v <= z[i - 1]) || z[n - 1] > odp.H - 20;
+          if (zle) { alert(`Odległości muszą rosnąć od dołu i być mniejsze od wysokości frontu (${fmt(odp.H)} mm).`); return; }
           A().idzDo(P.mocowanie);
         } });
     },
+    // krok 10: mocowanie
     mocowanie() {
       pyt({ tytul: "Mocowanie", wybrany: odp.moc, guziki: [
-        { t: "Prowadnik", s: "płytka montażowa w boku szafki", img: IMG.prowadnik(), v: "prowadnik", ust: () => { odp.moc = "prowadnik"; } },
-        { t: "Zawias", s: "puszki i wkręty we froncie", img: IMG.zawias(), v: "zawias", ust: () => { odp.moc = "zawias"; } }],
+        { t: "Prowadnik – na korpusie szafki", s: "płytka montażowa w boku szafki", img: IMG.prowadnik(), v: "prowadnik", ust: () => { odp.moc = "prowadnik"; } },
+        { t: "Prowadnik – na froncie obok", s: "zawias uzupełniający, szafka narożnikowa", img: IMG.prowadnikFront(), v: "frontObok", wyl: true, powod: "wkrótce", ust: () => { odp.moc = "frontObok"; } },
+        { t: "Otwory pod puszkę – we froncie", s: "puszka i wkręty", img: IMG.zawias(), v: "zawias", ust: () => { odp.moc = "zawias"; } }],
         dalej: () => {
-          if (odp.moc === "zawias" && !(kodOdl(odp.odlG) && kodOdl(odp.odlD))) { alert(`Otwory we froncie: listwa ma otwory bolca tylko dla ${DF.zawiasy.odleglosci.map(o => o.mm).join(" / ")} mm. Proszę wybrać Prowadnik albo jedną z tych odległości.`); return; }
+          if (odp.moc === "zawias" && !(kodOdl(odp.odlG) && kodOdl(odp.odlD))) { alert(`Otwory we froncie: listwa kątowa ma otwory bolca tylko dla ${DF.zawiasy.odleglosci.map(o => o.mm).join(" / ")} mm od krawędzi. Proszę wybrać prowadnik albo jedną z tych odległości dla górnego i dolnego zawiasu.`); return; }
           A().idzDo(P.wynik);
         } });
     },
     // --- wynik: rysunek z pinami + „Instrukcja interaktywna” (przycisk w js/app.js) ---
     wynik() {
       const Z = DF.zawiasy, k = Z.katy.find(x => x.kat === odp.kat) || Z.katy[0], pf = Z.plytka.przymiar[odp.frontTyp || "nakladany"];
-      const n = ileZawiasow(odp.H), sr = srodkowe(odp.H, odp.odlG, odp.odlD), LZ = Z.liczbaZawiasow, wr = LZ.tabela.find(x => x.n === n);
+      const n = odp.n || 2, sr = srodkowe(), LZ = Z.liczbaZawiasow, n0 = ilePodp(odp.H), zaw = odp.zaw && odp.zaw.length === n ? odp.zaw : null, dN = niezgodne();
       const sz = szafka(), dT = sz.dol < 0 ? `front wystaje ${fmt(-sz.dol)} mm poniżej szafki` : `od dołu ${fmt(sz.dol)} mm`, gT = sz.gora > 0 ? `front wystaje ${fmt(sz.gora)} mm ponad szafkę` : `od góry ${fmt(-sz.gora)} mm`;
-      const opis = `<div class="karta"><h2>Bok ${fmt(sz.Hb)} · front ${fmt(odp.H)} · górny zawias ${fmt(odp.odlG)} · dolny ${fmt(odp.odlD)}</h2>${dT} · ${gT} · ${maleLit(k.t)} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`;
-      const kartaIlosc = `<div class="karta"><h2>Ilość zawiasów: ${n}</h2>Front do ${wr.doH} mm wysokości i do ${wr.kg.split("–")[1]} kg wagi – ${n} zawias${n < 5 ? "y" : "ów"}. ${LZ.uwaga}`
-        + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od górnej krawędzi frontu do środka puszki. ${LZ.uwagaSrodek}` : "") + `<br><small>Źródło: ${LZ.skad}.</small></div>`;
+      const szN = { dolna: "Szafka dolna", gorna: "Szafka górna", slupek: "Słupek" }[odp.szafka] || "Szafka";
+      const zawT = zaw ? `zawiasy od dołu frontu: ${zaw.map(fmt).join(" · ")}` : `górny zawias ${fmt(odp.odlG)} · dolny ${fmt(odp.odlD)}`;
+      const opis = `<div class="karta"><h2>${szN} · bok ${fmt(sz.Hb)} · front ${fmt(odp.H)} · ${zawT}</h2>${dT} · ${gT} · ${maleLit(k.t)} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b></div>`
+        + (dN ? ostrz(tekstNiezgodne(dN) + " Wynik liczony z wpisanych odległości od dołu i od góry.") : "");
+      const kartaIlosc = `<div class="karta"><h2>Ilość zawiasów: ${n}</h2>Podpowiedź dla frontu ${fmt(odp.H)} mm według tabeli Bluma: ${n0} (do 900 → 2, do 1600 → 3, do 2000 → 4, do 2400 → 5). Ciężki front (lustro, szkło, lity materiał) albo szerszy – jeden zawias więcej.`
+        + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu do środka puszki.` : "") + `<br><small>Źródło: ${LZ.skadPodpowiedz}; ${LZ.skad}.</small></div>`;
+      // wiele zawiasów: wysokości prowadników od dołu szafki – lista do odhaczenia (ołówek, przymiar na kołeczkach, dziubnięcie)
+      const listaProw = () => {
+        if (!zaw) return "";
+        const ws = zaw.map((z, i) => ({ z, os: r1(z + sz.dol), i }));
+        return `<div class="karta"><h2>Wysokości prowadników od dołu szafki</h2>Od spodu boku do osi prowadnika (środek płytki):<ul style="list-style:none;margin:6px 0;padding:0">`
+          + ws.slice().reverse().map(w => `<li style="padding:4px 0;border-bottom:1px solid #eee"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px"> <b style="font-size:1.25em;color:#c0601a">${fmt(w.os)} mm</b> <small>zawias ${w.i + 1}${w.i === 0 ? " – przyrząd 2" : w.i === n - 1 ? " – przyrząd 1" : ""}</small></label></li>`).join("")
+          + `</ul><ol style="margin:4px 0 6px 18px;padding:0"><li>Zaznacz ołówkiem kreskę na boku na tej wysokości.</li><li>Przyłóż przymiar (płaskownik z elementem uzupełniającym) na kołeczkach do przedniej krawędzi boku – w okienku elementu uzupełniającego widać kreskę.</li><li>Dziubnij <b>O29 i O30</b> i przykręć prowadnik.</li></ol></div>`;
+      };
       let scen, h = "";
       if (odp.moc === "prowadnik") {
         scen = scenProwadnik(); const p = scen.wynik, PY = Z.plytka, lewa = p.lewa, bokN = lewa ? "lewy" : "prawy";
@@ -388,13 +514,22 @@
         if (!p.us.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us: p.us, pf: p.pf, uP: p.uP, lewa })}<p class="podpis">Górny przedni róg boku od wewnątrz. Czarne kółko – bolec oparty o górę boku.</p></div>`;
         h += `<div class="karta"><h2>Przyrząd 2 – od dołu (płytka dolna${p.usD.bezListwy ? "" : ", przyrząd obrócony"})</h2>${p.usD.bezListwy ? bez(p.usD, "spodu boku") : kroki(p.usD, "spód boku")}${kontr(p.usD, `${fmt(odp.odlD)} ${sz.dol < 0 ? "− " + fmt(-sz.dol) : "+ " + fmt(sz.dol)}`, "spodu boku")}</div>`;
         if (!p.usD.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us: p.usD, pf: p.pf, uP: p.uPD, lewa, dol: true })}<p class="podpis">Dolny przedni róg boku od wewnątrz. Czarne kółko – bolec oparty o spód boku.</p></div>`;
-        h += kartaIlosc + `<div class="karta"><small>Źródło: ${PY.skad}; ${PY.skadSzafka}.</small></div>`;
+        h += listaProw() + kartaIlosc + `<div class="karta"><small>Źródło: ${PY.skad}; ${PY.skadSzafka}.</small></div>`;
         if (lewa) h += info("Drzwi lewe: płytki w lewym boku, ustawienie lustrzane – u góry koniec P listwy kątowej. Animacja 3D pokazuje prawy bok, wymiary są te same.");
         h += info("Romb na podziałce i kreska elementu uzupełniającego to ustawienie tymczasowe. Gdy przyrząd dostanie piny pod płytkę zawiasu, aplikacja przejdzie na piny.");
         if (!p.pf.spr) h += ostrz(PY.uwagaWpuszczany);
       } else {
         scen = scenZawias(); const w = scen.wynik, kody = w.kodG === w.kodD ? `<b>${w.kodG}</b>` : `<b>${w.kodG}</b> (góra) i <b>${w.kodD}</b> (dół)`;
-        h += opis + `<div class="rys">${IMG.wynikFront(w)}<p class="podpis">Bolce w otworach ${kody} listwy, oparte o krawędź frontu. Przebić otwory <b>O1</b> (puszka i dwa wkręty).</p></div>`;
+        const mn = mini(), O = mn ? "O2" : "O1";
+        h += opis + `<div class="rys">${IMG.wynikFront(w)}<p class="podpis">Bolce w otworach ${kody} listwy, oparte o krawędź frontu. Przebić otwory <b>${O}</b> (puszka i dwa wkręty).</p></div>`;
+        if (mn) {         // mini Ø26: kołki U3 i U4 odsuwają front o 12, puszka O2, wkręty W3 W4 (animacja 3D – tylko zawias Ø35)
+          scen = null;
+          h += `<div class="karta"><h2>Zawias mini Ø26</h2><ol style="margin:4px 0 6px 18px;padding:0"><li>Kołki w otworach <b>U3 i U4</b> listwy kątowej – oparte o boczną krawędź frontu (front odsunięty o 12).</li><li>Bolec w otworze ${kody} oparty o górną (dolną) krawędź frontu.</li><li>Przebić <b>O2</b> (środek puszki Ø26) i <b>W3, W4</b> (wkręty).</li></ol></div>`;
+          if (sr.length) h += info(`Środkowe zawiasy (${sr.map(fmt).join(", ")} mm od dołu frontu) – zaznaczyć ołówkiem i przyłożyć listwę bez bolca.`);
+          h += ostrz("Zawias mini Ø26 – instrukcja 3D jeszcze nie pokazuje otworów O2, U3 i U4; nastawy jak wyżej.");
+          A().pokazWynik({ naglowek: NAG, html: h, scen });
+          return;
+        }
         if (w.jednym) h += `<div class="karta"><h2>Oba zawiasy jednym przyłożeniem</h2>Bolce w otworach ${kody} na obu końcach listwy, oparte o górną i dolną krawędź frontu. Przebić otwory <b>O1</b> przy obu końcach.</div>`;
         else {
           h += `<div class="karta"><h2>Górny zawias ${fmt(odp.odlG)}</h2>Listwa grubym ramieniem przy krawędzi zawiasów, bolec w otworze <b>${w.kodG}</b> (koniec ${w.cz.g}) oparty o górną krawędź frontu. Przebić otwory <b>O1</b>: środek puszki i dwa wkręty.</div>`;
@@ -410,13 +545,13 @@
 
   // ---------- start z ekranu „Rodzaje okuć” ----------
   function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/zawiasy.json", { cache: "no-cache" }).then(r => r.json()).then(d => (DF = d)); }
-  function start() { wczytaj().then(() => { odp = { co: "zawiasy" }; A().resetHistorii(); A().idzDo(P.kat); }); }
+  function start() { wczytaj().then(() => { odp = { co: "zawiasy" }; A().resetHistorii(); A().idzDo(P.szafka); }); }
   const kZaw = document.querySelector('[data-grupa="zawiasy"]');
   if (kZaw) kZaw.onclick = start;
 
   // ?front=zawiasy | zawiasy-prowadnik | listwa-jednym (&wpuszczany, &lewe, &wynik) – od razu animacja (zrzuty, sprawdzanie)
   // stare: &pochwyt (720, front 755), &listwa (bok 738, front 755), &uch (780, front 773) – zawiasy 142
-  // nowe (szkic v2): &bok=738&front=755&od=3&gora=142&dol=100 (front= z liczbą albo H=)
+  // nowe (szkic v2): &bok=738&front=755&od=3&gora=142&dol=100 (front= z liczbą albo H=); &odg= – odległość od góry (minus = wystaje)
   const m = /[?&]front=(zawias[\w-]*|listwa[\w-]*)/.exec(location.search);
   if (m) wczytaj().then(() => {
     const typ = m[1], q = location.search, lp = k => { const x = new RegExp(`[?&](?:${k})=(-?\\d+(?:[.,]\\d+)?)`).exec(q); return x ? parseFloat(x[1].replace(",", ".")) : null; };
@@ -426,7 +561,14 @@
     else if (/[?&]listwa(?!-)/.test(q)) Object.assign(odp, { bok: 738, H: 755, odlG: 142, odlD: 142 });
     else if (/[?&]uch/.test(q)) Object.assign(odp, { bok: 780, H: 773, odlG: 142, odlD: 142 });
     [["bok", "bok"], ["H", "front|H"], ["od", "od"], ["odG", "odg"], ["odlG", "gora"], ["odlD", "dol"]].forEach(([kl, nz]) => { const v = lp(nz); if (v != null) odp[kl] = v; });
-    if (odp.odG == null) odp.odG = r1(odp.bok - odp.od - odp.H); else policzH();     // stare linki z &front= – margines od góry z wysokości frontu
+    if (odp.odG == null) odp.odG = r1(odp.bok - odp.od - odp.H); else if (lp("front|H") == null) policzH();   // stare linki z &front= – margines od góry z wysokości frontu
+    // plan v5: &szafka=dolna|gorna &pol=rowno|gora|dol &mini &n=3&z=100,500,900 (zawiasy od dołu frontu)
+    const sp = k => { const x = new RegExp(`[?&]${k}=([\\w,.]+)`).exec(q); return x ? x[1] : null; };
+    odp.szafka = sp("szafka") || (/[?&]gorna/.test(q) ? "gorna" : "dolna");
+    odp.pol = sp("pol") || (odp.odG < 0 ? "gora" : odp.od < 0 ? "dol" : "rowno");
+    if (/[?&]mini/.test(q)) odp.kat = "mini";
+    const zs = sp("z"); if (zs) { odp.zaw = zs.split(",").map(Number).filter(v => v > 0); odp.n = odp.zaw.length; odp.odlD = odp.zaw[0]; odp.odlG = r1(odp.H - odp.zaw[odp.n - 1]); }
+    else odp.n = lp("n") || 2;
     A().resetHistorii(); A().idzDo(P.wynik);
     if (!/[?&]wynik/.test(q)) A().pokazAnimacje();
   });

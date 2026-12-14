@@ -24,7 +24,7 @@
   function odswiezDol() {
     const id = widoczny(), d = $("dalej"), t = d.querySelector("i");
     if (id === "ekr-pytanie") { d.disabled = $("p-dalej").disabled; t.textContent = "Dalej"; }
-    else if (id === "ekr-wynik") { d.disabled = false; t.textContent = "Instrukcja"; }
+    else if (id === "ekr-wynik") { d.disabled = $("w-start").hidden; t.textContent = "Instrukcja"; }
     else if (id === "ekr-gracz") { d.disabled = false; t.textContent = $("g-dalej").textContent.startsWith("Zakończ") ? "Zakończ" : "Dalej"; }
     else { d.disabled = true; t.textContent = "Dalej"; }
   }
@@ -469,7 +469,8 @@
     kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
     resetHistorii: () => { historia = [okucia]; },      // kreatory startują z ekranu „Rodzaje okuć”
     pokazWynik({ naglowek, html, scen: s }) {
-      scen = s; pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
+      scen = s; $("w-start").hidden = !s;      // bez scenariusza (np. zawias mini) – bez instrukcji 3D
+      pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;
       ustawFilm($("w-film"), $("w-film-opis"));
     },
