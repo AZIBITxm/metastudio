@@ -269,7 +269,7 @@
     if (odp[o.klucz] == null && o.domysl != null) odp[o.klucz] = o.domysl;      // wartość domyślna – od razu zaznaczona
     const v = odp[o.klucz], jest = o.lista.some(x => x[0] === v);
     pyt({ tytul: o.tytul, opis: o.opis, wybrany: jest ? v : undefined,
-      guziki: o.lista.map(([w, s, tt, im]) => ({ t: tt || `${fmt(w)} mm`, s, img: im || (o.odl ? IMG.odleglosc(w, o.odl) : o.img), v: w, ust: () => { odp[o.klucz] = w; } })),
+      guziki: o.lista.map(([w, s, tt, im]) => ({ t: tt || `${fmt(w)} mm`, s, img: im || (o.odl ? IMG.odleglosc(w, o.odl) : o.img), v: w, polecany: o.polecany === w ? "podpowiedź" : "", ust: () => { odp[o.klucz] = w; } })),
       pola: { naglowek: "Inna wartość:", etykiety: [o.et], min: o.min, max: o.max, wartosci: () => [odp[o.klucz]], zapisz: x => { odp[o.klucz] = x[0]; } },
       dalej: o.dalej });
     if (o.min < 0) { const i = document.querySelector("#p-wpisz input"); if (i) i.inputMode = "text"; }   // klawiatura „decimal” w telefonie nie ma minusa
@@ -492,6 +492,41 @@
     return { t: wp() ? `Front wpuszczany ${fmt(odp.gr || 18)} mm` : "Front nakładany", A, M, prosty, znacznik: prosty || gtv, odPrzodu: M, kreska: r1(M - 26.5), spr: true };
   }
 
+  // v63 (Pan Adam): pierwsza odległość z wyborem kierunku – front powyżej / poniżej dolnej krawędzi szafki
+  // (szafka wisząca: ten sam ekran dla górnej krawędzi – front poniżej / wystaje ponad). Bez minusów: wystawanie wpisuje się dodatnio.
+  function odl1Kier(k, et) {
+    if (odp[k] == null && odp.kier1 !== "wyst") odp[k] = 3;                       // domyślnie front 3 mm w obrysie
+    const dol = k === "od", v = odp[k], kier = v != null ? (v < 0 ? "wyst" : "w") : (odp.kier1 || "w");
+    const nazwa = dol ? "dolnej" : "górnej", nazwaB = dol ? "dolną" : "górną";
+    const T = { w: dol ? "Front powyżej dolnej krawędzi szafki" : "Front poniżej górnej krawędzi szafki", wyst: dol ? "Front poniżej dolnej krawędzi szafki" : "Front powyżej górnej krawędzi szafki" };
+    const ustK = x => () => { if (kier !== x) { odp.kier1 = x; odp[k] = x === "w" ? 3 : null; } P.odl1(); };
+    pyt({ tytul: et, opis: `Front względem ${nazwa} krawędzi szafki. Dopuszczalna jest inna wartość.`, wybrany: kier, natychmiast: false,
+      guziki: [
+        { t: T.w, s: "zwykle 3 mm · może być 0 i inna", img: IMG.odstep(dol ? "dol" : "gora", false), v: "w", ust: ustK("w") },
+        { t: T.wyst, s: `wpisuje się, o ile front wystaje poza ${nazwaB} krawędź`, img: IMG.odstep(dol ? "dol" : "gora", true), v: "wyst", ust: ustK("wyst") }],
+      pola: { naglowek: kier === "w" ? T.w + ":" : T.wyst + ":", etykiety: [kier === "w" ? `Odległość od ${nazwa} krawędzi (mm):` : `O ile front wystaje poza ${nazwaB} krawędź (mm):`],
+        min: 0, max: 300, wypelnij: true, wartosci: () => [odp[k] == null ? null : Math.abs(odp[k])], zapisz: x => { odp[k] = kier === "w" ? x[0] : -x[0]; } },
+      dalej: () => {
+        if (odp[k] == null) return;
+        const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
+        odp[k2] = w * zn;
+        A().idzDo(P.odl2);
+      } });
+  }
+  // v63 (Pan Adam): podpowiedź otworu bolca (U6 100 / U7 142 / U8 200) – gdy front wystaje poza korpus na danym końcu, oś puszki
+  // ma wypaść na korpusie co najmniej 97 mm od jego krawędzi (jak 100 − 3 w standardzie); każdy koniec osobno
+  function podpOtworu(gora) {
+    const L = DF.zawiasy.odleglosci.map(o => o.mm).sort((a, b) => a - b);
+    if (kilka()) return { w: null };
+    const sz = szafka(), wyst = gora ? Math.max(0, sz.gora) : Math.max(0, -sz.dol);
+    if (!(wyst > 0)) return { w: null };
+    const w = L.find(d => d - wyst >= 97) || L[L.length - 1], os = r1(w - wyst);
+    const kon = gora ? "ponad korpus" : "poniżej korpusu";
+    const tx = os >= 97 ? `Front wystaje ${fmt(wyst)} mm ${kon} – przy 100 mm oś puszki wypadłaby ${fmt(r1(100 - wyst))} mm od krawędzi korpusu. Podpowiedź: <b>${fmt(w)} mm</b>.`
+      : `Front wystaje ${fmt(wyst)} mm ${kon} – nawet przy ${fmt(w)} mm oś puszki wypada tylko ${fmt(os)} mm od krawędzi korpusu (zwykle co najmniej 97 mm).`;
+    return { w, tx, ostrz: os < 97 };
+  }
+
   const P = {
     // krok 1: rodzaj szafki (podział dolne / górne zostaje – ludzie łatwiej klikną)
     szafka() {
@@ -607,6 +642,7 @@
     },
     odl1() {
       const [k, et] = POL[odp.pol][0];
+      if (odp.pol === "rowno" || odp.pol === "odGory") return odl1Kier(k, et);
       mm({ tytul: et, opis: "Dopuszczalna jest inna wartość.", klucz: k, min: 0, max: 300, et: et + " (mm):", img: IMG.odstep(k === "od" ? "dol" : "gora", false),
         lista: PODP[odp.pol][0].map(v => [v, v ? "zwykle" : "bez odległości"]), dalej: () => {
           const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
@@ -626,7 +662,8 @@
       const wpis = r1(odp[k] * zn);
       const lista = [[wyl, auto ? opisW(wyl) + " – wyliczone" : "wyliczone", `${fmt(wyl)} mm`]].concat(wyst ? [] : PODP[odp.pol][1].filter(v => v !== wyl).map(v => [v, auto ? opisW(v) + " – podpowiedź" : "podpowiedź"]));
       const zapis = v => { odp[k] = v * zn; };
-      const k1 = POL[odp.pol][0][0], wylOpis = auto ? `Bok ${fmt(odp.bok)}, front ${fmt(odp.H)}, ${k1 === "od" ? "od dołu" : "od góry"} ${fmt(odp[k1])} → <b>${opisW(wyl)}</b>`
+      const k1 = POL[odp.pol][0][0], v1 = odp[k1], o1 = v1 < 0 ? `${k1 === "od" ? "na dole" : "u góry"} wystaje ${fmt(-v1)}` : `${k1 === "od" ? "od dołu" : "od góry"} ${fmt(v1)}`;
+      const wylOpis = auto ? `Bok ${fmt(odp.bok)}, front ${fmt(odp.H)}, ${o1} → <b>${opisW(wyl)}</b>`
         : `Wyliczone: ${obok() ? "front obok" : "bok"} ${fmt(odp.bok)} − front ${fmt(odp.H)} − ${fmt(odp[k1])}${wien() ? ` − 2 × wieniec ${fmt(wien())}` : ""} = <b>${fmt(wyl)} mm</b>`;
       pyt({ tytul: et, opis: `${wylOpis}. Można zmienić.<div id="z-niezg"></div>`,
         wybrany: lista.some(x => x[0] === wpis) ? wpis : undefined,
@@ -652,11 +689,13 @@
         dalej: () => A().idzDo(odp.n > 2 ? P.zawiasyOdDolu : P.gorny) });
     },
     gorny() {
-      mm({ tytul: "Górny zawias", opis: `Od górnej krawędzi frontu do środka puszki. <small>Front ${kilka() ? "każdy" : fmt(odp.H) + " mm"}.</small>`, klucz: "odlG", min: 40, max: 1200, et: "Górny zawias (mm):", odl: "g",
+      const pg = podpOtworu(true); if (odp.odlG == null || odp.odlG === odp.podpG) odp.odlG = pg.w || (odp.podpG ? null : odp.odlG); odp.podpG = pg.w;   // podpowiedź odświeżana, dopóki jej nie zmieniono z ręki
+      mm({ tytul: "Górny zawias", opis: `Od górnej krawędzi frontu do środka puszki. <small>Front ${kilka() ? "każdy" : fmt(odp.H) + " mm"}.</small>${pg.tx ? (pg.ostrz ? ostrz(pg.tx) : info(pg.tx)) : ""}`, klucz: "odlG", min: 40, max: 1200, et: "Górny zawias (mm):", odl: "g", polecany: pg.w,
         lista: DF.zawiasy.odleglosci.map(o => [o.mm, `bolec w otworze ${o.kod}`]), dalej: () => A().idzDo(P.dolny) });
     },
     dolny() {
-      mm({ tytul: "Dolny zawias", opis: "Od dolnej krawędzi frontu do środka puszki.", klucz: "odlD", min: 40, max: 1200, et: "Dolny zawias (mm):", odl: "d",
+      const pd = podpOtworu(false); if (odp.odlD == null || odp.odlD === odp.podpD) odp.odlD = pd.w || (odp.podpD ? null : odp.odlD); odp.podpD = pd.w;   // podpowiedź odświeżana, dopóki jej nie zmieniono z ręki
+      mm({ tytul: "Dolny zawias", opis: `Od dolnej krawędzi frontu do środka puszki.${pd.tx ? (pd.ostrz ? ostrz(pd.tx) : info(pd.tx)) : ""}`, klucz: "odlD", min: 40, max: 1200, et: "Dolny zawias (mm):", odl: "d", polecany: pd.w,
         lista: DF.zawiasy.odleglosci.map(o => [o.mm, `bolec w otworze ${o.kod}`]), dalej: () => {
           if (odp.H - odp.odlG - odp.odlD < 50) { alert(`Front ${fmt(odp.H)} mm jest za niski na zawiasy ${fmt(odp.odlG)} mm od góry i ${fmt(odp.odlD)} mm od dołu. Odległości muszą być mniejsze.`); return; }
           delete odp.zaw; A().idzDo(kilka() ? P.rodzajProw : P.mocowanie);
