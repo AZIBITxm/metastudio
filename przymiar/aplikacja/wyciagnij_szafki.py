@@ -76,7 +76,7 @@ def model(plik):
         b = [min(p[k] for p in pts) for k in range(3)] + [max(p[k] for p in pts) for k in range(3)]
         if len(idx) > 8 and "noga" not in cz["n"]:
             w = wielokat(V, cz, b[4])
-            if w and len(w) > 4:
+            if w and (len(w) > 4 or len({q[0] for q in w}) > 2):   # L-kształt albo obrócona płyta (otwarty front)
                 wynik.append({"n": cz["n"], "y": [b[1], b[4]], "w": w})
                 continue
         wynik.append({"n": cz["n"], "b": b})

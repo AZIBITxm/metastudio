@@ -250,9 +250,12 @@
   };
   // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
   const S3D = window.SZAFKI_3D;
-  if (S3D) [["kat", st => st === 95 ? S3D.katRown(95) : S3D.kat(st)], ["front", S3D.front], ["strona", S3D.strona], ["uklad", u => u === "inaczej" ? null : S3D.uklad(u)],
-    ["prowadnik", S3D.prowadnik], ["zawias", S3D.zawias], ["szafka", S3D.szafka], ["prowadnikFront", S3D.prowadnikFront], ["wneka", S3D.wneka],
-    ["wnekaOdmiana", S3D.wnekaOdmiana], ["slupekFronty", S3D.slupekFronty], ["narozna", S3D.narozna]]
+  // v60: obrazki zależne od wybranej odmiany (narożna / równoległy) – odp czytane przy rysowaniu kroku
+  const wgO = (k, f) => a => S3D.wgOdmiany(k, a, odp) || f(a);
+  if (S3D) [["kat", st => st === 95 ? S3D.katRown(95) : S3D.kat(st)], ["front", wgO("front", S3D.front)], ["strona", wgO("strona", S3D.strona)],
+    ["uklad", u => u === "inaczej" ? null : wgO("uklad", S3D.uklad)(u)], ["prowadnik", S3D.prowadnik], ["zawias", wgO("zawias", S3D.zawias)], ["szafka", S3D.szafka], ["prowadnikFront", odm => S3D.prowadnikFront(odm || odp.odmiana)], ["wneka", S3D.wneka],
+    ["wnekaOdmiana", S3D.wnekaOdmiana], ["slupekFronty", n => S3D.slupekFronty(n, odp.odmiana)],
+    ["narozna", e => e === 2 && odp.odmiana === "wneka" ? S3D.rownObok() : S3D.narozna(e)]]
     .forEach(([n, f]) => { const stary = IMG[n]; IMG[n] = (...a) => f(...a) || stary(...a); });
 
   // ---------- pomocnicze ----------
@@ -499,7 +502,7 @@
     odmiana() {
       pyt({ tytul: "Odmiana szafki", wybrany: odp.odmiana, guziki: [
         { t: "Klasyczna z pojedynczym frontem", img: IMG.szafka(odp.szafka || "dolna"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
-        { t: "Szafka narożnikowa – 2 fronty, zawias Blum 155° + uzupełniający", img: IMG.prowadnikFront(), v: "narozna", ust: () => { odp.odmiana = "narozna"; } },
+        { t: "Szafka narożnikowa – 2 fronty, zawias Blum 155° + uzupełniający", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => { odp.odmiana = "narozna"; } },
         { t: "Szafka wnękowa lub drzwi na zawiasie równoległym", img: IMG.wnekaOdmiana(), v: "wneka", ust: () => { odp.odmiana = "wneka"; odp.kat = "rown"; } }],
         dalej: () => A().idzDo(odp.szafka === "slupek" ? P.ileFrontow : P.poOdmianie()) });
     },
