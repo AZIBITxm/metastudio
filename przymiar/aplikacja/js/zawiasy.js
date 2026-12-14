@@ -405,9 +405,9 @@
       const P = dolna ? -0.8 : 0.8, kr = dolna ? "spód boku" : `górną krawędź boku (${fmt(Hb)} mm)`, U = x => dolna ? Hb - x : x, dk = dolna ? 1 : 0;
       if (dolna) K({ tekst: `Przyrząd 2 – od dołu: obróć skręcone listwy. Bolec opiera się teraz o spód boku${u.odczytL !== us.odczytL ? `, romb płaskownika na ${od(u)}` : ""}.`,
         stan: { kat: { on: 0, obok: 1, dol: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: cel });
-      K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { kat: { dol: dk }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: U(0), v: vB(0), odl: 420, przod: P } });
+      K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { kat: { dol: dk }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: dolna ? { u: U(300), v: vB(220), odl: 2000, gora: 1.7, przod: 0.45, bok: -0.3 } : { u: U(0), v: vB(0), odl: 420, przod: P } });
       K({ tekst: `Przyłóż listwy cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o ${kr}.`,
-        stan: { kat: { on: 1, obok: 0, dol: dk } }, podswietl: ["listwa"], widok: { u: U(200), v: vB(60), odl: 900, przod: P }, napisy: [{ t: `bolec o ${kr}`, u: U(0), v: vB(3), w: 10 }] });
+        stan: { kat: { on: 1, obok: 0, dol: dk } }, podswietl: ["listwa"], widok: dolna ? { u: U(300), v: vB(220), odl: 2000, gora: 1.7, przod: 0.45, bok: -0.3 } : { u: U(200), v: vB(60), odl: 900, przod: P }, napisy: [{ t: `bolec o ${kr}`, u: U(0), v: vB(3), w: 10 }] });
       K({ tekst: `Płaskownik – romb na podziałce listwy kątowej ${od(u)}. Dokręć motylki.`, stan: { plk: { on: 1, s: u.odczytL } }, podswietl: ["plk"], odczyt: od(u), widok: { u: U(u.romb), v: vB(60), odl: 520, przod: P } });
       K({ tekst: `Element uzupełniający na kreskę ${fmt(pf.kreska)} (${maleLit(pf.t)}).`, stan: { prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: U(u.romb - 10), v: vB(pf.odPrzodu + 20), odl: 400, przod: P } });
       if (pf.znacznik) {
@@ -582,7 +582,7 @@
     wysokosc() {
       const sl = odp.szafka === "slupek";
       mm({ tytul: "Wysokość frontu", klucz: "H", min: 100, max: 2800, et: "Wysokość frontu (mm):", img: IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
-        lista: sl ? [[odp.bok - 7, "na równo – 3 od dołu, 4 od góry"]] : wp() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18, szczeliny 3"]] : [[713, "na równo z szafką 720"], [755, "z pochwytem"], [773, "szafka 780"]],
+        lista: sl ? [[odp.bok - 7, "front dopasowany do boku – 3 od dołu, 4 od góry"]] : wp() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18, szczeliny 3"]] : [[713, "front dopasowany do szafki 720"], [755, "z pochwytem"], [773, "szafka 780"]],
         dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
     },
     // front wpuszczany: grubość wieńców (front między wieńcem dolnym i górnym)
@@ -593,7 +593,7 @@
     odl1() {
       const [k, et] = POL[odp.pol][0];
       mm({ tytul: et, opis: "Można wpisać inną wartość.", klucz: k, min: 0, max: 300, et: et + " (mm):", img: IMG.odstep(k === "od" ? "dol" : "gora", false),
-        lista: PODP[odp.pol][0].map(v => [v, v ? "zwykle" : "na równo"]), dalej: () => {
+        lista: PODP[odp.pol][0].map(v => [v, v ? "zwykle" : "bez odległości"]), dalej: () => {
           const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
           odp[k2] = w * zn;         // druga odległość – wyliczona (można zmienić na następnym ekranie)
           A().idzDo(P.odl2);
@@ -698,7 +698,7 @@
     },
     sOd() {
       mm({ tytul: "Odległość frontu od dolnej krawędzi szafki", opis: "Dla najniższego frontu.", klucz: "od", min: 0, max: 300, et: "Od dołu (mm):", img: IMG.odstep("dol", false),
-        lista: [[3, "zwykle"], [0, "na równo"]], dalej: () => A().idzDo(P.sPrzerwa) });
+        lista: [[3, "zwykle"], [0, "bez przerwy"]], dalej: () => A().idzDo(P.sPrzerwa) });
     },
     sPrzerwa() {
       mm({ tytul: "Przerwa między frontami", opis: "Szczelina między sąsiednimi frontami.", klucz: "przerwa", min: 0, max: 50, et: "Przerwa (mm):", img: IMG.slupekFronty(2),
@@ -754,7 +754,7 @@
         if (pf.znacznik) h += `<div class="rys">${IMG.znacznikRys(pf)}<p class="podpis">Znacznik wysokości na ${fmt(pf.M)} mm (kreska ${fmt(pf.kreska)}), linia ołówkiem, otwory prowadnika ${pf.prosty ? `${fmt(pf.A)} i ${fmt(pf.A + 32)}` : fmt(pf.A)} mm od krawędzi.</p></div>`;
         if (prz && !usD.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us: usD, pf, uP: uOtw(usD, pf), lewa, dol: true })}<p class="podpis">Dolny przedni róg ${elD} od wewnątrz. Czarne kółko – bolec oparty o spód.</p></div>`;
         if (zaw) h += listaKresek(zaw.map((z, i) => ({ os: r1(z + sz.dol), t: `zawias ${i + 1}${i === 0 ? " – przyrząd 2" : i === n - 1 ? " – przyrząd 1" : ""}` })).reverse(), `Wysokości prowadników od dołu ${obok() ? "frontu obok" : "szafki"}`, pf, elD);
-        if (odp.kat === "uzup") h += info("Zawias uzupełniający: prowadnik idealnie w osi z zawiasem – bez przesunięcia o 3 mm (fronty na równo). Między frontami luz 1 mm.");
+        if (odp.kat === "uzup") h += info("Zawias uzupełniający: prowadnik idealnie w osi z zawiasem – bez przesunięcia o 3 mm (fronty w jednej linii). Między frontami luz 1 mm.");
         h += uwagi() + kartaIlosc + `<div class="karta"><small>Źródło: ${Z.plytka.skad}; ${Z.plytka.skadSzafka}; ${Z.plytka.skadV5}.</small></div>`;
         if (lewa) h += info(`Drzwi lewe: ustawienie lustrzane – u góry koniec P listwy kątowej.${scen ? " Animacja 3D pokazuje prawy bok, wymiary są te same." : ""}`);
       } else {
