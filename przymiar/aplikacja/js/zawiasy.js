@@ -453,7 +453,7 @@
       const pD = odw ? { plk: "plk", prz: "prz", s: usD.odczytL, w: usD.odczytL, o: "odczyt" } : { plk: "plk2", prz: "prz2", s: usD.odczytL, w: JOIN - usD.odczytL, o: "odczyt2" };
       K({ tekst: `Ustaw otwór pomiarowy płaskownika górnego przymiaru na ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
         stan: { [pG.plk]: { on: 1, s: pG.s } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w) });
-      K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem}, odpowiednio do rodzaju frontu: ${rodzaj}.`,
+      K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem} (${rodzaj}).`,
         stan: { [pG.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w, 420) });
       K({ tekst: `Ustaw otwór pomiarowy płaskownika dolnego przymiaru na ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
         stan: { [pD.plk]: { on: 1, s: pD.s } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w) });
@@ -942,7 +942,6 @@
         `Przyłóż przymiar (płaskownik z elementem uzupełniającym, trzpienie Ø5 w otworach U17 U18) do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi frontu obok"} tak, aby kreska była w wierzchołku rombu (otwór pomiarowy płaskownika) – wtedy ${pf.prosty ? "rząd otworów O15–O28" : "środek między O29 i O30"} wypada na osi prowadnika.`].concat(otworyLi(pf, elD)).concat(["Przykręć prowadnik w zaznaczonych punktach."]));
     return ol([`<b>Listwa kątowa:</b> bolec opiera się o ${kraw}, cienkie ramię przylega do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi frontu obok (od strony zawiasu)"}, koniec ${lewa ? "P" : "L"} znajduje się przy bolcu. Otwór pomiarowy płaskownika na ${duza(fmt(lewa ? u.odczytP : u.odczytL))}.`].concat(otworyLi(pf, elD)));
   }
-  const kontrola = (u, wzor, gdzie) => `<small>kontrolnie: oś płytki ${wzor} = ${fmt(u.wyl)} mm od ${gdzie}${u.prosty ? " – prowadnik prosty: rząd O15–O28 na osi" : ""}${u.stale && Math.abs(u.wyl - u.os) > 0.05 ? ` – ustawienie ${fmt(u.os)} (1 mm wyrównuje regulacja zawiasu)` : ""}${u.stale ? "" : u.bezListwy ? " – poza podziałką" : " – podziałka"}</small>`;
   // lista kresek ołówkiem (wiele zawiasów, słupek) – do odhaczenia
   function listaKresek(ws, tyt, pf, elD) {
     // v72 (Pan Adam, romb): kreska tak, żeby była w wierzchołku rombu, a O29/O30 na osi – krzyżowy ∓5,5, prosty ±10,5 (płaskownik 16 mm wyżej);
