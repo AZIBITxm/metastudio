@@ -354,7 +354,7 @@
         stan: { bolce: [{ on: 1 }, { on: 1 }] }, otwory: [[gor.bolec, kG], [dol.bolec, kD]].map(([b, kod]) => ({ x: b.x, y: b.y, kod, duzy: true })), podswietl: ["bolec0", "bolec1"], widok: cel });
       K({ tekst: "Listwy kładzie się na froncie. Grube ramię dociska się do bocznej krawędzi frontu, a bolce do górnej i dolnej krawędzi.", stan: { kat: { on: 1, obok: 0 } }, podswietl: ["listwa"], widok: cel });
       K({ tekst: "Otwory O1 przy obu końcach zaznacza się punktakiem: środek puszki i 2 otwory wkrętów, dla górnego i dolnego zawiasu jednocześnie.", punktuj: pG.concat(pD), widok: cel, czas: 700 });
-      katyMarks.push(gor.kat, dol.kat);
+      katyMarks.push([gor.kat, pG], [dol.kat, pD]);
     } else {
       const b = [kG ? { on: 1 } : { on: 0 }, kD ? { on: 1 } : { on: 0 }], ot = [];
       if (kG) ot.push({ x: gor.bolec.x, y: gor.bolec.y, kod: kG, duzy: true }); if (kD) ot.push({ x: dol.bolec.x, y: dol.bolec.y, kod: kD, duzy: true });
@@ -364,13 +364,13 @@
         K({ tekst: "Listwy przykłada się do frontu grubym ramieniem do bocznej krawędzi. Bolec dosuwa się do górnej krawędzi frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, gor.kat) }, podswietl: ["listwa"],
           widok: { u: 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
         K({ tekst: "Trzy otwory O1 górnego zawiasu zaznacza się punktakiem: środek puszki i 2 otwory wkrętów.", punktuj: pG, widok: { u: cupG.u, v: cupG.v, odl: 420 } });
-        katyMarks.push(gor.kat);
+        katyMarks.push([gor.kat, pG]);
       }
       if (kD) {
         K({ tekst: "Listwy przesuwa się w dół wzdłuż tej samej krawędzi, aż drugi bolec oprze się o dolną krawędź frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, dol.kat) }, podswietl: ["listwa"],
           widok: { u: H - 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o dolną krawędź", u: H, v: vOf(dol.bolec.y), w: 12 }] });
         K({ tekst: "Trzy otwory O1 dolnego zawiasu zaznacza się punktakiem.", punktuj: pD, widok: { u: cupD.u, v: cupD.v, odl: 420 } });
-        katyMarks.push(dol.kat);
+        katyMarks.push([dol.kat, pD]);
       }
     }
     if (kreski.length) {
@@ -381,15 +381,16 @@
         const kat = Object.assign({}, gor.kat, { on: 1, obok: 0, u0: r1(gor.kat.u0 + (x.u - cupG.u)) });
         K({ tekst: `Listwy bez bolców ${i ? "przesuwa" : "przykłada"} się grubym ramieniem do bocznej krawędzi tak, aby środek otworu O1 znalazł się na kresce ${fmt(x.z)} mm.`, stan: { kat }, podswietl: ["listwa"], widok: { u: x.u, v: cupG.v, odl: 560 } });
         K({ tekst: "Trzy otwory O1 zaznacza się punktakiem.", punktuj: pG, widok: { u: x.u, v: cupG.v, odl: 420 } });
-        katyMarks.push(kat);
+        katyMarks.push([kat, pG]);
       });
     }
-    const cups = katyMarks.map(k => ({ u: uFF(k, pG[0].x), v: cupG.v }));
+    // v77: każda puszka w swoim otworze – wzór otworów tego przyłożenia (dolny zawias: drugi koniec listwy, pD), nie zawsze górny
+    const cups = katyMarks.map(([k, p]) => ({ u: uFF(k, p[0].x), v: cupG.v }));
     K({ tekst: "Listwy zdejmuje się, a bolce wyjmuje. Na froncie są zaznaczone wszystkie otwory.", stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, widok: cel });
     K({ tekst: `Otwory puszek wierci się frezem puszkowym Ø35 w zaznaczonych środkach. Głębokość od ${fmt(Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm.`,
       frez: cups, widok: { u: cups[0].u, v: cups[0].v, odl: 560 }, napisy: [{ t: `Ø35 · do ${fmt(Z.puszka.glebMax)} mm`, u: cups[0].u - 30, v: cups[0].v }] });
     K({ tekst: `Otwory na wkręty ${Z.wkrety.opis.replace("wkręty ", "")} – w zaznaczonych punktach (wkręt Blum wkręca się bez nawiercania; dopuszczalne jest nawiercenie Ø2,5).`,
-      wiertlo: [].concat(...katyMarks.map(k => wkr(k, pG))), widok: { u: cups[0].u, v: cups[0].v, odl: 420 } });
+      wiertlo: [].concat(...katyMarks.map(([k, p]) => wkr(k, p))), widok: { u: cups[0].u, v: cups[0].v, odl: 420 } });
     K({ tekst: "Zawias osadza się puszką w otworze, z ramieniem prostopadłym do krawędzi frontu, i przykręca wkrętami.", stan: { zawiasy: cups.map((_, i) => i) }, widok: cel });
     return scenaBaza(q, kroki, { bok: null, zawiasy: cups.map(c => ({ u: c.u, v: c.v, hak })), wynik: { hak, H, zaw: [cupG, cupD], kodG: kG || "U6", kodD: kD || "U6", jednym, cz: q.cz, srodek: srodkowe(), otw: mini() ? "O2" : "O1" },
       koniec: "Otwory pod puszki i wkręty są gotowe. Zawiasy montuje się według instrukcji producenta." });
@@ -997,6 +998,7 @@
     else if (/[?&]listwa(?!-)/.test(q)) Object.assign(odp, { bok: 738, H: 755, odlG: 142, odlD: 142 });
     else if (/[?&]uch/.test(q)) Object.assign(odp, { bok: 780, H: 773, odlG: 142, odlD: 142 });
     [["bok", "bok"], ["H", "front|H"], ["od", "od"], ["odG", "odg"], ["odlG", "gora"], ["odlD", "dol"]].forEach(([kl, nz]) => { const v = lp(nz); if (v != null) odp[kl] = v; });
+    { const m = /[?&]zaw=([\d.,;]+)/.exec(q); if (m) { odp.zaw = m[1].split(/[;,]/).map(Number); odp.n = odp.zaw.length; } }     // v77: &zaw=100;350;677 – zawiasy od dołu frontu (sprawdzanie)
     if (odp.odG == null) odp.odG = r1(odp.bok - odp.od - odp.H); else if (lp("front|H") == null) policzH();   // stare linki z &front= – margines od góry z wysokości frontu
     // plan v5: &szafka=dolna|gorna &pol=rowno|gora|dol &mini &n=3&z=100,500,900 (zawiasy od dołu frontu)
     const sp = k => { const x = new RegExp(`[?&]${k}=([\\w,.]+)`).exec(q); return x ? x[1] : null; };

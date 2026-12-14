@@ -528,7 +528,7 @@
     })(performance.now());
   };
   E.pokaz = pokazCanvas;
-  E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F });
+  E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
 
   // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
   // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.
