@@ -175,7 +175,7 @@
     dal.onclick = () => {
       if (pola) {
         const v = inp.map(x => parseFloat(String(x.value).replace(",", ".")));
-        if (v.some(x => !(x >= pola.min && x <= pola.max))) { err.textContent = `Dopuszczalny wymiar: od ${pola.min} do ${pola.max} mm.`; return; }
+        if (v.some(x => !(x >= pola.min && x <= pola.max))) { err.textContent = pola.blad || `Dopuszczalny wymiar: od ${pola.min} do ${pola.max} mm.`; return; }
         pola.zapisz(v);
       }
       dalej();
