@@ -21,9 +21,9 @@
     // P = true – listwa prawa (położenie otworów z modelu listwy P)
     const k = P
       ? { U1: [103.5, 7.5], U2: [148.5, 7.5], U3: [113.5, 9.5], U4: [138.5, 9.5], O1: [126, 22.5], W1: [[103.5, 32], [148.5, 32]], O2: [126, 29.5], W3: [[107, 37], [145, 37]],
-          U5: [194.5, 20], U6: [228.5, 20], U7: [270.5, 20], U8: [328.5, 20], O3: [292.5, 31.5], O4: [324.5, 31.5], O5: [307, 28.5], O6: [339, 28.5], KE: [359, 5], J: [[10, -4], [30, -4]] }
+          U5: [194.5, 20], U6: [228.5, 20], U7: [270.5, 20], U8: [328.5, 20], O3: [292.5, 31.5], O4: [324.5, 31.5], O5: [307, 28.5], O6: [339, 28.5], KE: [359, 5], KE2: [318.5, 5], J: [[10, -4], [30, -4]] }
       : { U1: [262.5, 7.5], U2: [217.5, 7.5], U3: [252.5, 9.5], U4: [227.5, 9.5], O1: [240, 22.5], W1: [[217.5, 32], [262.5, 32]], O2: [240, 29.5], W3: [[221, 37], [259, 37]],
-          U5: [171.5, 20], U6: [137.5, 20], U7: [95.5, 20], U8: [37.5, 20], O3: [73.5, 31.5], O4: [41.5, 31.5], O5: [59, 28.5], O6: [27, 28.5], KE: [7, 5], J: [[330, -4], [350, -4]] };
+          U5: [171.5, 20], U6: [137.5, 20], U7: [95.5, 20], U8: [37.5, 20], O3: [73.5, 31.5], O4: [41.5, 31.5], O5: [59, 28.5], O6: [27, 28.5], KE: [7, 5], KE2: [47.5, 5], J: [[330, -4], [350, -4]] };
     const piny = P ? [{ k: "U10", x: 26, h: 346 }, { k: "U11", x: 312, h: 632 }] : [{ k: "U9", x: 60, h: 60 }];
     return [
       { k: "U1, U2", typ: "kolek", p: [k.U1, k.U2], l: ["U1", "U2"], d: "Zawias uzupełniający (szafka narożna, etap 2) – kołki ustawiają listwę na froncie odsuniętym o 10 mm.",
@@ -33,8 +33,9 @@
       { k: "U6 · U7 · U8", typ: "bolec", p: [k.U6, k.U7, k.U8], l: ["U6 = 100", "U7 = 142", "U8 = 200"],
         d: "Zawias – bolec opiera się o górną (albo dolną) krawędź frontu. Otwór wybierasz według odległości zawiasu od krawędzi: U6 = 100 mm, U7 = 142 mm, U8 = 200 mm.",
         w: "Bolec – w jeden z otworów U6, U7 albo U8. Przy zawiasach bolce wkładasz w obie listwy naraz: tyle na górę, tyle na dół." },
-      { k: P ? "U14" : "U12", typ: "bolec", p: [k.KE], d: `Prowadnik zawiasu na boku szafki – bolec opiera się o górną krawędź boku (albo o spód, gdy przyrząd jest obrócony). Otwór na końcu ${P ? "P" : "L"} listwy.`,
-        w: "Bolec – od wewnątrz kąta, przez cienkie ramię." },
+      { k: P ? "U14, U15" : "U12, U13", typ: "bolec", p: [k.KE, k.KE2], l: P ? ["U14", "U15"] : ["U12", "U13"],
+        d: `Prowadnik zawiasu na boku szafki – bolec opiera się o górną krawędź boku (albo o spód, gdy przyrząd jest obrócony). Dwa otwory przy końcu ${P ? "P" : "L"} listwy: ${P ? "U14" : "U12"} – 7,5 mm od końca, ${P ? "U15" : "U13"} – 47,5 mm od końca (bolec dalej od krawędzi, gdy przy końcu coś przeszkadza).`,
+        w: `Bolec – od wewnątrz kąta, przez cienkie ramię, w ${P ? "U14 albo U15" : "U12 albo U13"}.` },
       { k: piny.map(x => x.k).join(", "), typ: "pin", r: 1, p: piny.map(x => [x.x, 38]), l: piny.map(x => `${x.k} = ${x.h}`),
         d: `Szuflady – tu wchodzi pin płaskownika (U16). Płaskownik staje na wysokości ${piny.map(x => x.h).join(" / ")} mm od dołu szafki.`,
         w: "Pin Ø5 płaskownika (U16) – w otwór w ściance grubego ramienia, 38 mm pod górną krawędzią." },
@@ -124,6 +125,8 @@
     if (id === "L" || id === "P") {
       const mat = new THREE.MeshStandardMaterial({ color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
       G.add(makePiece(id === "L" ? D().L : D().P, R, mat, new THREE.LineBasicMaterial({ color: 0x30343a })));
+      const ciemny = new THREE.MeshBasicMaterial({ color: 0x1b1d20, side: THREE.DoubleSide });
+      [0.06, -4.06].forEach(y => { const o = new THREE.Mesh(new THREE.CircleGeometry(2.5, 28), ciemny); o.rotation.x = -Math.PI / 2; o.position.set(id === "L" ? 47.5 : 318.5, y, -5); G.add(o); });
       return { g: G, pt: (p, it) => it.r ? V(p[0], -p[1], 5) : V(p[0], 0.4, -p[1]) };
     }
     if (id === "prow") {
@@ -184,9 +187,9 @@
       wyczysc(); grp = buduj(def.id); S.add(grp.g);
       const bb = widoczne(grp.g), c = bb.getCenter(V(0, 0, 0)), sz = bb.getSize(V(0, 0, 0));
       grp.g.position.sub(c); grp.g.updateMatrixWorld(true);
-      const tf = Math.tan(cam.fov * Math.PI / 360), dx = sz.x / 2 / (tf * cam.aspect), dz = sz.z / 2 / tf;
-      const d = 1.12 * Math.max(dx, dz * 1.6, 90), kier = V(-0.12, 0.72, 0.68).normalize();
-      ctl.target.set(0, 0, 0); cam.position.copy(kier.multiplyScalar(d)); ctl.minDistance = d * 0.25; ctl.maxDistance = d * 2.5; ctl.update();
+      const pol = Math.min(Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect), cam.fov * Math.PI / 360);
+      const d = 1.08 * Math.max(sz.length() / 2, 45) / Math.sin(pol), kier = V(-0.12, 0.72, 0.68).normalize();
+      ctl.target.set(0, 0, 0); cam.position.copy(kier.multiplyScalar(d)); ctl.minDistance = d * 0.3; ctl.maxDistance = d * 1.6; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   // bez rozpędu z poprzedniego obrotu
       rysujZnaczniki(); opis(); petla();
     };
     if (def.id === "prow" && !wkladka) ladujWkladke().then(dalej); else dalej();
