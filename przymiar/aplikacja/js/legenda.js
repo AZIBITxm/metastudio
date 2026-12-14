@@ -292,5 +292,12 @@
   const b = document.getElementById("s-opis");
   if (b) b.onclick = () => A().idzDo(P.opis);
   if (A() && A().kreator) A().kreator("legenda", { P, odp: () => ({}), ustaw: () => {} });
+  // bezpośredni link: ?opis (&czesc=lewa|prawa|przymiar|plaskownik|uzupelniajacy|prowadzacy) – Wstecz wraca do „Pełny przyrząd”
+  if (/[?&]opis(?:[=&]|$)/.test(location.search) && A()) {
+    const NZ = { lewa: "L", prawa: "P", przymiar: "przymiar", plaskownik: "plk", uzupelniajacy: "prz", prowadzacy: "prow" };
+    const c = /[?&]czesc=(\w+)/.exec(location.search), i = c ? CZESCI.findIndex(x => x.id === NZ[c[1].toLowerCase()]) : -1;
+    try { sessionStorage.setItem("przymiar-opis", Math.max(i, 0)); } catch (e) { /* bez pamięci */ }
+    A().resetHistorii(); A().idzDo(P.opis);
+  }
   window.OPIS_PRZYRZADU = { P, CZESCI };
 })();

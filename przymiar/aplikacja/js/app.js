@@ -503,7 +503,7 @@
   // ?demo – od razu animacja pilota: GTV AXIS PRO, 3 szuflady zewnętrzne, równe fronty, według producenta
   // ?demo=piny – to samo na pinach 60 / 346 / 632; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
   function zDemo() {
-    const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return /[?&]front=/.test(location.search);
+    const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return /[?&](?:front=|opis(?:[=&]|$))/.test(location.search);
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
     odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
