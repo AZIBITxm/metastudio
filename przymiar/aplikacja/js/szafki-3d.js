@@ -211,7 +211,7 @@
   const K = {
     // zawiasy
     // rodzaj szafki: dolna (na nogach), górna (wisząca, bez nóg), słupek
-    szafka: typ => typ === "gorna" ? svg("szafka górna nadstawka") : typ === "slupek" ? svg("szafka słupek") : svg("szafka 60"),
+    szafka: typ => typ === "gorna" ? svg("szafka wisząca pionowa") : typ === "slupek" ? svg("szafka słupek") : svg("szafka 60"),
     // etap 1 – front przodem (na korpusie, zawias 155°), etap 2 – front bokiem (na froncie 1, zawias uzupełniający)
     narozna: e => svg("szafka narożnikowa", { klucz: e, hl: c => (c.r === "front" && c.b && ((c.b[5] - c.b[2] < 30) === (e === 1))) || (e === 1 ? /^zawias narożnikowy$/ : /łącznikowy/).test(c.n) }),
     // prowadnik na froncie obok: narożna – prowadnik na pierwszym froncie; równoległy – wąski front obok drzwi

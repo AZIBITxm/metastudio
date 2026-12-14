@@ -495,7 +495,7 @@
       pyt({ tytul: "Rodzaj szafki", wybrany: odp.szafka, guziki: [
         { t: "Szafki dolne", img: IMG.szafka("dolna"), v: "dolna", ust: ust("dolna") },
         { t: "Szafki górne", img: IMG.szafka("gorna"), v: "gorna", ust: ust("gorna") },
-        { t: "Słupek", img: IMG.szafka("slupek"), v: "slupek", ust: ust("slupek") }],
+        { t: "Słupki", img: IMG.szafka("slupek"), v: "slupek", ust: ust("slupek") }],
         dalej: () => A().idzDo(P.odmiana) });
     },
     // krok 2: odmiana – też w słupku
