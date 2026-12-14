@@ -96,5 +96,8 @@
     return svg(b, `0 0 ${W} ${yb + 30}`, "rysunek sz-rys-front");
   }
 
-  window.OBRAZKI_SZUFLADY = { rodzaj, szuflady, korpus, prowadnica, mocProwadnica, mocFront, frontOtwory };
+  // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
+  const K3 = window.SZAFKI_3D, z3 = (f, stary) => K3 ? (...a) => f(...a) || stary(...a) : stary;
+  window.OBRAZKI_SZUFLADY = { rodzaj: z3(t => K3.rodzaj(t), rodzaj), szuflady: z3((w, o) => K3.szuflady(w, o), szuflady), korpus, prowadnica,
+    mocProwadnica: z3(() => K3.mocProwadnica(), mocProwadnica), mocFront: z3(() => K3.mocFront(), mocFront), frontOtwory };
 })();

@@ -22,7 +22,12 @@
   }
 
   // mały obrazek w aksonometrii (pomarańczowe = to, czym się różni)
+  // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
   function obrazek(typ) {
+    const k = window.SZAFKI_3D && window.SZAFKI_3D.szafkaRodzaj(typ);
+    return k || obrazek2D(typ);
+  }
+  function obrazek2D(typ) {
     const o = "#e8761b", tk = typ === "uch" ? 14 : 26;
     let s = '<svg class="mini ax" viewBox="0 0 92 92" aria-hidden="true">';
     if (typ === "poch") s += '<polygon points="16,12 66,12 78,4 28,4" fill="#777" stroke="#333"/>'

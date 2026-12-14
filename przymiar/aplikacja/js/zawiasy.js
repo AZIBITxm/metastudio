@@ -248,6 +248,12 @@
       return svg(`0 0 400 ${HT + DH}`, b, "rysunek");
     },
   };
+  // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
+  const S3D = window.SZAFKI_3D;
+  if (S3D) [["kat", st => st === 95 ? S3D.katRown(95) : S3D.kat(st)], ["front", S3D.front], ["strona", S3D.strona], ["uklad", u => u === "inaczej" ? null : S3D.uklad(u)],
+    ["prowadnik", S3D.prowadnik], ["zawias", S3D.zawias], ["szafka", S3D.szafka], ["prowadnikFront", S3D.prowadnikFront], ["wneka", S3D.wneka],
+    ["wnekaOdmiana", S3D.wnekaOdmiana], ["slupekFronty", S3D.slupekFronty], ["narozna", S3D.narozna]]
+    .forEach(([n, f]) => { const stary = IMG[n]; IMG[n] = (...a) => f(...a) || stary(...a); });
 
   // ---------- pomocnicze ----------
   const S = () => window.FRONTY_SILNIK;
