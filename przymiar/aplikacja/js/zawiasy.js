@@ -463,9 +463,13 @@
     dol: [["odG", "Odległość frontu od górnej krawędzi szafki", 1], ["od", "O ile front wystaje poniżej dolnej krawędzi szafki", -1]],
     wp: [["od", "Szczelina na dole – między frontem a korpusem", 1], ["odG", "Szczelina u góry – między frontem a korpusem", 1]],
     obok: [["od", "Odległość od dolnej krawędzi frontu obok", 1], ["odG", "Odległość od górnej krawędzi frontu obok", 1]],
+    // v62 (Pan Adam): bez ekranu „Położenie frontu” – szafka górna: najpierw od góry, druga odległość wyliczona (dodatnio, opisowo)
+    odGory: [["odG", "Odległość frontu od górnej krawędzi szafki", 1], ["od", "Odległość frontu od dolnej krawędzi szafki", 1]],
   };
   // podpowiedzi (zawsze do zmiany): górna z frontem wystającym na dole – 3 od góry, 18 na dole; dolna z frontem wystającym u góry – 3 od dołu, np. 38 u góry
-  const PODP = { rowno: [[3], [3, 4]], gora: [[3], [38]], dol: [[3], [18]], wp: [[3], [3]], obok: [[0, 3], [0, 3]] };
+  const PODP = { rowno: [[3], [3, 4]], gora: [[3], [38]], dol: [[3], [18]], wp: [[3], [3]], obok: [[0, 3], [0, 3]], odGory: [[3], [3]] };
+  // v62: położenie frontu bez osobnego ekranu – wynika z wysokości frontu i odległości (front wpuszczany – szczeliny)
+  const autoPol = () => { if (!obok()) odp.pol = wp() ? "wp" : odp.szafka === "gorna" ? "odGory" : "rowno"; };
   const wp = () => odp.frontTyp === "wpuszczany";
   const obok = () => odp.el === "front";
   const wien = () => (wp() && !obok() ? (odp.wien != null ? odp.wien : 18) : 0);     // front wpuszczany: między wieńcami
@@ -555,14 +559,14 @@
       pyt({ tytul: "Strona zawiasów", opis: "Patrząc na zamknięte drzwi od przodu.", wybrany: odp.strona, guziki: [
         { t: "Zawiasy po lewej", s: "drzwi otwierają się w lewo", img: IMG.strona("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
         { t: "Zawiasy po prawej", s: "drzwi otwierają się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
-        dalej: () => A().idzDo(kilka() ? P.sBok : odp.odmiana === "wneka" ? P.gdzieProw : P.polozenie) });
+        dalej: () => { if (kilka()) return A().idzDo(P.sBok); if (odp.odmiana === "wneka") return A().idzDo(P.gdzieProw); if (obok()) return A().idzDo(P.polozenie); autoPol(); A().idzDo(P.bok); } });
     },
     // równoległy: gdzie idzie prowadnik – na korpus czy na front obok (tak jak przy uzupełniającym)
     gdzieProw() {
       pyt({ tytul: "Gdzie będzie prowadnik?", wybrany: odp.el, guziki: [
         { t: "Na korpusie", s: "bok szafki, blenda albo bok sąsiedniej szafki", img: IMG.prowadnik(), v: "korpus", ust: () => { odp.el = "korpus"; } },
         { t: "Na froncie obok", s: "sąsiedni front", img: IMG.prowadnikFront(), v: "front", ust: () => { odp.el = "front"; } }],
-        dalej: () => A().idzDo(P.polozenie) });
+        dalej: () => { if (obok()) return A().idzDo(P.polozenie); autoPol(); A().idzDo(P.bok); } });
     },
     // krok 7: położenie frontu na obrazkach (front wpuszczany – zawsze w obrysie: szczeliny; front obok – na równo albo odległości)
     polozenie() {
@@ -573,14 +577,8 @@
           dalej: () => A().idzDo(odp.poMoc && odp.rownoObok ? P.rodzajProw : P.bok) });
         return;
       }
-      if (wp()) { odp.pol = "wp"; A().idzDo(P.bok); return; }
-      const ust = u => () => { if (odp.pol !== u) { delete odp.od; delete odp.odG; } odp.pol = u; };
-      const g = odp.szafka === "gorna";
-      pyt({ tytul: "Położenie frontu", wybrany: odp.pol, guziki: [
-        { t: "Front dopasowany do korpusu", s: "front mniejszy niż korpus – w obrysie szafki", img: IMG.uklad("klas"), v: "rowno", ust: ust("rowno") },
-        { t: "Wystaje u góry", s: g ? "front wyżej niż górna krawędź szafki" : "np. szafka z pochwytem", img: IMG.uklad("gora"), v: "gora", ust: ust("gora") },
-        { t: "Wystaje na dole", s: "front obniżony w stosunku do dolnej krawędzi szafki" + (g ? " (np. o 18)" : ""), img: IMG.uklad("dol"), v: "dol", ust: ust("dol") }],
-        dalej: () => A().idzDo(P.bok) });
+      // v62: ekran „Położenie frontu” usunięty (Pan Adam) – położenie wynika z wysokości frontu i odległości
+      autoPol(); A().idzDo(P.bok);
     },
     // krok 8: wymiary – od elementu, na którym jest prowadnik (bok korpusu albo front obok)
     bok() {
@@ -618,13 +616,22 @@
     },
     // druga odległość: wyliczona z boku, frontu i pierwszej odległości; po zmianie – „wymiar się nie zgadza” z różnicą
     odl2() {
-      const [k, et, zn] = POL[odp.pol][1], wyl = drugaWyl(), wpis = r1(odp[k] * zn);
-      const lista = [[wyl, "wyliczone", `${fmt(wyl)} mm`]].concat(PODP[odp.pol][1].filter(v => v !== wyl).map(v => [v, "podpowiedź"]));
+      let [k, et, zn] = POL[odp.pol][1], wyl = drugaWyl();
+      // v62 (Pan Adam): bez minusów – front wystający poza korpus opisany słownie, wartość dodatnia
+      const auto = odp.pol === "rowno" || odp.pol === "odGory", gorna = k === "odG";
+      if (auto && wyl < 0) { zn = -zn; wyl = -wyl; }
+      const wyst = auto && zn < 0, opisW = v => wyst ? (gorna ? `front wystaje ${fmt(v)} mm ponad korpus` : `front wystaje ${fmt(v)} mm poniżej korpusu`)
+        : auto ? (gorna ? `front ${fmt(v)} mm poniżej górnej krawędzi korpusu` : `front ${fmt(v)} mm powyżej dolnej krawędzi korpusu`) : "";
+      if (auto) et = wyst ? (gorna ? "O ile front wystaje ponad górną krawędź szafki" : "O ile front wystaje poniżej dolnej krawędzi szafki") : et;
+      const wpis = r1(odp[k] * zn);
+      const lista = [[wyl, auto ? opisW(wyl) + " – wyliczone" : "wyliczone", `${fmt(wyl)} mm`]].concat(wyst ? [] : PODP[odp.pol][1].filter(v => v !== wyl).map(v => [v, auto ? opisW(v) + " – podpowiedź" : "podpowiedź"]));
       const zapis = v => { odp[k] = v * zn; };
-      pyt({ tytul: et, opis: `Wyliczone: ${obok() ? "front obok" : "bok"} ${fmt(odp.bok)} − front ${fmt(odp.H)} − ${fmt(odp[POL[odp.pol][0][0]])}${wien() ? ` − 2 × wieniec ${fmt(wien())}` : ""} = <b>${fmt(wyl)} mm</b>. Można zmienić.<div id="z-niezg"></div>`,
+      const k1 = POL[odp.pol][0][0], wylOpis = auto ? `Bok ${fmt(odp.bok)}, front ${fmt(odp.H)}, ${k1 === "od" ? "od dołu" : "od góry"} ${fmt(odp[k1])} → <b>${opisW(wyl)}</b>`
+        : `Wyliczone: ${obok() ? "front obok" : "bok"} ${fmt(odp.bok)} − front ${fmt(odp.H)} − ${fmt(odp[k1])}${wien() ? ` − 2 × wieniec ${fmt(wien())}` : ""} = <b>${fmt(wyl)} mm</b>`;
+      pyt({ tytul: et, opis: `${wylOpis}. Można zmienić.<div id="z-niezg"></div>`,
         wybrany: lista.some(x => x[0] === wpis) ? wpis : undefined,
         guziki: lista.map(([w, s, tt]) => ({ t: tt || `${fmt(w)} mm`, s, img: IMG.odstep(k === "od" ? "dol" : "gora", zn < 0), v: w, ust: () => zapis(w) })),
-        pola: { naglowek: "Inna wartość:", etykiety: [et + " (mm):"], min: -300, max: 300, wypelnij: true, wartosci: () => [wpis], zapisz: x => zapis(x[0]) },
+        pola: { naglowek: "Inna wartość:", etykiety: [et + " (mm):"], min: auto ? 0 : -300, max: 300, wypelnij: true, wartosci: () => [wpis], zapisz: x => zapis(x[0]) },
         dalej: () => {
           const d = niezgodne();
           if (d && !confirm(`Wymiar się nie zgadza – różnica ${fmt(Math.abs(d))} mm. Liczyć dalej z wpisanymi odległościami?`)) return;
@@ -676,10 +683,10 @@
     // jego położenie, gdy wcześniej nie było pytań o front obok).
     mocowanie() {
       const elOd = odp.odmiana === "narozna" ? (odp.etap === 2 ? "front" : "korpus") : odp.odmiana === "wneka" ? (odp.el || "korpus") : null;   // narzucone wcześniej
-      const p1 = !elOd || elOd === "korpus", p2 = !elOd || elOd === "front";
+      const p1 = !elOd || elOd === "korpus", p2 = elOd === "front";       // v62: klasyczna – tylko Pakiet 1
       const ust = (moc, el) => () => { odp.moc = moc; odp.elMoc = el; };
       const g = [];
-      if (p1) g.push({ t: "Korpus – prowadnik", s: "płytka montażowa w boku szafki", img: IMG.prowadnik(), v: "korpus", ust: ust("prowadnik", "korpus") },
+      if (p1) g.push({ t: "Korpus – prowadnik", s: "płytka montażowa w boku szafki", img: IMG.prowadnik("plytki"), v: "korpus", ust: ust("prowadnik", "korpus") },
         { t: "Front – otwory pod puszkę", s: "puszka i wkręty", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
       if (p2) g.push({ t: "Front obok – prowadnik", s: "prowadnik na sąsiednim froncie", img: IMG.prowadnikFront(), v: "front", ust: ust("prowadnik", "front") },
         { t: "Front – otwory pod puszkę", s: "puszka i wkręty", img: IMG.zawias(), v: "zawias-front", ust: ust("zawias", "front") });

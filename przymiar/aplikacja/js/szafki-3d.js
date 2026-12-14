@@ -87,6 +87,8 @@
         : [x0 + 35, y0 + hh * 0.55, z1, x0 + 47, y0 + hh * 0.55 + Math.min(220, hh * 0.3), z1 + 22];
       L.push({ n: "uchwyt", r: "uchwyt", b: u, hl: o.hlUchwyt, fiU: f.fi });
     });
+    // v62: płytki prowadnika na lewym boku od wewnątrz – położenie prowadników z modelu „szafka 60” (tam po prawej), przeniesione na lewy bok
+    if (o.plytki) [[200, 235], [685, 720]].forEach(([y0, y1]) => L.push({ n: "prowadnik", r: "okucie", b: [18, y0, 467, 26, y1, 497], hl: true }));
     // wyróżnienia
     L.forEach(c => {
       if (o.hl instanceof RegExp && o.hl.test(c.n)) c.hl = true;
@@ -99,6 +101,22 @@
     L.forEach(c => { if (c.hl && c.r === "okucie" && c.b && c.b[4] - c.b[1] < 60) { c.b[1] -= 20; c.b[4] += 20; c.b[2] -= 12; if (c.b[0] > W / 2) c.b[0] -= 10; else c.b[3] += 10; } });
     // geometria: wielokąty, potem ruchy frontów
     L.forEach(c => { c.s = sciany(c); });
+    // v62: puszki zawiasu (kółka) na wewnętrznej stronie frontu – 100 mm od góry i od dołu, środek 22,5 mm od krawędzi po stronie zawiasu
+    if (o.puszki) {
+      const f = L.find(c => c.r === "front"); if (f) {
+        let p0, u, n, y0, y1;
+        if (f.w) {                    // front otwarty (obrócony): krawędź przy zawiasie – punkt w[3], wewnętrzna płaszczyzna w[3] → w[2]
+          const [a, , c2, d] = f.w, dl = Math.hypot(c2[0] - d[0], c2[1] - d[1]), dn = Math.hypot(d[0] - a[0], d[1] - a[1]);
+          p0 = [d[0], d[1]]; u = [(c2[0] - d[0]) / dl, (c2[1] - d[1]) / dl]; n = [(d[0] - a[0]) / dn, (d[1] - a[1]) / dn]; [y0, y1] = f.y;
+        } else { p0 = [f.b[3], f.b[5]]; u = [-1, 0]; n = [0, 1]; y0 = f.b[1]; y1 = f.b[4]; }   // płaski front: zawiasy po prawej, widok od strony puszek
+        const r = o.puszki.r || 26, od = o.puszki.od || 22.5, N = 20;   // od – środek kółka od krawędzi (na małym obrazku można odsunąć, żeby było widać)
+        [y0 + 100, y1 - 100].forEach(yc => {
+          const cx = p0[0] + u[0] * od + n[0] * 4, cz = p0[1] + u[1] * od + n[1] * 4, k = [];
+          for (let i = 0; i < N; i++) { const t = i * 2 * Math.PI / N, a = Math.cos(t) * r; k.push([cx + u[0] * a, yc + Math.sin(t) * r, cz + u[1] * a]); }
+          L.push({ n: "puszka", r: "okucie", hl: true, s: [k] });
+        });
+      }
+    }
     const ruch = (c, f) => { c.s = c.s.map(sc => sc.map(f)); };
     if (o.otworz) {
       const f0 = F[o.otworz.fi != null ? o.otworz.fi : F.length - 1]; if (f0) {
@@ -159,7 +177,13 @@
       c.s.forEach((sc, si) => {
         let n = normalna(sc); if (n[0] * DIR.x + n[1] * DIR.y + n[2] * DIR.z < 0) n = n.map(x => -x);   // ściana zwrócona do patrzącego
         const sh = Math.max(0.5, Math.min(1, 0.74 + 0.26 * n[2] + 0.18 * n[1] + 0.04 * n[0]));
-        for (let i = 1; i < sc.length - 1; i++) [sc[0], sc[i], sc[i + 1]].forEach(p => { pos[g].push(p[0], p[1], p[2]); kol[g].push(baza[0] / 255 * sh, baza[1] / 255 * sh, baza[2] / 255 * sh); });
+        // trójkąty: wielokąt wklęsły (wieniec L szafki narożnej) – triangulacja three.js, inaczej wachlarz wystaje poza obrys (v62)
+        let tri = [];
+        if (sc.length > 4 && THREE.ShapeUtils) {
+          const ax = Math.abs(n[0]) > Math.abs(n[1]) ? (Math.abs(n[0]) > Math.abs(n[2]) ? 0 : 2) : (Math.abs(n[1]) > Math.abs(n[2]) ? 1 : 2), [i0, i1] = [0, 1, 2].filter(k => k !== ax);
+          tri = THREE.ShapeUtils.triangulateShape(sc.map(p => new THREE.Vector2(p[i0], p[i1])), []).map(t => t.map(i => sc[i]));
+        } else for (let i = 1; i < sc.length - 1; i++) tri.push([sc[0], sc[i], sc[i + 1]]);
+        tri.forEach(t => t.forEach(p => { pos[g].push(p[0], p[1], p[2]); kol[g].push(baza[0] / 255 * sh, baza[1] / 255 * sh, baza[2] / 255 * sh); }));
         const walec = c.r === "noga" && si > 1;
         if (!walec) sc.forEach((p, i) => { const q = sc[(i + 1) % sc.length]; kr.push(p[0], p[1], p[2], q[0], q[1], q[2]); });
         sc.forEach(p => { for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); } });
@@ -215,7 +239,7 @@
     // etap 1 – front przodem (na korpusie, zawias 155°), etap 2 – front bokiem (na froncie 1, zawias uzupełniający)
     narozna: e => svg("szafka narożnikowa", { klucz: e, hl: c => (c.r === "front" && c.b && ((c.b[5] - c.b[2] < 30) === (e === 1))) || (e === 1 ? /^zawias narożnikowy$/ : /łącznikowy/).test(c.n) }),
     // prowadnik na froncie obok: narożna – prowadnik na pierwszym froncie; równoległy – wąski front obok drzwi
-    prowadnikFront: odm => odm === "odmiana" ? svg("szafka narożnikowa") : odm === "wneka" ? svg(ROWN, { klucz: "pf", hl: waski }) : svg("szafka narożnikowa", { klucz: "pf", hl: c => (c.r === "front" && c.b && c.b[5] - c.b[2] < 30) || (/prowadnik/.test(c.n) && c.b && c.b[0] < 510) }),
+    prowadnikFront: odm => odm === "odmiana" ? svg("szafka narożnikowa", { bez: /zawias|prowadnik/ }) : odm === "wneka" ? svg(ROWN, { klucz: "pf", hl: waski }) : svg("szafka narożnikowa", { klucz: "pf", hl: c => (c.r === "front" && c.b && c.b[5] - c.b[2] < 30) || (/prowadnik/.test(c.n) && c.b && c.b[0] < 510) }),
     wneka: () => svg(ROWN, { klucz: "bl", hl: waski }),           // grubość blendy – blenda (wąski front) pomarańczowa
     wnekaOdmiana: () => svg(ROWN),
     rownObok: () => svg(ROWN, { klucz: "ob", hl: szeroki }),       // drzwi na równo z frontem obok
@@ -234,12 +258,14 @@
       }
       return null;
     },
-    kat: () => svg(OTWARTY),
+    kat: () => svg(OTWARTY, { plytki: 1, puszki: { r: 28, od: 70 } }),       // zawias pomarańczowy: puszka we froncie, płytka na boku
     katRown: () => svg(ROWN),
     front: typ => svg(typ === "wpuszczany" ? "szafka 60 front wewnętrzny" : "szafka 60", { hl: [0] }),
     strona: s => svg("szafka 60", { przezr: 1, hl: /^zawias/, uchwyt: "pionowy", lustro: s === "lewe" }),
-    prowadnik: () => svg(KORPUS, { hlBok: "l" }),               // przyrząd przy boku korpusu (od wewnątrz) – bok pomarańczowy
-    zawias: () => svg(OTWARTY, { hl: c => c.r === "front" }),
+    // przyrząd przy boku korpusu (od wewnątrz) – bok pomarańczowy; "plytki" (mocowanie) – pomarańczowe tylko płytki prowadnika
+    prowadnik: x => x === "plytki" ? svg(KORPUS, { plytki: 1 }) : svg(KORPUS, { hlBok: "l" }),
+    // front – otwory pod puszkę: sama formatka frontu, 2 pomarańczowe kółka puszek
+    zawias: () => svg("szafka 60", { bez: /^(korpus|plecy|noga|zawias|prowadnik)/, puszki: { r: 24 } }),
     uklad: u => u === "gora" ? svg("szafka 60 +", { hl: [0] }) : u === "dol" ? svg("szafka 60", { wysun: { dy: -60 }, hl: [0] }) : svg("szafka 60"),
     // słupek: klasyczny – model słupka z podziałem frontów; narożny / równoległy – ta szafka powielona n razy jedna nad drugą
     slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? svg(odm === "wneka" ? ROWN : "szafka narożnikowa", { stos: n })
