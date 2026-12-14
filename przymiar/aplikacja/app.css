@@ -127,6 +127,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #ekr-gracz #panel{padding-bottom:10px}
 #panel .sterowanie{grid-template-columns:1fr}
 #panel .ster[hidden]{display:none}
+#scena{position:relative}.g-otwory{position:absolute;top:10px;right:10px;z-index:5;font:inherit;font-size:15px;font-weight:700;padding:8px 12px;border-radius:12px;border:2px solid var(--or);background:rgba(255,255,255,.92);color:var(--ciemny);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}.g-otwory[hidden]{display:none}
 #p-dalej{display:none !important}          /* „Dalej” jest w dolnej nawigacji */
 .duzy .znaczek.szary,.kw .znaczek.szary{background:#a39c96}
 .siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px}

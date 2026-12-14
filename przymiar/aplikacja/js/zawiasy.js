@@ -471,7 +471,7 @@
       });
     }
     K({ tekst: "Przyrząd zdejmuje się. Otwory prowadników są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
-    return scenaBaza(q, kroki, { bok: { H: Hb, G: q.PY.bok.G }, stoi: true, plk2: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
+    return scenaBaza(q, kroki, { bok: { H: Hb, G: q.PY.bok.G }, stoi: true, plk2: true, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
       wynik: { us, usD, pf, sz, lewa },
       koniec: "Otwory prowadników w boku są zaznaczone. Prowadniki przykręca się według instrukcji producenta." });
   }

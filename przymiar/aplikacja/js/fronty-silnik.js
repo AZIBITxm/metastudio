@@ -293,9 +293,9 @@
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
     r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
   }
-  function addRingFF(u, v, rad) {
+  function addRingFF(u, v, rad, w) {
     const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
-    r.rotation.x = Math.PI / 2; r.position.set(v, 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); return r;
+    r.rotation.x = Math.PI / 2; r.position.set(v, w || 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); return r;
   }
   function addLabel(text, getPos, cls) {
     const el = document.createElement("div"); el.className = "lbl " + (cls || ""); el.innerHTML = text; labelsEl.appendChild(el);
@@ -334,7 +334,7 @@
     return (k.punktuj || []).map(h => {
       if (h.uv) return { u: h.uv[0], v: h.uv[1], kod: h.kod, ff: true };     // punkt wprost na boku / froncie (u, v)
       const p = kfToFf(st.kat, h.kf3 ? new THREE.Vector3(h.kf3[0], h.kf3[1], h.kf3[2]) : new THREE.Vector3(h.x, -4, -h.y));
-      if (h.kf3) return { u: p.z, v: p.x, kod: h.kod, ff: true };
+      if (h.kf3) return { u: p.z, v: p.x, w: p.y, kod: h.kod, ff: true };     // v69: w – wysokość otworu przymiaru nad bokiem (pierścień na otworze, nie pod nim)
       return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
     });
   }
@@ -412,10 +412,10 @@
     const { b, k } = an;
     setHighlights(k.podswietl);
     (k.otwory || []).forEach(h => {
-      if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => new THREE.Vector3(h.v, 1, h.u), "kod"); return; }
+      if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => WR.localToWorld(new THREE.Vector3(h.v, 1, h.u)), "kod"); return; }
       addRingKF(h.x, h.y, h.duzy); if (h.kod) addLabel(h.kod, () => worldKF(h.x, h.y), "kod");
     });
-    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8); if (t.h.kod) addLabel(t.h.kod, () => new THREE.Vector3(t.v, 12, t.u), "kod"); });
+    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod"); });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
     if (k.odczyt2 && plk2) addLabel("odczyt <b>" + k.odczyt2 + "</b>", () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");

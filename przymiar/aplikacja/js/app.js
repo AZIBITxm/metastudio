@@ -41,7 +41,7 @@
     const k = historia[historia.length - 1];
     if (k) { k(); zapisz(); } else pokaz("ekr-start");
   }
-  $("dom").onclick = () => { const n = wpisy; pokaz("ekr-start"); if (n > 0) { ignoruj = true; history.go(-n); } };
+  $("dom").onclick = () => { const n = wpisy; wznow = 0; pokaz("ekr-start"); if (n > 0) { ignoruj = true; history.go(-n); } };
   // w instrukcji „Wstecz” cofa o krok animacji; na pierwszym kroku wraca do wyniku; poza tym – krok wstecz przez historię przeglądarki
   $("wstecz").onclick = () => { if (widoczny() === "ekr-gracz" && !$("g-wstecz").disabled) $("g-wstecz").click(); else if (wpisy > 0) history.back(); else wsteczApp(); };
 
@@ -428,7 +428,7 @@
   function gracz() {
     if (!scen) return;
     const wid = [...document.querySelectorAll(".ekran")].find(e => !e.hidden);
-    if (wid && wid.id !== "ekr-gracz") powrot = { id: wid.id, naglowek: $("naglowek").textContent };
+    if (wid && wid.id !== "ekr-gracz" && !wznow) powrot = { id: wid.id, naglowek: $("naglowek").textContent };
     pokaz("ekr-gracz", "Instrukcja interaktywna");
     const nazwa = scen.silnik || "SILNIK";
     SIL = window[nazwa];
@@ -437,7 +437,9 @@
       try { if (nazwa === "SILNIK") window.SILNIK.init($("c3d"), $("etykiety")); else SIL.init($("scena")); gotowe[nazwa] = true; gotowy3D = true; }
       catch (e) { $("blad").hidden = false; return; }
     }
-    requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(0); });
+    $("g-otwory").hidden = !(scen.otworyPrzymiara && window.OPIS_PRZYRZADU);
+    const w0 = wznow; wznow = 0;
+    requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(w0); });
   }
   function krok(i) {
     if (i >= n) { koniec(); return; }
@@ -453,6 +455,14 @@
   $("g-dalej").onclick = () => krok(SIL.biezacy() + 1);
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
+  // v69 (Pan Adam 14.12): „Otwory przymiaru” – opis przyrządu (przymiar z numerami otworów), Wstecz wraca do tego samego kroku
+  let wznow = 0;
+  $("g-otwory").onclick = () => {
+    const O = window.OPIS_PRZYRZADU; if (!O) return;
+    wznow = SIL.biezacy();
+    try { sessionStorage.setItem("przymiar-opis", Math.max(0, O.CZESCI.findIndex(c => c.id === "przymiar"))); } catch (e) { /* */ }
+    idzDo(O.P.opis);
+  };
   function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
     if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); if (wpisy > 0) { ignoruj = true; history.back(); } }
     const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
