@@ -449,7 +449,8 @@
       });
     }
     K({ tekst: "Przyrząd zdejmuje się. Otwory prowadników są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { on: 0, kolki: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: cel });
-    return scenaBaza(q, kroki, { bok: { H: Hb, G: q.PY.bok.G, korpus: { W: 564 } }, zawiasy: [], wynik: { us, usD, pf, sz, lewa },
+    return scenaBaza(q, kroki, { bok: { H: Hb, G: q.PY.bok.G }, stoi: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
+      wynik: { us, usD, pf, sz, lewa },
       koniec: "Otwory prowadników w boku są zaznaczone. Prowadniki przykręca się według instrukcji producenta." });
   }
 
@@ -725,8 +726,8 @@
       const p1 = !elOd || elOd === "korpus", p2 = elOd === "front";       // v62: klasyczna – tylko Pakiet 1
       const ust = (moc, el) => () => { odp.moc = moc; odp.elMoc = el; };
       const g = [];
-      if (p1) g.push({ t: "Korpus – prowadnik", s: "płytka montażowa w boku szafki", img: IMG.prowadnik("plytki"), v: "korpus", ust: ust("prowadnik", "korpus") },
-        { t: "Front – otwory pod puszkę", s: "puszka i wkręty", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
+      if (p1) g.push({ t: "Prowadnik zawiasu mocowany do korpusu", img: IMG.prowadnik("plytki"), v: "korpus", ust: ust("prowadnik", "korpus") },
+        { t: "Otwory pod puszkę zawiasu we froncie", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
       if (p2) g.push({ t: "Front obok – prowadnik", s: "prowadnik na sąsiednim froncie", img: IMG.prowadnikFront(), v: "front", ust: ust("prowadnik", "front") },
         { t: "Front – otwory pod puszkę", s: "puszka i wkręty", img: IMG.zawias(), v: "zawias-front", ust: ust("zawias", "front") });
       const wyb = odp.moc ? (odp.moc === "prowadnik" ? (odp.elMoc === "front" ? "front" : "korpus") : "zawias-" + (odp.elMoc || "korpus")) : undefined;

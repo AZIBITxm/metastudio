@@ -14,6 +14,7 @@
   const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN;
   const ORANGE = 0xf07a1a;
   const E = {};
+  let WR, STOI = false, korpus3d = null;      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
@@ -129,21 +130,21 @@
 
   // ---------- front ----------
   function buildFront() {
-    if (front) S.remove(front);
+    if (front) WR.remove(front);
     const g = new THREE.Group();
     const m = new THREE.Mesh(new THREE.BoxGeometry(F.W, 18, F.H), [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE]);
     m.position.set(F.W / 2, -9, F.H / 2); g.add(m);
     const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 }));
     ed.position.copy(m.position); g.add(ed);
-    front = g; S.add(g);
-    if (ground) S.remove(ground);
+    front = g; WR.add(g);
+    if (ground) WR.remove(ground);
     ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); S.add(ground);
+    ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); WR.add(ground);
   }
 
   // ---------- bok szafki (płytka montażowa zawiasu): lico wewnętrzne do góry, v = od przedniej krawędzi boku, u = od górnej ----------
   function buildBok(B) {
-    if (bok) { S.remove(bok); bok = null; }
+    if (bok) { WR.remove(bok); bok = null; }
     if (!B) return;
     const g = new THREE.Group();
     const m = new THREE.Mesh(new THREE.BoxGeometry(B.G, 18, B.H), [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE]);
@@ -162,7 +163,38 @@
       box(G, 18, B.H, x0, Wk + 9, B.H / 2, SZK);               // drugi bok
       box(4, Wk, B.H, -BOKX + G - 2, Wk / 2, B.H / 2, SZK);    // plecy
     }
-    bok = g; S.add(g);
+    bok = g; WR.add(g);
+  }
+
+  // ---------- 14.12 v63 (Pan Adam): szafka z modelu „szafka korpus” (Pan Adam, OBJ z PRO100), stojąca ----------
+  // Bok z prowadnikami (lewy bok modelu) = płyta boku z buildBok; reszta modelu bez zmian geometrii, przeliczona do układu FF:
+  //  model x (szerokość, lico wewnętrzne boku x = 18) → FF y = x − 18;  model y (wysokość, góra boku 820) → FF z = u od góry boku;
+  //  model z (głębokość, przednia krawędź 503) → FF x = −BOKX + (503 − z). Potem cała scena (WR) obracana, żeby szafka stała.
+  const KORP_M = new THREE.MeshStandardMaterial({ color: 0xc9c9c9, roughness: 0.85 });
+  const NOGA_M = new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.6 });
+  function buildKorpus(B) {
+    if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
+    const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka korpus"];
+    if (!B || !M) return;
+    const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
+    const zU = y => y >= 100 ? (820 - y) * sy : B.H + (100 - y);
+    M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
+      if (n === "korpus" && x0 < 1 && x1 < 19) return;                 // lewy bok modelu – to płyta boku z buildBok
+      const X0 = -BOKX + (503 - z1) * sg, X1 = -BOKX + (503 - z0) * sg, Y0 = x0 - 18, Y1 = x1 - 18, Z0 = zU(y1), Z1 = zU(y0);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, Y1 - Y0, Z1 - Z0), n === "noga" ? NOGA_M : KORP_M);
+      b.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2); g.add(b);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
+    });
+    korpus3d = g; WR.add(g);
+  }
+  // obrót sceny: FF −z (góra boku) → w górę, FF +y (wnętrze szafki) → +x, FF +x (w głąb szafki) → −z (szafka przodem do kamery)
+  const Q_STOI = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 1));
+  function ustawStoi(on, B) {
+    STOI = !!on;
+    WR.quaternion.copy(on ? Q_STOI : new THREE.Quaternion()); WR.position.set(0, 0, 0); WR.updateMatrixWorld(true);
+    if (front) front.visible = !on; if (ground) ground.visible = !on;
+    if (bok && bok.children[0]) bok.children[0].material = on ? [KORP_M, KORP_M, KORP_M, KORP_M, KORP_M, KORP_M] : bok.children[0].material;
+    if (on) buildKorpus(B); else if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
   }
 
   // ---------- płaskownik (ułożenie „plk”), tak samo jak js/silnik.js ----------
@@ -316,8 +348,11 @@
     else if (w.kf) { tgt = kfToFf(st.kat, new THREE.Vector3(w.kf[0], -4, -(w.kf[1] || 20)), true); dist = w.odl || 420; }
     else { tgt = new THREE.Vector3(F.W / 2, 0, F.H / 2); dist = w.odl || Math.max(F.H, F.W) * 1.9 + 300; }
     dist *= Math.max(1, 1.15 / (cam.aspect || 1));
-    const dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
-    return { tgt, pos: tgt.clone().addScaledVector(dir, dist) };
+    let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
+    // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
+    if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? -0.45 : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();
+    const pos = tgt.clone().addScaledVector(dir, dist);
+    return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
@@ -326,11 +361,11 @@
     pokazCanvas(true);
     F = Object.assign({}, F, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
-    buildFront(); buildBok(scen.bok);
+    buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
-    zawiasy.forEach(z => S.remove(z.g)); zawiasy = [];
-    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; S.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
+    zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];
+    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
     if (plk) { LG.remove(plk.g); plk = null; }
     if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
     steps = scen.kroki; states = [];
@@ -368,7 +403,7 @@
     an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8); if (t.h.kod) addLabel(t.h.kod, () => new THREE.Vector3(t.v, 12, t.u), "kod"); });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
     if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
-    (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : new THREE.Vector3(n.v, n.w || 2, n.u), n.cls || "napis"));
+    (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"));
     (k.linie || []).forEach(addLinia);
   }
   function stepAnim(now) {
@@ -409,15 +444,16 @@
     S.add(new THREE.HemisphereLight(0xffffff, 0x9a9088, 0.75));
     const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-700, 600, 900); S.add(sun);
     const sun2 = new THREE.DirectionalLight(0xffffff, 0.3); sun2.position.set(600, 300, -500); S.add(sun2);
-    LGW = new THREE.Group(); S.add(LGW); LG = new THREE.Group(); LGW.add(LG);
+    WR = new THREE.Group(); S.add(WR);
+    LGW = new THREE.Group(); WR.add(LGW); LG = new THREE.Group(); LGW.add(LG);
     const mat = new THREE.MeshStandardMaterial({ color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
     const edge = new THREE.LineBasicMaterial({ color: 0x30343a });
     gL = makePiece(D.L, R, mat, edge); gP = makePiece(D.P, R, mat, edge.clone());
     gP.position.x = D.SHIFT; LG.add(gL); LG.add(gP);
     bolecPlk = mBolecPlk(); bolecPlk.visible = false; LG.add(bolecPlk);
-    toolsG = new THREE.Group(); S.add(toolsG); fxG = new THREE.Group(); S.add(fxG);
+    toolsG = new THREE.Group(); WR.add(toolsG); fxG = new THREE.Group(); WR.add(fxG);
     punch = mPunch(); frez = mFrez(); wiertlo = mWiertlo();
-    [punch, frez, wiertlo].forEach(o => { o.visible = false; S.add(o); });
+    [punch, frez, wiertlo].forEach(o => { o.visible = false; WR.add(o); });
     ctl = new THREE.OrbitControls(cam, canvasEl);
     ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.minDistance = 40; ctl.maxDistance = 6000;
     ctl.addEventListener("start", () => { camTw = null; });
