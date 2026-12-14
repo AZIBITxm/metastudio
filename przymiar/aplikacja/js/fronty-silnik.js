@@ -14,7 +14,7 @@
   const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN;
   const ORANGE = 0xf07a1a;
   const E = {};
-  let WR, STOI = false, korpus3d = null;      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
+  let WR, STOI = false, korpus3d = null, plk2 = null, bolec2 = null, G2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
@@ -215,7 +215,7 @@
 
   // ---------- stan ----------
   function emptyState(nb) {
-    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, zawiasy: [] };
+    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, plk2: { on: 0, s: 60 }, prz2: { on: 0, setv: 0 }, bolec2: { on: 0 }, korpus: { on: 1 }, zawiasy: [] };
   }
   function applyState(a, b, t) {
     const pa = poseOf(a.kat), pb = poseOf(b.kat);
@@ -242,6 +242,18 @@
       const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
       bolecPlk.visible = bl < 0.999; bolecPlk.position.set(7.5, -4 - bl * 60, -D.FACE - 13);
     }
+    if (plk2) {         // v67: drugi przymiar i drugi bolec w grupie G2 (lustro wzdłuż listwy)
+      const A2 = a.plk2 || {}, B2 = b.plk2 || {}, l = lerp(1 - (A2.on || 0), 1 - (B2.on || 0), t);
+      plk2.g.visible = l < 0.999;
+      const s2 = A2.on && B2.on ? lerp(A2.s, B2.s, ease(t)) : B2.on ? B2.s : A2.s;
+      plk2.g.position.set(s2, 0, l * 140);
+      const pa2 = a.prz2 || {}, pb2 = b.prz2 || {}, sv2 = pa2.on && pb2.on ? lerp(pa2.setv, pb2.setv, ease(t)) : pb2.on ? pb2.setv : (pa2.setv || 0);
+      plk2.DR.place("A", sv2, !!(t < 0.5 ? pa2.on : pb2.on));
+      const bl2 = lerp(1 - ((a.bolec2 || {}).on || 0), 1 - ((b.bolec2 || {}).on || 0), t);
+      bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
+    }
+    const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn;
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -266,7 +278,7 @@
   }
   function objById(id) {
     if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
-    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk;
+    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "bolec2") return bolec2;
     const m = /^bolec(\d)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
     return null;
   }
@@ -350,7 +362,8 @@
     dist *= Math.max(1, 1.15 / (cam.aspect || 1));
     let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
-    if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? -0.45 : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();
+    if (STOI && w.kier) dir = new THREE.Vector3(w.kier[0], w.kier[1], w.kier[2]).normalize();
+    else if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? -0.45 : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
@@ -368,6 +381,8 @@
     (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
     if (plk) { LG.remove(plk.g); plk = null; }
     if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
+    if (G2) { LG.remove(G2); G2 = plk2 = bolec2 = null; }
+    if (scen.plk2) { G2 = new THREE.Group(); G2.scale.x = -1; G2.position.x = JOIN; plk2 = mkPlk(); bolec2 = mBolecPlk(); bolec2.visible = false; G2.add(plk2.g); G2.add(bolec2); LG.add(G2); }
     steps = scen.kroki; states = [];
     let st = emptyState((scen.bolce || []).length);
     const st0 = clone(st);
@@ -402,6 +417,7 @@
     });
     an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8); if (t.h.kod) addLabel(t.h.kod, () => new THREE.Vector3(t.v, 12, t.u), "kod"); });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
+    if (k.odczyt2 && plk2) addLabel("odczyt <b>" + k.odczyt2 + "</b>", () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
     (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"));
     (k.linie || []).forEach(addLinia);

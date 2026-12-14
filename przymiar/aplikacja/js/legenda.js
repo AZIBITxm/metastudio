@@ -99,7 +99,7 @@
       { k: "O15 do O28", typ: "otwor", p: S.P_HOLES.map(x => [x, S.P_YH]), l: kody.map((c, i) => `${c} · ${wym[i]}`),
         d: "Jedenaście otworów O15–O23, O27 i O28 służy do punktowania w odległości od krawędzi wynoszącej kolejno: 5, 16, 37, 69, 101, 133, 165, 197, 229, 250 i 261 mm. Cały rząd jest dostępny bez przesuwania elementu.", x: PRZELOT },
       { k: "Śruby motylkowe", typ: "sruba", p: [[13, S.P_YB], [161, S.P_YB]],
-        d: "Śruby motylkowe mocują element uzupełniający do płaskownika. Po ustawieniu kreski elementu, na przykład 10,5, naprzeciw wybranej wartości na podziałce płaskownika, nakrętki motylkowe dokręca się ręcznie.",
+        d: "Śruby motylkowe mocują element uzupełniający do płaskownika. Po ustawieniu kreski elementu, na przykład 10 mm, naprzeciw wybranej wartości na podziałce płaskownika, nakrętki motylkowe dokręca się ręcznie.",
         wn: "Wyposażenie", w: "Dwie śruby M4 z nakrętkami motylkowymi.",
         jn: "Jak wyglądają", j: "Śruby M4 z łbem w kanale od spodu płaskownika i nakrętką motylkową od góry, którą dokręca się ręcznie bez użycia narzędzi." },
     ];
