@@ -236,13 +236,13 @@
       b += at(R_(x0 + 12, U(rb - 34), 236, 32 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);
       b += at(R_(xo - 9, U(rb - 6), 18, 23 * PX, "#2b2b2b", CZ, 1, 2), `fill-opacity=".92"`);
       b += `<polygon points="${fx(x0 + 7)},${fy(U(rb))} ${fx(x0 + 16)},${fy(U(rb) - 5)} ${fx(x0 + 16)},${fy(U(rb) + 5)}" fill="${CZ}"/>`;
-      // 1. listwa kątowa: otwór pomiarowy płaskownika na podziałce listwy kątowej; 2. płaskownik: element uzupełniający na kreskę; 3. otwory O29 / O30 – tylko oznaczenie
+      // 1. listwa kątowa: otwór pomiarowy płaskownika na podziałce listwy kątowej; 2. płaskownik: element uzupełniający na wartość (10 mm / 30 mm); 3. otwory O29 / O30 – tylko oznaczenie
       b += L_(x0 - 12, U(rb), x0 - 30, U(rb), OR, 1.6) + `<polygon points="${fx(x0 - 9)},${fy(U(rb))} ${fx(x0 - 16)},${fy(U(rb) - 4)} ${fx(x0 - 16)},${fy(U(rb) + 4)}" fill="${OR}"/>`;
       const ka = p.dol ? [U(rb) + 13, U(rb) - 8] : [U(rb) - 4, U(rb) + 17];   // przy obróconym – podpis nadal nad liczbą
       b += T_(x0 - 32, ka[0], "listwa kątowa", { fs: 14, fw: 700, c: OR, a: "end", dy: 8 }) + T_(x0 - 32, ka[1], fmt(p.lewa ? p.us.odczytP : p.us.odczytL), { fs: 21, fw: 800, c: OR, a: "end", dy: 8 });
       const ypl = U(rb + 17) + 18;
       const pa = p.dol ? [ypl + 27, ypl + 4] : [ypl, ypl + 23];
-      b += T_(x0 + 128, pa[0], "element uzupełniający:", { fs: 14, fw: 700, c: OR, dy: 12 }) + T_(x0 + 128, pa[1], (p.pf.kreska === 10.5 ? "10 mm" : `kreska ${fmt(p.pf.kreska)}`), { fs: 21, fw: 800, c: OR, dy: 12 });
+      b += T_(x0 + 128, pa[0], "element uzupełniający:", { fs: 14, fw: 700, c: OR, dy: 12 }) + T_(x0 + 128, pa[1], elemV(p.pf), { fs: 21, fw: 800, c: OR, dy: 12 });
       const ys = p.uP.map(U);
       ys.forEach((y, i) => { b += C_(xo, y, 5.5, ORJ, OR, 2.6); b += T_(xo + 12, y + 4.5, i ? "O29" : "O30", { fs: 12.5, fw: 800, c: i ? CZ : "#fff", a: "start", dy: 9 }); });
       return svg(`0 0 400 ${HT + DH}`, b, "rysunek");
@@ -416,7 +416,7 @@
     const lustro = h => Object.assign({}, h, { kf3: [JOIN - h.kf3[0], h.kf3[1], h.kf3[2]] });
     const naListwie = (x, odl) => ({ kf: [x, 30], odl: odl || 520 });
     const zBolca = (x, dol) => ({ kf: [x, 10], odl: 300, kier: [-0.9, -1.0, dol ? 0.55 : -0.55] });     // kamera od strony wkładania bolca
-    const elem = pf.kreska === 10.5 ? "10 mm" : `kreskę ${fmt(pf.kreska)}`;
+    const elem = elemV(pf);
     const pass = (u, dolna) => {
       const U = x => dolna ? Hb - x : x, P = dolna ? -0.8 : 0.8, kr = dolna ? "spód boku" : `górną krawędź boku (${fmt(Hb)} mm)`;
       const kat = dolna ? { on: 1, obok: 0, u0: u0D } : { on: 1, obok: 0, u0: katB.u0 };
@@ -512,7 +512,7 @@
   function pfAkt() {
     const g = wp() && !obok() ? (odp.gr || 18) + 1 : 0, prosty = odp.prow === "prosty", gtv = odp.kat === "rown" && odp.prod === "gtv";
     const M = 37 + g, A = (prosty || gtv ? 20 : 37) + g;          // M – otwory O29/O30 (37 + g); A – pierwszy otwór prowadnika
-    return { t: wp() ? `Front wpuszczany ${fmt(odp.gr || 18)} mm` : "Front nakładany", A, M, prosty, znacznik: prosty || gtv, odPrzodu: M, kreska: r1(M - 26.5), spr: true };
+    return { t: wp() ? `Front wpuszczany ${fmt(odp.gr || 18)} mm` : "Front nakładany", A, M, prosty, znacznik: prosty || gtv, odPrzodu: M, kreska: r1(M - 26.5), elem: g ? (odp.gr || 18) + 12 : 10, spr: true };   // v68: kreska – geometria (bez zmian); elem – wartość podawana (nakładany 10, wpuszczany grubość + 1 + 11)
   }
 
   // v63 (Pan Adam): pierwsza odległość z wyborem kierunku – front powyżej / poniżej dolnej krawędzi szafki
@@ -886,9 +886,9 @@
 
   // ---------- wynik: nastawy przyrządu (wspólne dla szafki, frontu obok i słupka) ----------
   const duza = v => `<b style="font-size:1.35em;color:#c0601a">${v}</b>`;
-  // v67 (Pan Adam 14.12): element uzupełniający ustawia się na pełne 10 mm (element przeprojektowany – 10 mm = dawne 10,5); pozostałe wartości bez zmian
-  const elemV = pf => pf.kreska === 10.5 ? "10 mm" : fmt(pf.kreska);
-  const elemNa = (pf, d) => pf.kreska === 10.5 ? `na ${(d || (x => x))("10 mm")}` : `na kresce ${(d || (x => x))(fmt(pf.kreska))}`;
+  // v67/v68 (Pan Adam 14.12): element uzupełniający bez połówek – nakładany 10 mm, wpuszczany grubość frontu + 12 (element przeprojektowany, otwory bez zmian)
+  const elemV = pf => fmt(pf.elem) + " mm";
+  const elemNa = (pf, d) => `na ${(d || (x => x))(elemV(pf))}`;
   const ol = li => `<ol style="margin:4px 0 6px 18px;padding:0">${li.map(x => `<li>${x}</li>`).join("")}</ol>`;
   // otwory punktowane przez element uzupełniający: krzyżowy – O29 + O30 naraz; prosty – O29 na osi dwa razy (A + 32, potem A);
   // otwór bliżej niż 26,5 od krawędzi (kreska < 0, np. równoległy GTV 20) – element na 0, ołówkiem wysokość, dziubnąć A od krawędzi

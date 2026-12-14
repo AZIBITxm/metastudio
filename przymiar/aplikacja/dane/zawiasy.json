@@ -193,23 +193,23 @@
     "nakladany": {
      "t": "Front nakładany",
      "s": "front zakrywa przednią krawędź boku",
-     "kreska": 10.5,
+     "kreska": 10,
      "odPrzodu": 37,
      "spr": true
     },
     "wpuszczany": {
      "t": "Front wpuszczany",
      "s": "front między bokami szafki",
-     "kreska": 29.5,
+     "kreska": 30,
      "odPrzodu": 56,
      "spr": true
     }
    },
    "spr": true,
-   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), otwór pomiarowy 5,5 mm obok osi, przymiar na 10 mm albo 28,5, punktowanie O29 + O30",
-   "uwagaWpuszczany": "Front wpuszczany: prowadnik 37 + grubość frontu + 1 mm od przedniej krawędzi boku (18 mm → 56, kreska elementu uzupełniającego 29,5). Zawias do frontu wpuszczanego (Blum CLIP top, nałożenie 0).",
+   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), otwór pomiarowy 5,5 mm obok osi, przymiar na 10 mm albo 30 mm (front wpuszczany 18), punktowanie O29 + O30",
+   "uwagaWpuszczany": "Front wpuszczany: prowadnik 37 + grubość frontu + 1 mm od przedniej krawędzi boku (18 mm → 56, element uzupełniający na 30 mm). Zawias do frontu wpuszczanego (Blum CLIP top, nałożenie 0).",
    "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)",
-   "skadV5": "plan zawiasów v5 (Pan Adam 14.12): wpuszczany 37 + grubość + 1 (GTV), prosty Blum 20/32 na osi (katalog s. 150), kreska elementu uzupełniającego = odległość otworu od krawędzi − 26,5 (37 → 10,5; 0 = 26,5)"
+   "skadV5": "plan zawiasów v5 (Pan Adam 14.12): wpuszczany 37 + grubość + 1 (GTV), prosty Blum 20/32 na osi (katalog s. 150), kreska elementu uzupełniającego = odległość otworu od krawędzi − 26,5 (37 → 10,5; 0 = 26,5); v68: podawana wartość bez połówek – nakładany 10 mm, wpuszczany grubość + 12 (przymiar przeprojektowany)"
   }
  }
 }
