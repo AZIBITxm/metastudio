@@ -207,8 +207,11 @@
     DR.place("A", 0, false);
     // 14.12 poprawka Z10 / P3: trzpienie Ø5 z główką (U17, U18) – przymiar bez listwy kątowej dosunięty do przedniej krawędzi
     const kolki = new THREE.Group();
-    [-22, 22].forEach(dx => { const k = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 22, 16), BOLEC_M); k.position.set(dx, -8, -D.FACE - 2.5); kolki.add(k);
-      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 4, 24), BOLEC_M); kol.position.set(dx, 4, -D.FACE - 2.5); kolki.add(kol); });
+    // v70 (Pan Adam): trzpienie siedzą w otworach U17 / U18 (płaskownik x 41,5, y 6 / 28), oś prostopadła do płyty,
+    // trzpień przechodzi przez płaskownik i wystaje 18 mm poniżej – opiera się o czoło boku; główka nad płaskownikiem
+    SZ.KOLKI.forEach(([kx, ky]) => { const gx = SZ.W / 2 - ky, gy = kx + D.END, z0 = -D.FACE;
+      const k = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, SZ.T + 20, 16), BOLEC_M); k.rotation.x = Math.PI / 2; k.position.set(gx, gy, z0 + (SZ.T + 2 - 18) / 2); kolki.add(k);
+      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 4, 24), BOLEC_M); kol.rotation.x = Math.PI / 2; kol.position.set(gx, gy, z0 + SZ.T + 2 + 2); kolki.add(kol); });
     kolki.visible = false; g.add(kolki);
     return { g, DR, kolki };
   }
@@ -350,7 +353,12 @@
   }
   // kreska ołówkiem: {u, v0, v1} – pozioma linia na boku / froncie (14.12: znacznik wysokości, kreski przy wielu frontach)
   const OLOWEK = new THREE.MeshBasicMaterial({ color: 0x3a3a3a });
-  function addLinia(l) { const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(l.v1 - l.v0), 1.4), OLOWEK); m.rotation.x = -Math.PI / 2; m.position.set((l.v0 + l.v1) / 2, 0.18, l.u); toolsG.add(m); }
+  function addLinia(l) {
+    if (l.czolo) {      // v70: kreska na czole (przedniej krawędzi) boku – przez całą grubość płyty, widoczna przy wierzchołku rombu
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 18.6), OLOWEK); m.rotation.y = -Math.PI / 2; m.position.set(-BOKX - 0.25, -9, l.u); toolsG.add(m); return;
+    }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(l.v1 - l.v0), 1.4), OLOWEK); m.rotation.x = -Math.PI / 2; m.position.set((l.v0 + l.v1) / 2, 0.18, l.u); toolsG.add(m);
+  }
 
   // ---------- kamera ----------
   function viewFor(st, w) {
