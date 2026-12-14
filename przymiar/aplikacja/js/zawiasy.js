@@ -306,7 +306,7 @@
     const pG = otw(cz.g), pD = otw(cz.d), vOf = y => hak ? W - y : y;
     const cupG = { u: uFF(gor.kat, pG[0].x), v: vOf(pG[0].y) }, cupD = { u: uFF(dol.kat, pD[0].x), v: vOf(pD[0].y) };
     const jednym = Math.abs((dol.kat.x0 - gor.kat.x0) * (hak ? -1 : 1) - H) < 0.6;    // oba bolce naraz
-    const PY = Z.plytka, sz = szafka(), us = ustawPlytki(r1(dG - sz.gora)), usD = ustawPlytki(r1(dD + sz.dol)), pf = pfAkt();
+    const PY = Z.plytka, sz = szafka(), pf = pfAkt(), md = MD(), us = ustawPlytki(r1(dG - sz.gora + md), pf.prosty), usD = ustawPlytki(r1(dD + sz.dol + md), pf.prosty);
     const katB = { czesc: "L", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
     const pPrz = ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, us.odczytL, pf.kreska) }));
     const uP = pPrz.map(h => h.kf3[0] - katB.x0).sort((a, b) => a - b);
@@ -320,67 +320,120 @@
       film: { url: q.Z.film.url, spr: q.Z.film.spr, opis: "film Blum – w przygotowaniu" } }, extra);
   }
 
-  // ---------- scenariusz: Zawias (otwory we froncie) – listwa 686, bolce w otworach U ----------
+  // ---------- scenariusz: Zawias (otwory we froncie) – 2 listwy kątowe skręcone razem (14.12 rano: Z6, Z9, Z10) ----------
+  // Górny i dolny zawias: oba bolce od razu (tyle na górę, tyle na dół), najpierw góra, potem dół. Środkowe zawiasy
+  // i odległości bez otworu bolca – kreski ołówkiem na krawędzi frontu, listwa bez bolców, środek O1 na kresce.
   function scenZawias() {
-    const q = policz(), { Z, hak, H, W, dG, kodG, kodD, gor, dol, pG, pD, vOf, cupG, cupD, jednym } = q;
+    const q = policz(), { Z, hak, H, W, gor, dol, pG, pD, vOf, cupG, cupD, jednym } = q;
     const wkr = (kat, p) => p.slice(1).map(h => ({ u: uFF(kat, h.x), v: vOf(h.y) }));
-    const kroki = [], K = o => kroki.push(o);
-    K({ tekst: "Weź obie listwy kątowe skręcone razem.", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: { kf: [gor.bolec.x, 20], odl: 700 } });
+    const kG = kodOdl(odp.odlG), kD = kodOdl(odp.odlD);
+    const zl = (odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, r1(H - odp.odlG)]).slice();        // od dołu frontu
+    const kreski = zl.map((z, i) => ({ z, u: r1(H - z), bolec: (i === zl.length - 1 && kG) || (i === 0 && kD) ? true : false })).filter(x => !x.bolec);
+    const kroki = [], K = o => kroki.push(o), cel = { u: H / 2, v: W / 2, odl: Math.max(1300, H * 1.7) };
+    K({ tekst: "Weź obie listwy kątowe skręcone razem (lewą i prawą).", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: cel });
+    const katyMarks = [];
     if (jednym) {
-      K({ tekst: kodG === kodD ? `Włóż bolce w otwory ${kodG} na obu końcach listwy.` : `Włóż bolce: ${kodG} na górnym końcu, ${kodD} na dolnym końcu listwy.`,
-        stan: { bolce: [{ on: 1 }, { on: 1 }] }, otwory: [[gor.bolec, kodG], [dol.bolec, kodD]].map(([b, kod]) => ({ x: b.x, y: b.y, kod, duzy: true })), podswietl: ["bolec0", "bolec1"], widok: { kf: [gor.bolec.x, 20], odl: 900 } });
-      K({ tekst: "Połóż listwę na froncie: grube ramię dociśnij do bocznej krawędzi frontu, bolce do górnej i dolnej krawędzi.", stan: { kat: { on: 1, obok: 0 } }, podswietl: ["listwa"], widok: {} });
-      K({ tekst: "Punktakiem zaznacz otwory O1 przy obu końcach listwy: środek puszki i dwa otwory na wkręty – górny i dolny zawias naraz.", punktuj: pG.concat(pD), widok: {}, czas: 700 });
+      K({ tekst: kG === kD ? `Włóż bolce w otwory ${kG} na obu końcach listwy.` : `Włóż bolce: ${kG} na górnym końcu, ${kD} na dolnym końcu listwy.`,
+        stan: { bolce: [{ on: 1 }, { on: 1 }] }, otwory: [[gor.bolec, kG], [dol.bolec, kD]].map(([b, kod]) => ({ x: b.x, y: b.y, kod, duzy: true })), podswietl: ["bolec0", "bolec1"], widok: cel });
+      K({ tekst: "Połóż listwy na froncie: grube ramię dociśnij do bocznej krawędzi frontu, bolce do górnej i dolnej krawędzi.", stan: { kat: { on: 1, obok: 0 } }, podswietl: ["listwa"], widok: cel });
+      K({ tekst: "Punktakiem zaznacz otwory O1 przy obu końcach: środek puszki i dwa otwory na wkręty – górny i dolny zawias naraz.", punktuj: pG.concat(pD), widok: cel, czas: 700 });
+      katyMarks.push(gor.kat, dol.kat);
     } else {
-      K({ tekst: `Włóż bolec w otwór ${kodG} (górny zawias ${dG} mm od krawędzi).`,
-        stan: { bolce: [{ on: 1 }] }, otwory: [{ x: gor.bolec.x, y: gor.bolec.y, kod: kodG, duzy: true }], podswietl: ["bolec0"], widok: { kf: [gor.bolec.x, 20], odl: 420 } });
-      K({ tekst: "Przyłóż listwę do frontu: grube ramię dociśnij do bocznej krawędzi frontu, a bolec do górnej krawędzi.",
-        stan: { kat: { on: 1, obok: 0 } }, podswietl: ["listwa"], widok: { u: cupG.u * 0.6, v: hak ? W - 60 : 60, odl: 520 },
-        napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
-      K({ tekst: "Punktakiem zaznacz trzy otwory O1: środek puszki i dwa otwory na wkręty.", punktuj: pG, widok: { u: cupG.u, v: cupG.v, odl: 360 } });
-      K({ tekst: `Podnieś listwę. Wyjmij bolec i włóż go w otwór ${kodD} na drugim końcu listwy (dolny zawias ${odp.odlD} mm).`,
-        stan: { kat: { on: 0 }, bolce: [{ on: 0 }, { on: 1 }] }, otwory: [{ x: dol.bolec.x, y: dol.bolec.y, kod: kodD, duzy: true }], podswietl: ["bolec1"], widok: { kf: [dol.bolec.x, 20], odl: 520 } });
-      K({ tekst: "Przesuń listwę w dół wzdłuż tej samej krawędzi i dosuń bolec do dolnej krawędzi frontu.",
-        stan: { kat: Object.assign({ on: 1 }, dol.kat) }, podswietl: ["listwa"], widok: { u: H - 120, v: hak ? W - 60 : 60, odl: 620 },
-        napisy: [{ t: "bolec o dolną krawędź", u: H, v: vOf(dol.bolec.y), w: 12 }] });
-      K({ tekst: "Zaznacz punktakiem trzy otwory O1 dolnego zawiasu.", punktuj: pD, widok: { u: cupD.u, v: cupD.v, odl: 360 } });
+      const b = [kG ? { on: 1 } : { on: 0 }, kD ? { on: 1 } : { on: 0 }], ot = [];
+      if (kG) ot.push({ x: gor.bolec.x, y: gor.bolec.y, kod: kG, duzy: true }); if (kD) ot.push({ x: dol.bolec.x, y: dol.bolec.y, kod: kD, duzy: true });
+      if (kG || kD) K({ tekst: `Ustaw od razu górę i dół: ${kG ? `bolec w otwór ${kG} na jednym końcu (górny zawias ${fmt(odp.odlG)} mm)` : ""}${kG && kD ? ", " : ""}${kD ? `bolec w otwór ${kD} na drugim końcu (dolny zawias ${fmt(odp.odlD)} mm)` : ""}.`,
+        stan: { bolce: b }, otwory: ot, podswietl: ["bolec0", "bolec1"], widok: cel });
+      if (kG) {
+        K({ tekst: "Przyłóż listwy do frontu: grube ramię do bocznej krawędzi, bolec dosuń do górnej krawędzi frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, gor.kat) }, podswietl: ["listwa"],
+          widok: { u: 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
+        K({ tekst: "Punktakiem zaznacz trzy otwory O1 górnego zawiasu: środek puszki i dwa otwory na wkręty.", punktuj: pG, widok: { u: cupG.u, v: cupG.v, odl: 420 } });
+        katyMarks.push(gor.kat);
+      }
+      if (kD) {
+        K({ tekst: "Przesuń listwy w dół wzdłuż tej samej krawędzi i dosuń drugi bolec do dolnej krawędzi frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, dol.kat) }, podswietl: ["listwa"],
+          widok: { u: H - 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o dolną krawędź", u: H, v: vOf(dol.bolec.y), w: 12 }] });
+        K({ tekst: "Zaznacz punktakiem trzy otwory O1 dolnego zawiasu.", punktuj: pD, widok: { u: cupD.u, v: cupD.v, odl: 420 } });
+        katyMarks.push(dol.kat);
+      }
     }
-    K({ tekst: "Zdejmij listwę i wyjmij bolce. Na froncie są zaznaczone wszystkie otwory.", stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, widok: {} });
-    K({ tekst: `Frezem puszkowym Ø35 wywierć otwory na puszki w zaznaczonych środkach. Głębokość od ${fmt(Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm – nie głębiej niż ${fmt(Z.puszka.glebMax)} mm.`,
-      frez: [cupG, cupD], widok: { u: cupG.u, v: cupG.v, odl: 520 }, napisy: [{ t: `Ø35 · do ${fmt(Z.puszka.glebMax)} mm`, u: cupG.u - 30, v: cupG.v }] });
-    K({ tekst: `Nawierć cienkim wiertłem otwory na wkręty ${Z.wkrety.opis.replace("wkręty ", "")} w zaznaczonych punktach.`, wiertlo: wkr(gor.kat, pG).concat(wkr(dol.kat, pD)),
-      widok: { u: cupG.u, v: cupG.v, odl: 360 }, uwaga: "Wkręty Blum 3,5 × 17 – wkręcać bez nawiercania, otwory zaznaczone przez listwę (dziubnięcie)." });
-    K({ tekst: "Włóż zawiasy: puszka w otwór, ramię zawiasu prostopadle do krawędzi frontu. Przykręć wkrętami.", stan: { zawiasy: [0, 1] }, widok: { u: H / 2, v: hak ? W - 120 : 120, odl: Math.max(900, H * 1.5) } });
-    return scenaBaza(q, kroki, { wynik: { hak, H, zaw: [cupG, cupD], kodG, kodD, jednym, cz: q.cz, srodek: srodkowe(), otw: mini() ? "O2" : "O1" },
-      koniec: "Otwory pod puszki i wkręty są gotowe. Zamontuj zawiasy według instrukcji Blum." });
+    if (kreski.length) {
+      K({ tekst: `Zaznacz ołówkiem na krawędzi frontu kreski – od dołu frontu do środka puszki: ${kreski.map(x => fmt(x.z)).join(" · ")} mm.`,
+        stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, linie: kreski.map(x => ({ u: x.u, v0: vOf(0), v1: vOf(40) })),
+        napisy: kreski.map(x => ({ t: `${fmt(x.z)} od dołu`, u: x.u, v: vOf(60) })), widok: cel });
+      kreski.forEach((x, i) => {
+        const kat = Object.assign({}, gor.kat, { on: 1, obok: 0, u0: r1(gor.kat.u0 + (x.u - cupG.u)) });
+        K({ tekst: `${i ? "Przesuń" : "Przyłóż"} listwy bez bolców: grube ramię do bocznej krawędzi, środek otworu O1 na kresce ${fmt(x.z)} mm.`, stan: { kat }, podswietl: ["listwa"], widok: { u: x.u, v: cupG.v, odl: 560 } });
+        K({ tekst: "Punktakiem zaznacz trzy otwory O1.", punktuj: pG, widok: { u: x.u, v: cupG.v, odl: 420 } });
+        katyMarks.push(kat);
+      });
+    }
+    const cups = katyMarks.map(k => ({ u: uFF(k, pG[0].x), v: cupG.v }));
+    K({ tekst: "Zdejmij listwy i wyjmij bolce. Na froncie są zaznaczone wszystkie otwory.", stan: { kat: { on: 0, obok: 1 }, bolce: [{ on: 0 }, { on: 0 }] }, widok: cel });
+    K({ tekst: `Frezem puszkowym Ø35 wywierć otwory na puszki w zaznaczonych środkach. Głębokość od ${fmt(Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm.`,
+      frez: cups, widok: { u: cups[0].u, v: cups[0].v, odl: 560 }, napisy: [{ t: `Ø35 · do ${fmt(Z.puszka.glebMax)} mm`, u: cups[0].u - 30, v: cups[0].v }] });
+    K({ tekst: `Otwory na wkręty ${Z.wkrety.opis.replace("wkręty ", "")} – w zaznaczonych punktach (wkręt Blum wkręcasz bez nawiercania, można nawiercić Ø2,5).`,
+      wiertlo: [].concat(...katyMarks.map(k => wkr(k, pG))), widok: { u: cups[0].u, v: cups[0].v, odl: 420 } });
+    K({ tekst: "Włóż zawiasy: puszka w otwór, ramię prostopadle do krawędzi frontu. Przykręć wkrętami.", stan: { zawiasy: cups.map((_, i) => i) }, widok: cel });
+    return scenaBaza(q, kroki, { bok: null, zawiasy: cups.map(c => ({ u: c.u, v: c.v, hak })), wynik: { hak, H, zaw: [cupG, cupD], kodG: kG || "U6", kodD: kD || "U6", jednym, cz: q.cz, srodek: srodkowe(), otw: mini() ? "O2" : "O1" },
+      koniec: "Otwory pod puszki i wkręty są gotowe. Zamontuj zawiasy według instrukcji producenta." });
   }
 
-  // ---------- scenariusz: Prowadnik (płytka montażowa w boku szafki) – listwa kątowa L, płaskownik, ząb elementu uzupełniającego ----------
-  function scenProwadnik() {
-    const q = policz(), { us, usD, pf, katB, pPrz, uP, pPrzD, uPD, sz } = q, BX = S().BOKX, vB = v => -BX + v;
+  // ---------- scenariusz: Prowadnik w skręconym korpusie (14.12 rano: Z7, Z8, Z9, Z10, Z11) ----------
+  // Szafka skręcona leży na boku z zawiasami. 2 listwy kątowe skręcone razem; przyrząd 1 od góry, przyrząd 2 obrócony – od spodu.
+  // Prowadnik prosty / GTV 20: znacznik na 37 (kreska), linia ołówkiem, otwory 20 (i 52) od krawędzi.
+  // Środkowe prowadniki (3+ zawiasy): sam przymiar z kołkami U17 U18 na kreskach ołówkiem.
+  function scenProwadnik(sam) {
+    const q = policz(), { us, usD, pf, sz } = q, BX = S().BOKX, vB = v => -BX + v, Hb = sz.Hb;
+    const katB = { czesc: "listwa", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
     const lewa = odp.strona === "lewe", bokN = lewa ? "Lewy bok" : "Prawy bok", od = u => fmt(lewa ? u.odczytP : u.odczytL);
-    const kroki = [], K = o => kroki.push(o);
-    K({ tekst: `${bokN} szafki (po stronie zawiasów) – płytki montażowe zawiasów. Weź listwę kątową i przymiar (płaskownik z elementem uzupełniającym). Najpierw przyrząd 1 – od góry.` + (lewa ? " Lewy bok – wszystko lustrzanie: u góry koniec P listwy kątowej." : ""),
-      stan: { kat: Object.assign({ on: 0, obok: 1 }, katB) }, podswietl: ["bok", "L"], widok: { u: 200, v: vB(120), odl: 1100 } });
-    const plytka = (u, pP, uu, dolna) => {
-      const kr = dolna ? "spód boku" : `górną krawędź boku (${fmt(sz.Hb)} mm, z listwą – o listwę)`;
-      if (dolna) K({ tekst: "Przyrząd 2 – od dołu (płytka dolnego zawiasu): obróć przyrząd. Teraz bolec opiera się o spód boku, a wymiary liczą się od spodu.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: { u: 200, v: vB(120), odl: 900 } });
-      K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: 0, v: vB(0), odl: 360 } });
-      K({ tekst: `Przyłóż listwę kątową cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o ${kr}.`,
-        stan: { kat: { on: 1, obok: 0 } }, podswietl: ["L"], widok: { u: 60, v: vB(30), odl: 520 }, napisy: [{ t: `bolec o ${kr}`, u: 0, v: vB(3), w: 10 }] });
-      K({ tekst: `Załóż płaskownik i przesuń go, aż romb wskaże na podziałce listwy kątowej ${od(u)}. Dokręć motylki.`,
-        stan: { plk: { on: 1, s: u.odczytL } }, podswietl: ["plk"], odczyt: od(u), widok: { u: u.romb, v: vB(60), odl: 520 } });
-      K({ tekst: `Przykręć element uzupełniający do płaskownika i przesuń go na kreskę ${fmt(pf.kreska)} (${maleLit(pf.t)}). Ząb elementu uzupełniającego schodzi do dolnej krawędzi płaskownika.`,
-        stan: { prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: u.romb - 10, v: vB(pf.odPrzodu + 20), odl: 380 } });
-      K({ tekst: `Zaznacz punktakiem oba otwory płytki naraz: O29 w zębie elementu uzupełniającego i O30 obok.`,
-        punktuj: pP, widok: { u: u.os, v: vB(pf.odPrzodu), odl: 300 }, czas: 700 });
+    const kroki = [], K = o => kroki.push(o), cel = { u: Hb / 2, v: vB(250), odl: Math.max(2300, Hb * 2.6), gora: 1.8, przod: 0.35, bok: -0.25 };
+    const otwP = u => (pf.znacznik ? (pf.prosty ? ["O29"] : ["O29", "O30"]) : ["O29", "O30"]).map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, u.odczytL, pf.kreska) }));
+    const sr = (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []).map(z => r1(Hb - (z + sz.dol)));     // środkowe – od góry boku
+    const uPrw = [];      // osie prowadników (u od góry boku) – do znacznika
+    if (!sam) K({ tekst: `Szafka skręcona – połóż ją na boku z zawiasami (${maleLit(bokN)}), przodem do siebie. Ustaw od razu: przyrząd 1 (góra) – romb ${od(us)}, przyrząd 2 (dół) – romb ${od(usD)}, element uzupełniający na kreskę ${fmt(pf.kreska)}.`
+      + (lewa ? " Lewy bok – wszystko lustrzanie: u góry koniec P listwy kątowej." : ""),
+      stan: { kat: Object.assign({ on: 0, obok: 1 }, katB) }, podswietl: ["bok"], widok: cel });
+    const znacznik = (uOs, dolna) => {
+      const P = dolna ? -0.8 : 0.8, ls = pf.prosty ? [uOs] : [uOs - 16, uOs + 16];
+      K({ tekst: `Zdejmij przyrząd. Przez ${pf.prosty ? "znacznik" : "znaczniki"} narysuj ołówkiem poziomą ${pf.prosty ? "linię" : "linie"}.`, stan: { kat: { on: 0, obok: 1, dol: dolna ? 1 : 0 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } },
+        linie: ls.map(u => ({ u, v0: vB(0), v1: vB(110) })), widok: { u: uOs, v: vB(50), odl: 420, przod: P } });
+      const pts = pf.prosty ? [[uOs, pf.A], [uOs, pf.A + 32]] : ls.map(u => [u, pf.A]);
+      K({ tekst: `Na ${pf.prosty ? "linii" : "liniach"} odmierz ${pf.prosty ? `${fmt(pf.A)} i ${fmt(pf.A + 32)}` : fmt(pf.A)} mm od przedniej krawędzi boku i dziubnij – tu przykręcisz prowadnik ${pf.prosty ? "prosty" : "(GTV 20/32)"}.`,
+        punktuj: pts.map(([u, v]) => ({ uv: [u, vB(v)], kod: `${fmt(v)}` })), widok: { u: uOs, v: vB(50), odl: 380, przod: P }, czas: 700 });
     };
-    plytka(us, pPrz, uP, false);
-    plytka(usD, pPrzD, uPD, true);
-    K({ tekst: "Zdejmij przyrząd. Otwory płytek górnego i dolnego zawiasu są zaznaczone.", stan: { kat: { on: 0, obok: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } },
-      widok: { u: 200, v: vB(120), odl: 900 } });
-    return scenaBaza(q, kroki, { zawiasy: [], wynik: { us, usD, pf, uP, uPD, sz, lewa },
-      koniec: "Otwory płytek montażowych w boku są zaznaczone. Nawierć je i przykręć prowadniki według instrukcji Blum." });
+    const plytka = (u, dolna) => {
+      const P = dolna ? -0.8 : 0.8, kr = dolna ? "spód boku" : `górną krawędź boku (${fmt(Hb)} mm)`, U = x => dolna ? Hb - x : x, dk = dolna ? 1 : 0;
+      if (dolna) K({ tekst: `Przyrząd 2 – od dołu: obróć skręcone listwy. Bolec opiera się teraz o spód boku${u.odczytL !== us.odczytL ? `, romb płaskownika na ${od(u)}` : ""}.`,
+        stan: { kat: { on: 0, obok: 1, dol: 1 }, plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: cel });
+      K({ tekst: `Włóż bolec w otwór bolca na końcu ${lewa ? "P" : "L"} – od wewnątrz kąta, przez cienkie ramię.`, stan: { kat: { dol: dk }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { u: U(0), v: vB(0), odl: 420, przod: P } });
+      K({ tekst: `Przyłóż listwy cienkim ramieniem do przedniej krawędzi boku. Bolec oprzyj o ${kr}.`,
+        stan: { kat: { on: 1, obok: 0, dol: dk } }, podswietl: ["listwa"], widok: { u: U(200), v: vB(60), odl: 900, przod: P }, napisy: [{ t: `bolec o ${kr}`, u: U(0), v: vB(3), w: 10 }] });
+      K({ tekst: `Płaskownik – romb na podziałce listwy kątowej ${od(u)}. Dokręć motylki.`, stan: { plk: { on: 1, s: u.odczytL } }, podswietl: ["plk"], odczyt: od(u), widok: { u: U(u.romb), v: vB(60), odl: 520, przod: P } });
+      K({ tekst: `Element uzupełniający na kreskę ${fmt(pf.kreska)} (${maleLit(pf.t)}).`, stan: { prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: U(u.romb - 10), v: vB(pf.odPrzodu + 20), odl: 400, przod: P } });
+      if (pf.znacznik) {
+        K({ tekst: `Dziubnij ${pf.prosty ? "O29" : "O29 i O30"} – to znacznik wysokości${pf.prosty ? " osi prowadnika" : ""} (${fmt(pf.M)} mm od krawędzi).`, punktuj: otwP(u), widok: { u: U(u.os), v: vB(pf.M), odl: 320, przod: P }, czas: 700 });
+        znacznik(U(u.wyl != null ? u.wyl : u.os), dolna);
+      } else K({ tekst: "Zaznacz punktakiem oba otwory płytki naraz: O29 i O30.", punktuj: otwP(u), widok: { u: U(u.os), v: vB(pf.odPrzodu), odl: 320, przod: P }, czas: 700 });
+    };
+    if (!sam) { plytka(us, false); plytka(usD, true); }
+    // Z10: środkowe prowadniki (albo słupek z kilkoma frontami) – sam przymiar z kołkami U17 U18, bez listwy kątowej
+    const marks = sam ? sam : sr.map((u, i) => ({ u, t: `zawias ${i + 2}` }));
+    if (marks.length) {
+      K({ tekst: `Zaznacz ołówkiem na boku kreski – oś prowadnika od dołu boku: ${marks.map(m => fmt(r1(Hb - m.u))).join(" · ")} mm.`,
+        stan: { kat: Object.assign({ on: 0, obok: 1, dol: 0 }, sam ? katB : {}), plk: { on: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } },
+        linie: marks.map(m => ({ u: m.u, v0: vB(0), v1: vB(70) })), napisy: marks.map(m => ({ t: fmt(r1(Hb - m.u)), u: m.u, v: vB(95) })), podswietl: ["bok"], widok: cel });
+      K({ tekst: "Bez listwy kątowej: włóż w płaskownik dwa kołki Ø5 (U17 i U18). Element uzupełniający na kreskę " + fmt(pf.kreska) + ".",
+        stan: { kat: { czesc: "brak", on: 1, obok: 0, dol: 0 }, plk: { on: 1, s: ustawPlytki(marks[0].u).odczytL, kolki: 1 }, prz: { on: 1, setv: pf.kreska } }, podswietl: ["plk"], widok: { u: marks[0].u, v: vB(60), odl: 520 } });
+      marks.forEach((m, i) => {
+        const um = ustawPlytki(m.u);
+        K({ tekst: `${i ? "Przesuń przymiar na" : "Przyłóż przymiar kołkami do przedniej krawędzi boku – środek między O29 i O30 na"} kresce ${fmt(r1(Hb - m.u))} mm (${m.t}).`,
+          stan: { plk: { s: um.odczytL } }, widok: { u: m.u, v: vB(60), odl: 460 } });
+        K({ tekst: "Zaznacz punktakiem O29 i O30.", punktuj: ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, um.odczytL, pf.kreska) })), widok: { u: m.u, v: vB(pf.odPrzodu), odl: 320 }, czas: 700 });
+      });
+    }
+    K({ tekst: "Zdejmij przyrząd. Otwory prowadników są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { on: 0, kolki: 0 }, prz: { on: 0 }, bolecPlk: { on: 0 } }, widok: cel });
+    return scenaBaza(q, kroki, { bok: { H: Hb, G: q.PY.bok.G, korpus: { W: 564 } }, zawiasy: [], wynik: { us, usD, pf, sz, lewa },
+      koniec: "Otwory prowadników w boku są zaznaczone. Przykręć prowadniki według instrukcji producenta." });
   }
 
   // ---------- pytania (plan zawiasów v5, Pan Adam 14.12) ----------
@@ -693,7 +746,7 @@
         const lewa = odp.strona === "lewe", bokN = lewa ? "lewy" : "prawy", prz = !pf.prosty;
         const md = MD(), osG = r1(odp.odlG - sz.gora + md), osD = r1(odp.odlD + sz.dol + md);
         const us = ustawPlytki(osG, pf.prosty), usD = ustawPlytki(osD, pf.prosty);
-        if (prz && !pf.znacznik && !obok() && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
+        if (!obok() && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
         const zn = v => v < 0 ? `+ ${fmt(-v)}` : `− ${fmt(v)}`;
         h += `<div class="karta"><h2>Przyrząd 1 – od góry (płytka górna${obok() ? ", front obok" : `, ${bokN} bok`})</h2>${nastawa(us, `górę ${elD} (${fmt(sz.Hb)})`, `góry ${elD}`, lewa, pf)}${kontrola(us, `${fmt(odp.odlG)} ${zn(sz.gora)}${md ? ` + MD ${md}` : ""}`, `góry ${elD}`)}</div>`;
         if (prz && !us.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us, pf, uP: uOtw(us, pf), lewa })}<p class="podpis">Górny przedni róg ${elD} od wewnątrz. Czarne kółko – bolec oparty o górną krawędź.</p></div>`;
@@ -776,7 +829,7 @@
     h += info("Na boku pracujemy bez listwy kątowej: przymiar przykładamy kołeczkami do przedniej krawędzi boku, kreska w okienku elementu uzupełniającego.");
     if (k.uwaga) h += info(k.uwaga);
     h += `<div class="karta"><small>Źródło: ${Z.plytka.skadV5}; ${Z.liczbaZawiasow.skadPodpowiedz}.</small></div>`;
-    A().pokazWynik({ naglowek: NAG, html: h, scen: null });
+    A().pokazWynik({ naglowek: NAG, html: h, scen: scenProwadnik(ws.map(w => ({ u: r1(odp.bok - w.os), t: w.t }))) });
   }
 
   // ---------- start z ekranu „Rodzaje okuć” ----------

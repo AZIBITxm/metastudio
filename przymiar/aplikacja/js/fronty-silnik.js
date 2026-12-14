@@ -15,7 +15,7 @@
   const ORANGE = 0xf07a1a;
   const E = {};
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
-  let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null;
+  let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
@@ -60,7 +60,8 @@
     if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
     return { q, pos };
   }
-  function kfToFf(k, p, jakJest) { const o = poseOf(jakJest ? k : Object.assign({}, k, { on: 1, obok: 0 })); return p.clone().applyQuaternion(o.q).add(o.pos); }
+  // kat.dol = 1 – przyrząd obrócony: lustro u → HM − u (bolec o spód boku), 14.12 poprawka Z8
+  function kfToFf(k, p, jakJest) { const o = poseOf(jakJest ? k : Object.assign({}, k, { on: 1, obok: 0 })); const w = p.clone().applyQuaternion(o.q).add(o.pos); if (k.dol) w.z = HM - w.z; return w; }
 
   // ---------- modele kupne i narzędzia ----------
   function mBolecU() {     // bolec w otworze U listwy kątowej (ułożenie „kat”): łeb nad płytą, trzpień w dół przez płytę
@@ -149,6 +150,18 @@
     m.position.set(-BOKX + B.G / 2, -9, B.H / 2); g.add(m);
     const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 }));
     ed.position.copy(m.position); g.add(ed);
+    // 14.12 poprawka Z7: korpus skręcony, położony na boku z zawiasami – wieńce nakładane na boki (krawędź boku = lico wieńca),
+    // drugi bok i plecy półprzezroczyste, żeby było widać przyrząd w środku
+    if (B.korpus) {
+      const Wk = B.korpus.W || 564, G = B.G, x0 = -BOKX + G / 2;
+      const SZK = new THREE.MeshStandardMaterial({ color: 0xcaa878, roughness: 0.9, transparent: true, opacity: 0.22, depthWrite: false });
+      const box = (sx, sy, sz, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); b.position.set(x, y, z); g.add(b);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66, transparent: true, opacity: mat === SZK ? 0.5 : 1 })); e.position.copy(b.position); g.add(e); };
+      box(G, Wk + 36, 18, x0, Wk / 2, -9, WOOD);               // wieniec górny (nakładany)
+      box(G, Wk + 36, 18, x0, Wk / 2, B.H + 9, WOOD);          // wieniec dolny
+      box(G, 18, B.H, x0, Wk + 9, B.H / 2, SZK);               // drugi bok
+      box(4, Wk, B.H, -BOKX + G - 2, Wk / 2, B.H / 2, SZK);    // plecy
+    }
     bok = g; S.add(g);
   }
 
@@ -160,7 +173,12 @@
     inner.add(DR.W); g.add(inner);
     [-11, 11].forEach(dx => { const s = mScrew(); s.position.x = dx; g.add(s); });
     DR.place("A", 0, false);
-    return { g, DR };
+    // 14.12 poprawka Z10: kołki Ø5 (U17, U18) – przymiar bez listwy kątowej oparty o przednią krawędź
+    const kolki = new THREE.Group();
+    [-22, 22].forEach(dx => { const k = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 22, 16), BOLEC_M); k.position.set(dx, -8, -D.FACE - 2.5); kolki.add(k);
+      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 2, 20), BOLEC_M); kol.position.set(dx, 3, -D.FACE - 2.5); kolki.add(kol); });
+    kolki.visible = false; g.add(kolki);
+    return { g, DR, kolki };
   }
 
   // ---------- stan ----------
@@ -172,8 +190,11 @@
     const q = pa.q.clone().slerp(pb.q, t);
     const arc = (a.kat.hak !== b.kat.hak || a.kat.tryb !== b.kat.tryb) ? Math.sin(Math.PI * t) * 220 : 0;
     LG.quaternion.copy(q); LG.position.lerpVectors(pa.pos, pb.pos, t); LG.position.y += arc;
+    const mir = !!(t < 0.5 ? a.kat.dol : b.kat.dol);
+    if (a.kat.dol !== b.kat.dol) LG.position.y += Math.sin(Math.PI * t) * 260;      // obrót przyrządu – w górę i z powrotem
+    LGW.scale.z = mir ? -1 : 1; LGW.position.z = mir ? HM : 0;
     const cz = t < 0.5 ? a.kat.czesc : b.kat.czesc;
-    gL.visible = cz !== "P"; gP.visible = cz !== "L";
+    gL.visible = cz !== "P" && cz !== "brak"; gP.visible = cz !== "L" && cz !== "brak";
     bolce.forEach((o, j) => {
       const ia = a.bolce[j] || {}, ib = b.bolce[j] || {}, l = lerp(1 - (ia.on || 0), 1 - (ib.on || 0), t);
       o.g.visible = l < 0.999; o.g.position.set(o.x, l * 70, -o.y);
@@ -185,6 +206,7 @@
       plk.g.position.set(s, 0, l * 140);
       const pa = a.prz || {}, pb = b.prz || {}, sv = pa.on && pb.on ? lerp(pa.setv, pb.setv, ease(t)) : pb.on ? pb.setv : (pa.setv || 0);
       plk.DR.place("A", sv, !!(t < 0.5 ? pa.on : pb.on));
+      plk.kolki.visible = !!(t < 0.5 ? a.plk.kolki : b.plk.kolki);
       const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
       bolecPlk.visible = bl < 0.999; bolecPlk.position.set(7.5, -4 - bl * 60, -D.FACE - 13);
     }
@@ -266,6 +288,7 @@
   }
   function holesOfStep(st, k) {          // otwory do punktowania – z układu listwy na front
     return (k.punktuj || []).map(h => {
+      if (h.uv) return { u: h.uv[0], v: h.uv[1], kod: h.kod, ff: true };     // punkt wprost na boku / froncie (u, v)
       const p = kfToFf(st.kat, h.kf3 ? new THREE.Vector3(h.kf3[0], h.kf3[1], h.kf3[2]) : new THREE.Vector3(h.x, -4, -h.y));
       if (h.kf3) return { u: p.z, v: p.x, kod: h.kod, ff: true };
       return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
@@ -278,8 +301,12 @@
       holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
       (k.frez || []).forEach(p => addCup(p.u, p.v));
       (k.wiertlo || []).forEach(p => addPilot(p.u, p.v));
+      (k.linie || []).forEach(addLinia);
     }
   }
+  // kreska ołówkiem: {u, v0, v1} – pozioma linia na boku / froncie (14.12: znacznik wysokości, kreski przy wielu frontach)
+  const OLOWEK = new THREE.MeshBasicMaterial({ color: 0x3a3a3a });
+  function addLinia(l) { const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(l.v1 - l.v0), 1.4), OLOWEK); m.rotation.x = -Math.PI / 2; m.position.set((l.v0 + l.v1) / 2, 0.18, l.u); toolsG.add(m); }
 
   // ---------- kamera ----------
   function viewFor(st, w) {
@@ -298,6 +325,7 @@
   E.zaladuj = function (scen) {
     pokazCanvas(true);
     F = Object.assign({}, F, scen.front || {});
+    HM = scen.bok ? scen.bok.H : F.H;
     buildFront(); buildBok(scen.bok);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
@@ -341,6 +369,7 @@
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
     if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
     (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : new THREE.Vector3(n.v, n.w || 2, n.u), n.cls || "napis"));
+    (k.linie || []).forEach(addLinia);
   }
   function stepAnim(now) {
     const an = anim; if (!an || an.done) return;
@@ -380,7 +409,7 @@
     S.add(new THREE.HemisphereLight(0xffffff, 0x9a9088, 0.75));
     const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-700, 600, 900); S.add(sun);
     const sun2 = new THREE.DirectionalLight(0xffffff, 0.3); sun2.position.set(600, 300, -500); S.add(sun2);
-    LG = new THREE.Group(); S.add(LG);
+    LGW = new THREE.Group(); S.add(LGW); LG = new THREE.Group(); LGW.add(LG);
     const mat = new THREE.MeshStandardMaterial({ color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
     const edge = new THREE.LineBasicMaterial({ color: 0x30343a });
     gL = makePiece(D.L, R, mat, edge); gP = makePiece(D.P, R, mat, edge.clone());
