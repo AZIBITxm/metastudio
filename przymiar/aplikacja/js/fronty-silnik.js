@@ -452,8 +452,9 @@
     });
     an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod"); });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
-    if (k.odczyt2 && plk2) addLabel("odczyt <b>" + k.odczyt2 + "</b>", () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
-    if (k.odczyt && plk) addLabel("odczyt <b>" + k.odczyt + "</b>", () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
+    const lab = v => typeof v === "object" ? v.html : "odczyt <b>" + v + "</b>";     // v73: dymek może pokazać obie nastawy (płaskownik + element)
+    if (k.odczyt2 && plk2) addLabel(lab(k.odczyt2), () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
+    if (k.odczyt && plk) addLabel(lab(k.odczyt), () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
     (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"));
     (k.linie || []).forEach(addLinia);
   }
@@ -549,6 +550,12 @@
     const i = SZ.TAB_TXT.findIndex(t => t[0] === kod); if (i < 0) return null;
     const h = SZ.TAB_HOLES[{ O29: 0, O30: 1, O31: 2, O32: 3 }[kod]];
     const X = SZ.B + setv - SZ.KL + h[0], Y = SZ.EDGE_A + h[1];
+    return [s + SZ.W / 2 - Y, X + D.END, -D.FACE + SZ.T + SZ.PT];
+  };
+  // v73: otwór z rzędu O15–O28 czarnego elementu (wymiar d od krawędzi przy elemencie na 0: 5, 16, 37, 69 …) – prowadnik prosty
+  E.otworRzedu = function (kod, s, setv) {
+    const i = ["O15", "O16", "O17", "O18", "O19", "O20", "O21", "O22", "O23", "O27", "O28"].indexOf(kod); if (i < 0) return null;
+    const X = SZ.B + setv - SZ.KL + SZ.P_HOLES[i], Y = SZ.EDGE_A + SZ.P_YH;
     return [s + SZ.W / 2 - Y, X + D.END, -D.FACE + SZ.T + SZ.PT];
   };
   window.FRONTY_SILNIK = E;
