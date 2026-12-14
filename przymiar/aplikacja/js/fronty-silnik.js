@@ -14,7 +14,7 @@
   const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN;
   const ORANGE = 0xf07a1a;
   const E = {};
-  let WR, STOI = false, korpus3d = null, plk2 = null, bolec2 = null, G2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
+  let WR, STOI = false, ODW = false, korpus3d = null, plk2 = null, bolec2 = null, G2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
@@ -185,19 +185,45 @@
       b.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2); g.add(b);
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
     });
+    // v72 (Pan Adam): zawiasy po prawej – przyrząd do góry nogami na prawym boku. Cała scena WR obrócona o 180° wokół osi głębokości
+    // (y → −18 − y, u → H − u); szafka odbita w pionie, żeby po obrocie stała i miała bok z zawiasami po prawej.
+    if (ODW) { g.scale.z = -1; g.position.z = B.H; }
     korpus3d = g; WR.add(g);
   }
   // obrót sceny: FF −z (góra boku) → w górę, FF +y (wnętrze szafki) → +x, FF +x (w głąb szafki) → −z (szafka przodem do kamery)
   const Q_STOI = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 1));
-  function ustawStoi(on, B) {
-    STOI = !!on;
-    WR.quaternion.copy(on ? Q_STOI : new THREE.Quaternion()); WR.position.set(0, 0, 0); WR.updateMatrixWorld(true);
+  function ustawStoi(on, B, odw) {
+    STOI = !!on; ODW = !!(on && odw && B);
+    WR.quaternion.copy(on ? Q_STOI : new THREE.Quaternion()); WR.position.set(0, 0, 0);
+    if (ODW) {        // M: p → (x, −y − 18, H − z), potem obrót do stania
+      WR.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI));
+      WR.position.copy(new THREE.Vector3(0, -18, B.H).applyQuaternion(Q_STOI));
+    }
+    WR.updateMatrixWorld(true);
     if (front) front.visible = !on; if (ground) ground.visible = !on;
     if (bok && bok.children[0]) bok.children[0].material = on ? [KORP_M, KORP_M, KORP_M, KORP_M, KORP_M, KORP_M] : bok.children[0].material;
     if (on) buildKorpus(B); else if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
   }
 
   // ---------- płaskownik (ułożenie „plk”), tak samo jak js/silnik.js ----------
+  // v72 (Pan Adam, romb): grawer na czarnym elemencie uzupełniającym – przesunięcie wierzchołek rombu → oś prowadnika (środek O29/O30).
+  // Oś leży 5,5 mm od rombu w kierunku +y płaskownika (romb y 17, oś y 22,5); strzałka w grawerze wskazuje stronę osi.
+  function grawerRomb(DR) {
+    let PRZ = null;
+    DR.W.traverse(o => { if (!PRZ && o.isGroup && o !== DR.W && Math.abs(o.position.y - SZ.EDGE_A) < 1e-6) PRZ = o; });
+    if (!PRZ) return;
+    const bb = new THREE.Box3(), m0 = PRZ.matrix.clone();
+    PRZ.matrix.identity(); PRZ.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(PRZ.matrixWorld).invert();
+    PRZ.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))); } });
+    PRZ.matrix.copy(m0); PRZ.updateMatrixWorld(true);
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128; const c = cv.getContext("2d");
+    c.fillStyle = "#e9e3d8"; c.font = "bold 58px Arial"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("▲ 5,5", 128, 64);
+    const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(22, 11), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
+    pl.position.set(bb.min.x + 10, (bb.min.y + bb.max.y) / 2, bb.max.z + 0.05); pl.renderOrder = 3; PRZ.add(pl);
+  }
   function mkPlk() {
     const DR = makeDrawerRuler(SZ, R), g = new THREE.Group(), inner = new THREE.Group();
     inner.matrixAutoUpdate = false;
@@ -205,6 +231,7 @@
     inner.add(DR.W); g.add(inner);
     [-11, 11].forEach(dx => { const s = mScrew(); s.position.x = dx; g.add(s); });
     DR.place("A", 0, false);
+    grawerRomb(DR);
     // 14.12 poprawka Z10 / P3: trzpienie Ø5 z główką (U17, U18) – przymiar bez listwy kątowej dosunięty do przedniej krawędzi
     const kolki = new THREE.Group();
     // v70 (Pan Adam): trzpienie siedzą w otworach U17 / U18 (płaskownik x 41,5, y 6 / 28), oś prostopadła do płyty,
@@ -371,7 +398,7 @@
     let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
     if (STOI && w.kier) dir = new THREE.Vector3(w.kier[0], w.kier[1], w.kier[2]).normalize();
-    else if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? -0.45 : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();
+    else if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? (ODW ? 0.45 : -0.45) : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();     // ODW: widok ogólny dalej z góry
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
@@ -382,7 +409,7 @@
     pokazCanvas(true);
     F = Object.assign({}, F, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
-    buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok);
+    buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];

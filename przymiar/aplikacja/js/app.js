@@ -3,7 +3,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const WERSJA_STRONY = document.currentScript && new URL(document.currentScript.src).searchParams.get("v");
-  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
   let DANE = null, odp = {}, historia = [], scen = null, gotowy3D = false;
 
   // ---------- ekrany ----------
@@ -16,6 +16,17 @@
     if (id === "ekr-start") { historia = []; if (poStarcie) zapisz(); }
     odswiezDol();
   }
+  // v72 (Pan Adam): żadnych źródeł, numerów wersji ani notatek roboczych na ekranie – sito na wszystkie ekrany (także moduły szuflad i frontów)
+  const ROBOCZE = /Źródło|źródło:|Pan(a|u)? Adam|do potwierdzenia|Placeholder|TERAZ W PRACY|\bwątek\b|\bplan (zawiasów )?v\d|\bquiz\b|\bskad\b|\bwersj[aie] \d/i;
+  function sito(root) {
+    (root || document).querySelectorAll(".ostrz, .info, small, .sz-male, .sz-blok, #g-uwaga, .uwaga").forEach(e => {
+      if (e.children.length > 3) return;                    // tylko liście z notatką, nie całe karty
+      if (!ROBOCZE.test(e.textContent)) return;
+      if (e.id) { e.hidden = true; e.textContent = ""; } else e.remove();     // stałe elementy (np. #g-uwaga) tylko ukryte
+    });
+  }
+  new MutationObserver(() => sito(document.querySelector("main"))).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+  window.SITO_ROBOCZE = ROBOCZE;
   // ---------- szkielet 13.12: rodzaje okuć i dolna nawigacja (Wstecz · Strona główna · Dalej) ----------
   function okucia() { pokaz("ekr-okucia", "Pełny przyrząd"); }
   $("s-pelny").onclick = () => idzDo(okucia);
@@ -289,7 +300,6 @@
           });
           h += `<span class="sz-blok sz-male">Gdy front schodzi niżej niż spód szuflady, wszystkie otwory przesuwa się w górę o tę samą wartość.${d.skroty ? "" : ""}${/FA|NF|FAS/.test(d.bok || "") ? " FA / NF / FAS – nałożenie frontu na bok korpusu." : ""}${/FST/.test(JSON.stringify(d.warianty)) ? " FST – wymiar z katalogu Grass." : ""}</span>`;
           if (d.uwaga) h += `<span class="ostrz sz-blok">${d.spr === false ? "⚠" : "ℹ"} ${d.uwaga}</span>`;
-          h += `<span class="sz-blok sz-male">Źródło: ${d.skad}.</span>`;
         }
         if (fr) h += `<ul class="sz-lista">${fr}</ul>`;
         h += `<span class="sz-blok sz-inny"><a href="#" id="sz-wymiar">Inny wymiar korpusu lub frontów</a></span>`;
@@ -333,7 +343,7 @@
         h += `<div class="ostrz">ℹ Nad osią szuflady ${gorna.k + 1} do wieńca górnego zostaje ok. ${fmt(wolne)} mm – ${wolne < 100 ? "zmieści się tylko niska szuflada" : "zmieści się wyższa szuflada"}. Ustawienia przyrządu to nie zmienia.</div>`;
       }
       // szczegóły techniczne schowane (przegląd 13.12: wynik = rysunek z pinami + Instrukcja interaktywna)
-      h += `<details class="sz-szczegoly"><summary>Szczegóły</summary><div class="karta">${tryb}${w.plaskownik ? " · na płaskowniku z elementem uzupełniającym, bez listwy" : ""}. Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm.<br><small>Źródło: ${sys.skad}.${sys.uwaga ? " " + sys.uwaga : ""}</small></div>`;
+      h += `<details class="sz-szczegoly"><summary>Szczegóły</summary><div class="karta">${tryb}${w.plaskownik ? " · na płaskowniku z elementem uzupełniającym, bez listwy" : ""}. Fronty: ${(odp.fronty || []).map(fmt).join(" + ")} mm.${sys.uwaga ? "<br><small>" + sys.uwaga + "</small>" : ""}</div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
       w.szuflady.slice().reverse().forEach(sz => {
         h += `<div class="karta"><h2>Szuflada ${sz.k + 1}</h2>${sz.front ? `Front ${fmt(sz.front)} mm, o` : "O"}ś prowadnicy ${fmt(sz.h)} mm od spodu korpusu.

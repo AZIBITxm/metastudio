@@ -14,7 +14,7 @@
   const T_STOPKI = [36, 63, 74, 90, 116, 127];            // otwory trzpienia stopki C v2 (TABELA USTAWIEŃ §5a)
   const POL_PLK = SZ.W / 2;                                // 17 – od krawędzi płaskownika do osi
   const BOKU = { 1: "pierwszego boku", 2: "drugiego boku" };
-  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
   const KS = () => window.KREATOR_SZUFLAD;
 
   function system(dane, o) {

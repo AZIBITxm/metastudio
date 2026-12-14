@@ -86,7 +86,7 @@
     ys.forEach((y, i) => {
       [xl, xr].forEach(x => b += `<circle cx="${x}" cy="${y.toFixed(1)}" r="5" fill="${OR}"/>`);
       b += `<path d="M${x0 - 6} ${y.toFixed(1)}H${xl - 7}" stroke="#8a837c" stroke-width=".8" stroke-dasharray="3 2"/>`;
-      b += T(x0 - 10, y + 4, ot ? String(ot[i]).replace(".", ",") : i === 0 ? dolTekst : "+ " + "…");
+      b += T(x0 - 10, y + 4, ot ? String(Math.round(ot[i])) : i === 0 ? dolTekst : "+ " + "…");
     });
     b += `<path d="M${x0 - 4} ${yb}H${x0 - 60}" stroke="#8a837c" stroke-width=".8"/>` + T(x0 - 10, yb + 14, "od dołu frontu", { fs: 10, fw: 500, c: "#8a837c" });
     if (bok) {

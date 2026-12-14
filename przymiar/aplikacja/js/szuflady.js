@@ -9,7 +9,7 @@
   const okS = s => SLOTS.some(([a, b]) => s >= a + 11 - 1e-6 && s <= b - 11 + 1e-6);
   const BOK = { 1: "pierwszy bok", 2: "drugi bok" };
   const BOKU = { 1: "pierwszego boku", 2: "drugiego boku" };
-  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
 
   function system(dane, o) {
     const prod = dane.producenci.find(p => p.id === o.prod);

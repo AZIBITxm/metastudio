@@ -12,7 +12,7 @@
   "use strict";
   const KLUCZ = "przymiar-szafka", SZ = 3;                 // szczelina pod dolnym frontem i między frontami (dane/szuflady.json)
   const DOMYSLNE = { klas: { H: 720 }, poch: { H: 720, razem: 755 }, uch: { H: 780 } };
-  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
   let stan = null;
   try { stan = JSON.parse(sessionStorage.getItem(KLUCZ) || "null"); } catch (e) { }
   function ustaw(s) {

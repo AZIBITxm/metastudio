@@ -6,7 +6,7 @@
 // (FRONTY_SILNIK.otwor → js/modele.js). Silnik 3D: js/fronty-silnik.js. Ekrany i odtwarzacz: js/app.js (window.APLIKACJA).
 (function () {
   "use strict";
-  const fmt = v => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
   const NAG = "Systemy podnośników";
   let DF = null, odp = {};
 
