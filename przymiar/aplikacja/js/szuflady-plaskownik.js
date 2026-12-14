@@ -4,7 +4,7 @@
 //  - „przymiar”: element uzupełniający na zerach od strony spodu, oparty na wieńcu dolnym → wieniec + PRZ_KRAWEDZ (18 + 42 = 60);
 //  - „krawedz”: płaskownik dolną krawędzią na wieńcu → wieniec + 17 (INSTRUKCJA §5: „płaskownik krawędzią na wieńcu”);
 //  - „stopka”: stopka C, trzpień w otworze T (36 · 63 · 74 · 90 · 116 · 127) oparty o krawędź boku → T od spodu albo H − T;
-//  - „miarka”: kreska ołówkiem na przedniej krawędzi boku, czubek rombu płaskownika na kresce.
+//  - „miarka”: kreska ołówkiem na przedniej krawędzi boku, czubek otworu pomiarowego płaskownika na kresce.
 //    dla szuflad poza zasięgiem przymiara i stopki (środkowe) – zaakceptowane przez Pana Adama 09.12 („Kreska ołówkiem – OK”).
 // Kołki oparcia R1 i R2 (Ø5, X 41,5 płaskownika) opierają płaskownik o przednią krawędź boku, gdy nie ma stopki.
 // Silnika nie zmieniamy: stopka, trzpień, kołki i kreska są dorysowane tutaj (nakładka na SILNIK.zaladuj / SILNIK.idz).
@@ -80,7 +80,7 @@
       return Object.assign(u, { k, front: o.fronty[k] || 0, baza: null });
     });
     const mk = szuflady.filter(d => d.m === "miarka"), lista = a => a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " i " + a[a.length - 1];
-    if (mk.length) info.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem elementu uzupełniającego i stopki C, więc ustawiamy je kreską: zaznacz ją miarką i ołówkiem na przedniej krawędzi boku i przyłóż płaskownik czubkiem rombu na kreskę.`);
+    if (mk.length) info.push(`${mk.length === 1 ? "Szuflada" : "Szuflady"} ${lista(mk.map(d => d.k + 1))} (${lista(mk.map(d => fmt(d.h)))} mm od spodu) ${mk.length === 1 ? "jest" : "są"} poza zasięgiem elementu uzupełniającego i stopki C, więc ustawiamy je kreską: zaznacz ją miarką i ołówkiem na przedniej krawędzi boku i przyłóż płaskownik czubkiem otworu pomiarowego na kreskę.`);
     const gora = szuflady.find(d => d.m === "stopka" && d.od === "gora");
     if (gora) info.push(`Szuflada ${gora.k + 1}: trzpień stopki opiera się o górną krawędź boku. Jeśli wieniec górny leży na bokach i zasłania ich górne krawędzie, ustaw ją kreską miarką.`);
     if (zp) info.push(`${wew ? `Szuflady wewnętrzne – otwory cofnięte o ${fmt(cof)} mm` : "Otwory spoza rzędu płaskownika"}: wszystkie otwory punktujemy przez element uzupełniający. Jego otwory leżą ${fmt(OFF)} mm od osi płaskownika, dlatego płaskownik stoi o tyle niżej albo wyżej niż oś szuflady.`);
@@ -95,7 +95,7 @@
     const opis = d => (d.m === "przymiar" ? `element uzupełniający na wieńcu dolnym, oś ${fmt(d.h)} mm`
       : d.m === "krawedz" ? `płaskownik krawędzią na wieńcu dolnym, oś płaskownika ${fmt(d.a)} mm`
       : d.m === "stopka" ? `stopka C, trzpień w otworze T${d.T} oparty o ${d.od === "gora" ? "górną" : "dolną"} krawędź boku`
-      : `kreska miarką ${fmt(d.a)} mm od spodu, romb płaskownika na kresce`) + (d.m === "przymiar" ? "" : strP(d));
+      : `kreska miarką ${fmt(d.a)} mm od spodu, otwór pomiarowy płaskownika na kresce`) + (d.m === "przymiar" ? "" : strP(d));
     const boki = { 1: szuflady.map(d => ({ k: d.k, odn: "dol", s: d.h, opis: opis(d).trim() })), 2: null };
     boki[2] = boki[1];
     return { szuflady, boki, ostrz, info, wew, zp, pk, dwa, cof, sys, komplet: null, plaskownik: true,
@@ -166,7 +166,7 @@
           K.push({ tekst: `${zStopki}Zaznacz miarką i ołówkiem kreskę na przedniej krawędzi ${BOKU[bok]}, ${fmt(d.a)} mm od spodu korpusu${zp ? ` (oś płaskownika – otwory przez przymiar wypadną ${fmt(OFF)} mm wyżej, na ${fmt(d.h)} mm)` : ""}. ${zdejmijPrz}${zalozPrz}${!mialKol ? "Włóż kołki R1 i R2 w otwory przy końcu płaskownika." : ""}`.trim(),
             stan: st(bok, d), widok: { cel: "korpus", odl: 1500 },
             napisy: [{ t: `kreska ${fmt(d.a)} mm`, cf: [d.a, 0, bok === 1 ? FACE_Z : FACE_Z + 564], cls: "odczyt" }], czas: 1800 });
-          przyloz(`Przyłóż płaskownik do ${BOKU[bok]}: kołki do przedniej krawędzi boku, czubek rombu na końcu płaskownika dokładnie na kresce.${zp ? otwTxt : ` To jest oś ${nr}.`}`, { plk: 0, d: -30, odl: 420, przod: 0.6, gora: 0.05 });
+          przyloz(`Przyłóż płaskownik do ${BOKU[bok]}: kołki do przedniej krawędzi boku, czubek otworu pomiarowego na końcu płaskownika dokładnie na kresce.${zp ? otwTxt : ` To jest oś ${nr}.`}`, { plk: 0, d: -30, odl: 420, przod: 0.6, gora: 0.05 });
         }
         const bokTxt = `${nr}, ${bok === 1 ? "pierwszy" : "drugi"} bok`;
         if (kody.length) K.push({ tekst: `Punktuj ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw} – ${bokTxt}.`,

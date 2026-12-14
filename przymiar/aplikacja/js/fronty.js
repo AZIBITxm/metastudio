@@ -161,7 +161,7 @@
     K({ tekst: "Włóż bolec w otwór bolca na końcu L – od wewnątrz kąta, przez cienkie ramię.", stan: { bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], widok: { kf: [10, 0], odl: 360 } });
     K({ tekst: "Przyłóż listwę kątową cienkim ramieniem do bocznej krawędzi frontu. Bolec oprzyj o górną krawędź frontu – to jest zero.",
       stan: { kat: { on: 1, obok: 0 } }, podswietl: ["L"], widok: { u: 60, v: 30, odl: 520 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: 3, w: 10 }] });
-    K({ tekst: `Załóż płaskownik i przesuń go tak, żeby romb wskazywał na podziałce listwy kątowej odczyt ${fmt(war.odczyt)}. Dokręć motylki.`,
+    K({ tekst: `Załóż płaskownik i przesuń go tak, żeby otwór pomiarowy wskazywał na podziałce listwy kątowej odczyt ${fmt(war.odczyt)}. Dokręć motylki.`,
       stan: { plk: { on: 1, s: war.odczyt } }, podswietl: ["plk"], odczyt: fmt(war.odczyt), widok: { u: war.wymiar, v: 60, odl: 520 } });
     K({ tekst: `Płaskownik leży teraz ${fmt(war.wymiar)} mm od górnej krawędzi frontu – tyle podaje Blum dla ${sys.nazwa}${war.t.startsWith("Ramię") ? ", " + maleLit(war.t) : ""}.`,
       podswietl: ["plk"], widok: { u: war.wymiar, v: 120, odl: 640 }, uwaga: DF.uwagaPlk });

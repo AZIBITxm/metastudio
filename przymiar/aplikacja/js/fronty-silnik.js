@@ -173,10 +173,10 @@
     inner.add(DR.W); g.add(inner);
     [-11, 11].forEach(dx => { const s = mScrew(); s.position.x = dx; g.add(s); });
     DR.place("A", 0, false);
-    // 14.12 poprawka Z10: kołki Ø5 (U17, U18) – przymiar bez listwy kątowej oparty o przednią krawędź
+    // 14.12 poprawka Z10 / P3: trzpienie Ø5 z główką (U17, U18) – przymiar bez listwy kątowej dosunięty do przedniej krawędzi
     const kolki = new THREE.Group();
     [-22, 22].forEach(dx => { const k = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 22, 16), BOLEC_M); k.position.set(dx, -8, -D.FACE - 2.5); kolki.add(k);
-      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 2, 20), BOLEC_M); kol.position.set(dx, 3, -D.FACE - 2.5); kolki.add(kol); });
+      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 4, 24), BOLEC_M); kol.position.set(dx, 4, -D.FACE - 2.5); kolki.add(kol); });
     kolki.visible = false; g.add(kolki);
     return { g, DR, kolki };
   }

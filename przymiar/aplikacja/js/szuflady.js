@@ -178,7 +178,7 @@
       K2.push({ tekst: `Przygotuj komplet: listwy kątowe lewa i prawa skręcone razem, na niej ${n} płaskowniki (${pinTxt}). Na dolnym i górnym płaskowniku element uzupełniający dosunięty do krawędzi płaskownika, na zerach.`,
         stan: { zlacze: 1, plk: st, pin: pins }, podswietl: ["prz0", "prz" + (n - 1)], widok: { odl: 1300 }, czas: 2200 });
       wynik.szuflady.forEach(d => { if (d.k && !d.baza)
-        K2.push({ tekst: `Ustaw płaskownik szuflady ${d.k + 1} tak, żeby romb wskazywał ${fmt(d.h)} – to wynika z wysokości frontów – i dokręć śruby motylkowe.`,
+        K2.push({ tekst: `Ustaw płaskownik szuflady ${d.k + 1} tak, żeby otwór pomiarowy wskazywał ${fmt(d.h)} – to wynika z wysokości frontów – i dokręć śruby motylkowe.`,
           podswietl: ["plk" + d.k], odczyt: { plk: d.k, s: fmt(d.h) }, widok: { plk: d.k, odl: 230 } }); });
       K2.push({ tekst: "Przyłóż komplet do pierwszego boku szafki: cienkie ramię do przedniej krawędzi boku, i opuść go, aż dolny element uzupełniający oprze się na wieńcu dolnym.",
         stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
@@ -251,13 +251,13 @@
         if (!wasOn) {
           if (c.pin) K.push({ tekst: `Przyłóż ${nm} do listwy tak, żeby pin przeszedł przez otwór U16 płaskownika do otworu ${c.pin} listwy, i dokręć śruby motylkowe.`,
             stan: st, podswietl: ["plk" + j, "pin" + j], otwory: [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }], widok: { plk: j, odl: 420 } });
-          else K.push({ tekst: `Przykręć ${nm} do listwy i przesuń go tak, żeby romb wskazywał ${fmt(c.s)} na podziałce listwy, potem dokręć śruby motylkowe.`,
+          else K.push({ tekst: `Przykręć ${nm} do listwy i przesuń go tak, żeby otwór pomiarowy wskazywał ${fmt(c.s)} na podziałce listwy, potem dokręć śruby motylkowe.`,
             stan: st, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(c.s) }, widok: { plk: j, odl: 230 } });
         } else {
           let t = `Poluzuj śruby motylkowe płaskownika z odczytu ${fmt(old)}`;
           if (wasPin) t += ` i wyjmij pin z otworu ${wasPin}`;
           t += c.pin ? `, przesuń go tak, żeby pin wszedł w otwór ${c.pin} (teraz to ${nm}), i dokręć śruby.`
-                     : `, przesuń go tak, żeby romb wskazywał ${fmt(c.s)} (teraz to ${nm}), i dokręć śruby.`;
+                     : `, przesuń go tak, żeby otwór pomiarowy wskazywał ${fmt(c.s)} (teraz to ${nm}), i dokręć śruby.`;
           K.push({ tekst: t, stan: st, podswietl: ["plk" + j].concat(c.pin ? ["pin" + j] : []),
             otwory: c.pin ? [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }] : [], odczyt: c.pin ? null : { plk: j, s: fmt(c.s) },
             widok: { plk: j, odl: c.pin ? 420 : 230 }, czas: 2000 });
@@ -309,7 +309,7 @@
             const wasPin = f.pin; f.s = s2; f.pin = null;
             const kier = "w górę", gdzie = "niżej";
             const pierwszy = !akt.some(y => y.przes); x.przes = true;
-            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – romb z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
+            K.push({ tekst: !pierwszy ? `Tak samo ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}przesuń płaskownik szuflady ${x.c.k + 1} o ${fmt(Math.abs(OFF))} mm ${kier} – otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – i dokręć śruby.` : `Otwory ${pk.ust.map(u => u.otw.map(z => fmt(z.t)).join(", ")).join(", ")} mm robi się przez przymiar, a jego otwory leżą ${fmt(Math.abs(OFF))} mm ${gdzie} niż rząd płaskownika. Dlatego ${wasPin ? `wyjmij pin z otworu ${wasPin}, ` : ""}poluzuj płaskownik szuflady ${x.c.k + 1} i przesuń go o ${fmt(Math.abs(OFF))} mm ${kier} – otwór pomiarowy z ${fmt(f.s - sg * OFF)} na ${fmt(s2)} – potem dokręć śruby.`,
               stan: { plk: plkSt(), pin: pinSt() }, podswietl: ["plk" + x.j], odczyt: { plk: x.j, s: fmt(s2) }, widok: { plk: x.j, odl: 260 } });
           });
         }

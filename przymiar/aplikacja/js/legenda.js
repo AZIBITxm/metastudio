@@ -1,22 +1,28 @@
 // Opis przyrządu (14.12 rano, L1–L4 – Pan Adam): otwiera się w „Pełny przyrząd”, nie na stronie startowej.
 // Każda część w 3D – listwy kątowe L / P i przymiar (płaskownik + element uzupełniający) z modeli aplikacji (js/modele.js,
-// wygenerowane z tych samych plików CAD co STL), element prowadzący z pliku STL „3D 18 WKLADKA PROWADNIKA” (dane/wkladka18.bin).
-// Model można obracać; klik w część albo w pin / otwór pokazuje opis: do czego służy, co się wkłada, jak wygląda.
+// wygenerowane z tych samych plików CAD co STL). 14.12 po południu (P2): element prowadzący – blok z tworzywa pod płaskownikiem
+// (płaskownik przykręcany do niego, gdy nie używa się listwy kątowej), model budowany z wymiarów; wkładka prowadnika 18 usunięta.
+// Model można obracać; klik w pin / otwór pokazuje opis: przeznaczenie, co się wkłada (wyposażenie), jak wygląda.
 (function () {
   "use strict";
   const A = () => window.APLIKACJA, D = () => window.PRZYMIAR_D;
   const OR = 0xe8761b;
 
-  // ---------- opisy pinów i otworów ----------
+  // ---------- opisy pinów i otworów (14.12 po południu, P3: styl techniczny, bezosobowo, pełne zdania) ----------
   // p: punkty w układzie części [x, y] na wierzchu; r: 1 – w ścianie grubego ramienia listwy (oś 38 pod górną krawędzią)
-  // typ: kolek | bolec | pin | sruba – model wkładany w otwór po kliknięciu; otwor | okno – bez modelu
+  // typ: trzpien | bolec | pin | sruba | mufa – model wkładany w otwór po kliknięciu; otwor | okno | opor – bez modelu
+  // d – „Przeznaczenie”, w – „W otwory wkłada się” (albo „Wyposażenie”, gdy wl: 1)
   const JAK = {
-    kolek: "Kołek stalowy Ø5 z kołnierzem – wkładasz od góry, kołnierz opiera się o wierzch, trzpień wystaje pod spód.",
-    bolec: "Bolec – stalowa podpórka półki Ø5 z kołnierzem. Wkładasz go od góry, kołnierz zostaje na wierzchu.",
-    pin: "Pin Ø5 – krótki stalowy trzpień bez kołnierza, wchodzi w otwór na wcisk.",
-    otwor: "Otwór Ø4 – nic się w niego nie wkłada, przez otwór punktujesz punktakiem.",
-    sruba: "Śruba M4 z motylkiem albo z gałką – dokręcasz ręką, bez narzędzi.",
+    trzpien: "Trzpień stalowy Ø5 z grubszą główką. Trzpień wkłada się od góry; główka opiera się o powierzchnię części, a trzpień wystaje pod spód i tworzy bazę oporową.",
+    bolec: "Bolec oporowy: stalowy trzpień Ø5 z cienkim kołnierzem. Bolec wkłada się od góry; kołnierz pozostaje na powierzchni listwy, a trzpień wystaje pod spód i opiera się o krawędź płyty.",
+    pin: "Pin ustalający: krótki stalowy trzpień Ø5 bez kołnierza, osadzony na wcisk.",
+    otwor: "Otwór przelotowy Ø4. Przez otwór punktuje się materiał punktakiem.",
+    okno: "Otwór w kształcie rombu. Wierzchołek otworu wskazuje odczyt na podziałce.",
+    sruba: "Śruba M4 z łbem motylkowym albo z gałką. Śrubę dokręca się ręcznie, bez narzędzi.",
+    mufa: "Tuleja gwintowana M4 wprasowana w element. W tuleję wkręca się trzpień M4 z gałką gwiaździstą.",
+    opor: "Płaska, prostopadła ścianka elementu na całej jego długości.",
   };
+  const BRAK = "Brak. Otwór służy wyłącznie do punktowania.";
   function LISTWA(P) {
     // P = true – listwa prawa (położenie otworów z modelu listwy P)
     const k = P
@@ -25,69 +31,102 @@
       : { U1: [262.5, 7.5], U2: [217.5, 7.5], U3: [252.5, 9.5], U4: [227.5, 9.5], O1: [240, 22.5], W1: [[217.5, 32], [262.5, 32]], O2: [240, 29.5], W3: [[221, 37], [259, 37]],
           U5: [171.5, 20], U6: [137.5, 20], U7: [95.5, 20], U8: [37.5, 20], O3: [73.5, 31.5], O4: [41.5, 31.5], O5: [59, 28.5], O6: [27, 28.5], KE: [7, 5], KE2: [47.5, 5], J: [[330, -4], [350, -4]] };
     const piny = P ? [{ k: "U10", x: 26, h: 346 }, { k: "U11", x: 312, h: 632 }] : [{ k: "U9", x: 60, h: 60 }];
+    const kE = P ? ["U14", "U15"] : ["U12", "U13"];
     return [
-      { k: "U1, U2", typ: "kolek", p: [k.U1, k.U2], l: ["U1", "U2"], d: "Zawias uzupełniający (szafka narożna, etap 2) – kołki ustawiają listwę na froncie odsuniętym o 10 mm.",
-        w: "Dwa kołki Ø5 – po jednym w U1 i U2." },
-      { k: "U3, U4", typ: "kolek", p: [k.U3, k.U4], l: ["U3", "U4"], d: "Zawias mini Ø26 – kołki opierają listwę o krawędź frontu, front odsunięty o 12 mm.", w: "Dwa kołki Ø5 – w U3 i U4." },
-      { k: "U5", typ: "kolek", p: [k.U5], d: "AVENTOS – kołek opiera się o górną krawędź frontu; potem punktujesz O5 i O6 albo O3 i O4.", w: "Jeden kołek Ø5." },
-      { k: "U6 · U7 · U8", typ: "bolec", p: [k.U6, k.U7, k.U8], l: ["U6 = 100", "U7 = 142", "U8 = 200"],
-        d: "Zawias – bolec opiera się o górną (albo dolną) krawędź frontu. Otwór wybierasz według odległości zawiasu od krawędzi: U6 = 100 mm, U7 = 142 mm, U8 = 200 mm.",
-        w: "Bolec – w jeden z otworów U6, U7 albo U8. Przy zawiasach bolce wkładasz w obie listwy naraz: tyle na górę, tyle na dół." },
-      { k: P ? "U14, U15" : "U12, U13", typ: "bolec", p: [k.KE, k.KE2], l: P ? ["U14", "U15"] : ["U12", "U13"],
-        d: `Prowadnik zawiasu na boku szafki – bolec opiera się o górną krawędź boku (albo o spód, gdy przyrząd jest obrócony). Dwa otwory przy końcu ${P ? "P" : "L"} listwy: ${P ? "U14" : "U12"} – 7,5 mm od końca, ${P ? "U15" : "U13"} – 47,5 mm od końca (bolec dalej od krawędzi, gdy przy końcu coś przeszkadza).`,
-        w: `Bolec – od wewnątrz kąta, przez cienkie ramię, w ${P ? "U14 albo U15" : "U12 albo U13"}.` },
+      { k: "U1, U2", typ: "trzpien", p: [k.U1, k.U2], l: ["U1", "U2"],
+        d: "Otwory ustalające dla zawiasu uzupełniającego (szafka narożnikowa, etap 2). Trzpienie opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 10 mm.",
+        w: "2 trzpienie Ø5 z główką, po jednym w otworach U1 i U2." },
+      { k: "U3, U4", typ: "trzpien", p: [k.U3, k.U4], l: ["U3", "U4"],
+        d: "Otwory ustalające dla zawiasu mini Ø26. Trzpienie opierają się o boczną krawędź frontu i ustalają listwę kątową tak, że front jest odsunięty o 12 mm.",
+        w: "2 trzpienie Ø5 z główką, po jednym w otworach U3 i U4." },
+      { k: "U5", typ: "trzpien", p: [k.U5],
+        d: "Otwór ustalający dla podnośnika AVENTOS. Trzpień opiera się o górną krawędź frontu; następnie punktuje się otwory O5 i O6 albo O3 i O4.",
+        w: "1 trzpień Ø5 z główką." },
+      { k: "U6, U7, U8", typ: "bolec", p: [k.U6, k.U7, k.U8], l: ["U6 = 100", "U7 = 142", "U8 = 200"],
+        d: "Otwory bolca oporowego dla zawiasu. Bolec opiera się o górną albo dolną krawędź frontu. Otwór dobiera się według odległości zawiasu od krawędzi frontu: U6 dla 100 mm, U7 dla 142 mm, U8 dla 200 mm.",
+        w: "Bolec oporowy w jednym z otworów U6, U7 albo U8. Przy wierceniu frontu bolce wkłada się w obie listwy jednocześnie: jeden dla zawiasu górnego, drugi dla zawiasu dolnego." },
+      { k: kE.join(", "), typ: "bolec", p: [k.KE, k.KE2], l: kE,
+        d: `Otwory bolca oporowego dla prowadnika zawiasu na boku szafki. Bolec opiera się o górną krawędź boku, a przy przyrządzie obróconym o dolną krawędź. Otwór ${kE[0]} leży 7 mm od końca listwy ${P ? "P" : "L"}, otwór ${kE[1]} 47,5 mm od końca; otworu ${kE[1]} używa się, gdy przy krawędzi boku znajduje się przeszkoda.`,
+        w: `Bolec oporowy wkładany od wewnętrznej strony kąta, przez cienkie ramię, w otwór ${kE[0]} albo ${kE[1]}.` },
       { k: piny.map(x => x.k).join(", "), typ: "pin", r: 1, p: piny.map(x => [x.x, 38]), l: piny.map(x => `${x.k} = ${x.h}`),
-        d: `Szuflady – tu wchodzi pin płaskownika (U16). Płaskownik staje na wysokości ${piny.map(x => x.h).join(" / ")} mm od dołu szafki.`,
-        w: "Pin Ø5 płaskownika (U16) – w otwór w ściance grubego ramienia, 38 mm pod górną krawędzią." },
-      { k: "O1", typ: "otwor", p: [k.O1].concat(k.W1), l: ["O1 puszka", "wkręt", "wkręt"], d: "Zawias Ø35 – środek puszki i dwa otwory na wkręty (45 / 9,5).", w: "Nic – przez O1 punktujesz środek puszki i oba wkręty." },
-      { k: "O2", typ: "otwor", p: [k.O2].concat(k.W3), l: ["O2 puszka", "wkręt", "wkręt"], d: "Zawias mini Ø26 – środek puszki i dwa otwory na wkręty.", w: "Nic – punktujesz przez O2." },
-      { k: "O3, O4", typ: "otwor", p: [k.O3, k.O4], l: ["O3", "O4"], d: "AVENTOS HK-XS – punkty mocowania na froncie.", w: "Nic – punktujesz." },
-      { k: "O5, O6", typ: "otwor", p: [k.O5, k.O6], l: ["O5", "O6"], d: "AVENTOS HK-S i HK top – punkty mocowania na froncie.", w: "Nic – punktujesz." },
-      { k: "Łączenie L + P", typ: "sruba", p: k.J, d: "Dwa otwory w grubym ramieniu – tu skręcasz listwę lewą z prawą (razem 686 mm).", w: "Dwie śruby łączące." },
+        d: `Otwory pinu płaskownika dla szuflad. W otwór wchodzi pin ustalający U16 płaskownika, co ustala płaskownik na wysokości ${piny.map(x => x.h).join(" albo ")} mm od dołu szafki.`,
+        w: "Pin ustalający U16 płaskownika. Otwór znajduje się w ściance grubego ramienia, w osi 38 mm pod górną krawędzią." },
+      { k: "O1", typ: "otwor", p: [k.O1].concat(k.W1), l: ["O1 puszka", "wkręt", "wkręt"], wl: 1,
+        d: "Otwory do punktowania zawiasu Ø35: środek puszki oraz 2 otwory wkrętów mocujących (rozstaw 45 mm, 9,5 mm od osi puszki).", w: BRAK },
+      { k: "O2", typ: "otwor", p: [k.O2].concat(k.W3), l: ["O2 puszka", "wkręt", "wkręt"], wl: 1,
+        d: "Otwory do punktowania zawiasu mini Ø26: środek puszki oraz 2 otwory wkrętów mocujących.", w: BRAK },
+      { k: "O3, O4", typ: "otwor", p: [k.O3, k.O4], l: ["O3", "O4"], wl: 1, d: "Otwory do punktowania punktów mocowania podnośnika AVENTOS HK-XS na froncie.", w: BRAK },
+      { k: "O5, O6", typ: "otwor", p: [k.O5, k.O6], l: ["O5", "O6"], wl: 1, d: "Otwory do punktowania punktów mocowania podnośników AVENTOS HK-S i HK top na froncie.", w: BRAK },
+      { k: "Otwory łączące", typ: "sruba", p: k.J, wl: 1,
+        d: "Otwory łączące w grubym ramieniu. Przez otwory skręca się listwę kątową lewą z prawą; po skręceniu długość przyrządu wynosi 686 mm.", w: "2 śruby łączące." },
     ];
   }
   function PLK() {
     const S = D().SZ;
     return [
-      { k: "O7 – O14", typ: "otwor", p: S.HOLES_LIN.map(x => [x, S.YC]), l: S.HOLES_LIN.map((x, i) => `O${7 + i}`),
-        d: "Rząd otworów co 32 mm: 37 · 69 · 101 · 133 · 165 · 197 · 229 · 261 mm od przedniej krawędzi boku – szuflady i prowadnice.", w: "Nic – punktujesz przez otwór." },
-      { k: "Romb", typ: "okno", p: [[36, 17]], d: "Okienko w kształcie rombu – czytasz w nim ustawienie na podziałce listwy kątowej (np. 118,5).", w: "Nic – przez romb widać podziałkę." },
-      { k: "U16", typ: "pin", p: [S.PIN_BAZA], d: "Pin płaskownika – wchodzi w U9, U10 albo U11 w listwie kątowej (szuflady 60 / 346 / 632).", w: "Pin Ø5 – na stałe w płaskowniku." },
-      { k: "U17, U18", typ: "kolek", p: S.KOLKI, l: ["U17", "U18"], d: "Kołki oparcia – przymiar bez listwy kątowej: kołki opierasz o przednią krawędź boku (środkowe prowadniki, słupek z kilkoma frontami).", w: "Dwa kołki Ø5 z kołnierzem." },
-      { k: "U19, U20", typ: "pin", p: S.ST_PINS, l: ["U19", "U20"], d: "Otwory na kołki stopki – płaskownik na stopce (szuflady).", w: "Kołki stopki Ø5." },
-      { k: "Mocowanie stopki", typ: "sruba", p: S.MNT, d: "Dwa otwory Ø4,5 z pogłębieniem – trzpień z gałką skręca płaskownik ze stopką.", w: "Trzpień M4 z gałką gwiaździstą." },
-      { k: "Szczeliny", typ: "sruba", p: [[116, S.YS[0]], [243, S.YS[1]]], d: "Dwie podłużne szczeliny – w nich przesuwasz śruby motylkowe elementu uzupełniającego.", w: "Śruby M4 z motylkiem (łeb w kanale od spodu)." },
+      { k: "O7 – O14", typ: "otwor", p: S.HOLES_LIN.map(x => [x, S.YC]), l: S.HOLES_LIN.map((x, i) => `O${7 + i}`), wl: 1,
+        d: "Otwory do punktowania szuflad i prowadnic. Rząd otworów w rozstawie 32 mm: 37, 69, 101, 133, 165, 197, 229 i 261 mm od przedniej krawędzi boku.", w: BRAK },
+      { k: "Otwór pomiarowy", typ: "okno", p: [[36, 17]], wl: 1,
+        d: "Otwór pomiarowy. Wierzchołek otworu wskazuje odczyt na podziałce listwy kątowej (na przykład 118,5) i wyznacza położenie płaskownika.",
+        w: "Brak. Przez otwór widoczna jest podziałka listwy kątowej." },
+      { k: "U16", typ: "pin", p: [S.PIN_BAZA], wl: 1,
+        d: "Pin ustalający płaskownika. Pin wchodzi w otwór U9, U10 albo U11 listwy kątowej i ustala płaskownik na wysokości 60, 346 albo 632 mm od dołu szafki (szuflady).",
+        w: "Pin Ø5 osadzony na stałe w płaskowniku." },
+      { k: "U17, U18", typ: "trzpien", p: S.KOLKI, l: ["U17", "U18"],
+        d: "Otwory ustalające. Ustalają pozycję przymiaru w przypadku korzystania z przymiaru bez listwy kątowej.",
+        w: "2 trzpienie Ø5 z główką. Przedmiot dosuwa się do trzpieni, co daje bazę wymiarową." },
+      { k: "U19, U20", typ: "pin", p: S.ST_PINS, l: ["U19", "U20"],
+        d: "Otwory ustalające stopki C i elementu prowadzącego. Trzpienie stopki albo elementu prowadzącego wchodzą w te otwory i ustalają położenie płaskownika.",
+        w: "Trzpienie Ø5 stopki C albo elementu prowadzącego." },
+      { k: "Otwory mocujące", typ: "sruba", p: S.MNT, wl: 1,
+        d: "Otwory mocujące Ø4,5 z pogłębieniem. Przez otwory przykręca się płaskownik do stopki C albo do elementu prowadzącego.",
+        w: "Trzpień M4 z gałką gwiaździstą." },
+      { k: "Szczeliny", typ: "sruba", p: [[116, S.YS[0]], [243, S.YS[1]]], wl: 1,
+        d: "Szczeliny prowadzące. W szczelinach przesuwają się śruby motylkowe elementu uzupełniającego, co pozwala ustawić element na wybranej kresce.",
+        w: "Śruby M4 z łbem motylkowym; łeb śruby znajduje się w kanale od spodu płaskownika." },
     ];
   }
   function PRZ() {
     const S = D().SZ, kody = ["O15", "O16", "O17", "O18", "O19", "O20", "O21", "O22", "O23", "O27", "O28"], wym = [5, 16, 37, 69, 101, 133, 165, 197, 229, 250, 261];
     return [
-      { k: "O29, O30", typ: "otwor", p: [S.TAB_HOLES[0], S.TAB_HOLES[1]], l: ["O29", "O30"],
-        d: "Prowadnik zawiasu – w zębie elementu. Prowadnik krzyżowy: O29 i O30 punktujesz naraz (32 mm). Prowadnik prosty i GTV: O29 to znacznik osi na 37 mm.", w: "Nic – punktujesz." },
-      { k: "O31, O32", typ: "otwor", p: [S.TAB_HOLES[2], S.TAB_HOLES[3]], l: ["O31", "O32"], d: "Drugi ząb – to samo co O29 i O30, gdy element jest obrócony.", w: "Nic – punktujesz." },
-      { k: "O15 – O28", typ: "otwor", p: S.P_HOLES.map(x => [x, S.P_YH]), l: kody.map((c, i) => `${c} · ${wym[i]}`),
-        d: "Otwory z wymiarem od krawędzi (5 · 16 · 37 · 69 … 261) – cały rząd bez przesuwania elementu.", w: "Nic – punktujesz." },
-      { k: "Śruby motylkowe", typ: "sruba", p: [[13, S.P_YB], [161, S.P_YB]], d: "Element przesuwasz po płaskowniku i dokręcasz motylki. Kreska elementu (np. 10,5) staje na podziałce płaskownika.", w: "Dwie śruby M4 z motylkiem." },
+      { k: "O29, O30", typ: "otwor", p: [S.TAB_HOLES[0], S.TAB_HOLES[1]], l: ["O29", "O30"], wl: 1,
+        d: "Otwory prowadnika zawiasu w zębie elementu uzupełniającego. Przy prowadniku krzyżowym punktuje się jednocześnie oba otwory O29 i O30 (rozstaw 32 mm). Przy prowadniku prostym i GTV otwór O29 wyznacza znacznik osi na 37 mm.", w: BRAK },
+      { k: "O31, O32", typ: "otwor", p: [S.TAB_HOLES[2], S.TAB_HOLES[3]], l: ["O31", "O32"], wl: 1,
+        d: "Otwory prowadnika zawiasu w drugim zębie. Pełnią tę samą funkcję co otwory O29 i O30 po obróceniu elementu o 180°.", w: BRAK },
+      { k: "O15 – O28", typ: "otwor", p: S.P_HOLES.map(x => [x, S.P_YH]), l: kody.map((c, i) => `${c} · ${wym[i]}`), wl: 1,
+        d: "Otwory do punktowania z wymiarem od krawędzi: 5, 16, 37, 69 … 261 mm. Cały rząd jest dostępny bez przesuwania elementu.", w: BRAK },
+      { k: "Śruby motylkowe", typ: "sruba", p: [[13, S.P_YB], [161, S.P_YB]], wl: 1,
+        d: "Śruby mocujące element uzupełniający do płaskownika. Po ustawieniu kreski elementu (na przykład 10,5) na podziałce płaskownika śruby dokręca się ręcznie.",
+        w: "2 śruby M4 z łbem motylkowym." },
     ];
   }
-  const PROW = [
-    { k: "Prowadnik", typ: "otwor", p: [[81, 41], [81, 25], [81, 9]], l: ["oś + 16", "oś", "oś − 16"], d: "Trzy otwory Ø4 na prowadnik: oś i 16 mm nad nią i pod nią, 37 mm od przedniej krawędzi boku.", w: "Nic – punktujesz." },
-    { k: "Mocowanie", typ: "sruba", p: [[14, 14], [14, 36]], d: "Dwa otwory Ø4,5 z pogłębieniem – mocowanie elementu, tak samo jak płaskownika.", w: "Trzpień M4 z gałką." },
-    { k: "Kołki", typ: "pin", p: [[22, 14], [22, 36]], d: "Dwa otwory Ø5 na kołki – element staje w tym samym miejscu co płaskownik.", w: "Dwa kołki Ø5." },
+  // Element prowadzący (P2): blok z tworzywa 44 × 100 × 15 pod końcem płaskownika (x 0…44 jak stopka C), powierzchnia oporowa x = 44
+  // w linii trzpieni U17 U18 (baza przedniej krawędzi boku); płaskownik przykręcany przez otwory mocujące (tuleje M4), ustalany trzpieniami w U19 U20
+  const EP = { X: [0, 44], Y: [-33, 67], H: 15 };
+  const PROW = () => [
+    { k: "Otwory mocujące", typ: "mufa", p: D().SZ.MNT, wl: 1,
+      d: "Otwory mocujące z tuleją gwintowaną M4. Do otworów przykręca się płaskownik przez jego otwory mocujące Ø4,5.",
+      w: "2 tuleje gwintowane M4 osadzone na stałe; płaskownik mocuje się trzpieniem M4 z gałką gwiaździstą." },
+    { k: "Trzpienie ustalające", typ: "pin", p: D().SZ.ST_PINS, wl: 1,
+      d: "Trzpienie ustalające. Trzpienie wchodzą w otwory U19 i U20 płaskownika i ustalają jego położenie na elemencie prowadzącym.",
+      w: "2 trzpienie Ø5 osadzone na stałe, wystające 5 mm ponad powierzchnię elementu." },
+    { k: "Powierzchnia oporowa", typ: "opor", p: [[EP.X[1], EP.Y[0] + 10], [EP.X[1], 17], [EP.X[1], EP.Y[1] - 10]], wl: 1,
+      d: "Powierzchnia oporowa. Element dosuwa się powierzchnią oporową do krawędzi płyty, na przykład do przedniej krawędzi boku; daje to bazę wymiarową dla płaskownika bez listwy kątowej.",
+      w: "Brak." },
   ];
 
   const CZESCI = [
-    { id: "L", t: "Listwa kątowa lewa", s: "360 mm · aluminium", o: "Listwa kątowa lewa (L): cienkie ramię z otworami i podziałką, grube ramię opiera się o krawędź frontu albo boku. Skręcona z prawą daje 686 mm.", kody: () => LISTWA(false) },
-    { id: "P", t: "Listwa kątowa prawa", s: "366 mm · aluminium", o: "Listwa kątowa prawa (P) – lustrzane odbicie lewej, z zakładką do skręcenia. Na niej piny szuflad U10 i U11.", kody: () => LISTWA(true) },
-    { id: "przymiar", t: "Przymiar", s: "płaskownik + element uzupełniający", o: "Przymiar to płaskownik z elementem uzupełniającym (czarny), skręcone śrubami motylkowymi. W komplecie są 4 przymiary.",
-      kody: () => PLK().filter(x => /Romb|U16|U17/.test(x.k)).map(x => Object.assign({ plk: 1 }, x)).concat(PRZ()) },
-    { id: "plk", t: "Płaskownik", s: "322 × 34 · aluminium 6 mm", o: "Płaskownik – aluminium 6 mm, z rombem do odczytu, rzędem otworów O7–O14 i pinem U16.", kody: PLK },
-    { id: "prz", t: "Element uzupełniający", s: "276 × 40 · czarny plastik", o: "Element uzupełniający – czarny plastik z grawerem, przesuwany po płaskowniku. W zębach otwory prowadnika O29 i O30.", kody: PRZ },
-    { id: "prow", t: "Element prowadzący", s: "100 × 50 · plastik", o: "Element prowadzący (wkładka prowadnika 18) – zakładany zamiast płaskownika, z otworami pod prowadnik.", kody: () => PROW },
+    { id: "L", t: "Listwa kątowa lewa", s: "360 mm · aluminium", o: "Listwa kątowa lewa (L), długość 360 mm, aluminium. Cienkie ramię zawiera otwory i podziałkę; grube ramię opiera się o krawędź frontu albo boku. Po skręceniu z listwą prawą długość przyrządu wynosi 686 mm.", kody: () => LISTWA(false) },
+    { id: "P", t: "Listwa kątowa prawa", s: "366 mm · aluminium", o: "Listwa kątowa prawa (P), długość 366 mm, aluminium. Listwa jest lustrzanym odbiciem listwy lewej i ma zakładkę do skręcenia. W ściance grubego ramienia znajdują się otwory pinu U10 i U11 dla szuflad.", kody: () => LISTWA(true) },
+    { id: "przymiar", t: "Przymiar", s: "płaskownik + element uzupełniający", o: "Przymiar składa się z płaskownika i elementu uzupełniającego, skręconych śrubami motylkowymi. Komplet zawiera 4 przymiary.",
+      kody: () => PLK().filter(x => /Otwór pomiarowy|U16|U17/.test(x.k)).map(x => Object.assign({ plk: 1 }, x)).concat(PRZ()) },
+    { id: "plk", t: "Płaskownik", s: "322 × 34 · aluminium 6 mm", o: "Płaskownik 322 × 34 mm, aluminium 6 mm. Płaskownik ma otwór pomiarowy do odczytu na podziałce listwy kątowej, rząd otworów O7 do O14 i pin ustalający U16.", kody: PLK },
+    { id: "prz", t: "Element uzupełniający", s: "276 × 40 · tworzywo", o: "Element uzupełniający 276 × 40 mm z tworzywa, z grawerem podziałki, przesuwany po płaskowniku. W zębach elementu znajdują się otwory prowadnika O29 i O30.", kody: PRZ },
+    { id: "prow", t: "Element prowadzący", s: "44 × 100 × 15 · tworzywo", o: "Element prowadzący umożliwia pracę przymiarem bez listwy kątowej. Płaskownik przykręca się do elementu prowadzącego, a element dosuwa się powierzchnią oporową do krawędzi płyty. Wymiary 44 × 100 × 15 mm, tworzywo POM.", kody: PROW },
   ];
 
   // ---------- scena ----------
-  let R, S, cam, ctl, canvas, lab, kontener, czesc = null, kod = null, grp = null, znaczniki = [], etykiety = [], wkladka = null, biegnie = false;
+  let R, S, cam, ctl, canvas, lab, kontener, czesc = null, kod = null, grp = null, znaczniki = [], etykiety = [], biegnie = false;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
   function scena() {
@@ -107,16 +146,6 @@
   }
   function rozmiar() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 
-  function ladujWkladke() {
-    if (wkladka) return Promise.resolve(wkladka);
-    return fetch("dane/wkladka18.bin").then(r => r.arrayBuffer()).then(b => {
-      const h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1], q = new Int16Array(b, 8, nv * 3), ix = new Uint16Array(b, 8 + nv * 6, ni);
-      const pos = new Float32Array(nv * 3); for (let i = 0; i < pos.length; i++) pos[i] = q[i] / 200;
-      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1));
-      wkladka = g; return g;
-    });
-  }
-
   // budowa części – { g: grupa (wierzch = +y), pt(p, it) → punkt w układzie grupy }
   function buduj(id) {
     const G = new THREE.Group();
@@ -129,9 +158,21 @@
       [0.06, -4.06].forEach(y => { const o = new THREE.Mesh(new THREE.CircleGeometry(2.5, 28), ciemny); o.rotation.x = -Math.PI / 2; o.position.set(id === "L" ? 47.5 : 318.5, y, -5); G.add(o); });
       return { g: G, pt: (p, it) => it.r ? V(p[0], -p[1], 5) : V(p[0], 0.4, -p[1]) };
     }
-    if (id === "prow") {
-      G.add(naGore(new THREE.Mesh(wkladka, new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6, flatShading: true }))));
-      return { g: G, pt: p => V(p[0], 10.4, -p[1]) };
+    if (id === "prow") {           // blok 44 × 100 × 15 (z −15…0), otwory tulei M4 i trzpieni ustalających, ścianka oporowa x = 44
+      const SZ = D().SZ, W = new THREE.Group(), sh = new THREE.Shape();
+      sh.moveTo(EP.X[0], EP.Y[0]); sh.lineTo(EP.X[1], EP.Y[0]); sh.lineTo(EP.X[1], EP.Y[1]); sh.lineTo(EP.X[0], EP.Y[1]); sh.lineTo(EP.X[0], EP.Y[0]);
+      SZ.MNT.concat(SZ.ST_PINS).forEach(([x, y]) => { const h = new THREE.Path(); h.absarc(x, y, 2.75, 0, Math.PI * 2, true); sh.holes.push(h); });
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: EP.H, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.6, bevelSegments: 2, curveSegments: 24 });
+      geo.translate(0, 0, -EP.H);
+      W.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.6 })));
+      const cyl = (r, z0, z1, x, y, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 24), m); c.rotation.x = Math.PI / 2; c.position.set(x, y, (z0 + z1) / 2); W.add(c); };
+      const mos = new THREE.MeshStandardMaterial({ color: 0xb59a4a, metalness: 0.7, roughness: 0.35 }), st = new THREE.MeshStandardMaterial({ color: 0xb9bec5, metalness: 0.75, roughness: 0.3 });
+      SZ.MNT.forEach(([x, y]) => cyl(2.75, -EP.H + 1, 0.3, x, y, mos));
+      SZ.ST_PINS.forEach(([x, y]) => cyl(2.5, -EP.H + 2, SZ.PIN_UP, x, y, st));
+      const pas = new THREE.Mesh(new THREE.PlaneGeometry(EP.Y[1] - EP.Y[0] - 4, EP.H - 3), new THREE.MeshBasicMaterial({ color: OR, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+      pas.rotation.y = Math.PI / 2; pas.rotation.x = Math.PI / 2; pas.position.set(EP.X[1] + 0.7, (EP.Y[0] + EP.Y[1]) / 2, -EP.H / 2); W.add(pas);
+      naGore(W); G.add(W);
+      return { g: G, pt: (p, it) => it.typ === "opor" ? V(p[0] + 0.8, -EP.H / 2, -p[1]) : V(p[0], 0.4, -p[1]) };
     }
     const SZ = D().SZ, DR = makeDrawerRuler(SZ, R), W = DR.W; naGore(W); G.add(W);
     const LST = W.children[0], PR = W.children[1];
@@ -146,7 +187,9 @@
     const g = new THREE.Group(), st = new THREE.MeshStandardMaterial({ color: 0xb9bec5, metalness: 0.75, roughness: 0.3 });
     const cyl = (r, h, y, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), m || st); c.position.y = y; g.add(c); };
     if (typ === "bolec") { cyl(2.5, 16, -2); cyl(4, 1.4, 6.7); }
-    else if (typ === "kolek") { cyl(2.5, 18, -3); cyl(4, 2, 7); }
+    else if (typ === "trzpien") { cyl(2.5, 18, -3); cyl(4.5, 4, 8); }      // trzpień Ø5 z grubszą główką
+    else if (typ === "mufa") { cyl(2, 18, -2); const n = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.45 }); cyl(6, 7, 10.5, n);
+      for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5, c = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 7, 20), n); c.position.set(8 * Math.cos(a), 10.5, 8 * Math.sin(a)); g.add(c); } }
     else if (typ === "pin") cyl(2.5, 12, 0);
     else if (typ === "sruba") { cyl(2, 16, 0); const n = new THREE.MeshStandardMaterial({ color: 0xf1eee2, roughness: 0.6 }); cyl(4, 5, 10, n);
       [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.BoxGeometry(7, 5, 1.6), n); w.position.set(s * 6, 11, 0); g.add(w); }); }
@@ -169,7 +212,7 @@
       const r = new THREE.Mesh(new THREE.RingGeometry(5, 7, 32), new THREE.MeshBasicMaterial({ color: OR, side: THREE.DoubleSide, depthTest: false, transparent: true }));
       r.position.copy(w); if (!it.r) r.rotation.x = -Math.PI / 2; r.renderOrder = 4; grp.g.add(r); znaczniki.push(r);
       etykieta(it.l ? it.l[j] : it.k, w);
-      if (j === 0 && /kolek|bolec|pin|sruba/.test(it.typ)) {
+      if (j === 0 && /trzpien|bolec|pin|sruba|mufa/.test(it.typ) && !(czesc.def.id === "prow" && it.typ === "pin")) {
         const pm = mPin(it.typ); pm.position.copy(w);
         if (it.r) { pm.rotation.x = Math.PI / 2; pm.position.z += 9; } else pm.position.y += 7;
         grp.g.add(pm); znaczniki.push(pm);
@@ -192,7 +235,7 @@
       ctl.target.set(0, 0, 0); cam.position.copy(kier.multiplyScalar(d)); ctl.minDistance = d * 0.3; ctl.maxDistance = d * 1.6; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   // bez rozpędu z poprzedniego obrotu
       rysujZnaczniki(); opis(); petla();
     };
-    if (def.id === "prow" && !wkladka) ladujWkladke().then(dalej); else dalej();
+    dalej();
   }
 
   function widoczne(o) {        // ramka tylko z widocznych brył (stopka w modelu płaskownika jest ukryta)
@@ -216,8 +259,8 @@
     const o = document.getElementById("op-opis"); if (!o || !czesc) return;
     const def = czesc.def, it = kod != null ? def.kody()[kod] : null;
     o.innerHTML = it
-      ? `<h2>${it.k}</h2><p><b>Do czego:</b> ${it.d}</p><p><b>Co się wkłada:</b> ${it.w}</p>${JAK[it.typ] ? `<p><b>Jak wygląda:</b> ${JAK[it.typ]}</p>` : ""}`
-      : `<h2>${def.t}</h2><p>${def.o}</p><p class="op-pod">Kliknij pin albo otwór – na modelu (szare kropki) albo na liście. Model obracasz palcem.</p>`;
+      ? `<h2>${it.k}</h2><p><b>Przeznaczenie:</b> ${it.d}</p><p><b>${it.wl ? "Wyposażenie" : "W otwory wkłada się"}:</b> ${it.w}</p>${JAK[it.typ] ? `<p><b>Jak wygląda:</b> ${JAK[it.typ]}</p>` : ""}`
+      : `<h2>${def.t}</h2><p>${def.o}</p><p class="op-pod">Opis pinu albo otworu wyświetla się po kliknięciu szarej kropki na modelu albo przycisku na liście. Model obraca się palcem.</p>`;
   }
   function petla() {
     if (biegnie) return; biegnie = true;

@@ -72,7 +72,7 @@
     "img": 60,
     "osobno": true,
     "spr": true,
-    "uwaga": "Zawias uzupełniający: kołki U1 U2 („ZUP”, front +10), prowadnik 37/32 na sąsiednim froncie, w osi zawiasu, luz 1 mm.",
+    "uwaga": "Zawias uzupełniający: trzpienie Ø5 w U1 U2 („ZUP”, front +10), prowadnik 37/32 na sąsiednim froncie, w osi zawiasu, bez przesunięcia o 3 mm (fronty w jednej linii). Między frontami luz 1 mm.",
     "skad": "plan zawiasów v5 (Pan Adam 14.12) i DANE wątku 06 (Blum corner bi-fold hinge, GTV uzupełniający A = 37)"
    },
    {
@@ -206,7 +206,7 @@
     }
    },
    "spr": true,
-   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), romb 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
+   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), otwór pomiarowy 5,5 mm obok osi, przymiar na 10,5 albo 28,5, punktowanie O29 + O30",
    "uwagaWpuszczany": "Front wpuszczany: prowadnik 37 + grubość frontu + 1 mm od przedniej krawędzi boku (18 mm → 56, kreska elementu uzupełniającego 29,5). Zawias do frontu wpuszczanego (Blum CLIP top, nałożenie 0).",
    "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)",
    "skadV5": "plan zawiasów v5 (Pan Adam 14.12): wpuszczany 37 + grubość + 1 (GTV), prosty Blum 20/32 na osi (katalog s. 150), kreska elementu uzupełniającego = odległość otworu od krawędzi − 26,5 (37 → 10,5; 0 = 26,5)"
