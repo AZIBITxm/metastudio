@@ -329,7 +329,7 @@
     const kG = kodOdl(odp.odlG), kD = kodOdl(odp.odlD);
     const zl = (odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, r1(H - odp.odlG)]).slice();        // od dołu frontu
     const kreski = zl.map((z, i) => ({ z, u: r1(H - z), bolec: (i === zl.length - 1 && kG) || (i === 0 && kD) ? true : false })).filter(x => !x.bolec);
-    const kroki = [], K = o => kroki.push(o), cel = { u: H / 2, v: W / 2, odl: Math.max(1300, H * 1.7) };
+    const kroki = [], K = o => kroki.push(o), cel = { u: H / 2, v: W / 2 - 110, odl: Math.max(1900, H * 2.5) };
     K({ tekst: "Weź obie listwy kątowe skręcone razem (lewą i prawą).", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: cel });
     const katyMarks = [];
     if (jednym) {
