@@ -269,8 +269,8 @@
     if (odp[o.klucz] == null && o.domysl != null) odp[o.klucz] = o.domysl;      // wartość domyślna – od razu zaznaczona
     const v = odp[o.klucz], jest = o.lista.some(x => x[0] === v);
     pyt({ tytul: o.tytul, opis: o.opis, wybrany: jest ? v : undefined,
-      guziki: o.lista.map(([w, s, tt, im]) => ({ t: tt || `${fmt(w)} mm`, s, img: im || (o.odl ? IMG.odleglosc(w, o.odl) : o.img), v: w, polecany: o.polecany === w ? "podpowiedź" : "", ust: () => { odp[o.klucz] = w; } })),
-      pola: { naglowek: "Inna wartość:", etykiety: [o.et], min: o.min, max: o.max, wartosci: () => [odp[o.klucz]], zapisz: x => { odp[o.klucz] = x[0]; } },
+      guziki: o.lista.map(([w, s, tt, im]) => ({ t: tt || `${fmt(w)} mm`, s, img: im || (o.odl ? IMG.odleglosc(w, o.odl) : o.img), v: w, polecany: o.polecany === w ? "podpowiedź" : "", ust: () => { odp[o.klucz] = w; }, wyl: o.max != null && w > o.max, powod: o.blad })),
+      pola: { naglowek: "Inna wartość:", etykiety: [o.et], min: o.min, max: o.max, blad: o.blad, wartosci: () => [odp[o.klucz]], zapisz: x => { odp[o.klucz] = x[0]; } },
       dalej: o.dalej });
     if (o.min < 0) { const i = document.querySelector("#p-wpisz input"); if (i) i.inputMode = "text"; }   // klawiatura „decimal” w telefonie nie ma minusa
     if (v != null && !jest) { const i = document.querySelector("#p-wpisz input"); if (i) { i.value = String(v).replace(".", ","); document.getElementById("p-dalej").disabled = false; } }
@@ -719,7 +719,9 @@
     },
     wysokosc() {
       const sl = odp.szafka === "slupek";
-      mm({ tytul: "Wysokość frontu", klucz: "H", min: 100, max: 2800, et: "Wysokość frontu (mm):", img: IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
+      // v78 (Pan Adam): front nie może być dużo wyższy od boku – zawias wypadłby poza bokiem
+      const hMax = r1(wp() && !obok() ? (odp.bok || 720) - 30 : (odp.bok || 720) + 100);
+      mm({ tytul: "Wysokość frontu", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)}.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
         lista: sl ? [[odp.bok - 7, "front dopasowany do boku – 3 od dołu, 4 od góry"]] : wp() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18, szczeliny 3"]] : [[713, "front dopasowany do szafki 720"], [755, "z pochwytem"], [773, "szafka 780"]],
         dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
     },
@@ -897,6 +899,7 @@
         const lewa = odp.strona === "lewe", bokN = lewa ? "lewy" : "prawy", prz = !pf.znacznik;
         const md = MD(), osG = r1(odp.odlG - sz.gora + md), osD = r1(odp.odlD + sz.dol + md);
         const us = ustawPlytki(osG, pf.prosty), usD = ustawPlytki(osD, pf.prosty);
+        if (!obok() && (osG < 20 || osG > sz.Hb - 20 || osD < 20 || osD > sz.Hb - 20)) h += ostrz(`Zawias wypada poza bokiem (oś ${fmt(osG)} mm od góry, ${fmt(osD)} mm od spodu boku ${fmt(sz.Hb)}). Proszę sprawdzić wysokość frontu i odległości zawiasów.`);
         if (!obok() && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
         const zn = v => v < 0 ? `+ ${fmt(-v)}` : `− ${fmt(v)}`;
         h += `<div class="karta"><h2>Przyrząd 1 – od góry (płytka górna${obok() ? ", front obok" : `, ${bokN} bok`})</h2>${nastawa(us, `górę ${elD} (${fmt(sz.Hb)})`, `góry ${elD}`, lewa, pf)}</div>`;
