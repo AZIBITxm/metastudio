@@ -370,6 +370,8 @@
     // v97 (Pan Adam): przy wkładaniu bolca / trzpienia – zbliżenie na otwór listwy, potem widok ogólny
     const zbl = h => ({ kf: [h.x, h.y], odl: 240 });
     const celO = KO ? { u: H / 2, v: vOf(22) + (hak ? 140 : -140), odl: cel.odl } : cel;
+    if (odp.odmiana === "narozna" && odp.etap === 2) K({ tekst: "Etap 2, część 3 – puszki w drugim froncie. Prowadniki na pierwszym froncie są już zaznaczone. Połóż drugi front (front łamany) płasko, stroną wewnętrzną do góry. Otwory pod puszki zaznaczysz przy krawędzi, którą drugi front łączy się z pierwszym.",
+      stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, widok: cel });
     K({ tekst: "Połącz listwę lewą i prawą w jedną listwę kątową. Do wyznaczenia górnego i dolnego zawiasu użyj obu końców listwy.", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: celO });
     if (KO) K({ tekst: `Włóż trzpienie Ø5 w otwory ${KO.U} na obu końcach listwy. Oparte o boczną krawędź frontu ustawiają listwę tak, że oś puszki wypada ${fmt(KO.os)} mm od bocznej krawędzi frontu${mini() ? " – puszkę Ø26 mm zaznaczysz przez otwór O2" : ""}.`,
       stan: { bolce: tOn(1) }, otwory: q.trz.map((t, i) => ({ x: t.x, y: t.y, kod: i % 2 ? "" : KO.U.replace(" i ", " "), duzy: true })), podswietl: q.trz.map((_, i) => "bolec" + (i + 2)), widok: celO, zblizenie: zbl(q.trz[0]) });
@@ -439,9 +441,12 @@
     // v99 (Pan Adam): narożna etap 2 – pierwszy front leży płasko jak przy wierceniu puszek, z wywierconymi puszkami z etapu 1
     // (te same wysokości: górny, dolny, środkowe; 22,5 mm od krawędzi przy korpusie); przymiar od krawędzi przy drugim froncie
     const narPl = odp.odmiana === "narozna" && odp.etap === 2 && !sam, Gpl = q.W;
-    const puszki = narPl ? (() => { const n1 = odp.nar1 || {}, H1 = Hb, zl = n1.zaw && n1.zaw.length > 2 ? n1.zaw : [odp.odlD, r1(H1 - odp.odlG)];
+    const puszki = narPl ? (() => { const n1 = odp.nar1 || {}, H1 = Hb, zl = n1.zaw && n1.zaw.length > 2 ? n1.zaw : !odp.nar1 && odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, r1(H1 - odp.odlG)];
       return zl.map(z => ({ u: odw ? z : r1(H1 - z), v: vB(Gpl - 22.5) })); })() : [];
-    if (narPl) K({ tekst: "Połóż pierwszy front płasko, stroną wewnętrzną do góry – tak jak przy wierceniu puszek. Ten front ma już wywiercone otwory pod puszki zawiasów (etap 1). Otwory pod prowadnik zawiasu uzupełniającego zaznaczysz przy drugiej krawędzi – od strony, gdzie front łączy się z drugim frontem.",
+    // v105 (pkt 10): etap 2 – 1) pierwszy front płasko z puszkami z etapu 1, 2) przymiar od drugiej strony tego frontu, przy krawędzi
+    // łączącej z drugim frontem – prowadniki zawiasu uzupełniającego, 3) ten sam przyrząd na drugim froncie – puszki (następna animacja)
+    const nZ = puszki.length;
+    if (narPl) K({ tekst: `Etap 2 ma trzy części: 1) pierwszy front, 2) prowadniki zawiasu uzupełniającego na pierwszym froncie, 3) puszki w drugim froncie. Połóż pierwszy front płasko, stroną wewnętrzną do góry – tak jak przy wierceniu puszek. Ma już ${nZ} otwor${nZ < 5 ? "y" : "ów"} pod puszki z etapu 1, w tym samym układzie co w wyniku. Otwory pod prowadniki zaznaczysz przy drugiej krawędzi – tej, którą pierwszy front łączy się z drugim frontem.`,
       stan: { kat: { czesc: "listwa", on: 0, obok: 1 } }, widok: { u: Hb / 2, v: vB(Gpl / 2), odl: Math.max(1500, Hb * 2.2) } });
     const sr = (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []).map(z => r1(Hb - (z + sz.dol)));     // środkowe – od góry boku
     const uPrw = [];      // osie prowadników (u od góry boku) – do znacznika
@@ -550,7 +555,7 @@
         }
       });
     }
-    K({ tekst: "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
+    K({ tekst: narPl ? "Zdejmij przyrząd. Otwory pod prowadniki zawiasu uzupełniającego na pierwszym froncie są zaznaczone. W części 3 przyłożysz przyrząd do drugiego frontu i wywiercisz otwory pod puszki (karta, potem „Dalej”)." : "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
     return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: q.PY.bok.G }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
       wynik: { us, usD, pf, sz, lewa },
       koniec: "Otwory pod prowadniki są gotowe. Przykręć prowadniki zgodnie z instrukcją producenta." });
