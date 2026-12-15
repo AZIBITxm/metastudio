@@ -51,9 +51,11 @@
   const Q_HAK0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
   const Q_HAK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
   const Q_PLK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1));
+  const Q_PLK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI).multiply(Q_PLK);
   function poseOf(k) {
     let q, p0, t;
-    if (k.tryb === "plk") { q = Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(0, 0, k.u0); }
+    // 15.12 (szuflady, front): „plk” z hak 1 – listwa obrócona o 180° w płaszczyźnie frontu, ramię przy krawędzi v = W, x maleje w dół (u = u0 − (x − x0))
+    if (k.tryb === "plk") { q = k.hak ? Q_PLK1 : Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
     if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na trzpieniach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
@@ -271,7 +273,7 @@
       plk.DR.place("A", sv, !!(t < 0.5 ? pa.on : pb.on));
       plk.kolki.visible = !!(t < 0.5 ? a.plk.kolki : b.plk.kolki);
       const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
-      bolecPlk.visible = bl < 0.999; bolecPlk.position.set(7.5, -4 - bl * 60, -D.FACE - 13);
+      bolecPlk.visible = bl < 0.999; bolecPlk.position.set(((t < 0.5 ? a : b).bolecPlk.x) || 7.5, -4 - bl * 60, -D.FACE - 13);     // 15.12: bolec w U12 / U13 / U14 / U15 (x z kroku)
     }
     if (plk2) {         // v67: drugi przymiar i drugi bolec w grupie G2 (lustro wzdłuż listwy)
       const A2 = a.plk2 || {}, B2 = b.plk2 || {}, l = lerp(1 - (A2.on || 0), 1 - (B2.on || 0), t);
@@ -538,7 +540,7 @@
       const out = [];
       if (!st.kat || !st.kat.on || st.kat.obok || st.kat.czesc === "brak") return out;
       bolce.forEach((b, i) => { if (st.bolce[i] && st.bolce[i].on) out.push(ff(st.kat, b.x, 0, -b.y)); });
-      if (st.bolecPlk && st.bolecPlk.on) out.push(ff(st.kat, 7.5, -4, -D.FACE - 13));
+      if (st.bolecPlk && st.bolecPlk.on) out.push(ff(st.kat, st.bolecPlk.x || 7.5, -4, -D.FACE - 13));
       if (st.bolec2 && st.bolec2.on) out.push(ff(st.kat, JOIN - 7.5, -4, -D.FACE - 13));
       return out;
     };

@@ -75,13 +75,16 @@
   }
 
   // rysunek wyniku: bok szafki z przyrządem, płaskowniki na swoich wysokościach, wymiary i podpisy
-  function wynik(w, H, komplet) {
+  function wynik(w, H0, komplet) {
+    // 15.12: słupek – rysunek tylko dolnej części boku (szuflady na dole), u góry przerwanie
+    const ciety = H0 > 1000, H = ciety ? Math.min(H0, Math.max(...w.szuflady.map(d => d.h)) + 220) : H0;
     const PX = 0.5, top = 20, yOf = h => top + (H - h) * PX, sx = 112;
     const KR = window.SILNIK ? window.SILNIK.PRZ_KRAWEDZ : 42;
     let b = r(sx, top, 120, H * PX, DREWNO, CZ, 1.6) + t(sx + 60, top - 6, "bok szafki", { fs: 11, c: SZ, fw: 500 });
     b += r(sx, yOf(18), 120, 18 * PX, "#e7d2b2", SZ, 1) + t(sx + 60, yOf(4), "wieniec dolny", { fs: 9, c: SZ, fw: 500 });
     b += r(sx + 2, top, 8, H * PX, "#e9eaec", CZ, 1.3);                        // listwa przy przedniej krawędzi
     b += t(sx - 6, top + 14, "listwa L + P", { fs: 10.5, a: "end" });
+    if (ciety) b += `<path d="M${sx - 4} ${top + 4} l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6" fill="none" stroke="${SZ}" stroke-width="1.2"/>` + t(sx + 60, top + 18, `dalej bok do ${fmt(H0)} mm`, { fs: 9.5, c: SZ, fw: 500 });
     const n = w.szuflady.length;
     w.szuflady.forEach((d, k) => {
       const y = yOf(d.h);
@@ -97,7 +100,7 @@
       const opis = d.baza ? `pin ${d.baza.kod} · ${fmt(d.h)} mm` : `odczyt ${fmt(d.h)} mm`;
       b += t(sx + 128, y - 2, `Szuflada ${k + 1}`, { a: "start", fs: 12, fw: 800, c: OR });
       b += t(sx + 128, y + 12, opis, { a: "start", fs: 11 });
-      if (czarny) b += t(sx + 128, y + 25, k === 0 ? "el. uzupełniający na wieńcu" : "el. uzupełniający (dół na 2. boku)", { a: "start", fs: 9.5, c: SZ, fw: 500 });
+      if (czarny) b += t(sx + 128, y + 25, k === 0 ? "element uzupełniający na wieńcu" : "element uzupełniający", { a: "start", fs: 9.5, c: SZ, fw: 500 });
     });
     b += t(sx - 30, yOf(0) + 16, "od spodu korpusu", { fs: 10, c: SZ, fw: 500 });
     return svg(400, H * PX + 50, b, "rysunek");

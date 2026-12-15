@@ -273,11 +273,23 @@
     // szuflady
     rodzaj: typ => typ === "dwa" ? svg("szafka szuflady wewnętrzne", { przezr: 1, hl: c => c.r === "szuflada" })
       : typ === "wew" ? svg("szafka szuflady front wewnętrzny") : svg("szafka szuflady 3 szt"),
-    szuflady: (wagi, o) => svg("szafka szuflady 3 szt", { bez: SZ, fronty: wagi, hl: o && o.hl != null ? [o.hl] : undefined }),
+    // szuflady (15.12): wagi = wysokości frontów od dołu [mm] albo proporcje; o.typ "wew" – fronty w korpusie, "dwa" – za drzwiami (front przezroczysty);
+    // o.slup – słupek: szuflady na dole, nad nimi drzwi (reszta wysokości o.H); o.hl – podświetlony front (od dołu)
+    szuflady: (wagi, o) => {
+      o = o || {}; const hl = o.hl != null ? [o.hl] : undefined;
+      if (o.slup) {
+        const H = o.H || 2000, f = wagi.map(v => v < 30 ? 283 : v), suma = f.reduce((a, v) => a + v, 0);
+        return svg("szafka słupek", { bez: /^(zawias|prowadnik)/, fronty: [...f, Math.max(200, H - suma - 3 * f.length)], hl: hl || f.map((_, i) => i), przezr: o.typ === "dwa" ? 1 : undefined });
+      }
+      if (o.typ === "dwa") return svg("szafka szuflady wewnętrzne", { przezr: 1, hl: c => c.r === "szuflada" });
+      if (o.typ === "wew") return svg("szafka szuflady front wewnętrzny", { fronty: wagi, hl });
+      return svg("szafka szuflady 3 szt", { bez: SZ, fronty: wagi, hl });
+    },
     mocProwadnica: () => svg("szafka szuflady 3 szt", { bez: new RegExp(SZ.source + "|^front"), hlBok: "l" }),
     mocFront: () => svg("szafka szuflady 3 szt", { bez: SZ, hl: [1] }),
     // rodzaj szafki (szafka.js)
-    szafkaRodzaj: typ => typ === "poch" ? svg("szafka szuflady 3 sztuki +", { bez: SZ, hl: [2] })
+    szafkaRodzaj: typ => typ === "slup" ? svg("szafka słupek", { bez: /^(zawias|prowadnik)/, fronty: [283, 283, 283, 1100], hl: [0, 1, 2] })
+      : typ === "poch" ? svg("szafka szuflady 3 sztuki +", { bez: SZ, hl: [2] })
       : typ === "uch" ? svg("szafka szuflady 3 szt", { bez: SZ, skalaY: { od: 100, k: 780 / 720 }, uchwyt: "poziomy", hlUchwyt: 1 }) : svg("szafka szuflady 3 szt", { bez: SZ }),
     // AVENTOS (szafka wisząca z podnośnikiem HKS)
     aventos: id => svg("szafk wisząca jamnik", { hl: /HKS/, klapa: id === "hl" ? { typ: "pion" } : id === "hs" ? { typ: "uchylPion" } : id === "hf" ? { typ: "skladana", kat: 55 } : { typ: "uchyl", kat: 65 } }),

@@ -267,7 +267,9 @@
     } else if (w.lf) {
       tgt = lfToCf(st.listwa, new THREE.Vector3(...w.lf)); dist = w.odl || 400;
     } else if (w.cel === "korpus") {
-      tgt = new THREE.Vector3(K.H / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = w.odl || 1900;
+      // 15.12: słupek (wysoki korpus) – kamera na dolną część, gdzie są szuflady (jak przy szafce 720 mm)
+      const hk = K.H > 1000 ? Math.min(K.H, JOIN + 60) : K.H;
+      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = w.odl || 1900;
     } else {
       tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, 70, FACE_Z)); dist = w.odl || 1250;
     }
@@ -387,5 +389,22 @@
   };
   E.stanKroku = i => { applyState(states[i], states[i], 1); LG.updateMatrixWorld(true); };   // do automatycznych sprawdzeń (kolizje)
   E.debug = () => ({ R, S, cam, ctl, root, LG, gL, gP, plk, pins, cab, states, steps });
+  // 15.12 (audyt szuflad, test/audyt-szuflady.js): położenia z modelu w układzie szafki CF (x = wysokość od spodu, y = głębokość)
+  // dla każdego kroku – punkty punktaka, osie i zasięg płaskowników (z elementem uzupełniającym), piny, bolec, położenie listwy.
+  E.audyt = function () {
+    const cf = (L, x, y) => lfToCf(L, new THREE.Vector3(x, y || 0, FACE_Z));
+    return { H: K.H, Dg: K.Dg, kroki: steps.map((k, i) => {
+      const st = states[i], L = st.listwa, kier = L.bok === 2 ? -1 : 1;
+      const plyty = st.plk.map((p, j) => {
+        if (!p.on) return null;
+        const os = cf(L, p.s).x; let lo = os - SZ.W / 2, hi = os + SZ.W / 2;
+        if (p.prz) { const e = os + kier * (p.prz === "B" ? 1 : -1) * E.PRZ_KRAWEDZ; lo = Math.min(lo, e); hi = Math.max(hi, e); }
+        return { j, s: p.s, os, lo, hi, prz: p.prz || 0, setv: p.setv || 0, pin: !!(st.pin[j] && st.pin[j].on) };
+      }).filter(Boolean);
+      return { i, tekst: k.tekst, listwa: L, naBoku: !L.stol && !L.ukryta, x0: poseOf(L).x, plyty,
+        punch: holesOfStep(st, k).map(h => ({ h: h.cf.x, d: h.cf.y, bok: h.bok, kod: h.kod })),
+        bolec: st.bolec && st.bolec.on ? { x: st.bolec.x, h: cf(L, st.bolec.x).x } : null, odczyt: k.odczyt || null, stan: k.stan || null };
+    }) };
+  };
   window.SILNIK = E;
 })();
