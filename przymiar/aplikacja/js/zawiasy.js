@@ -244,7 +244,8 @@
       const pa = p.dol ? [ypl + 27, ypl + 4] : [ypl, ypl + 23];
       b += T_(x0 + 128, pa[0], "element uzupełniający:", { fs: 14, fw: 700, c: OR, dy: 12 }) + T_(x0 + 128, pa[1], elemV(p.pf), { fs: 21, fw: 800, c: OR, dy: 12 });
       const ys = p.uP.map(U);
-      ys.forEach((y, i) => { b += C_(xo, y, 5.5, ORJ, OR, 2.6); b += T_(xo + 12, y + 4.5, i ? "O29" : "O30", { fs: 12.5, fw: 800, c: i ? CZ : "#fff", a: "start", dy: 9 }); });
+      if (p.pf.prosty) ys.forEach((y, i) => { const x = x0 + (p.pf.A + 32 * i) * PX; b += C_(x, y, 5.5, ORJ, OR, 2.6); b += T_(x, y - 9, i ? "O17" : "O15", { fs: 12.5, fw: 800, c: CZ, a: "middle", dy: 9 }); });     // v79: prosty – O15 i O17 czarnego elementu, w jednej linii
+      else ys.forEach((y, i) => { b += C_(xo, y, 5.5, ORJ, OR, 2.6); b += T_(xo + 12, y + 4.5, i ? "O29" : "O30", { fs: 12.5, fw: 800, c: i ? CZ : "#fff", a: "start", dy: 9 }); });
       return svg(`0 0 400 ${HT + DH}`, b, "rysunek");
     },
   };
@@ -541,7 +542,7 @@
   }
   const tekstNiezgodne = d => `Wymiar się nie zgadza: ${obok() ? "front obok" : "bok"} ${fmt(odp.bok)} ≠ front ${fmt(odp.H)} + odległości od dołu (${fmt(odp.od)}) i od góry (${fmt(odp.odG)})${wien() ? ` + 2 × wieniec ${fmt(wien())}` : ""} – różnica <b>${fmt(Math.abs(d))} mm</b>.`;
   function ilePodp(H) { const T = DF.zawiasy.liczbaZawiasow.podpowiedz; return (T.find(x => H <= x.doH) || T[T.length - 1]).n; }
-  function rozlozH(H, n, a, b) { a = a || 100; b = H - (b || 100); const o = []; for (let i = 0; i < n; i++) o.push(r1(a + i * (b - a) / (n - 1))); return o; }
+  function rozlozH(H, n, a, b) { a = a || 100; b = H - (b || 100); const o = []; for (let i = 0; i < n; i++) o.push(Math.round(a + i * (b - a) / (n - 1))); return o; }     // v79: pełne mm – front i korpus z tej samej wartości
   const rozloz = n => rozlozH(odp.H, n);
   const kilka = () => odp.szafka === "slupek" && odp.frontow === "kilka";
   const MD = () => odp.kat === "rown" && odp.prod === "blum" ? ({ 16: 6, 19: 3, 22: 0 }[odp.blenda || 19]) : 0;
@@ -722,7 +723,7 @@
       // v78 (Pan Adam): front nie może być dużo wyższy od boku – zawias wypadłby poza bokiem
       const hMax = r1(wp() && !obok() ? (odp.bok || 720) - 30 : (odp.bok || 720) + 100);
       mm({ tytul: "Wysokość frontu", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)}.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
-        lista: sl ? [[odp.bok - 7, "front dopasowany do boku – 3 od dołu, 4 od góry"]] : wp() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18, szczeliny 3"]] : [[713, "front dopasowany do szafki 720"], [755, "z pochwytem"], [773, "szafka 780"]],
+        lista: wp() && !obok() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18, szczeliny 3"]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 od dołu, 4 od góry"]] : [[713, "front dopasowany do szafki 720"], [755, "z pochwytem"], [773, "szafka 780"]],
         dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
     },
     // front wpuszczany: grubość wieńców (front między wieńcem dolnym i górnym)
@@ -895,6 +896,9 @@
         + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu do środka puszki.` : "") + `</div>`;
       const uwagi = () => (k.uwaga ? info(k.uwaga) : "") + (odp.kat === "rown" && odp.prod === "blum" ? info(`Blum – zawias do ślepego narożnika: prowadnik 37/32, blenda ${fmt(odp.blenda || 19)} mm → przesunięcie MD ${MD()} mm dodane do osi (16 → 6, 19 → 3, 22 → 0).`) : "");
       let scen = null, h = opis;
+      // v79 (Pan Adam): front wyższy od światła (wpuszczany – ujemna szczelina) albo od boku
+      if (wp() && !obok() && (odp.od < 0 || odp.odG < 0)) h += ostrz(`Front wpuszczany jest wyższy od światła między wieńcami (szczelina ${fmt(odp.od)} mm na dole, ${fmt(odp.odG)} mm u góry). Proszę sprawdzić wysokość frontu.`);
+      else if (!obok() && odp.H > sz.Hb + 40) h += ostrz(`Front (${fmt(odp.H)} mm) jest wyższy od boku (${fmt(sz.Hb)} mm) o ${fmt(odp.H - sz.Hb)} mm. Proszę sprawdzić wymiary.`);     // pochwyt (755 na 720) – bez ostrzeżenia
       if (odp.moc === "prowadnik") {
         const lewa = odp.strona === "lewe", bokN = lewa ? "lewy" : "prawy", prz = !pf.znacznik;
         const md = MD(), osG = r1(odp.odlG - sz.gora + md), osD = r1(odp.odlD + sz.dol + md);
@@ -969,7 +973,7 @@
     return null;
   }
   // położenie otworów O29/O30 dla rysunku wyniku (jak w policz())
-  function uOtw(u, pf) { const k = ["O29", "O30"].map(kd => S().otworPrzymiara(kd, u.odczytL, pf.kreska)); return k.map(h => h[0] - 10).sort((a, b) => a - b); }
+  function uOtw(u, pf) { const k = pf.prosty ? ["O15", "O17"].map(kd => S().otworRzedu(kd, u.odczytL, pf.kreska)) : ["O29", "O30"].map(kd => S().otworPrzymiara(kd, u.odczytL, pf.kreska)); return k.map(h => h[0] - 10).sort((a, b) => a - b); }
 
   // słupek z kilkoma frontami: fronty od dołu, przerwa; otwory we frontach listwą, na boku – kreski ołówkiem i przymiar bez listwy
   function wynikSlupek() {

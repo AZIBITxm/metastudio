@@ -79,6 +79,9 @@ window.AUDYT_ZAWIASY = async function (opcje) {
   function sprawdz(w, sciezka) {
     const odp = KZ.odp(), ob = KZ.oblicz(), scen = w.scen;
     kombinacje.push(sciezka.join(" › "));
+    // wymiary: front wpuszczany bez ujemnej szczeliny, front nie wyższy od boku (podpowiedzi kreatora)
+    if (odp.frontTyp === "wpuszczany" && odp.el !== "front" && (odp.od < 0 || odp.odG < 0)) blad("wymiary: ujemna szczelina frontu wpuszczanego", `od ${odp.od}, odG ${odp.odG}, H ${odp.H}, bok ${odp.bok}`, sciezka);
+    if (odp.el !== "front" && odp.H > (odp.bok || 720) + 100) blad("wymiary: front wyższy od boku o ponad 100 mm", `H ${odp.H}, bok ${odp.bok}`, sciezka);
     // pełne mm: w wyniku i w tekstach kroków żadnych dziesiątych (poza oznaczeniami katalogowymi: Ø4,5, wkręty 3,5 × 17, Ø2,5)
     const KAT = /Ø\s?\d+,\d|3,5 × 17|\d+,\d+\s?×/g;
     const dzies = t => (String(t || "").replace(/<[^>]+>/g, " ").replace(KAT, "").match(/\b\d+,\d+\b/g) || []);
