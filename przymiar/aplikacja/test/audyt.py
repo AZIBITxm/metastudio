@@ -1,0 +1,32 @@
+# Audyt animacji „Zawiasy” – python przymiar/aplikacja/test/audyt.py [ziarna…]   (wymaga: pip install playwright, Chrome)
+# Sam stawia serwer http na katalogu przymiar/, otwiera aplikację, odpala test/audyt-zawiasy.js. Kod wyjścia 1 przy błędach.
+import asyncio, sys, json, threading, http.server, functools, os, socketserver
+from playwright.async_api import async_playwright
+KAT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # …/przymiar
+class Cichy(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+def serwer():
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Cichy, directory=KAT)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+async def main():
+    ziarna = [int(x) for x in sys.argv[1:]] or [0, 1, 2]
+    srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; bledy = []
+    js = open(os.path.join(KAT, "aplikacja", "test", "audyt-zawiasy.js"), encoding="utf8").read()
+    async with async_playwright() as p:
+        br = await p.chromium.launch(channel="chrome")
+        for z in ziarna:
+            pg = await br.new_page(viewport={"width": 375, "height": 812})
+            pg.on("pageerror", lambda e: print("BŁĄD STRONY", str(e)[:200]))
+            await pg.goto(f"http://127.0.0.1:{port}/aplikacja/index.html"); await pg.wait_for_function("window.APLIKACJA && window.KREATOR_ZAWIASOW && window.FRONTY_SILNIK"); await pg.wait_for_timeout(1500)
+            await pg.add_script_tag(content=js)
+            r = await pg.evaluate(f"window.AUDYT_ZAWIASY({{ seed: {z} }})")
+            razem += r["kombinacje"]; bledy += r["bledy"]
+            for k, v in r["typy"].items(): typy[k] = typy.get(k, 0) + v
+            print(f"ziarno {z}: {r['kombinacje']} kombinacji, błędów {sum(r['typy'].values())}")
+            if "-v" in os.environ.get("AUDYT", ""): print("  odległości bolca od krawędzi:", sorted(r["hist"].items(), key=lambda x: -x[1])[:12])
+            await pg.close()
+        await br.close()
+    print(f"RAZEM: {razem} kombinacji, błędów {sum(typy.values())}")
+    for k, v in sorted(typy.items(), key=lambda x: -x[1]): print(f"  {v:5d} × {k}")
+    json.dump(bledy, open(os.path.join(KAT, "aplikacja", "test", "audyt-ostatni.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    srv.shutdown(); sys.exit(1 if typy else 0)
+asyncio.run(main())

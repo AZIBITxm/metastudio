@@ -529,6 +529,35 @@
   };
   E.pokaz = pokazCanvas;
   E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
+  // v78: audyt (test/audyt-zawiasy.js) – dla każdego kroku pozycje w układzie FF (u, v): punktowanie, frez, wiertło, kreski,
+  // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan trzpieni; plus strona sceny i zawiasy
+  E.audyt = function () {
+    const ff = (kat, x, y, z) => { const p = kfToFf(kat, new THREE.Vector3(x, y, z), true); return { u: p.z, v: p.x }; };
+    const bolceFF = st => {      // widoczne bolce (listwa przy froncie: otwory U; przymiar: bolec na końcu listwy) w FF
+      const out = [];
+      if (!st.kat || !st.kat.on || st.kat.obok || st.kat.czesc === "brak") return out;
+      bolce.forEach((b, i) => { if (st.bolce[i] && st.bolce[i].on) out.push(ff(st.kat, b.x, 0, -b.y)); });
+      if (st.bolecPlk && st.bolecPlk.on) out.push(ff(st.kat, 7.5, -4, -D.FACE - 13));
+      if (st.bolec2 && st.bolec2.on) out.push(ff(st.kat, JOIN - 7.5, -4, -D.FACE - 13));
+      return out;
+    };
+    const plyty = st => {
+      const out = [];
+      [["plk", "prz", false], ["plk2", "prz2", true]].forEach(([pk, zk, lu]) => {
+        const p = st[pk], z = st[zk] || {}; if (!p || !p.on || (pk === "plk2" && !plk2) || (pk === "plk" && !plk)) return;
+        const X = x => lu ? JOIN - x : x, otw = {};
+        ["O29", "O30"].forEach(kd => { const h = E.otworPrzymiara(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
+        ["O15", "O16", "O17", "O18"].forEach(kd => { const h = E.otworRzedu(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
+        out.push({ nazwa: pk, s: p.s, setv: z.setv, kolki: !!p.kolki, romb: ff(st.kat, X(p.s), 0, 0), otw });
+      });
+      return out;
+    };
+    return { stoi: STOI, odw: ODW, H: F.H, W: F.W, Hb: HM, BOKX, zawiasy: zawiasy.map(z => ({ u: z.u, v: z.v })),
+      kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat,
+        punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
+        frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
+        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]) })) };
+  };
 
   // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
   // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.

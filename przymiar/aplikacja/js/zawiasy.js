@@ -437,7 +437,7 @@
       } else if (pf.znacznik) {   // GTV 20/32: znacznik wysokości z O29/O30, linie, 20 mm od krawędzi
         K({ tekst: `Punktakiem zaznacz otwory O29 i O30 ${kto} przymiaru – znaczniki wysokości (${fmt(pf.M)} mm od krawędzi).`,
           punktuj: pk, widok: { u: U(u.os), v: vB(pf.M), odl: 320, przod: P }, czas: 700 });
-        const uOs = U(u.wyl != null ? u.wyl : u.os), ls = [uOs - 16, uOs + 16];
+        const uOs = U(u.os), ls = [uOs - 16, uOs + 16];     // v78: linie przez zaznaczone znaczniki (oś ustawienia), nie przez oś wyliczoną
         K({ tekst: "Zdejmij listwę i poprowadź poziomą linię przez każde zaznaczenie.", stan: { kat: { on: 0, obok: 1 } },
           linie: ls.map(x => ({ u: x, v0: vB(0), v1: vB(110) })), widok: { u: uOs, v: vB(50), odl: 420, przod: P } });
         K({ tekst: `Na każdej linii odmierz ${fmt(pf.A)} mm od przedniej krawędzi boku. Zaznacz to miejsce punktakiem.`,
@@ -499,6 +499,13 @@
         K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź. Ustaw go tak, by kreska ${odDolu(m)} mm była widoczna w wierzchołku rombu (otworze pomiarowym płaskownika).`, odczyt: dymS(m),
           stan: { kat: { on: 1, obok: 0 }, plk: { s: um.odczytL } }, podswietl: ["plk"], widok: Object.assign(naCzole(uK(m), 210), { kier: [-0.75, 1.0, -0.2 * kz] }) });
         K({ tekst: `Punktakiem zaznacz oba otwory: ${kodyP}.`, punktuj: otwP(um), widok: { u: uG(m), v: vB(pf.odPrzodu), odl: 320, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
+        if (pf.znacznik) {     // v78: GTV – także środkowe: przez znaczniki linie, na liniach A od krawędzi (jak przy górnym i dolnym)
+          const ls = [um.os - 16, um.os + 16];
+          K({ tekst: "Odsuń przymiar i poprowadź poziomą linię przez każde zaznaczenie.", stan: { kat: { on: 0, obok: 1 } },
+            linie: ls.map(x => ({ u: x, v0: vB(0), v1: vB(110) })), widok: { u: um.os, v: vB(50), odl: 420, kier: [-0.9, 1.0, -0.3 * kz] } });
+          K({ tekst: `Na każdej linii odmierz ${fmt(pf.A)} mm od przedniej krawędzi boku. Zaznacz to miejsce punktakiem.`,
+            punktuj: ls.map(x => ({ uv: [x, vB(pf.A)], kod: `${fmt(pf.A)}` })), widok: { u: um.os, v: vB(50), odl: 380, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
+        }
       });
     }
     K({ tekst: "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
@@ -1018,7 +1025,12 @@
     A().resetHistorii(); A().idzDo(P.wynik);
     if (!/[?&]wynik/.test(q)) A().pokazAnimacje();
   });
-  window.KREATOR_ZAWIASOW = { P, scenZawias, scenProwadnik, odp: () => odp };
+  window.KREATOR_ZAWIASOW = { P, scenZawias, scenProwadnik, odp: () => odp, ustaw: o => { odp = o; }, wczytaj, oblicz: () => {
+    const kil = odp.szafka === "slupek" && odp.frontow === "kilka" && odp.fr;
+    let ws = null;
+    if (kil) { let dol = odp.od; ws = []; odp.fr.forEach(f => { const b = dol; dol = r1(dol + f + odp.przerwa); rozlozH(f, ilePodp(f), odp.odlD, odp.odlG).forEach(z => ws.push(r1(b + z))); }); }
+    return { sz: szafka(), pf: pfAkt(), md: MD(), q: policz(), kilka: ws, kolki: !!kolki(), obok: obok(), ustaw: (os, pr) => ustawPlytki(os, pr) };
+  } };     // v78: test/audyt-zawiasy.js
   // odświeżenie strony wraca na ten sam ekran (js/app.js, sessionStorage)
   if (window.APLIKACJA && window.APLIKACJA.kreator) window.APLIKACJA.kreator("zawiasy", { P, odp: () => odp, ustaw: o => { odp = o; }, wczytaj });
 })();

@@ -1,0 +1,165 @@
+// Audyt animacji ścieżki „Zawiasy” (v78, Pan Adam 15.12) – uruchamiany w przeglądarce na index.html (patrz test/audyt.py).
+// Przechodzi drzewo pytań kreatora (prawdziwa logika js/zawiasy.js): wszystkie kafelki na ekranach-kategoriach
+// (rodzaj szafki, odmiana, zawias, front, strona, liczba zawiasów, mocowanie, prowadnik …), a na ekranach z wymiarami
+// po kolei różne wartości (kafelki + własne: front poniżej/powyżej krawędzi, górne 900, słupek 1990 …).
+// Dla każdego wyniku z animacją ładuje scenę do silnika i porównuje pozycje 3D (tolerancja 0,5 mm) z obliczeniami:
+//  front: punkty punktaka puszek = nawiercone otwory = puszki zawiasów = pozycje z wyniku; wkręty w punktach;
+//  korpus: otwory przymiaru (model płaskownika w danym stanie) = punkty punktaka = osie prowadników z wyniku,
+//  bok zgodny ze stroną zawiasów, kreska na czole w wierzchołku rombu, liczba w tekście = kreska od spodu, trzpienie w U17/U18.
+window.AUDYT_ZAWIASY = async function (opcje) {
+  opcje = Object.assign({ seed: 0, max: 6000 }, opcje || {});
+  const KZ = window.KREATOR_ZAWIASOW, A0 = window.APLIKACJA, E = window.FRONTY_SILNIK, TOL = 0.5;
+  if (!document.querySelector('canvas[data-silnik="FRONTY_SILNIK"]')) E.init(document.getElementById("scena"));
+  await KZ.wczytaj();
+  let spec = null, wynik = null, licznik = opcje.seed;
+  window.APLIKACJA = Object.assign({}, A0, {
+    pytanie: o => { spec = o; A0.pytanie(o); }, idzDo: k => { spec = null; k(); },
+    pokazWynik: o => { wynik = o; }, pokazAnimacje: () => {}, resetHistorii: () => {} });
+  const bledy = [], typy = {}, kombinacje = [];
+  const blad = (typ, opis, sciezka) => { typy[typ] = (typy[typ] || 0) + 1; if (bledy.length < 400) bledy.push({ typ, opis, sciezka: sciezka.join(" › ") }); };
+  const blisko = (a, b) => Math.abs(a.u - b.u) <= TOL && Math.abs(a.v - b.v) <= TOL;
+  const fmt = v => String(Math.round(v));
+  const ROZ = [], BOLEC_R = opcje.bolecR != null ? opcje.bolecR : 2.5;     // promień bolca – bolec przy krawędzi: środek o R od krawędzi
+
+  // ---------- wymiary: kafelki na zmianę + wartości własne ----------
+  const WLASNE = {
+    "Wysokość boku": [900, 1990],
+    "Dolny zawias": [120],
+    "Górny zawias": [120],
+  };
+  const KATEG = /^(Rodzaj szafki|Odmiana szafki|Rodzaj zawiasu|Rodzaj frontu|Grubość frontu|Strona zawiasów|Ile zawiasów\?|Mocowanie|Prowadnik|Szafka narożnikowa – etap|Front a front obok|Zawias równoległy – producent|Gdzie będzie prowadnik\?|Grubość blendy|Ile frontów\?)$/;
+
+  function galezie(s) {
+    const opc = (s.guziki || []).filter(g => !g.wyl);
+    const zapiszPola = () => { if (!s.pola) return true; const v = s.pola.wartosci(); if (!v || v.some(x => x == null || isNaN(x))) return false; s.pola.zapisz(v); return true; };
+    // ekran „front względem krawędzi” (odl1Kier) – pola w DOM pod kafelkami
+    const inpK = [...document.querySelectorAll("#p-guziki input")];
+    if (inpK.length === 2 && opc.length === 2) {
+      return [[0, 3], [0, 0], [1, 20]].map(([i, x]) => ({ nazwa: `${opc[i].t} ${x}`, f: () => { opc[i].ust(); inpK[i].value = String(x); s.dalej(); } }));
+    }
+    if (KATEG.test(s.tytul) || !s.pola) {
+      return opc.map(g => ({ nazwa: g.t, f: () => { g.ust(); if (s.natychmiast === false || s.pola) { if (!zapiszPola()) return; } s.dalej(); } }));
+    }
+    // ekran z wymiarem: jedna wartość na ścieżkę (na zmianę), kafelki + własne
+    const war = opc.map(g => ({ nazwa: g.t, f: () => { g.ust(); zapiszPola(); s.dalej(); } }));
+    // wysokość frontu tylko sensowna dla boku (front nie dłuższy niż bok + 60 – wystaje najwyżej trochę); plus „dopasowany” bok − 7
+    let wl = WLASNE[s.tytul] || [];
+    if (s.tytul === "Wysokość frontu") {
+      const bok = KZ.odp().bok || 720, wpu = KZ.odp().frontTyp === "wpuszczany";
+      const ok = h => wpu ? h <= bok - 36 - 4 : h <= bok + 60;
+      for (let i = war.length - 1; i >= 0; i--) { const h = parseFloat(opc[i].t); if (!ok(h)) war.splice(i, 1); }
+      wl = [wpu ? bok - 42 : bok - 7].filter(ok);
+    }
+    wl.forEach(x => { if (s.pola && x >= s.pola.min && x <= s.pola.max) war.push({ nazwa: `${x} mm`, f: () => { s.pola.zapisz([x].concat((s.pola.wartosci() || []).slice(1))); s.dalej(); } }); });
+    if (!war.length) war.push({ nazwa: "domyślnie", f: () => { if (zapiszPola()) s.dalej(); } });
+    return [war[licznik % war.length]];
+  }
+
+  // DFS: przed każdą gałęzią ekran rysuje się od nowa (świeże pola w DOM, odp z chwili wejścia na ekran)
+  let ostatniEkran = null;
+  const idzDoS = window.APLIKACJA.idzDo;
+  window.APLIKACJA.idzDo = k => { ostatniEkran = k; idzDoS(k); };
+  function dfs(sciezka, ekran) {
+    if (kombinacje.length >= opcje.max) return;
+    if (wynik) { const w = wynik; wynik = null; sprawdz(w, sciezka); return; }
+    if (!spec) return;
+    licznik++;
+    const odp0 = JSON.stringify(KZ.odp()), n = galezie(spec).length;
+    const nowyEkran = () => { KZ.ustaw(JSON.parse(odp0)); spec = null; wynik = null; ostatniEkran = ekran; ekran(); return spec; };
+    for (let i = 0; i < n; i++) {
+      const s = nowyEkran(); if (!s) break;
+      const gs = galezie(s), g = gs[Math.min(i, gs.length - 1)];
+      spec = null; wynik = null; ostatniEkran = null;
+      try { g.f(); } catch (e) { blad("wyjątek w kreatorze", `${s.tytul} → ${g.nazwa}: ${String(e).slice(0, 140)}`, sciezka); continue; }
+      dfs(sciezka.concat(`${s.tytul}: ${g.nazwa}`), ostatniEkran);
+    }
+  }
+
+  // ---------- sprawdzanie jednej kombinacji ----------
+  function sprawdz(w, sciezka) {
+    const odp = KZ.odp(), ob = KZ.oblicz(), scen = w.scen;
+    kombinacje.push(sciezka.join(" › "));
+    // pełne mm: w wyniku i w tekstach kroków żadnych dziesiątych (poza oznaczeniami katalogowymi: Ø4,5, wkręty 3,5 × 17, Ø2,5)
+    const KAT = /Ø\s?\d+,\d|3,5 × 17|\d+,\d+\s?×/g;
+    const dzies = t => (String(t || "").replace(/<[^>]+>/g, " ").replace(KAT, "").match(/\b\d+,\d+\b/g) || []);
+    dzies(w.html).forEach(x => blad("pełne mm: liczba z przecinkiem w wyniku", x, sciezka));
+    if (w.scen) w.scen.kroki.forEach((k, i) => dzies(k.tekst).forEach(x => blad("pełne mm: liczba z przecinkiem w kroku animacji", `krok ${i + 1}: ${x}`, sciezka)));
+    if (!scen) return;                          // bez animacji (np. trzpienie zawiasu uzupełniającego, front obok)
+    E.zaladuj(scen); const a = E.audyt();
+    const pkt = [].concat(...a.kroki.map(k => k.punch));
+    // nic w powietrzu: punkty, nawiercenia, wkręty, puszki – na płycie (front albo bok)
+    const P = a.stoi ? { u0: 0, u1: a.Hb, v0: -a.BOKX, v1: -a.BOKX + (scen.bok ? scen.bok.G : 1e9), n: "bok" } : { u0: 0, u1: a.H, v0: 0, v1: a.W, n: "front" };
+    const naPlycie = p => p.u >= P.u0 - TOL && p.u <= P.u1 + TOL && p.v >= P.v0 - TOL && p.v <= P.v1 + TOL;
+    a.kroki.forEach((k, i) => [].concat(k.punch, k.frez, k.wiertlo).forEach(p => { if (!naPlycie(p)) blad(`${P.n}: punkt / otwór poza płytą (w powietrzu)`, `krok ${i + 1}: u ${fmt(p.u)} v ${fmt(p.v)}`, sciezka); }));
+    if (!a.stoi) a.zawiasy.forEach(z => { if (!naPlycie(z)) blad("front: zawias poza frontem", `u ${fmt(z.u)}`, sciezka); });
+    // przyrząd na listwie: przy punktowaniu bolec oparty o krawędź płyty (górną albo dolną)
+    a.kroki.forEach((k, i) => {
+      if (!k.punch.length || !k.kat || !k.kat.on || k.kat.obok || k.kat.czesc === "brak" || k.punch.every(p => !/^O\d/.test(p.kod || "")) ) return;
+      if (k.punch.some(p => /^\d+$/.test(p.kod || ""))) return;       // punkty odmierzane na liniach (GTV) – bez przyrządu
+      const d = k.bolce.map(b => Math.min(Math.abs(b.u - P.u0), Math.abs(b.u - P.u1)));
+      ROZ.push(...d.map(x => Math.round(x * 10) / 10));
+      if (!k.bolce.length) { if (!/kresce|kreska/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
+      else if (!d.some(x => Math.abs(x - BOLEC_R) <= TOL)) blad("przyrząd: bolec nie opiera się o krawędź płyty", `krok ${i + 1}: odległość bolca od krawędzi ${d.map(fmt).join(",")}`, sciezka);
+    });
+    if (!a.stoi) {      // ---------- front: otwory pod puszkę ----------
+      const zl = odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, a.H - odp.odlG];
+      const ocz = zl.map(z => ({ u: a.H - z })).sort((x, y) => x.u - y.u);
+      const frez = [].concat(...a.kroki.map(k => k.frez)), wier = [].concat(...a.kroki.map(k => k.wiertlo));
+      const cv = ob.q.cupG.v;
+      const srodki = pkt.filter(p => Math.abs(p.v - cv) <= TOL);
+      ocz.forEach(o => { if (!srodki.some(p => Math.abs(p.u - o.u) <= TOL)) blad("front: brak punktu środka puszki na wysokości z wyniku", `oczekiwane u ${fmt(o.u)} (od góry frontu), punkty: ${srodki.map(p => fmt(p.u)).join(",")}`, sciezka); });
+      if (srodki.length !== ocz.length) blad("front: liczba punktów środka puszki ≠ liczba zawiasów", `${srodki.length} ≠ ${ocz.length}`, sciezka);
+      frez.forEach(f => { if (!srodki.some(p => blisko(p, f))) blad("front: nawiercony otwór puszki nie w zaznaczonym środku", `frez u ${fmt(f.u)} v ${fmt(f.v)}`, sciezka); });
+      if (frez.length !== ocz.length) blad("front: liczba nawierconych puszek ≠ liczba zawiasów", `${frez.length} ≠ ${ocz.length}`, sciezka);
+      wier.forEach(f => { if (!pkt.some(p => blisko(p, f))) blad("front: otwór wkrętu nie w zaznaczonym punkcie", `u ${fmt(f.u)} v ${fmt(f.v)}`, sciezka); });
+      if (wier.length !== 2 * ocz.length) blad("front: liczba otworów wkrętów ≠ 2 × zawiasy", `${wier.length}`, sciezka);
+      a.zawiasy.forEach(z => { if (!frez.some(f => blisko(f, z))) blad("front: puszka zawiasu nie w nawierconym otworze", `zawias u ${fmt(z.u)} v ${fmt(z.v)}; frez ${frez.map(f => fmt(f.u)).join(",")}`, sciezka); });
+      if (a.zawiasy.length !== ocz.length) blad("front: liczba zawiasów w animacji ≠ wynik", `${a.zawiasy.length} ≠ ${ocz.length}`, sciezka);
+      return;
+    }
+    // ---------- korpus: prowadniki ----------
+    const Hb = a.Hb, pf = ob.pf, sz = ob.sz, md = ob.md, odw = odp.strona !== "lewe";
+    if (a.odw !== odw) blad("korpus: bok w animacji niezgodny ze stroną zawiasów", `strona ${odp.strona}, scena ${a.odw ? "prawy" : "lewy"} bok`, sciezka);
+    // osie w układzie sceny (u od góry geometrii; przy prawych zawiasach scena obrócona): ustawienie płaskownika jak w aplikacji
+    // (oś dopasowana do tabeli listwy do 1 mm; prosty – rząd O15–O28 19,5 mm od środka płaskownika)
+    const ef = (os, pr) => { const u = ob.ustaw(os, pr); return pr ? u.os - 19.5 : u.os; };
+    const uGeo = [];
+    if (ob.kilka || (odp.zaw && odp.zaw.length > 2)) {
+      const srodek = ob.kilka ? ob.kilka : odp.zaw.slice(1, -1).map(z => r1(z + sz.dol));
+      srodek.forEach(d => uGeo.push(ef(odw ? d : r1(Hb - d), pf.prosty)));
+    }
+    if (!ob.kilka) {
+      const top = ef(r1(odp.odlG - sz.gora + md), pf.prosty), bot = ef(r1(odp.odlD + sz.dol + md), pf.prosty);
+      uGeo.push(odw ? Hb - top : top, odw ? bot : Hb - bot);
+    }
+    const vB = x => -a.BOKX + x;
+    const ocz = [];
+    uGeo.forEach(u => {
+      if (pf.prosty) ocz.push({ u, v: vB(pf.A) }, { u, v: vB(pf.A + 32) });
+      else if (pf.znacznik) ocz.push({ u: u - 16, v: vB(pf.A) }, { u: u + 16, v: vB(pf.A) }, { u: u - 16, v: vB(pf.M) }, { u: u + 16, v: vB(pf.M) });
+      else ocz.push({ u: u - 16, v: vB(pf.M) }, { u: u + 16, v: vB(pf.M) }); });
+    ocz.forEach(o => { if (!pkt.some(p => blisko(p, o))) blad("korpus: brak punktu otworu prowadnika na osi z wyniku", `u ${fmt(o.u)} v ${fmt(o.v)}; punkty: ${pkt.map(p => fmt(p.u) + "/" + fmt(p.v)).join(" ")}`, sciezka); });
+    pkt.forEach(p => { if (!ocz.some(o => blisko(p, o))) blad("korpus: punkt poza otworami prowadnika z wyniku", `u ${fmt(p.u)} v ${fmt(p.v)} (${p.kod || ""})`, sciezka); });
+    a.kroki.forEach((k, i) => {
+      // punkty przez otwory przymiaru: w otworze widocznego płaskownika (model w tym stanie)
+      k.punch.filter(p => /^O(29|30|15|16|17|18)$/.test(p.kod || "")).forEach(p => {
+        if (!k.plyty.some(pl => pl.otw[p.kod] && blisko(pl.otw[p.kod], p))) blad("korpus: punkt nie w otworze widocznego przymiaru", `krok ${i + 1} ${p.kod} u ${fmt(p.u)}; płaskowniki: ${k.plyty.map(pl => pl.nazwa + " " + fmt(pl.otw[p.kod] ? pl.otw[p.kod].u : NaN)).join(", ")}`, sciezka);
+      });
+      // kreska na czole → w następnym kroku wierzchołek rombu na kresce, trzpienie w U17/U18; liczba w tekście = kreska od spodu
+      k.linie.filter(l => l.czolo).forEach(l => {
+        const nast = a.kroki[i + 1], pl = nast && nast.plyty.find(x => x.kolki);
+        if (!pl) blad("korpus: przyłożenie bez trzpieni U17/U18", `krok ${i + 2}`, sciezka);
+        else if (Math.abs(pl.romb.u - l.u) > TOL) blad("korpus: kreska nie w wierzchołku rombu", `kreska u ${fmt(l.u)}, romb ${fmt(pl.romb.u)}`, sciezka);
+        const odSpodu = odw ? l.u : Hb - l.u;
+        if (!new RegExp(`kreskę ${fmt(odSpodu)} mm`).test(k.tekst)) blad("korpus: liczba kreski w tekście ≠ kreska w 3D", `3D ${fmt(odSpodu)}; tekst: ${k.tekst.slice(0, 90)}`, sciezka);
+      });
+    });
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+
+  KZ.ustaw({ co: "zawiasy" }); spec = null; wynik = null; KZ.P.szafka();
+  dfs([], KZ.P.szafka);
+  window.APLIKACJA = A0;
+  const hist = {}; ROZ.forEach(x => hist[x] = (hist[x] || 0) + 1);
+  return { hist, kombinacje: kombinacje.length, bledy: bledy.length ? bledy : [], typy, przyklad: kombinacje.slice(0, 3) };
+};
