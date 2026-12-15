@@ -441,7 +441,9 @@
     (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v }));
     (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
-    flyTo(viewFor(b, k.widok), 1300);
+    // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
+    if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: viewFor(b, k.widok) }; }
+    else flyTo(viewFor(b, k.widok), 1300);
     return i;
   };
   E.powtorz = () => E.idz(cur);
@@ -463,7 +465,9 @@
     (k.linie || []).forEach(addLinia);
   }
   function stepAnim(now) {
-    const an = anim; if (!an || an.done) return;
+    const an = anim; if (!an) return;
+    if (an.powrot && now >= an.powrot.t) { flyTo(an.powrot.v, 1300); an.powrot = null; }
+    if (an.done) return;
     const t = clamp((now - an.t0) / an.dur, 0, 1);
     if (an.phase === 0) {
       applyState(an.a, an.b, ease(t));
@@ -512,7 +516,7 @@
     [punch, frez, wiertlo].forEach(o => { o.visible = false; WR.add(o); });
     ctl = new THREE.OrbitControls(cam, canvasEl);
     ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.minDistance = 40; ctl.maxDistance = 6000;
-    ctl.addEventListener("start", () => { camTw = null; });
+    ctl.addEventListener("start", () => { camTw = null; if (anim) anim.powrot = null; });
     function size() { const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     new ResizeObserver(size).observe(canvasEl); size();
     buildFront();

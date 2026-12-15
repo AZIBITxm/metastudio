@@ -80,7 +80,7 @@
       }
     }
     const F = frontyPo(L); F.forEach((f, i) => { f.fi = i; });
-    if (o.wysun) F.forEach(f => { f.b[1] += o.wysun.dy; f.b[4] += o.wysun.dy; });
+    if (o.wysun) F.filter(f => !o.wysun.f || o.wysun.f(f)).forEach(f => { f.b[1] += o.wysun.dy; f.b[4] += o.wysun.dy; });     // v97: wysun.f – tylko wybrane fronty
     if (o.uchwyt) F.filter(f => o.uchwytFi == null || f.fi === o.uchwytFi).forEach(f => {
       const [x0, y0, , x1, y1, z1] = f.b, wl = (x1 - x0), hh = y1 - y0;
       const u = o.uchwyt === "poziomy" ? [x0 + wl * 0.32, y1 - Math.min(45, hh * 0.25) - 12, z1, x1 - wl * 0.32, y1 - Math.min(45, hh * 0.25), z1 + 22]
@@ -243,6 +243,9 @@
     wneka: () => svg(ROWN, { klucz: "bl", hl: waski }),           // grubość blendy – blenda (wąski front) pomarańczowa
     wnekaOdmiana: () => svg(ROWN),
     rownObok: () => svg(ROWN, { klucz: "ob", hl: szeroki }),       // drzwi na równo z frontem obok
+    // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – front przesunięty o dy (na żywo, + w górę)
+    rownPrzes: (dy, lustro) => svg(ROWN, { klucz: "rp", wysun: { dy, f: szeroki }, hl: szeroki, lustro }),
+    narPrzes: dy => svg("szafka narożnikowa", { klucz: "np", wysun: { dy, f: c => c.b[5] - c.b[2] >= 30 }, hl: c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30 }),
     // v60: kroki po wyborze szafki narożnej / na zawiasie równoległym – obrazek tej szafki (null → obrazek zwykłej szafki)
     wgOdmiany: (klucz, arg, odp) => {
       const odm = odp && odp.odmiana, et = (odp && odp.etap) || 1, hlF = c => c.r === "front";
