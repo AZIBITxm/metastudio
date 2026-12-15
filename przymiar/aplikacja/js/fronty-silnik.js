@@ -19,7 +19,7 @@
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
-  let puszkiStale = [];
+  let puszkiStale = []; let plytyDod = null;
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
   const clock0 = performance.now();
 
@@ -418,6 +418,15 @@
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     // v99 (Pan Adam): narożna etap 2 – sama płyta pierwszego frontu leży płasko (bez frontu obok), z wywierconymi puszkami z etapu 1
     if (front && scen.bezFrontu) front.visible = false;
+    // v106 (pkt 9): wnękowa – druga płyta w tej samej płaszczyźnie (front obok blendy przy prowadniku, blenda obok frontu przy puszkach)
+    if (plytyDod) { WR.remove(plytyDod); plytyDod = null; }
+    if (scen.plyty && scen.plyty.length) {
+      plytyDod = new THREE.Group();
+      scen.plyty.forEach(p => { const mt = [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE].map(x => Object.assign(x.clone(), { transparent: true, opacity: p.prz || 0.5, depthWrite: false }));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(p.W, 18, p.H), mt); m.position.set(p.x0 + p.W / 2, -9, p.z0 + p.H / 2); plytyDod.add(m);
+        const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 })); ed.position.copy(m.position); plytyDod.add(ed); });
+      WR.add(plytyDod);
+    }
     puszkiStale = (scen.puszki || []).slice();
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });

@@ -422,7 +422,8 @@
     // v82: rysunek wyniku – puszka, wkręty i trzpienie z modelu listwy (odległość od krawędzi frontu: y − dv)
     const katT = [gor.kat, dol.kat], uT = trzH.map((h, i) => uFF(katT[i < trzH.length / 2 ? 0 : 1], h.x));
     const geo = { cup: pG[0].y - dv, wkrY: pG[1].y - dv, wkrX: Math.abs(pG[1].x - pG[0].x), fi, trz: trzH.map((h, i) => ({ u: uT[i], d: h.y - dv })), trzK: KO ? KO.U : "" };
-    return scenaBaza(q, kroki, { bok: null, zawiasy: cups.map(c => ({ u: c.u, v: c.v, hak })), wynik: { hak, H, zaw: [cupG, cupD], kodG: kG || "U6", kodD: kD || "U6", jednym, cz: q.cz, srodek: srodkowe(), otw: oN, geo },
+    const Gb = Math.min(W, 150);     // v106 (pkt 9): wnękowa – blenda lub sąsiedni front obok krawędzi z zawiasami
+    return scenaBaza(q, kroki, { bok: null, plyty: wn ? [{ x0: -3 - Gb, z0: r1(-(odp.odG || 0)), W: Gb, H: odp.bok || H }] : null, zawiasy: cups.map(c => ({ u: c.u, v: c.v, hak })), wynik: { hak, H, zaw: [cupG, cupD], kodG: kG || "U6", kodD: kD || "U6", jednym, cz: q.cz, srodek: srodkowe(), otw: oN, geo },
       koniec: "Otwory pod puszki i wkręty są gotowe. Zamontuj zawiasy zgodnie z instrukcją producenta." });
   }
 
@@ -556,7 +557,8 @@
       });
     }
     K({ tekst: narPl ? "Zdejmij przyrząd. Otwory pod prowadniki zawiasu uzupełniającego na pierwszym froncie są zaznaczone. W części 3 przyłożysz przyrząd do drugiego frontu i wywiercisz otwory pod puszki (karta, potem „Dalej”)." : "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
-    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: q.PY.bok.G }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
+    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: q.PY.bok.G }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true,
+      plyty: odp.odmiana === "wneka" ? [{ x0: r1(-BX - 3 - q.W), z0: r1(odw ? (odp.od || 0) : (odp.odG || 0)), W: q.W, H: odp.H || q.H }] : null,     // v106 (pkt 9): front z zawiasami obok blendy odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
       wynik: { us, usD, pf, sz, lewa },
       koniec: "Otwory pod prowadniki są gotowe. Przykręć prowadniki zgodnie z instrukcją producenta." });
   }
