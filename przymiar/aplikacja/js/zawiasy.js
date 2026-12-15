@@ -442,7 +442,8 @@
     const zBolca = (x, dol) => ({ kf: [x, 10], odl: 300, kier: [-0.9, -1.0, dol ? 0.55 : -0.55] });     // kamera od strony wkładania bolca
     const elem = elemV(pf);
     // v73: teksty kroków od Pana Adama (ChatGPT, 14.12) – tryb rozkazujący; dymek przy płaskowniku pokazuje obie nastawy
-    const dymek = u => ({ html: `płaskownik <b>${od(u)}</b><br>element uzupełniający <b>${elem}</b>` });
+    const dymek = u => ({ html: `przymiar <b>${od(u)}</b><br>element uzupełniający: <b>${elem}</b>` });
+    const dymekP = u => ({ html: `przymiar <b>${od(u)}</b>` });      // v89 (nadzór): w kroku przymiaru tylko jego wartość; element – w swoim kroku
     const rodzaj = (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);
     const pass = (u, dolna, rd) => {
       if (rd === undefined) rd = dolna;     // v72: rd – górny/dolny w rzeczywistości (przy zawiasach po prawej przyrząd odwrócony: geometria „dolna” = góra boku)
@@ -473,12 +474,12 @@
       // przymiar leży wtedy na drugim końcu listwy (plk2), a pierwszy przejazd to geometryczny „dolny” (po obrocie – góra boku).
       const pG = odw ? { plk: "plk2", prz: "prz2", s: us.odczytL, w: JOIN - us.odczytL, o: "odczyt2" } : { plk: "plk", prz: "prz", s: us.odczytL, w: us.odczytL, o: "odczyt" };
       const pD = odw ? { plk: "plk", prz: "prz", s: usD.odczytL, w: usD.odczytL, o: "odczyt" } : { plk: "plk2", prz: "prz2", s: usD.odczytL, w: JOIN - usD.odczytL, o: "odczyt2" };
-      K({ tekst: `Ustaw otwór pomiarowy płaskownika górnego przymiaru przy wartości ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
-        stan: { [pG.plk]: { on: 1, s: pG.s } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w) });
+      K({ tekst: `Przesuń górny przymiar (płaskownik z czarnym elementem uzupełniającym) tak, aby otwór pomiarowy płaskownika był przy wartości ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
+        stan: { [pG.plk]: { on: 1, s: pG.s }, [pG.prz]: { on: 1, setv: 0 } }, podswietl: [pG.plk], [pG.o]: dymekP(us), widok: naListwie(pG.w) });
       K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem} (${rodzaj}).`,
         stan: { [pG.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w, 420) });
-      K({ tekst: `Ustaw otwór pomiarowy płaskownika dolnego przymiaru przy wartości ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
-        stan: { [pD.plk]: { on: 1, s: pD.s } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w) });
+      K({ tekst: `Przesuń dolny przymiar (płaskownik z czarnym elementem uzupełniającym) tak, aby otwór pomiarowy płaskownika był przy wartości ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
+        stan: { [pD.plk]: { on: 1, s: pD.s }, [pD.prz]: { on: 1, setv: 0 } }, podswietl: [pD.plk], [pD.o]: dymekP(usD), widok: naListwie(pD.w) });
       K({ tekst: `Ustaw element uzupełniający dolnego przymiaru na ${elem}.`,
         stan: { [pD.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w, 420) });
       K({ tekst: `Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki (${maleLit(bokN)}${odw ? ", przyrząd do góry nogami" : ""}). Zacznij od górnego przymiaru.`,
