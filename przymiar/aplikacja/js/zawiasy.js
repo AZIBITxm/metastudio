@@ -506,7 +506,7 @@
       const przylozK = () => K({ tekst: `Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki (${maleLit(bokN)}${odw ? ", przyrząd do góry nogami" : ""}). Zacznij od górnego przymiaru.`,
         stan: { korpus: { on: 1 } }, podswietl: ["bok"], widok: cel });     // v90 (nadzór): bolec wkłada się przed przyłożeniem przyrządu
       const bolecT = `Wsuń bolec przez cienkie ramię listwy, od wewnętrznej strony kąta, do otworu na końcu ${E1}.`;
-      const przekT = `Zdejmij listwę. Przełóż bolec z końca ${E1} do otworu na końcu ${E2}.`;
+      const przekT = pf.znacznik ? `Przełóż bolec z końca ${E1} do otworu na końcu ${E2}.` : `Zdejmij listwę. Przełóż bolec z końca ${E1} do otworu na końcu ${E2}.`;     // v111: GTV – listwa już zdjęta przy rysowaniu linii
       if (!odw) {
         K({ tekst: bolecT, stan: { korpus: { on: 0 }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], zblizenie: zBolca(10, false), widok: ogolL });
         przylozK();
@@ -792,7 +792,7 @@
   }
   const nar2S = () => (odp.odmiana === "narozna" && odp.etap === 2) || odp.odmiana === "wneka";     // v97: wnękowa – płyta blendy lub sąsiedniego frontu
   // v97 (Pan Adam): wnękowa – teksty kroków prowadnika na blendzie lub sąsiednim froncie (jak narożna, etap 2)
-  const naBlende = t => naPierwszyFront(t).replace(/Zdejmij przyrząd z boku/g, "Zdejmij przyrząd z blendy lub sąsiedniego frontu")
+  const naBlende = t => naPierwszyFront(t.replace(/Zdejmij przyrząd z boku/g, "Zdejmij przyrząd z blendy lub sąsiedniego frontu"))
     .replace(/od strony drugiego frontu/g, "od strony frontu z zawiasami").replace(/pierwszym froncie/g, "blendzie lub sąsiednim froncie").replace(/pierwszego frontu/g, "blendy lub sąsiedniego frontu");
   // v97: wnękowa – po animacji prowadnika „Dalej” do otworów pod puszki we froncie (gdy odległości mają otwór bolca)
   function wnNastepna() {
@@ -800,7 +800,7 @@
     return () => { odp.moc = "zawias"; odp.elMoc = "front"; A().idzDo(P.wynik); };
   }     // v90: scena prowadnika – płyta pierwszego frontu zamiast korpusu
   // v88: teksty kroków prowadnika przy narożnej, etap 2 – prowadnik na pierwszym froncie (krawędź od strony drugiego frontu)
-  const naPierwszyFront = t => t
+  const naPierwszyFront = t => t.replace(/Zdejmij przyrząd z boku/g, "Zdejmij przyrząd z pierwszego frontu").replace(/czole boku, czyli jego przedniej krawędzi/g, "krawędzi pierwszego frontu od strony drugiego frontu").replace(/od spodu boku/g, "od dolnej krawędzi pierwszego frontu")
     .replace(/Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki \([^)]*\)/, "Przyłóż przyrząd od wewnętrznej strony pierwszego frontu, przy krawędzi od strony drugiego frontu")
     .replace(/cienkie ramię listwy do jego przedniej krawędzi/g, "cienkie ramię listwy do krawędzi pierwszego frontu od strony drugiego frontu")
     .replace(/przedniej krawędzi boku/g, "krawędzi pierwszego frontu od strony drugiego frontu").replace(/przednią krawędź boku/g, "krawędź pierwszego frontu od strony drugiego frontu")
@@ -925,7 +925,7 @@
       }
       if (obok()) {
         mm({ tytul: "Wysokość sąsiedniego frontu", opis: "Podaj wysokość frontu, do którego przykręcisz prowadnik.", klucz: "bok", min: 100, max: 2500, et: "Wysokość sąsiedniego frontu (mm):", img: lustroL(IMG.prowadnikFront()),
-          lista: [[713, ""], [755, ""], [773, ""]], dalej: () => {
+          lista: odp.szafka === "gorna" ? [[713, ""], [893, ""]] : [[713, ""], [755, ""], [773, ""]], dalej: () => {
             if (odp.rownoObok) { odp.H = odp.bok; odp.od = 0; odp.odG = 0; A().idzDo(P.ile); } else A().idzDo(odp.poMoc ? P.odl1 : P.wysokosc);
           } });
         return;
@@ -933,19 +933,19 @@
       const sl = odp.szafka === "slupek";
       mm({ tytul: "Wysokość boku szafki", opis: "Zmierz bok, do którego przykręcisz prowadniki zawiasów. Mierz od jego dolnej do górnej krawędzi. Jeśli nad bokiem znajduje się listwa, uwzględnij ją w pomiarze, np. bok 720 mm + listwa 18 mm = 738 mm.",
         klucz: "bok", min: 200, max: 2800, et: "Wysokość boku (mm):", img: IMG.prowadnik(),
-        lista: sl ? [[2000, "słupek"], [2100, "słupek"], [2200, "słupek"]] : [[720, "szafka 720 mm"], [780, "szafka wyższa, pod blat na wysokości 90 cm"]], dalej: () => A().idzDo(P.wysokosc) });
+        lista: sl ? [[2000, "słupek"], [2100, "słupek"], [2200, "słupek"]] : odp.szafka === "gorna" ? [[720, "szafka wisząca 720 mm"], [900, "szafka wisząca 900 mm"]] : [[720, "szafka 720 mm"], [780, "szafka wyższa, pod blat na wysokości 90 cm"]], dalej: () => A().idzDo(P.wysokosc) });
     },
     wysokosc() {
       const sl = odp.szafka === "slupek";
       if (odp.odmiana === "wneka") {     // v97 (Pan Adam): wnękowa – najpierw wysokość frontu (front na pomarańczowo), potem blendy
         mm({ tytul: "Wysokość frontu", opis: "Podaj wysokość frontu, który montujesz na zawiasach (na obrazku na pomarańczowo).", klucz: "H", min: 100, max: 2800, et: "Wysokość frontu (mm):", img: lustroL(IMG.narozna(2)),
-          lista: sl ? [[1990, ""], [2090, ""], [2190, ""]] : [[713, "szafka 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]], dalej: () => A().idzDo(P.bok) });
+          lista: sl ? [[1990, ""], [2090, ""], [2190, ""]] : odp.szafka === "gorna" ? [[713, "szafka wisząca 720 mm"], [893, "szafka wisząca 900 mm"]] : [[713, "szafka 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]], dalej: () => A().idzDo(P.bok) });
         return;
       }
       // v78 (Pan Adam): front nie może być dużo wyższy od boku – zawias wypadłby poza bokiem
       const hMax = r1(wp() && !obok() ? (odp.bok || 720) - 30 : (odp.bok || 720) + 100);
       mm({ tytul: "Wysokość frontu", opis: obok() ? "Podaj wysokość frontu, który montujesz." : "Podaj wysokość frontu od jego dolnej do górnej krawędzi. Jeśli żadna z podpowiedzi nie pasuje, wpisz własny wymiar w milimetrach.", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)} mm.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: obok() && odp.odmiana === "wneka" ? lustroL(IMG.narozna(2)) : IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
-        lista: wp() && !obok() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18 mm, szczeliny 3 mm"]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 mm od dołu, 4 mm od góry"]] : [[713, "front dopasowany do szafki 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]],
+        lista: wp() && !obok() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18 mm, szczeliny 3 mm"]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 mm od dołu, 4 mm od góry"]] : odp.szafka === "gorna" ? [[713, "front dopasowany do szafki 720 mm"], [893, "front dopasowany do szafki 900 mm"]] : [[713, "front dopasowany do szafki 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]],
         dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
     },
     // front wpuszczany: grubość wieńców (front między wieńcem dolnym i górnym)
@@ -1297,7 +1297,7 @@
     // etapy 3–6: &gr= &wien= (wpuszczany), &odmiana=narozna&etap=2 | &odmiana=wneka&rown=gtv|blum, &el=front, &prosty, słupek: &fr=600,600,800&przerwa=3
     odp.odmiana = sp("odmiana") || "zwykla"; odp.el = sp("el") || "korpus"; odp.prow = /[?&]prosty/.test(q) ? "prosty" : "krzyz";
     if (lp("gr") != null) odp.gr = lp("gr"); if (lp("wien") != null) odp.wien = lp("wien");
-    if (odp.odmiana === "narozna") { odp.etap = lp("etap") || 1; odp.kat = odp.etap === 2 ? "uzup" : "155"; if (odp.etap === 2) odp.el = "front"; }
+    if (odp.odmiana === "narozna") { odp.etap = lp("etap") || 1; odp.kat = odp.etap === 2 ? "uzup" : "155"; if (odp.etap === 2) { odp.el = "front"; if (lp("bok") == null) { odp.bok = odp.H; if (lp("od") == null) odp.od = 0; odp.odG = r1(odp.bok - odp.H - odp.od); odp.pol = "obok"; } } }     // v111: link etapu 2 – pierwszy front = H
     if (odp.odmiana === "wneka") { odp.kat = "rown"; odp.prod = sp("rown") || "gtv"; if (lp("blenda") != null) odp.blenda = lp("blenda"); }
     if (odp.frontTyp === "wpuszczany" && odp.el !== "front") { odp.pol = "wp"; if (lp("od") == null) odp.od = 3; if (lp("odg") == null) odp.odG = r1(odp.bok - odp.H - odp.od - 2 * wien()); }
     const frs = sp("fr"); if (frs) { odp.szafka = "slupek"; odp.frontow = "kilka"; odp.fr = frs.split(",").map(Number); odp.nF = odp.fr.length; odp.przerwa = lp("przerwa") != null ? lp("przerwa") : 3;
