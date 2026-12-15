@@ -27,7 +27,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     "Odległość dolnego zawiasu od dolnej krawędzi frontu": [120],
     "Odległość górnego zawiasu od górnej krawędzi frontu": [120],
   };
-  const KATEG = /^(Rodzaj szafki|Odmiana szafki|Rodzaj zawiasu|Rodzaj frontu|Grubość frontu|Po której stronie są zawiasy\?|Ile zawiasów zamontować\?|Mocowanie|Prowadnik|Szafka narożnikowa – etap|Czy górna i dolna krawędź frontu mają być wyrównane z sąsiednim frontem\?|Zawias równoległy – producent|Do którego elementu przykręcisz prowadnik\?|Grubość blendy|Ile frontów\?)$/;
+  const KATEG = /^(Rodzaj szafki|Odmiana szafki|Rodzaj zawiasu|Rodzaj frontu|Grubość frontu|Po której stronie są zawiasy\?|Ile zawiasów zamontować\?|Mocowanie|Prowadnik|Czy górna i dolna krawędź drugiego frontu mają być wyrównane z pierwszym frontem\?|Czy górna i dolna krawędź frontu mają być wyrównane z sąsiednim frontem\?|Zawias równoległy – producent|Do którego elementu przykręcisz prowadnik\?|Grubość blendy|Ile frontów\?)$/;
   // v81: na ekranie żadnych skrótów roboczych (Pakiet, MD, ZUP, 37/32, TB 3–8, zerowy uskok) ani notatek
   const ZAKAZ = /\bPakiet\b|\bMD\b|\bZUP\b|37\/32|TB\s?3|zerowy uskok|w przygotowaniu|front(?:u)? obok/i;
   const tekstEkr = () => { const g = document.getElementById("p-guziki"), e = g && (g.closest(".ekran") || g.parentNode); return e ? e.innerText : ""; };
@@ -37,6 +37,14 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     const t = k.innerHTML.replace(/<[^>]+>/g, " ").replace(/\d+(?:\s*·\s*\d+)*\s*mm\b/g, "").replace(/Ø\d+|\d+°|79T8500|etap \d|\d+ (?:zawias|front)\w*/g, "");
     return t.match(/\d+/g) || []; };
 
+  // v83: obrazki szafki dopasowane do wybranego rodzaju i odmiany (data-model = rodzaj-odmiana); strona: ten sam model, inna strona
+  function sprawdzObrazki(s, sciezka) {
+    const o = KZ.odp(), mdl = g => ((/data-model="([^"]+)"/.exec(g.img || "") || [])[1]), str = g => ((/data-strona="([^"]+)"/.exec(g.img || "") || [])[1]);
+    const gs = s.guziki || [], sz = o.szafka || "dolna";
+    if (s.tytul === "Odmiana szafki") gs.forEach(g => { if (mdl(g) !== `${sz}-${g.v}`) blad("obrazek: odmiana nie pasuje do rodzaju szafki", `${g.t}: ${mdl(g)} ≠ ${sz}-${g.v}`, sciezka); });
+    if (s.tytul === "Rodzaj frontu" || s.tytul === "Po której stronie są zawiasy?") gs.forEach(g => { if (mdl(g) !== `${sz}-${o.odmiana}`) blad("obrazek: model szafki nie pasuje do rodzaju i odmiany", `${s.tytul} › ${g.t}: ${mdl(g)} ≠ ${sz}-${o.odmiana}`, sciezka); });
+    if (s.tytul === "Po której stronie są zawiasy?" && gs.some(g => str(g) !== g.v)) blad("obrazek: strona zawiasów nie pasuje do kafelka", gs.map(g => `${g.v}/${str(g)}`).join(" "), sciezka);
+  }
   function galezie(s) {
     const opc = (s.guziki || []).filter(g => !g.wyl);
     const zapiszPola = () => { if (!s.pola) return true; const v = s.pola.wartosci(); if (!v || v.some(x => x == null || isNaN(x))) return false; s.pola.zapisz(v); return true; };
@@ -72,6 +80,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     if (wynik) { const w = wynik; wynik = null; sprawdz(w, sciezka); return; }
     if (!spec) return;
     sprawdzZakaz(`ekran „${spec.tytul}”`, tekstEkr(), sciezka);
+    sprawdzObrazki(spec, sciezka);
     licznik++;
     const odp0 = JSON.stringify(KZ.odp()), n = galezie(spec).length;
     const nowyEkran = () => { KZ.ustaw(JSON.parse(odp0)); spec = null; wynik = null; ostatniEkran = ekran; ekran(); return spec; };
@@ -92,7 +101,13 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     // v81: kolejność – żadne pytanie dwa razy na jednej ścieżce; narożna: rodzaj frontu przed etapem (wspólny dla obu etapów)
     const tyt = sciezka.map(x => x.slice(0, x.indexOf(": ")));
     tyt.forEach((t, i) => { if (tyt.indexOf(t) !== i) blad("kolejność: to samo pytanie dwa razy", t, sciezka); });
-    if (tyt.includes("Szafka narożnikowa – etap") && !(tyt.indexOf("Rodzaj frontu") >= 0 && tyt.indexOf("Rodzaj frontu") < tyt.indexOf("Szafka narożnikowa – etap"))) blad("kolejność: narożna – rodzaj frontu nie przed etapem", tyt.join(" › "), sciezka);
+    // v83: narożna – rodzaj frontu → strona → wymiary raz → drugi front → mocowanie (etap 1 / 2); bez ekranu etapu na początku
+    if (odp.odmiana === "narozna") {
+      const ix = x => tyt.indexOf(x), kol = ["Rodzaj frontu", "Po której stronie są zawiasy?", "Wysokość boku szafki", "Czy górna i dolna krawędź drugiego frontu mają być wyrównane z pierwszym frontem?", "Mocowanie"];
+      if (kol.some(x => ix(x) < 0) || kol.some((x, i) => i && ix(x) < ix(kol[i - 1]))) blad("kolejność: narożna – oczekiwane: rodzaj frontu › strona › wymiary › drugi front › mocowanie", tyt.join(" › "), sciezka);
+      const n1 = odp.nar1;
+      if (odp.etap === 2 && n1 && (odp.bok !== n1.H || (odp.nar2Rowno !== false && odp.H !== n1.H))) blad("narożna: etap 2 nie z danych etapu 1", `bok ${odp.bok} ≠ front 1 ${n1.H} albo front 2 ${odp.H}`, sciezka);
+    }
     // v81: przeliczenia – wymiary niezgodne tylko z ostrzeżeniem; słupek z kilkoma frontami: fronty + szczeliny + wieńce = bok, zawiasy w swoich frontach
     const w2 = odp.frontTyp === "wpuszczany" && odp.el !== "front" ? 2 * (odp.wien != null ? odp.wien : 18) : 0;
     if (ob.kilka) {
