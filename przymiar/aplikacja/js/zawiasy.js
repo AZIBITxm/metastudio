@@ -656,6 +656,13 @@
       A().idzDo(P.wynik);
     };
   }
+  // v88: teksty kroków prowadnika przy narożnej, etap 2 – prowadnik na pierwszym froncie (krawędź od strony drugiego frontu)
+  const naPierwszyFront = t => t
+    .replace(/Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki \([^)]*\)/, "Przyłóż przyrząd od wewnętrznej strony pierwszego frontu, przy krawędzi od strony drugiego frontu")
+    .replace(/cienkie ramię listwy do jego przedniej krawędzi/g, "cienkie ramię listwy do krawędzi pierwszego frontu od strony drugiego frontu")
+    .replace(/przedniej krawędzi boku/g, "krawędzi pierwszego frontu od strony drugiego frontu").replace(/przednią krawędź boku/g, "krawędź pierwszego frontu od strony drugiego frontu")
+    .replace(/górną krawędź boku/g, "górną krawędź pierwszego frontu").replace(/spód boku/g, "dolną krawędź pierwszego frontu").replace(/spodu boku/g, "dolnej krawędzi pierwszego frontu")
+    .replace(/czole boku, czyli jego przedniej krawędzi/g, "krawędzi pierwszego frontu od strony drugiego frontu").replace(/na boku/g, "na pierwszym froncie").replace(/do boku/g, "do pierwszego frontu");
   function narEtap2() {
     if (odp.etap !== 2) narEtap1();
     const n1 = odp.nar1, H2 = odp.nar2Rowno === false && odp.H2 ? odp.H2 : n1.H, od2 = odp.nar2Rowno === false ? (odp.od2 || 0) : 0;
@@ -987,9 +994,10 @@
         const md = MD(), osG = r1(odp.odlG - sz.gora + md), osD = r1(odp.odlD + sz.dol + md);
         const us = ustawPlytki(osG, pf.prosty), usD = ustawPlytki(osD, pf.prosty);
         if (!obok() && (osG < 20 || osG > sz.Hb - 20 || osD < 20 || osD > sz.Hb - 20)) h += ostrz(`Zawias wypada poza bokiem (oś ${fmt(osG)} mm od góry, ${fmt(osD)} mm od spodu boku ${fmt(sz.Hb)}). Proszę sprawdzić wysokość frontu i odległości zawiasów.`);
-        if (!obok() && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
+        if ((!obok() || nar2) && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
+        if (nar2 && scen) scen.kroki.forEach(k => { k.tekst = naPierwszyFront(k.tekst); });      // v88 (nadzór): prowadnik na pierwszym froncie
         const zn = v => v < 0 ? `+ ${fmt(-v)}` : `− ${fmt(v)}`;
-        h += `<div class="karta"><h2>Przyrząd 1 – od góry (płytka górna${obok() ? ", sąsiedni front" : `, ${bokN} bok`})</h2>${nastawa(us, `górę ${elD} (${fmt(sz.Hb)} mm)`, `góry ${elD}`, lewa, pf)}</div>`;
+        h += `<div class="karta"><h2>Przyrząd 1 – od góry (płytka górna${nar2 ? ", pierwszy front" : obok() ? ", sąsiedni front" : `, ${bokN} bok`})</h2>${nastawa(us, `górę ${elD} (${fmt(sz.Hb)} mm)`, `góry ${elD}`, lewa, pf)}</div>`;
         if (prz && !us.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us, pf, uP: uOtw(us, pf), lewa })}<p class="podpis">Górny przedni róg ${elD} od wewnątrz. Czarne kółko – bolec oparty o górną krawędź.</p></div>`;
         h += `<div class="karta"><h2>Przyrząd 2 – od dołu (płytka dolna${usD.bezListwy ? "" : ", przyrząd obrócony"})</h2>${nastawa(usD, `spód ${elD}`, `spodu ${elD}`, lewa, pf)}</div>`;
         if (pf.znacznik) h += `<div class="rys">${IMG.znacznikRys(pf)}<p class="podpis">Znacznik wysokości na ${fmt(pf.M)} mm (element uzupełniający ${elemNa(pf)}), linia ołówkiem, otwory prowadnika ${pf.prosty ? `${fmt(pf.A)} i ${fmt(pf.A + 32)}` : fmt(pf.A)} mm od krawędzi.</p></div>`;
@@ -1025,7 +1033,7 @@
   // otwory punktowane przez element uzupełniający: krzyżowy – O29 + O30 naraz; prosty – O29 na osi dwa razy (A + 32, potem A);
   // otwór bliżej niż 26,5 od krawędzi (kreska < 0, np. równoległy GTV 20) – element na 0, ołówkiem wysokość, dziubnąć A od krawędzi
   function otworyLi(pf, elD) {
-    const kraw = elD === "sąsiedniego frontu" ? "krawędzi sąsiedniego frontu" : "przedniej krawędzi boku";
+    const kraw = elD === "sąsiedniego frontu" ? "krawędzi sąsiedniego frontu" : elD === "pierwszego frontu" ? "krawędzi pierwszego frontu od strony drugiego frontu" : "przedniej krawędzi boku";
     if (pf.prosty) return [`<b>Element uzupełniający:</b> ${elemNa(pf, duza)}.`, `Punktakiem zaznacz otwory <b>O15 i O17</b> czarnego elementu – otwory pod prowadnik prosty, ${fmt(pf.A)} i ${fmt(pf.A + 32)} mm od ${kraw}.`];
     if (pf.znacznik) {          // GTV 20/32: wysokość z listwy i rombu, znacznik na 37, linia ołówkiem, otwory od krawędzi
       return [`<b>Element uzupełniający:</b> ${elemNa(pf, duza)}. Punktakiem zaznacz ${pf.prosty ? "otwór <b>O29</b>" : "otwory <b>O29 i O30</b>"} (${fmt(pf.M)} mm od ${kraw}) – to znacznik wysokości${pf.prosty ? " osi" : ""}.`,
@@ -1036,11 +1044,11 @@
     return [`<b>Element uzupełniający:</b> ${elemNa(pf, duza)}.`, `Punktakiem zaznacz jednocześnie otwory <b>O29 i O30</b>.`];
   }
   function nastawa(u, kraw, gdzie, lewa, pf) {
-    const elD = /sąsiedniego frontu/.test(kraw) ? "sąsiedniego frontu" : "boku";
+    const elD = /sąsiedniego frontu/.test(kraw) ? "sąsiedniego frontu" : /pierwszego frontu/.test(kraw) ? "pierwszego frontu" : "boku";
     if (u.bezListwy) return `<p><b>Bez listwy.</b> Nastawa wychodzi poza podziałkę listwy kątowej (odczyt ${fmt(lewa ? u.odczytP : u.odczytL)}).</p>`
       + ol([`Otwory zawiasu we froncie wierć w zwykły sposób.`, `Na ${elD === "boku" ? "czole boku (obrzeże)" : "sąsiednim froncie"} zaznacz ołówkiem kreskę ${duza(fmt(u.romb) + " mm")} od ${gdzie}.`,
         `Przyłóż przymiar (płaskownik z elementem uzupełniającym, trzpienie Ø5 w otworach U17 U18) do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi sąsiedniego frontu"} tak, aby kreska była w wierzchołku rombu (otwór pomiarowy płaskownika) – wtedy ${pf.prosty ? "rząd otworów O15–O28" : "środek między O29 i O30"} wypada na osi prowadnika.`].concat(otworyLi(pf, elD)).concat(["Przykręć prowadnik w zaznaczonych punktach."]));
-    return ol([`<b>Listwa kątowa:</b> ustaw otwór pomiarowy płaskownika przy wartości ${duza(fmt(lewa ? u.odczytP : u.odczytL))} na podziałce. Oprzyj bolec (koniec ${lewa ? "P" : "L"}) o ${kraw}, a cienkie ramię dociśnij do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi sąsiedniego frontu (od strony zawiasu)"}.`].concat(otworyLi(pf, elD)));
+    return ol([`<b>Listwa kątowa:</b> ustaw otwór pomiarowy płaskownika przy wartości ${duza(fmt(lewa ? u.odczytP : u.odczytL))} na podziałce. Oprzyj bolec (koniec ${lewa ? "P" : "L"}) o ${kraw}, a cienkie ramię dociśnij do ${elD === "boku" ? "przedniej krawędzi boku" : elD === "pierwszego frontu" ? "krawędzi pierwszego frontu od strony drugiego frontu" : "krawędzi sąsiedniego frontu (od strony zawiasu)"}.`].concat(otworyLi(pf, elD)));
   }
   // lista kresek ołówkiem (wiele zawiasów, słupek) – do odhaczenia
   function listaKresek(ws, tyt, pf, elD) {
