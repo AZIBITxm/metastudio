@@ -186,3 +186,8 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .op-kody{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .op-kody button{font:700 15px system-ui,Segoe UI,Arial;padding:7px 11px;border:2px solid #eadfd4;border-radius:20px;background:#fff;cursor:pointer}
 .op-opis p{margin:6px 0}.op-opis .op-pod{color:#8a837c;font-size:15px}
+/* v108 (zawiasy, pkt 4): przełącznik strony zawiasów nad przyciskami Mocowania */
+#p-guziki .przel-strony{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px}
+#p-guziki .przel-strony span{flex:1 1 100%}
+#p-guziki .przel-strony button{flex:1 1 0;min-height:52px;font:inherit;font-size:18px;font-weight:800;border-radius:12px;border:3px solid var(--or);background:#fff;color:var(--ciemny);cursor:pointer}
+#p-guziki .przel-strony button.wyb{background:var(--or);color:#fff;border-color:var(--or-ciemny)}

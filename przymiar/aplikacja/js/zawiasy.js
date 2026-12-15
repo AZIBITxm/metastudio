@@ -746,6 +746,24 @@
     const l = cz.filter(([m]) => m === "prowadnik" || puszki), i = l.findIndex(([m, e]) => m === odp.moc && e === (odp.elMoc || "korpus")), nx = l[i + 1];
     return () => { if (nx) mocUstaw(nx[0], nx[1]); A().idzDo(P.mocowanie); };
   }
+  // v108 (pkt 4): strona zawiasów wybierana na końcu – przełącznik na ekranie Mocowanie (słupek z kilkoma frontami: na ekranie Prowadnik);
+  // ekran „Po której stronie są zawiasy?” pominięty, do tego miejsca obrazki w wersji prawej (strona wpływa tylko na wynik i animację)
+  function poStronie() {
+    if (!odp.strona) odp.strona = "prawe";
+    if (odp.odmiana === "wneka") { odp.el = "front"; odp.pol = "obok"; return P.wysokosc; }
+    if (kilka()) return P.sBok;
+    if (obok()) return P.polozenie;
+    autoPol(); return P.bok;
+  }
+  function przelStrony(ekran) {
+    const g = document.getElementById("p-guziki"); if (!g) return;
+    if (!odp.strona) odp.strona = "prawe";
+    const d = document.createElement("div"); d.className = "sekcja przel-strony";
+    const nazwy = [["lewe", "Zawiasy po lewej"], ["prawe", "Zawiasy po prawej"]];
+    d.innerHTML = `<span>Strona zawiasów (patrząc na zamknięty front od przodu):</span>` + nazwy.map(([v, t]) => `<button type="button" data-v="${v}" class="${odp.strona === v ? "wyb" : ""}" aria-pressed="${odp.strona === v}">${t}</button>`).join("");
+    d.querySelectorAll("button").forEach(b => { b.onclick = () => { if (odp.strona === b.dataset.v) return; odp.strona = b.dataset.v; ekran(); }; });
+    g.prepend(d);
+  }
   const nar2S = () => (odp.odmiana === "narozna" && odp.etap === 2) || odp.odmiana === "wneka";     // v97: wnękowa – płyta blendy lub sąsiedniego frontu
   // v97 (Pan Adam): wnękowa – teksty kroków prowadnika na blendzie lub sąsiednim froncie (jak narożna, etap 2)
   const naBlende = t => naPierwszyFront(t).replace(/Zdejmij przyrząd z boku/g, "Zdejmij przyrząd z blendy lub sąsiedniego frontu")
@@ -789,7 +807,7 @@
     },
     // v81 (Pan Adam): narożna – najpierw rodzaj frontu (wspólny dla obu etapów), potem etap
     poOdmianie() { return odp.odmiana === "narozna" ? P.frontTyp : odp.odmiana === "wneka" ? P.prodRown : P.kat; },
-    poFroncie() { return P.strona; },      // v83 (nadzór): narożna – etap dopiero przy mocowaniu
+    poFroncie() { return poStronie(); },      // v83 (nadzór): narożna – etap dopiero przy mocowaniu
     // krok 3 (słupek): jeden duży front albo kilka frontów
     ileFrontow() {
       pyt({ tytul: "Ile frontów w słupku?", wybrany: odp.frontow, guziki: [
@@ -826,7 +844,7 @@
         { t: "GTV 20/32", s: "Otwory prowadnika znajdują się 20 mm od przedniej krawędzi blendy lub sąsiedniego frontu.", img: IMG.kat(95), v: "gtv", ust: () => { odp.prod = "gtv"; odp.kat = "rown"; } },
         { t: "Blum do ślepego narożnika", s: "Oś prowadnika znajduje się 37 mm od przedniej krawędzi blendy lub sąsiedniego frontu (płyta 18 mm).", img: IMG.kat(95), v: "blum", ust: () => { odp.prod = "blum"; odp.kat = "rown"; } }],
         // v90 (Pan Adam): wnękowa – bez grubości blendy (płyta 18 mm), bez rodzaju frontu, prowadnik zawsze na blendzie lub sąsiednim froncie
-        dalej: () => { odp.blenda = 18; odp.frontTyp = "nakladany"; odp.el = "front"; odp.poMoc = false; A().idzDo(P.strona); } });
+        dalej: () => { odp.blenda = 18; odp.frontTyp = "nakladany"; odp.el = "front"; odp.poMoc = false; A().idzDo(poStronie()); } });
     },
     // krok 4: rodzaj zawiasu – zwykły Ø35 (100°–175°) albo mini Ø26
     kat() {
@@ -1031,6 +1049,7 @@
           if ((elNowy === "korpus" || odp.moc === "zawias") && obok() && odp.korpusWym) { Object.assign(odp, odp.korpusWym); odp.el = "korpus"; delete odp.korpusWym; odp.poMoc = false; }
           A().idzDo(odp.moc === "prowadnik" ? P.rodzajProw : P.wynik);
         } });
+      przelStrony(P.mocowanie);
       const bt = [...document.querySelectorAll("#p-guziki .duzy")];
       const sek = (przed, tx) => { const h = document.createElement("div"); h.className = "sekcja"; h.textContent = tx; przed.before(h); };
       // v81 (teksty ChatGPT): bez „Pakiet 1 / 2” – opis miejsca mocowania
@@ -1051,6 +1070,7 @@
         { t: "Krzyżowy", s: "dwa otwory jeden nad drugim, 37 mm od krawędzi", img: IMG.prowadnikTyp("krzyz"), v: "krzyz", ust: () => { odp.prow = "krzyz"; } },
         { t: "Prosty", s: "dwa otwory w jednej linii, 20 i 52 mm od krawędzi", img: IMG.prowadnikTyp("prosty"), v: "prosty", ust: () => { odp.prow = "prosty"; } }],
         dalej: () => A().idzDo(P.wynik) });
+      if (kilka()) przelStrony(P.rodzajProw);
     },
     // ---------- słupek z kilkoma frontami ----------
     sBok() {
