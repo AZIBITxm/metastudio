@@ -125,9 +125,10 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     a.kroki.forEach((k, i) => {
       if (!k.punch.length || !k.kat || !k.kat.on || k.kat.obok || k.kat.czesc === "brak" || k.punch.every(p => !/^O\d/.test(p.kod || "")) ) return;
       if (k.punch.some(p => /^\d+$/.test(p.kod || ""))) return;       // punkty odmierzane na liniach (GTV) – bez przyrządu
-      const d = k.bolce.map(b => Math.min(Math.abs(b.u - P.u0), Math.abs(b.u - P.u1)));
+      const bk = a.stoi ? k.bolce : k.bolce.filter(b => Math.abs(b.v + BOLEC_R) > TOL && Math.abs(b.v - a.W - BOLEC_R) > TOL);   // trzpienie Ø5 (o boczną krawędź) – osobny test
+      const d = bk.map(b => Math.min(Math.abs(b.u - P.u0), Math.abs(b.u - P.u1)));
       ROZ.push(...d.map(x => Math.round(x * 10) / 10));
-      if (!k.bolce.length) { if (!/kresce|kreska/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
+      if (!bk.length) { if (!/kresce|kreska/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
       else if (!d.some(x => Math.abs(x - BOLEC_R) <= TOL)) blad("przyrząd: bolec nie opiera się o krawędź płyty", `krok ${i + 1}: odległość bolca od krawędzi ${d.map(fmt).join(",")}`, sciezka);
     });
     if (!a.stoi) {      // ---------- front: otwory pod puszkę ----------
@@ -144,6 +145,16 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       if (wier.length !== 2 * ocz.length) blad("front: liczba otworów wkrętów ≠ 2 × zawiasy", `${wier.length}`, sciezka);
       a.zawiasy.forEach(z => { if (!frez.some(f => blisko(f, z))) blad("front: puszka zawiasu nie w nawierconym otworze", `zawias u ${fmt(z.u)} v ${fmt(z.v)}; frez ${frez.map(f => fmt(f.u)).join(",")}`, sciezka); });
       if (a.zawiasy.length !== ocz.length) blad("front: liczba zawiasów w animacji ≠ wynik", `${a.zawiasy.length} ≠ ${ocz.length}`, sciezka);
+      // v82: strona – puszki przy krawędzi zawiasów (prawe: v = 0, lewe: v = W); odległość osi puszki od krawędzi:
+      // zwykły Ø35 22,5; Ø26 (O2, trzpienie U3 U4, listwa +12) 17,5; 79T8500 (O1, trzpienie U1 U2, listwa +10) 12,5 – z modelu listwy
+      const lw = odp.strona === "lewe", odK = v => lw ? a.W - v : v;
+      const oczD = odp.kat === "mini" ? 17.5 : odp.kat === "uzup" ? 12.5 : 22.5;
+      a.zawiasy.forEach(z => { if (Math.abs(odK(z.v) - oczD) > TOL) blad("front: puszka nie przy krawędzi zawiasów (strona / odległość)", `strona ${odp.strona}, oś ${fmt(odK(z.v) * 10) / 10} mm od krawędzi, oczekiwane ${oczD}`, sciezka); });
+      if (ob.kolki) a.kroki.forEach((k, i) => {     // przy punktowaniu przez listwę trzpienie oparte o boczną krawędź (środek 2,5 mm poza frontem)
+        if (!k.punch.length || !k.kat || !k.kat.on || k.kat.obok) return;
+        const tz = k.bolce.filter(b => Math.abs(odK(b.v) + BOLEC_R) <= TOL);
+        if (tz.length < 2) blad("front: trzpienie U1 U2 / U3 U4 nie oparte o boczną krawędź", `krok ${i + 1}: ${k.bolce.map(b => fmt(odK(b.v))).join(",")}`, sciezka);
+      });
       return;
     }
     // ---------- korpus: prowadniki ----------

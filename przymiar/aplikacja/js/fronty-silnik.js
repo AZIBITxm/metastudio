@@ -56,6 +56,7 @@
     if (k.tryb === "plk") { q = Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(0, 0, k.u0); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
+    if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na trzpieniach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
     if (k.bok) pos.x -= BOKX;                       // ułożenie na boku szafki (obok frontu)
     if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
     if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
@@ -567,6 +568,7 @@
     A: byName("A")[0], B: byName("B"),
     U6: byName("K100")[0], U7: byName("K142")[0], U8: byName("K200")[0], U5: byName("T-HK")[0], U2: byName("PL")[0],
     HK: byName("HK"), XS: byName("XS"),
+    O2: byName("AM")[0], W34: byName("M"), U12: byName("PL"), U34: byName("PM"),     // v82: zawias Ø26 (O2, W3 W4, trzpienie U3 U4) i 79T8500 (trzpienie U1 U2)
   };
   E.otwor = function (nazwa, czesc) {      // → [{x, y, r}] w układzie listwy dla końca L albo P
     const src = L[nazwa]; if (!src) return [];
