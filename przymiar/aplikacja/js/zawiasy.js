@@ -381,7 +381,7 @@
       const b = [kG ? { on: 1 } : { on: 0 }, kD ? { on: 1 } : { on: 0 }], ot = [];
       if (kG) ot.push({ x: gor.bolec.x, y: gor.bolec.y, kod: kG, duzy: true }); if (kD) ot.push({ x: dol.bolec.x, y: dol.bolec.y, kod: kD, duzy: true });
       if (kG || kD) K({ tekst: `Włóż ${kG && kD ? "bolce" : "bolec"}: ${kG ? `w otwór ${kG} na jednym końcu listwy (górny zawias ${fmt(odp.odlG)} mm)` : ""}${kG && kD ? ", " : ""}${kD ? `w otwór ${kD} na drugim końcu (dolny zawias ${fmt(odp.odlD)} mm)` : ""}.`,
-        stan: { bolce: b }, otwory: ot, podswietl: ["bolec0", "bolec1"], widok: cel });
+        stan: { bolce: b }, otwory: ot, podswietl: ["bolec0", "bolec1"], widok: celO });
       if (kG) {
         K({ tekst: KO ? `Połóż listwę na froncie. Oprzyj trzpienie ${KO.U} o boczną krawędź frontu, a bolec o górną krawędź.` : "Przyłóż listwę do frontu grubym ramieniem przy jego bocznej krawędzi. Oprzyj bolec o górną krawędź frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, gor.kat) }, podswietl: ["listwa"],
           widok: KO || wn ? { u: 250, v: vOf(22), odl: 1500 } : { u: 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
