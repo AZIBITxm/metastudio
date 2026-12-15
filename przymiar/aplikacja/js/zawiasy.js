@@ -266,6 +266,8 @@
 
   // v86 (nadzór): wnękowa – na ekranie strony te same obrazki 3D co w klasycznej (przezroczysty front, widoczne zawiasy)
   const stronaImg = st => (odp.odmiana === "wneka" && S3D && S3D.strona(st)) || IMG.strona(st);
+  // v93 (nadzór): wnękowa – zawiasy po lewej: obrazek z elementem obok lustrzanie (element obok po stronie zawiasów)
+  const lustroL = img => odp.odmiana === "wneka" && odp.strona === "lewe" && img ? img.replace("<svg ", '<svg style="transform:scaleX(-1)" ') : img;
   // ---------- pomocnicze ----------
   const S = () => window.FRONTY_SILNIK;
   const A = () => window.APLIKACJA;
@@ -817,7 +819,7 @@
     bok() {
       if (obok()) {
         const wn = odp.odmiana === "wneka";
-        mm({ tytul: wn ? "Wysokość elementu obok" : "Wysokość sąsiedniego frontu", opis: wn ? "Podaj wysokość elementu, do którego montujesz prowadnik: sąsiedniego frontu, blendy albo innego elementu (na obrazku na pomarańczowo)." : "Podaj wysokość frontu, do którego przykręcisz prowadnik.", klucz: "bok", min: 100, max: 2500, et: wn ? "Wysokość elementu obok (mm):" : "Wysokość sąsiedniego frontu (mm):", img: IMG.prowadnikFront(),
+        mm({ tytul: wn ? "Wysokość elementu obok" : "Wysokość sąsiedniego frontu", opis: wn ? "Podaj wysokość elementu, do którego montujesz prowadnik: sąsiedniego frontu, blendy albo innego elementu (na obrazku na pomarańczowo)." : "Podaj wysokość frontu, do którego przykręcisz prowadnik.", klucz: "bok", min: 100, max: 2500, et: wn ? "Wysokość elementu obok (mm):" : "Wysokość sąsiedniego frontu (mm):", img: lustroL(IMG.prowadnikFront()),
           lista: [[713, ""], [755, ""], [773, ""]], dalej: () => {
             if (odp.rownoObok) { odp.H = odp.bok; odp.od = 0; odp.odG = 0; A().idzDo(P.ile); } else A().idzDo(odp.poMoc ? P.odl1 : P.wysokosc);
           } });
@@ -832,7 +834,7 @@
       const sl = odp.szafka === "slupek";
       // v78 (Pan Adam): front nie może być dużo wyższy od boku – zawias wypadłby poza bokiem
       const hMax = r1(wp() && !obok() ? (odp.bok || 720) - 30 : (odp.bok || 720) + 100);
-      mm({ tytul: "Wysokość frontu", opis: obok() ? "Podaj wysokość frontu, który montujesz." : "Podaj wysokość frontu od jego dolnej do górnej krawędzi. Jeśli żadna z podpowiedzi nie pasuje, wpisz własny wymiar w milimetrach.", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)} mm.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: obok() && odp.odmiana === "wneka" ? IMG.narozna(2) : IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
+      mm({ tytul: "Wysokość frontu", opis: obok() ? "Podaj wysokość frontu, który montujesz." : "Podaj wysokość frontu od jego dolnej do górnej krawędzi. Jeśli żadna z podpowiedzi nie pasuje, wpisz własny wymiar w milimetrach.", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)} mm.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: obok() && odp.odmiana === "wneka" ? lustroL(IMG.narozna(2)) : IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
         lista: wp() && !obok() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18 mm, szczeliny 3 mm"]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 mm od dołu, 4 mm od góry"]] : [[713, "front dopasowany do szafki 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]],
         dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
     },
@@ -859,6 +861,7 @@
     // druga odległość: wyliczona z boku, frontu i pierwszej odległości; po zmianie – „wymiar się nie zgadza” z różnicą
     odl2() {
       let [k, et, zn] = POL[odp.pol][1], wyl = drugaWyl();
+      if (odp.odmiana === "wneka") et = et.replace("sąsiedniego frontu", "elementu obok");      // v93
       // v62 (Pan Adam): bez minusów – front wystający poza korpus opisany słownie, wartość dodatnia
       const auto = odp.pol === "rowno" || odp.pol === "odGory", gorna = k === "odG";
       if (auto && wyl < 0) { zn = -zn; wyl = -wyl; }
