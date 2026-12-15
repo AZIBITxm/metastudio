@@ -146,6 +146,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 /* ---------- dział Szuflady (karta 01a) ---------- */
 #p-guziki .duzy.zobr:has(svg.ax){justify-content:flex-start}
 .duzy svg.mini.ax{width:92px}
+.duzy svg.mini.sz3d{width:118px}   /* 15.12: układy frontów szuflad – większy obrazek */
 #p-opis svg.mini.ax{width:120px}
 #p-guziki:has(.kafel){display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duzy.kafel{flex-direction:column;align-items:center;text-align:center;padding:12px 8px 16px}

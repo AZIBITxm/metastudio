@@ -22,19 +22,52 @@ async def main():
             teksty += r["teksty"]; await pg.close()
         await br.close()
     srv.shutdown()
+    import re, json
+    open(cel + ".json" if not cel.endswith(".json") else cel, "w", encoding="utf8").write(json.dumps(teksty, ensure_ascii=False)) if os.environ.get("SUROWE") else None
+    open(cel, "w", encoding="utf8").write(zloz(teksty))
+    print(f"{len(teksty)} tekstów → {cel} ({os.path.getsize(cel) // 1024} KB)")
+
+# 15.12 (nadzór): plik dla ChatGPT poniżej 150 KB – każdy ekran raz, każdy unikalny wiersz tekstu raz (liczby → wzór),
+# wyniki i instrukcje jako szablon: pokazany jest pierwszy przykład, a dalej tylko wiersze, których jeszcze nie było
+def zloz(teksty):
     import re
-    widz, lista = set(), []
+    norm = lambda l: re.sub(r"\d+", "#", re.sub(r"^\d+\.\s*", "", l.strip()))
+    widz, ekr, wyn, ins = set(), [], [], []
+    tyt = set()
     for t in teksty:
-        k = t["rodzaj"] + "|" + re.sub(r"\d+", "#", t["tresc"])
-        if k not in widz: widz.add(k); lista.append(t)
-    naz = {"ekran": "Ekran", "wynik": "Wynik", "kroki": "Instrukcja krok po kroku (animacja)"}
+        linie = [l.rstrip() for l in t["tresc"].replace("\r", "").split("\n") if l.strip()]
+        if t["rodzaj"] != "ekran":       # wynik i instrukcja: zdanie po zdaniu (każde zdanie raz)
+            linie = [z for l in linie for z in re.split(r"(?<=[^\d\s][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻℹ⚠])", l) if z.strip()]
+        if not linie: continue
+        if t["rodzaj"] == "ekran":
+            k = norm(linie[0])
+            nowe = [l for l in linie if norm(l) not in widz]
+            if k in tyt and not nowe: continue
+            tyt.add(k); [widz.add(norm(l)) for l in linie]
+            ekr.append((t["sciezka"], linie if k not in {norm(x[1][0]) for x in ekr} else [linie[0] + " (inny wariant – tylko nowe wiersze)"] + [l for l in nowe if l != linie[0]]))
+        else:
+            nowe = [l for l in linie if norm(l) not in widz]
+            if not nowe: continue
+            [widz.add(norm(l)) for l in linie]
+            (wyn if t["rodzaj"] == "wynik" else ins).append((t["sciezka"], nowe, len(nowe) == len(linie)))
+    sc = lambda s: " › ".join(["Szuflady"] + [x.split("?: ", 1)[-1] for x in s])      # same odpowiedzi (kliknięte kafelki)
     out = ["# SZUFLADY – wszystkie teksty (do ChatGPT)", "",
-           f"Wygenerowane skryptem `przymiar/aplikacja/test/teksty-szuflady.py` ({datetime.date.today().isoformat()}). Kolejność = kolejność klikania od kafelka „Szuflady”. Każdy ekran raz – ekrany, które różnią się tylko liczbami, pokazane są na pierwszym przykładzie. Link: {URL} → kafelek „Szuflady”, dalej kliknięcia ze ścieżki.", "",
-           f"Razem: {sum(1 for x in lista if x['rodzaj'] == 'ekran')} ekranów, {sum(1 for x in lista if x['rodzaj'] == 'wynik')} wyników, {sum(1 for x in lista if x['rodzaj'] == 'kroki')} instrukcji.", ""]
-    for i, t in enumerate(lista, 1):
-        sc = " › ".join(["Szuflady"] + t["sciezka"])
-        tr = "\n".join(l.rstrip() for l in t["tresc"].replace("\r", "").split("\n") if l.strip())
-        out += [f"## {i}. {naz[t['rodzaj']]}", "", f"Ścieżka: {sc}  ", f"Link: {URL}", "", "```text", tr, "```", ""]
-    open(cel, "w", encoding="utf8").write("\n".join(out))
-    print(f"{len(lista)} tekstów → {cel}")
+           f"Wygenerowane skryptem `przymiar/aplikacja/test/teksty-szuflady.py` ({datetime.date.today().isoformat()}). Aplikacja: {URL} → kafelek „Szuflady”.",
+           "Kolejność = kolejność klikania. Każdy ekran raz. Każdy tekst raz: liczby (mm, numery otworów, numery szuflad) zmieniają się z wymiarami – pokazany jest jeden przykład. "
+           "Przy wynikach i instrukcjach pierwszy przykład jest pełny, a kolejne pokazują tylko wiersze, których wcześniej nie było (inny wariant: wewnętrzna, słupek, inny sposób ustawienia, front).", "",
+           f"Razem: {len(ekr)} ekranów, {len(wyn)} wariantów wyniku, {len(ins)} wariantów instrukcji.", "", "## A. Ekrany kreatora", ""]
+    for i, (s_, l) in enumerate(ekr, 1):
+        out += [f"### A{i}. {l[0]}", f"Ścieżka: {sc(s_)}", "```text", *l, "```", ""]
+    out += ["## B. Wynik (ustawienia przyrządu)", ""]
+    for i, (s_, l, pel) in enumerate(wyn, 1):
+        out += [f"### B{i}. {'Pełny przykład' if pel else 'Nowe wiersze'}", f"Ścieżka: {sc(s_)}", "```text", *l, "```", ""]
+    out += ["## C. Instrukcja krok po kroku (animacja)", ""]
+    for i, (s_, l, pel) in enumerate(ins, 1):
+        out += [f"### C{i}. {'Pełny przykład' if pel else 'Nowe kroki'}", f"Ścieżka: {sc(s_)}", "```text", *l, "```", ""]
+    return "\n".join(out)
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "--z-json":
+    import json
+    print(len(zloz(json.load(open(sys.argv[2], encoding="utf8")))))
+    open(sys.argv[3], "w", encoding="utf8").write(zloz(json.load(open(sys.argv[2], encoding="utf8")))); sys.exit()
 asyncio.run(main())

@@ -46,12 +46,12 @@
       + `<text x="4" y="42" font-family="system-ui,Arial" font-size="9" font-weight="800" fill="${OR}" text-anchor="middle">H</text>`, "0 0 80 68");
   }
 
-  // prowadnica z długością nominalną (NL)
+  // prowadnica z długością (15.12: bez skrótu „NL”)
   function prowadnica() {
     return svg(`<rect x="6" y="24" width="68" height="9" rx="1.5" fill="#fff1e4" stroke="${OR}" stroke-width="1.8"/>`
       + `<rect x="10" y="27" width="60" height="3" rx="1" fill="${OR}" opacity=".55"/>`
       + `<path d="M6 40v6M74 40v6M6 43h68M10 41l-4 2 4 2M70 41l4 2-4 2" fill="none" stroke="${CZ}" stroke-width="1.1"/>`
-      + `<text x="40" y="56" font-family="system-ui,Arial" font-size="10" font-weight="800" fill="${CZ}" text-anchor="middle">NL</text>`);
+      + `<text x="40" y="56" font-family="system-ui,Arial" font-size="9" font-weight="800" fill="${CZ}" text-anchor="middle">długość</text>`);
   }
 
   // Mocowanie → „Prowadnica”: otwarta szafka bez frontu, w środku pod skosem pomarańczowa prowadnica

@@ -34,6 +34,7 @@
     const KR = window.SILNIK.PRZ_KRAWEDZ, OFF = window.SILNIK.PRZ_OFF, hPrz = wien + KR, hKraw = wien + POL_PLK;
     const nl = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
     const wew = o.rodzaj !== "zew", cof = wew ? (o.cofniecie || 0) : 0;
+    const fd = wew ? dane.wspolne.gruboscWienca.mm + sd : sd;     // 15.12: front wewnętrzny między wieńcami
     const dwa = KS().dwaOtwory(nl).map(x => ({ d: x.d, typ: x.typ, t: x.d + cof }));
     const zp = wew || dwa.some(x => !KS().PLK_SIATKA(x.t));
     const hPin = zp ? hKraw + OFF : hPrz;                 // szuflada 1 bez mierzenia (obie = 60 przy wieńcu 18)
@@ -41,7 +42,7 @@
     const ostrz = [], info = [];
     let hs;
     if (piny) {
-      if (maFronty) { let d = sd; hs = o.fronty.map(f => { const h = d + off; d += f + sz; return h; }); }
+      if (maFronty) { let d = fd; hs = o.fronty.map(f => { const h = d + off; d += f + sz; return h; }); }
       else hs = n === 1 ? [hPin] : n === 2 ? [hPin, H - 90] : [hPin, (hPin + H - 90) / 2, H - 90];
       hs[0] = hPin;
       if (hSys && hSys > hPin + 0.5)
@@ -49,9 +50,10 @@
       if (hSys && hSys < hPin - 0.5)
         info.push(`Szuflada 1 jest ${fmt(hPin - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
     } else {
-      const h1 = hSys || sd + off, odFrontu = h1 - sd;
-      let d = sd; hs = o.fronty.map(f => { const h = d + odFrontu; d += f + sz; return h; });
-      if (d - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(d)} mm) są wyższe niż korpus (${H} mm).`);
+      const h1 = hSys || fd + off, odFrontu = h1 - fd;
+      let d = fd; hs = o.fronty.map(f => { const h = d + odFrontu; d += f + sz; return h; });
+      if (wew && d - sz > H - wien) ostrz.push(`Fronty razem ze szczelinami sięgają ${fmt(d - sz)} mm od spodu, a wieniec górny zaczyna się na ${fmt(H - wien)} mm. Zmniejsz wysokości frontów.`);
+      else if (!wew && d - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(d)} mm) są wyższe niż korpus (${H} mm).`);
       info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu${hSys ? ` (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm)` : ""}. Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
     }
     // możliwe ustawienia (kolejność = pierwszeństwo przy równej odległości)

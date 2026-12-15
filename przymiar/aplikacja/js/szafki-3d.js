@@ -167,9 +167,9 @@
     for (let i = 0; i < sc.length; i++) { const a = sc[i], b = sc[(i + 1) % sc.length]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
     const d = Math.hypot(nx, ny, nz) || 1; return [nx / d, ny / d, nz / d];
   }
-  function obraz(L, kadr) {
+  function obraz(L, kadr, dir) {
     const r = rysownik(); if (!r) return null;
-    const S = new THREE.Scene(), DIR = new THREE.Vector3(0.62, 0.5, 1).normalize();
+    const S = new THREE.Scene(), DIR = new THREE.Vector3(...(dir || [0.62, 0.5, 1])).normalize();
     const pos = { o: [], p: [] }, kol = { o: [], p: [] }, kr = [];
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     L.forEach(c => {
@@ -227,6 +227,50 @@
     return s;
   }
 
+  // ---------- szuflady w rozmiarach układu (15.12, nadzór): szafka budowana w mm z wysokości frontów ----------
+  // f – wysokości frontów od dołu [mm] (albo proporcje < 30), o: typ "zew" | "wew" | "dwa", szafka ("klas" | "uch" | "poch" | "slup"), H, sd (szczelina pod dolnym frontem), hl (indeksy frontów)
+  function budujSzuflady(f, o) {
+    const H = o.H || 720, NOGA = 100, WI = 18, G = 3, sd = o.sd != null ? o.sd : 3, D = 510, Wd = 600, wew = o.typ !== "zew", slup = o.szafka === "slup", n = f.length;
+    if (f.every(v => v < 30)) {             // proporcje → mm (ekran „Ile szuflad?”)
+      const dost = slup ? 283 * n : (wew ? H - 2 * WI : H) - sd - G - (n - 1) * G, s = f.reduce((a, v) => a + v, 0);
+      f = f.map(v => slup ? 283 : Math.floor(dost * v / s));
+    }
+    const L = [], box = (n_, r, b, x) => L.push(Object.assign({ n: n_, r, b }, x || {}));
+    const y0 = NOGA;
+    [[64, 443], [526, 443], [64, 53], [526, 53]].forEach(([x, z]) => box("noga", "noga", [x, 0, z, x + 30, NOGA, z + 30]));
+    box("korpus bok", "korpus", [0, y0, 3, WI, y0 + H, D]); box("korpus bok", "korpus", [Wd - WI, y0, 3, Wd, y0 + H, D]);
+    box("korpus wieniec", "korpus", [WI, y0, 3, Wd - WI, y0 + WI, D]); box("korpus wieniec", "korpus", [WI, y0 + H - WI, 3, Wd - WI, y0 + H, D]);
+    box("plecy", "korpus", [3, y0 + 2, 0, Wd - 3, y0 + H - 3, 3]);
+    let y = y0 + (wew ? WI : 0) + sd; const fr = [];
+    f.forEach((h, i) => {
+      const b = wew ? [WI + 3, y, D - 19 - (o.typ === "dwa" ? 22 : 0), Wd - WI - 3, y + h, D - (o.typ === "dwa" ? 22 : 0)] : [2, y, D, Wd - 2, y + h, D + 19];
+      fr.push({ b, i });
+      // szuflada za frontem: boki, tył i dno (prosta skrzynka)
+      const sy0 = y + 12, sy1 = Math.max(sy0 + 40, Math.min(y + h - 25, sy0 + 230)), zf = b[2] - 2, zt = 40;
+      box("szuflada", "szuflada", [WI + 12, sy0, zt, WI + 28, sy1, zf]); box("szuflada", "szuflada", [Wd - WI - 28, sy0, zt, Wd - WI - 12, sy1, zf]);
+      box("szuflada", "szuflada", [WI + 28, sy0, zt, Wd - WI - 28, sy1, zt + 16]); box("szuflada", "szuflada", [WI + 28, sy0, zt + 16, Wd - WI - 28, sy0 + 16, zf]);
+      y += h + G;
+    });
+    const hl = o.hl || [];
+    fr.forEach(({ b, i }) => box("front", "front", b, { hl: hl.includes(i), prz: wew && !hl.includes(i), fi: i }));
+    if (slup) {          // drzwi nad szufladami (przy szufladach wewnętrznych nad nimi półka)
+      if (wew) box("korpus półka", "korpus", [WI, y - G, 3, Wd - WI, y - G + WI, D - 30]);
+      const yb = y + (wew ? WI : 0);
+      if (y0 + H - 2 - yb > 60) box("front drzwi", "front", [2, yb, D, Wd - 2, y0 + H - 2, D + 19]);
+    }
+    if (o.typ === "dwa") box("front drzwi", "front", [2, y0 + 2, D, Wd - 2, y0 + H - 2, D + 19], { prz: true });
+    return L;
+  }
+  const DIR_SZ = [0.4, 0.2, 1];
+  function svgSzuflady(f, o) {
+    const kl = JSON.stringify(["sz", f, o]);
+    if (pamiec.has(kl)) return pamiec.get(kl);
+    let s = null;
+    try { const L = budujSzuflady(f.slice(), o); L.forEach(c => { c.s = sciany(c); }); const u = obraz(L, null, DIR_SZ);
+      if (u) s = `<svg class="mini ax k3d sz3d" viewBox="0 0 80 68" aria-hidden="true"><image href="${u}" width="80" height="68"/></svg>`; } catch (e) { s = null; }
+    pamiec.set(kl, s); return s;
+  }
+
   // ---------- gotowe obrazki kafelków ----------
   const SZ = /szuflad|mocowanie|panel wewn|reling/;
   // modele Pana Adama do ścieżki zawiasów (v60): sam korpus, otwarty front, 2 fronty na zawiasie równoległym
@@ -280,6 +324,7 @@
     // o.slup – słupek: szuflady na dole, nad nimi drzwi (reszta wysokości o.H); o.hl – podświetlony front (od dołu)
     szuflady: (wagi, o) => {
       o = o || {}; const hl = o.hl != null ? [o.hl] : undefined;
+      if (o.H) return svgSzuflady(wagi, { typ: o.typ || "zew", szafka: o.szafka || (o.slup ? "slup" : "klas"), H: o.H, sd: o.sd, hl: hl || [] });
       if (o.slup) {
         const H = o.H || 2000, f = wagi.map(v => v < 30 ? 283 : v), suma = f.reduce((a, v) => a + v, 0);
         return svg("szafka słupek", { bez: /^(zawias|prowadnik)/, fronty: [...f, Math.max(200, H - suma - 3 * f.length)], hl: hl || f.map((_, i) => i), przezr: o.typ === "dwa" ? 1 : undefined });

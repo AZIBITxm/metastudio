@@ -29,7 +29,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
 
   // ---------- teksty ----------
   // żadnych skrótów roboczych ani notatek: „do potwierdzenia”, „w przygotowaniu”, skróty katalogowe FA / NF / FAS / FST, „podpiny”, „wychodzi”
-  const ZAKAZ = /do potwierdzenia|w przygotowaniu|wartość robocza|Pan(a|u)? Adam|\bwątek|TERAZ W PRACY|Placeholder|\bFAS?\b|\bNF\b|\bFST\b|podpin|górny wychodzi|\bel\. |film Blum|automatyczn\w* przyrząd|⚠ brak|undefined|NaN|\bnull\b/;
+  const ZAKAZ = /do potwierdzenia|w przygotowaniu|wartość robocza|Pan(a|u)? Adam|\bwątek|TERAZ W PRACY|Placeholder|\bFAS?\b|\bNF\b|\bFST\b|podpin|górny wychodzi|\bel\. |film Blum|automatyczn\w* przyrząd|\bNL\b|Na pinach|⚠ brak|undefined|NaN|\bnull\b/;
   const sprawdzZakaz = (gdzie, t, sciezka) => { const m = ZAKAZ.exec(tekst(t)); if (m) blad("tekst: zakazany skrót / notatka robocza na ekranie", `${gdzie}: „${m[0]}” – ${tekst(t).slice(Math.max(0, m.index - 40), m.index + 40)}`, sciezka); };
   const tekstEkr = () => { const e = document.getElementById("ekr-pytanie"); return e ? e.innerText : ""; };
   // pełne mm: żadnych dziesiątych (poza oznaczeniami katalogowymi: Ø, wkręty 3,5 × 15, nośność)
@@ -84,6 +84,12 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     sprawdzZakaz(`ekran „${spec.tytul}”`, tekstEkr(), sciezka);
     zbierz("ekran", spec.tytul + "|" + tekstEkr(), tekstEkr(), sciezka);
     dzies(tekstEkr()).forEach(x => blad("pełne mm: liczba z przecinkiem na ekranie", `„${spec.tytul}”: ${x}`, sciezka));
+    // 15.12 (nadzór): kafelki układów frontów – każdy obrazek inny (render w rozmiarach układu)
+    if (spec.tytul === "Jakie wysokości frontów?" && spec.guziki && spec.guziki.length > 1) {
+      const im = spec.guziki.map(g => g.img || "");
+      if (im.every(Boolean) && new Set(im).size !== im.length) blad("obrazek: kafelki układów frontów mają ten sam obrazek", spec.guziki.map(g => g.t).join(" / "), sciezka);
+      if (!im.every(Boolean)) uwaga("kafelki układów frontów bez obrazka 3D (brak WebGL)");
+    }
     licznik++;
     const odp0 = JSON.stringify(UI.odp()), sz0 = stanSzafki(), n = galezie(spec).length;
     if (!n) {                                        // ekran bez dalszych wyborów (np. wynik frontu bez animacji)
@@ -107,13 +113,14 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     const f = odp.fronty || [], n = odp.n, s = W.szczelina.mm, sd = odp.szczelinaDol != null ? odp.szczelinaDol : s, sz = odp.szafka || { typ: "klas" };
     if (f.length !== n) { blad("fronty: liczba frontów ≠ ilość szuflad", `${f.length} ≠ ${n}`, sciezka); return; }
     f.forEach((x, i) => { if (!(x > 0)) blad("fronty: front zerowy albo ujemny", `front ${i + 1}: ${x}`, sciezka); if (Math.abs(x - Math.round(x)) > 1e-9) blad("fronty: wysokość frontu nie w pełnych mm", `front ${i + 1}: ${x}`, sciezka); });
-    const suma = f.reduce((a, b) => a + b, 0) + (n - 1) * s;
+    const suma = f.reduce((a, b) => a + b, 0) + (n - 1) * s, wewn = odp.rodzaj !== "zew", d0 = (wewn ? wien : 0) + sd;
     if (sz.typ === "slup") {        // słupek: szuflady na dole – oś szuflady 2, 3, 4 = dół jej frontu + 57 = 346, 632, 918 (co 286 jak piny przyrządu)
-      if (!odp.frontyReczne && f.some((x, i) => i > 0 && Math.abs(sd + f.slice(0, i).reduce((a, b) => a + b + s, 0) + 57 - (60 + 286 * i)) > 0.01)) blad("fronty: słupek – osie szuflad nie na pinach", f.join(" + "), sciezka);
-      if (f.reduce((a, b) => a + b + s, sd) > odp.H - 200) blad("fronty: słupek – szuflady wyżej niż korpus", f.join(" + "), sciezka);
+      if (!odp.frontyReczne && f.some((x, i) => i > 0 && Math.abs(d0 + f.slice(0, i).reduce((a, b) => a + b + s, 0) + 57 - (60 + 286 * i)) > 0.01)) blad("fronty: słupek – osie szuflad nie na pinach", f.join(" + "), sciezka);
+      if (f.reduce((a, b) => a + b + s, d0) > odp.H - 200) blad("fronty: słupek – szuflady wyżej niż korpus", f.join(" + "), sciezka);
       return;
     }
-    const cel = sz.typ === "poch" ? sz.razem : odp.H - sd - s;     // klasyczna / wyższa: od spodu sd, u góry 3; z pochwytem: fronty razem (ze szczelinami między)
+    // 15.12 (nadzór): szuflada wewnętrzna / za drzwiami – front między wieńcami: światło = korpus − 2 × wieniec
+    const cel = wewn ? odp.H - 2 * wien - sd - s : sz.typ === "poch" ? sz.razem : odp.H - sd - s;     // klasyczna / wyższa: od spodu sd, u góry 3; z pochwytem: fronty razem (ze szczelinami między)
     if (!odp.frontyReczne && Math.abs(suma - cel) > 0.01) blad("fronty: suma frontów ze szczelinami ≠ wymiar", `${f.join(" + ")} + szczeliny = ${suma}, wymiar ${cel} (${sz.typ}, H ${odp.H}, od dołu ${sd})`, sciezka);
     const g = f[n - 1];
     if (n > 1 && g < 80) blad("fronty: górny front za mały", `${g} mm`, sciezka);
@@ -125,7 +132,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     const odp = UI.odp();
     kombinacje.push(sciezka.join(" › "));
     sprawdzZakaz("wynik", w.html, sciezka);
-    { const d = document.createElement("div"); d.innerHTML = w.html; d.querySelectorAll("svg").forEach(x => x.remove()); const t = d.innerText || d.textContent; zbierz("wynik", t, t, sciezka); }
+    { const d = document.createElement("div"); d.innerHTML = String(w.html).replace(/<(br|\/p|\/div|\/li|\/h\d|\/summary|\/a)\b[^>]*>/gi, m => m + "\n"); d.querySelectorAll("svg").forEach(x => x.remove()); const t = d.textContent.split("\n").map(x => x.trim()).filter(Boolean).join("\n"); zbierz("wynik", t, t, sciezka); }
     (w.scenariusze && w.scenariusze.length ? w.scenariusze.map(x => x.sc) : w.scen ? [w.scen] : []).forEach(sc => { const t = sc.kroki.map((k, i) => `${i + 1}. ${tekst(k.tekst)}`).join("\n"); zbierz("kroki", t, t, sciezka); });
     dzies(w.html).forEach(x => blad("pełne mm: liczba z przecinkiem w wyniku", x, sciezka));
     sprawdzFronty(odp, sciezka);
@@ -140,6 +147,12 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     const ocz = [];
     [1, 2].forEach(b => osie.forEach(h => glab.forEach(d => ocz.push({ b, h, d }))));
     const pkt = [].concat(...a.kroki.map(k => k.punch));
+    // 15.12 (nadzór): komplet krok po kroku – najpierw listwy, potem płaskowniki, potem elementy uzupełniające
+    if (scen.kroki.some(k => /komplet/.test(k.tekst))) {
+      if (!/^Połącz listwę/.test(scen.kroki[0].tekst)) blad("animacja: komplet nie zaczyna się od połączenia listew", scen.kroki[0].tekst.slice(0, 80), sciezka);
+      const iPl = scen.kroki.findIndex(k => /^Załóż płaskownik/.test(k.tekst)), iEl = scen.kroki.findIndex(k => /dosuń element uzupełniający/.test(k.tekst)), iPrz = scen.kroki.findIndex(k => /^Przyłóż komplet/.test(k.tekst));
+      if (!(iPl > 0 && iEl > iPl && iPrz > iEl)) blad("animacja: komplet – kolejność listwy › płaskowniki › elementy › przyłożenie", `${iPl}/${iEl}/${iPrz}`, sciezka);
+    }
     const miarka = scen.kroki.filter(k => /miarką/.test(k.tekst)).map(k => k.tekst).join(" ");
     ocz.forEach(o => {
       if (pkt.some(p => p.bok === o.b && Math.abs(p.h - o.h) <= TOL && Math.abs(p.d - o.d) <= TOL)) return;
@@ -154,8 +167,8 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     // regresja D3: Blum / GTV, zewnętrzne, 3 szuflady na pinach → 60 / 346 / 632
     if (odp.metoda === "piny" && odp.n === 3) { const o = osie.map(fmt).join("/"); if (o !== "60/346/632") blad("regresja D3: piny 60 / 346 / 632", o, sciezka); }
     // oś szuflady w obrębie jej frontu (zewnętrzne), oś nie nad wieńcem górnym
-    if (odp.rodzaj === "zew" && odp.fronty && !w.html.includes("nie wypada w jej froncie")) {
-      let d = odp.szczelinaDol != null ? odp.szczelinaDol : W.szczelina.mm;
+    if (odp.fronty && !w.html.includes("nie wypada w jej froncie")) {
+      let d = (odp.rodzaj === "zew" ? 0 : wien) + (odp.szczelinaDol != null ? odp.szczelinaDol : W.szczelina.mm);
       odp.fronty.forEach((f, k) => { const h = osie[k]; if (h != null && (h < d || h > d + f)) blad("prowadnica: oś szuflady poza jej frontem", `szuflada ${k + 1}: oś ${fmt(h)}, front ${fmt(d)}–${fmt(d + f)}`, sciezka); d += f + W.szczelina.mm; });
     }
     osie.forEach((h, k) => { if (h < wien + 10 || h > H - wien - 10) blad("prowadnica: oś w wieńcu albo poza korpusem", `szuflada ${k + 1}: ${fmt(h)} (H ${H})`, sciezka); });
