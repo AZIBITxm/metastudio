@@ -655,12 +655,36 @@
   // v90: dolna krawędź względem drugiego frontu – powyżej / na równo / poniżej (o ile mm); pole pod kafelkiem
   // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – jedna liczba ±mm (0 = dolne krawędzie
   // na równo, plus – front wyżej, minus – niżej), przyciski „−” i „+” (co 1 mm) i pole; obrazek z przesuniętym frontem na żywo
+  // v110 (pkt 6): przybliżenie na krawędź frontu przy elemencie odniesienia – strzałka i wymiar zmieniają się na żywo
+  // s.typ: "przes" – front obok elementu (bok, blenda, pierwszy front), dolne krawędzie; "szczelina" – front nad wieńcem dolnym; "przerwa" – front nad frontem
+  function schemat(v, s) {
+    const Yb = 100, d = v === 0 ? 0 : Math.sign(v) * Math.min(40, 6 + Math.abs(v) * 2.2), OR = "#e2761b", tx = (x, y, t, st) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" ${st || 'font-size="13" font-weight="700" fill="#5b4a36"'}>${t}</text>`;
+    const wier = (x, y, t) => { const w = [], sl = String(t).split(" "); sl.forEach(z => { if (w.length && (w[w.length - 1] + " " + z).length <= 14) w[w.length - 1] += " " + z; else w.push(z); });
+      return `<text x="${x}" y="${y - (w.length - 1) * 8}" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#5b4a36">${w.map((z, i) => `<tspan x="${x}" dy="${i ? 16 : 0}">${z}</tspan>`).join("")}</text>`; };
+    const rect = (x, y, w, h, f, k) => `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, h)}" fill="${f}" stroke="${k}" stroke-width="2"/>`;
+    const kr = (y, x0, x1) => `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    const strz = (x, ya, yb) => Math.abs(ya - yb) < 1 ? "" : `<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${OR}" stroke-width="2.4"/>` + [[ya, yb], [yb, ya]].map(([p, q]) => { const k = q > p ? 1 : -1; return `<polygon points="${x},${p} ${x - 6},${p + 10 * k} ${x + 6},${p + 10 * k}" fill="${OR}"/>`; }).join("");
+    let b = "";
+    if (s.typ === "szczelina" || s.typ === "przerwa") {
+      const g = Math.abs(d), dol = s.typ === "przerwa";
+      b += rect(24, Yb, 252, dol ? 42 : 34, dol ? "#f6e3c8" : "#e9e2d8", dol ? OR : "#8a7a66") + wier(150, Yb + (dol ? 26 : 22), s.ref);
+      b += rect(24, -4, 252, Yb - g + 4, "#f6e3c8", OR) + wier(150, 40, s.co || "front");
+      b += kr(Yb, 276, 300) + kr(Yb - g, 276, 300) + strz(292, Yb - g, Yb);
+    } else {
+      b += rect(20, -4, 118, Yb + 4, "#e9e2d8", "#8a7a66") + wier(79, 40, s.ref);
+      b += rect(144, -4, 118, Yb - d + 4, "#f6e3c8", OR) + wier(203, 40, s.co || "front");
+      b += kr(Yb, 138, 300) + kr(Yb - d, 262, 300) + strz(288, Yb - d, Yb);
+    }
+    b += tx(150, 172, `${s.napis || ""}${v > 0 && s.typ === "przes" ? "+" : ""}${fmt(v)} mm`, `font-size="24" font-weight="800" fill="${OR}"`);
+    return `<svg viewBox="0 0 300 180" style="width:min(320px,calc(100% - 108px));height:auto;background:#fffaf3;border-radius:12px" aria-hidden="true">${b}</svg>`;
+  }
   function przesun(o) {
     let v = odp[o.klucz] != null ? r1(odp[o.klucz]) : (o.domysl || 0);
+    const mn = o.min != null ? o.min : -300, sch = Object.assign({ typ: "przes", ref: o.czego || "bok szafki", co: o.co || "front" }, o.schemat || {});
     const licz = t => parseFloat(String(t).trim().replace(/^\+/, "").replace(/[−–]/, "-").replace(",", "."));
     pyt({ tytul: o.tytul, opis: o.opis, guziki: [], natychmiast: false, dalej: () => { odp[o.klucz] = v; o.dalej(); } });
     const g = document.getElementById("p-guziki"), bt = "width:64px;min-height:56px;flex:none;justify-content:center;display:flex;align-items:center";
-    g.innerHTML = `<div style="text-align:center;grid-column:1/-1"><div id="pr-obr" style="display:flex;justify-content:center"></div>
+    g.innerHTML = `<div style="text-align:center;grid-column:1/-1"><div id="pr-obr" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center"></div>
       <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px">
         <button type="button" class="duzy" id="pr-minus" style="${bt}" aria-label="minus 1 mm"><b style="font-size:1.7em">−</b></button>
         <label style="display:flex;align-items:center;gap:6px;font-weight:700"><input id="pr-v" type="text" inputmode="text" style="width:86px;font-size:1.3em;text-align:center"> mm</label>
@@ -668,14 +692,14 @@
       <p id="pr-tx" class="opis" style="margin-top:8px;font-weight:600"></p></div>`;
     const inp = document.getElementById("pr-v"), dal = document.getElementById("p-dalej");
     const obraz = () => { const dy = v === 0 ? 0 : Math.sign(v) * Math.min(150, 25 + Math.abs(v) * 2.5), im = o.obraz(Math.round(dy));
-      document.getElementById("pr-obr").innerHTML = im ? im.replace(/<svg /, o.duzy ? '<svg style="width:230px;height:196px" ' : '<svg style="width:180px;height:153px" ') : ""; };
+      document.getElementById("pr-obr").innerHTML = schemat(v, sch) + (im ? im.replace(/<svg /, '<svg style="width:100px;height:86px" ') : ""); };
     const odsw = wpis => {
-      if (wpis !== false) inp.value = (v > 0 ? "+" : "") + fmt(v);
+      if (wpis !== false) inp.value = (v > 0 && mn < 0 ? "+" : "") + fmt(v);
       document.getElementById("pr-tx").textContent = o.tekst ? o.tekst(v) : v === 0 ? `0 mm – dolne krawędzie na równo` : `${o.co} ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż ${o.czego} (dolne krawędzie)`;
       obraz(); dal.disabled = false; };
-    document.getElementById("pr-minus").onclick = () => { v = Math.max(-300, r1(v - 1)); odsw(); };
+    document.getElementById("pr-minus").onclick = () => { v = Math.max(mn, r1(v - 1)); odsw(); };
     document.getElementById("pr-plus").onclick = () => { v = Math.min(300, r1(v + 1)); odsw(); };
-    inp.oninput = () => { const x = licz(inp.value); if (x === x && Math.abs(x) <= 300) { v = Math.round(x); odsw(false); dal.disabled = false; } else dal.disabled = true; };
+    inp.oninput = () => { const x = licz(inp.value); if (x === x && Math.abs(x) <= 300 && x >= mn) { v = Math.round(x); odsw(false); dal.disabled = false; } else dal.disabled = true; };
     dal.hidden = false; odsw();
   }
   function kier3(o) {
@@ -945,11 +969,19 @@
           obraz: dy => (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
           dalej: () => { odp.odG = r1((odp.bok || 720) - odp.H - odp.od - 2 * wien()); A().idzDo(odp.poMoc ? P.rodzajProw : P.ile); } });
       }
-      mm({ tytul: et, opis: odp.pol === "obok" ? (k === "od" ? "Podaj różnicę między dolną krawędzią Twojego frontu a dolną krawędzią sąsiedniego frontu. Wpisz 0 mm, jeśli krawędzie mają się pokrywać." : "Podaj różnicę między górnymi krawędziami obu frontów. Wpisz 0 mm, jeśli krawędzie mają się pokrywać.") : "Dopuszczalna jest inna wartość.", klucz: k, min: 0, max: 300, et: et + " (mm):", img: IMG.odstep(k === "od" ? "dol" : "gora", false),
-        lista: PODP[odp.pol][0].map(v => [v, v ? "zwykle" : "bez odległości"]), dalej: () => {
-          const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
-          odp[k2] = w * zn;         // druga odległość – wyliczona (można zmienić na następnym ekranie)
-          A().idzDo(P.odl2);
+      // v110 (pkt 6): pozostałe położenia (szczelina przy wpuszczanym, front obok sąsiedniego frontu) – też −/+; druga odległość wyliczona
+      const szcz = odp.pol === "wp", ob = odp.pol === "obok", pd = PODP[odp.pol] ? PODP[odp.pol][0][0] : 3;
+      return przesun({ tytul: szcz ? "Szczelina na dole – między frontem a wieńcem dolnym" : ob ? "Położenie frontu względem sąsiedniego frontu" : et,
+        opis: szcz ? "Front wpuszczany jest między wieńcami. Ustaw szczelinę między dolną krawędzią frontu a wieńcem dolnym; szczelina u góry wyliczy się z wysokości boku i frontu."
+          : ob ? "Ustaw, gdzie jest dolna krawędź frontu względem dolnej krawędzi sąsiedniego frontu. 0 – dolne krawędzie na równo; plus – wyżej, minus – niżej." : "Ustaw odległość; druga wyliczy się z wysokości boku i frontu.",
+        klucz: k, domysl: ob ? 0 : pd, min: szcz ? 0 : -300, co: "front", czego: ob ? "sąsiedni front" : "bok szafki",
+        schemat: szcz ? { typ: "szczelina", ref: "wieniec dolny", napis: "szczelina " } : { typ: "przes", ref: ob ? "sąsiedni front" : "bok szafki" },
+        tekst: szcz ? (v => `szczelina na dole ${fmt(v)} mm`) : ob ? (v => v === 0 ? "0 mm – dolne krawędzie na równo z sąsiednim frontem" : `front ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż sąsiedni front (dolne krawędzie)`) : null,
+        obraz: dy => szcz ? IMG.front("wpuszczany") : (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
+        dalej: () => {
+          const [k2, , zn] = POL[odp.pol][1]; odp[k2] = r1(drugaWyl() * zn);
+          if (ob) odp.rownoObok = odp.od === 0 && odp.odG === 0;
+          A().idzDo(odp.poMoc ? P.rodzajProw : P.ile);
         } });
     },
     // druga odległość: wyliczona z boku, frontu i pierwszej odległości; po zmianie – „wymiar się nie zgadza” z różnicą
@@ -1080,12 +1112,15 @@
         lista: [[2000, "słupek"], [2100, "słupek"], [2200, "słupek"]], dalej: () => A().idzDo(wp() ? P.wieniec : P.sOd) });
     },
     sOd() {
-      mm({ tytul: wp() ? "Szczelina na dole – między frontem a korpusem" : "Odległość frontu od dolnej krawędzi szafki", opis: wp() ? "Dla najniższego frontu, między frontem a wieńcem dolnym." : "Dla najniższego frontu.", klucz: "od", min: 0, max: 300, et: "Od dołu (mm):", img: IMG.odstep("dol", false),
-        lista: [[3, "zwykle"], [0, "bez przerwy"]], dalej: () => A().idzDo(P.sPrzerwa) });
+      przesun({ tytul: wp() ? "Szczelina na dole – między frontem a wieńcem dolnym" : "Odległość frontu od dolnej krawędzi szafki", opis: wp() ? "Dla najniższego frontu, między frontem a wieńcem dolnym." : "Dla najniższego frontu – od dolnej krawędzi boku słupka do dolnej krawędzi frontu.",
+        klucz: "od", domysl: 3, min: 0, co: "najniższy front", czego: "bok słupka", schemat: wp() ? { typ: "szczelina", ref: "wieniec dolny", co: "najniższy front", napis: "szczelina " } : { typ: "przes", ref: "bok słupka", co: "najniższy front" },
+        tekst: v => wp() ? `szczelina na dole ${fmt(v)} mm` : v === 0 ? "0 mm – front na równo z dolną krawędzią boku" : `front ${fmt(v)} mm powyżej dolnej krawędzi boku`,
+        obraz: () => IMG.slupekFronty(3), dalej: () => A().idzDo(P.sPrzerwa) });
     },
     sPrzerwa() {
-      mm({ tytul: "Przerwa między frontami", opis: "Szczelina między sąsiednimi frontami.", klucz: "przerwa", min: 0, max: 50, et: "Przerwa (mm):", img: IMG.slupekFronty(2),
-        lista: [[3, "zwykle"], [4, ""]], dalej: () => A().idzDo(P.sIle) });
+      przesun({ tytul: "Przerwa między frontami", opis: "Szczelina między sąsiednimi frontami (zwykle 3 mm).", klucz: "przerwa", domysl: 3, min: 0,
+        schemat: { typ: "przerwa", ref: "front niżej", co: "front wyżej", napis: "przerwa " }, tekst: v => `przerwa między frontami ${fmt(v)} mm`,
+        obraz: () => IMG.slupekFronty(2), dalej: () => A().idzDo(P.sIle) });
     },
     sIle() {
       pyt({ tytul: "Ile frontów?", wybrany: odp.nF, guziki: [2, 3, 4].map(n => ({ t: `${n} fronty`, img: IMG.slupekFronty(n), v: n, ust: () => { if (odp.nF !== n) delete odp.fr; odp.nF = n; } })),
