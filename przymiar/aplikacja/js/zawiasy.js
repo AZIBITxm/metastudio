@@ -366,7 +366,7 @@
     const kreski = zl.map((z, i) => ({ z, u: r1(H - z), bolec: (i === zl.length - 1 && kG) || (i === 0 && kD) ? true : false })).filter(x => !x.bolec);
     const wn = odp.odmiana === "wneka", kroki = [], K = o => kroki.push(o), cel = wn ? { u: H / 2, v: vOf(30), odl: Math.max(1700, H * 2.3) } : { u: H / 2, v: W / 2 - 110, odl: Math.max(1900, H * 2.5) };     // v90: wnękowa – kamera na przymiarze
     K({ tekst: "Połącz listwę lewą i prawą w jedną listwę kątową. Do wyznaczenia górnego i dolnego zawiasu użyj obu końców listwy.", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: cel });
-    if (KO) K({ tekst: `Włóż trzpienie Ø5 w otwory ${KO.U} na obu końcach listwy. Oparte o boczną krawędź frontu przesuwają listwę o ${KO.s} mm względem zwykłego ustawienia${mini() ? " – puszkę Ø26 mm zaznaczysz przez otwór O2" : ""}.`,
+    if (KO) K({ tekst: `Włóż trzpienie Ø5 w otwory ${KO.U} na obu końcach listwy. Oparte o boczną krawędź frontu ustawiają listwę tak, że oś puszki wypada ${fmt(KO.os)} mm od bocznej krawędzi frontu${mini() ? " – puszkę Ø26 mm zaznaczysz przez otwór O2" : ""}.`,
       stan: { bolce: tOn(1) }, otwory: q.trz.map((t, i) => ({ x: t.x, y: t.y, kod: i % 2 ? "" : KO.U.replace(" i ", " "), duzy: true })), podswietl: q.trz.map((_, i) => "bolec" + (i + 2)), widok: cel });
     const katyMarks = [];
     if (jednym) {
@@ -1055,7 +1055,7 @@
         const ko = kolki(); scen = sc;      // v82: Ø26 i 79T8500 też z animacją
         const oN = ko ? ko.O : "O1", wN = ko ? ` ${ko.W}` : "", trzT = ko ? ` Trzpienie <b>${ko.U}</b> oprzyj o boczną krawędź frontu.` : "";
         h += `<div class="rys">${IMG.wynikFront(w)}<p class="podpis">Bolce w otworach ${kody} listwy oparte o krawędź frontu${ko ? `, trzpienie ${ko.U} o boczną krawędź` : ""}. Punktakiem zaznacz otwory <b>${oN}</b> (środek puszki i 2 wkręty${wN}).</p></div>`;
-        if (ko) h += `<div class="karta"><h2>${ko.t}</h2>${ko.wst || ""}<ol style="margin:4px 0 6px 18px;padding:0"><li>Włóż trzpienie Ø5 w otwory <b>${ko.U}</b> na obu końcach listwy kątowej i oprzyj je o boczną krawędź frontu – przesuwają listwę o ${ko.s} mm względem zwykłego ustawienia.</li><li>Oprzyj bolec w otworze ${kody} o górną, a potem o dolną krawędź frontu.</li><li>Punktakiem zaznacz <b>${ko.O}</b> (środek puszki) oraz <b>${ko.W}</b> (otwory pod wkręty).</li><li>Wywierć otwory pod puszki frezem Ø${mini() ? "26" : "35"} mm i zamontuj zawiasy zgodnie z instrukcją producenta.</li></ol></div>`;
+        if (ko) h += `<div class="karta"><h2>${ko.t}</h2>${ko.wst || ""}<ol style="margin:4px 0 6px 18px;padding:0"><li>Włóż trzpienie Ø5 w otwory <b>${ko.U}</b> na obu końcach listwy kątowej i oprzyj je o boczną krawędź frontu – oś puszki wypada wtedy ${fmt(ko.os)} mm od bocznej krawędzi frontu.</li><li>Oprzyj bolec w otworze ${kody} o górną, a potem o dolną krawędź frontu.</li><li>Punktakiem zaznacz <b>${ko.O}</b> (środek puszki) oraz <b>${ko.W}</b> (otwory pod wkręty).</li><li>Wywierć otwory pod puszki frezem Ø${mini() ? "26" : "35"} mm i zamontuj zawiasy zgodnie z instrukcją producenta.</li></ol></div>`;
         else if (w.jednym) h += `<div class="karta"><h2>Oba zawiasy jednym przyłożeniem</h2>Włóż bolce w otwory ${kody} na obu końcach listwy i oprzyj je o górną i dolną krawędź frontu. Punktakiem zaznacz otwory <b>O1</b> przy obu końcach.</div>`;
         else {
           h += `<div class="karta"><h2>Górny zawias ${fmt(odp.odlG)} mm</h2>Przyłóż listwę grubym ramieniem do krawędzi zawiasów. Bolec w otworze <b>${w.kodG}</b> (koniec ${w.cz.g}) oprzyj o górną krawędź frontu. Punktakiem zaznacz otwory <b>O1</b>: środek puszki i 2 wkręty.</div>`;
@@ -1106,8 +1106,8 @@
   }
   // kołki boczne: mini Ø26 – U3 U4 (front +12, puszka O2, wkręty W3 W4); uzupełniający – U1 U2 (front +10, O1, W1 W2)
   function kolki() {
-    if (mini()) return { t: "Zawias z puszką Ø26 mm", U: "U3 i U4", s: 12, O: "O2", W: "W3 i W4" };      // v81: „+12” – przesunięcie osi puszki przez trzpienie U3 U4 (nie odsunięcie frontu)
-    if (odp.kat === "uzup") return { t: "Zawias uzupełniający Blum 79T8500 – drugi front", U: "U1 i U2", s: 10, O: "O1", W: "W1 i W2",
+    if (mini()) return { t: "Zawias z puszką Ø26 mm", U: "U3 i U4", s: 12, os: 17.5, O: "O2", W: "W3 i W4" };      // v81: „+12” – przesunięcie osi puszki przez trzpienie U3 U4 (nie odsunięcie frontu)
+    if (odp.kat === "uzup") return { t: "Zawias uzupełniający Blum 79T8500 – drugi front", U: "U1 i U2", s: 10, os: 12.5, O: "O1", W: "W1 i W2",
       wst: "Drugi front łączy się z pierwszym zawiasem uzupełniającym. Prowadnik tego zawiasu przykręca się do pierwszego frontu, a nie do korpusu. Otworów U1 i U2 używa się tylko przy wierceniu drugiego frontu." };
     return null;
   }
@@ -1121,7 +1121,7 @@
     const kG = kodOdl(odp.odlG), kD = kodOdl(odp.odlD);
     let h = `<div class="karta"><h2>Słupek · bok ${fmt(odp.bok)} mm · ${fr.length} fronty · przerwa ${fmt(odp.przerwa)} mm</h2>fronty od dołu: ${fr.map(x => fmt(x.f)).join(" · ")} mm · ${wp() ? `szczelina na dole ${fmt(odp.od)} mm · szczelina u góry ${fmt(odp.odG)} mm · wieniec ${fmt(wien())} mm` : `od dołu ${fmt(odp.od)} mm · od góry ${fmt(odp.odG)} mm`} · ${maleLit(k.t)} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} · górny zawias ${fmt(odp.odlG)} mm, dolny ${fmt(odp.odlD)} mm</div>`;
     h += `<div class="karta"><h2>1. Fronty – otwory pod puszki</h2>` + ol([
-      ko ? `Włóż trzpienie Ø5 w otwory <b>${ko.U}</b> listwy kątowej i oprzyj je o boczną krawędź frontu – przesuwają listwę o ${ko.s} mm względem zwykłego ustawienia.` : "Przyłóż listwę kątową grubym ramieniem do krawędzi zawiasów.",
+      ko ? `Włóż trzpienie Ø5 w otwory <b>${ko.U}</b> listwy kątowej i oprzyj je o boczną krawędź frontu – oś puszki wypada wtedy ${fmt(ko.os)} mm od bocznej krawędzi frontu.` : "Przyłóż listwę kątową grubym ramieniem do krawędzi zawiasów.",
       kG ? `Górny zawias: oprzyj bolec w otworze <b>${kG}</b> o górną krawędź frontu i punktakiem zaznacz otwory <b>${ko ? ko.O : "O1"}</b>.` : `Górny zawias: zaznacz ołówkiem ${fmt(odp.odlG)} mm od góry frontu, ustaw środek otworu ${ko ? ko.O : "O1"} na kresce i punktakiem zaznacz otwory.`,
       kD ? `Dolny zawias: oprzyj bolec w otworze <b>${kD}</b> o dolną krawędź frontu i punktakiem zaznacz otwory <b>${ko ? ko.O : "O1"}</b>.` : `Dolny zawias: zaznacz ołówkiem ${fmt(odp.odlD)} mm od dołu frontu, ustaw środek otworu na kresce i punktakiem zaznacz otwory.`
     ].concat(fr.some(x => x.n > 2) ? [`Środkowe zawiasy (lista niżej): zaznacz ołówkiem kreskę na krawędzi frontu, przyłóż listwę bez bolca i ustaw środek otworu na kresce.`] : []))
