@@ -775,7 +775,7 @@
     odmiana() {
       pyt({ tytul: "Odmiana szafki", wybrany: odp.odmiana, guziki: [
         { t: "Klasyczna, z jednym frontem", s: "Szafka z jednym frontem mocowanym do korpusu.", img: IMG.szafka(odp.szafka || "dolna"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
-        { t: "Narożnikowa, z dwoma połączonymi frontami", s: "Jeden front mocuje się do korpusu, a drugi łączy z nim zawiasem uzupełniającym.", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => { odp.odmiana = "narozna"; odp.etap = 1; odp.kat = "155"; odp.el = "korpus"; odp.poMoc = false; delete odp.nar1; } },
+        { t: "Narożnikowa – front łamany", s: "Pierwszy front mocuje się do korpusu, a drugi front łamany – do pierwszego, zawiasem uzupełniającym.", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => { odp.odmiana = "narozna"; odp.etap = 1; odp.kat = "155"; odp.el = "korpus"; odp.poMoc = false; delete odp.nar1; } },
         { t: "Wnękowa lub z frontem na zawiasie równoległym", s: "Front znajduje się we wnęce albo jest połączony z sąsiednim frontem zawiasem równoległym.", img: IMG.wnekaOdmiana(), v: "wneka", ust: () => { odp.odmiana = "wneka"; odp.kat = "rown"; } }],
         dalej: () => A().idzDo(odp.szafka === "slupek" ? P.ileFrontow : P.poOdmianie()) });
     },
@@ -1030,7 +1030,7 @@
       if (nar) {
         if (bt[0]) sek(bt[0], "Etap 1 – pierwszy front. Pierwszy front montujesz do boku szafki na zawiasie Blum 155°: otwory pod prowadnik zaznaczysz na boku szafki, otwory pod puszkę zawiasu na pierwszym froncie.");
         document.getElementById("p-guziki").classList.add("etapy");      // v99: tablet – tekst etapu na całą szerokość, pod nim 2 przyciski
-        if (bt[2]) sek(bt[2], "Etap 2 – drugi front. Drugi front łączysz z pierwszym zawiasem uzupełniającym Blum 79T8500: prowadnik przykręcisz do pierwszego frontu, otwory pod puszkę zaznaczysz na drugim froncie.");
+        if (bt[2]) sek(bt[2], "Etap 2 – drugi front (front łamany). Drugi front łączysz z pierwszym zawiasem uzupełniającym Blum 79T8500: prowadnik przykręcisz do pierwszego frontu, otwory pod puszkę zaznaczysz na drugim froncie.");
         return;
       }
       if (p1 && bt[0]) sek(bt[0], rown ? "Zawias równoległy, prowadnik na korpusie lub blendzie – otwory pod prowadnik zaznaczysz na boku szafki albo na blendzie, otwory pod puszkę zawiasu na froncie." : "Prowadnik mocowany do korpusu – otwory pod prowadnik zaznaczysz na boku szafki, otwory pod puszkę zawiasu na froncie.");
