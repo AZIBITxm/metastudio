@@ -380,13 +380,13 @@
         stan: { bolce: b }, otwory: ot, podswietl: ["bolec0", "bolec1"], widok: cel });
       if (kG) {
         K({ tekst: KO ? `Połóż listwę na froncie. Oprzyj trzpienie ${KO.U} o boczną krawędź frontu, a bolec o górną krawędź.` : "Przyłóż listwę do frontu grubym ramieniem przy jego bocznej krawędzi. Oprzyj bolec o górną krawędź frontu.", stan: { kat: Object.assign({ on: 1, obok: 0 }, gor.kat) }, podswietl: ["listwa"],
-          widok: KO ? { u: 250, v: vOf(22), odl: 1500 } : { u: 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
+          widok: KO || wn ? { u: 250, v: vOf(22), odl: 1500 } : { u: 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o górną krawędź", u: 0, v: vOf(gor.bolec.y), w: 12 }] });
         K({ tekst: `Punktakiem zaznacz trzy otwory górnego zawiasu ${oN}: środek puszki oraz dwa otwory pod wkręty${KO ? ` ${KO.W}` : ""}.`, punktuj: pG, widok: { u: cupG.u, v: cupG.v, odl: 420 } });
         katyMarks.push([gor.kat, pG]);
       }
       if (kD) {
         K({ tekst: `Przesuń listwę wzdłuż tej samej bocznej krawędzi frontu${KO ? ` (trzpienie ${KO.U} cały czas przy krawędzi)` : ""}. Oprzyj drugi bolec o dolną krawędź frontu.`, stan: { kat: Object.assign({ on: 1, obok: 0 }, dol.kat) }, podswietl: ["listwa"],
-          widok: KO ? { u: H - 250, v: vOf(22), odl: 1500 } : { u: H - 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o dolną krawędź", u: H, v: vOf(dol.bolec.y), w: 12 }] });
+          widok: KO || wn ? { u: H - 250, v: vOf(22), odl: 1500 } : { u: H - 340, v: W / 2, odl: 1150 }, napisy: [{ t: "bolec o dolną krawędź", u: H, v: vOf(dol.bolec.y), w: 12 }] });
         K({ tekst: `Punktakiem zaznacz trzy otwory dolnego zawiasu ${oN}: środek puszki oraz dwa otwory pod wkręty${KO ? ` ${KO.W}` : ""}.`, punktuj: pD, widok: { u: cupD.u, v: cupD.v, odl: 420 } });
         katyMarks.push([dol.kat, pD]);
       }
