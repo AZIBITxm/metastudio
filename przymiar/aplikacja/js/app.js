@@ -495,7 +495,7 @@
     kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
     resetHistorii: () => { historia = [okucia]; },      // kreatory startują z ekranu „Rodzaje okuć”
     pokazWynik({ naglowek, html, scen: s, nastepny }) {
-      nastepnyWynik = nastepny || null; poKoncu = false;
+      nastepnyWynik = nastepny || null; poKoncu = !s;      // bez animacji – „Dalej” od razu
       scen = s; $("w-start").hidden = !s;      // bez scenariusza (np. zawias mini) – bez instrukcji 3D
       pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;
