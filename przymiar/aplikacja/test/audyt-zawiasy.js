@@ -7,7 +7,7 @@
 //  korpus: otwory przymiaru (model płaskownika w danym stanie) = punkty punktaka = osie prowadników z wyniku,
 //  bok zgodny ze stroną zawiasów, kreska na czole w wierzchołku rombu, liczba w tekście = kreska od spodu, trzpienie w U17/U18.
 window.AUDYT_ZAWIASY = async function (opcje) {
-  opcje = Object.assign({ seed: 0, max: 6000 }, opcje || {});
+  opcje = Object.assign({ seed: 0, max: 30000 }, opcje || {});
   const KZ = window.KREATOR_ZAWIASOW, A0 = window.APLIKACJA, E = window.FRONTY_SILNIK, TOL = 0.5;
   if (!document.querySelector('canvas[data-silnik="FRONTY_SILNIK"]')) E.init(document.getElementById("scena"));
   await KZ.wczytaj();
@@ -23,11 +23,19 @@ window.AUDYT_ZAWIASY = async function (opcje) {
 
   // ---------- wymiary: kafelki na zmianę + wartości własne ----------
   const WLASNE = {
-    "Wysokość boku": [900, 1990],
-    "Dolny zawias": [120],
-    "Górny zawias": [120],
+    "Wysokość boku szafki": [900, 1990],
+    "Odległość dolnego zawiasu od dolnej krawędzi frontu": [120],
+    "Odległość górnego zawiasu od górnej krawędzi frontu": [120],
   };
-  const KATEG = /^(Rodzaj szafki|Odmiana szafki|Rodzaj zawiasu|Rodzaj frontu|Grubość frontu|Strona zawiasów|Ile zawiasów\?|Mocowanie|Prowadnik|Szafka narożnikowa – etap|Front a front obok|Zawias równoległy – producent|Gdzie będzie prowadnik\?|Grubość blendy|Ile frontów\?)$/;
+  const KATEG = /^(Rodzaj szafki|Odmiana szafki|Rodzaj zawiasu|Rodzaj frontu|Grubość frontu|Po której stronie są zawiasy\?|Ile zawiasów zamontować\?|Mocowanie|Prowadnik|Szafka narożnikowa – etap|Czy górna i dolna krawędź frontu mają być wyrównane z sąsiednim frontem\?|Zawias równoległy – producent|Do którego elementu przykręcisz prowadnik\?|Grubość blendy|Ile frontów\?)$/;
+  // v81: na ekranie żadnych skrótów roboczych (Pakiet, MD, ZUP, 37/32, TB 3–8, zerowy uskok) ani notatek
+  const ZAKAZ = /\bPakiet\b|\bMD\b|\bZUP\b|37\/32|TB\s?3|zerowy uskok|w przygotowaniu|front(?:u)? obok/i;
+  const tekstEkr = () => { const g = document.getElementById("p-guziki"), e = g && (g.closest(".ekran") || g.parentNode); return e ? e.innerText : ""; };
+  const sprawdzZakaz = (gdzie, t, sciezka) => { const m = ZAKAZ.exec(String(t || "").replace(/<[^>]+>/g, " ")); if (m) blad("tekst: zakazany skrót / notatka robocza na ekranie", `${gdzie}: „${m[0]}”`, sciezka); };
+  // v81: podsumowanie wyniku (pierwsza karta) – każda liczba z „mm” (wyjątki: Ø, stopnie, 79T8500, etap, liczba zawiasów / frontów)
+  const bezMm = html => { const d = document.createElement("div"); d.innerHTML = html; const k = d.querySelector(".karta"); if (!k) return [];
+    const t = k.innerHTML.replace(/<[^>]+>/g, " ").replace(/\d+(?:\s*·\s*\d+)*\s*mm\b/g, "").replace(/Ø\d+|\d+°|79T8500|etap \d|\d+ (?:zawias|front)\w*/g, "");
+    return t.match(/\d+/g) || []; };
 
   function galezie(s) {
     const opc = (s.guziki || []).filter(g => !g.wyl);
@@ -63,6 +71,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     if (kombinacje.length >= opcje.max) return;
     if (wynik) { const w = wynik; wynik = null; sprawdz(w, sciezka); return; }
     if (!spec) return;
+    sprawdzZakaz(`ekran „${spec.tytul}”`, tekstEkr(), sciezka);
     licznik++;
     const odp0 = JSON.stringify(KZ.odp()), n = galezie(spec).length;
     const nowyEkran = () => { KZ.ustaw(JSON.parse(odp0)); spec = null; wynik = null; ostatniEkran = ekran; ekran(); return spec; };
@@ -79,6 +88,23 @@ window.AUDYT_ZAWIASY = async function (opcje) {
   function sprawdz(w, sciezka) {
     const odp = KZ.odp(), ob = KZ.oblicz(), scen = w.scen;
     kombinacje.push(sciezka.join(" › "));
+    sprawdzZakaz("wynik", w.html, sciezka);
+    // v81: kolejność – żadne pytanie dwa razy na jednej ścieżce; narożna: rodzaj frontu przed etapem (wspólny dla obu etapów)
+    const tyt = sciezka.map(x => x.slice(0, x.indexOf(": ")));
+    tyt.forEach((t, i) => { if (tyt.indexOf(t) !== i) blad("kolejność: to samo pytanie dwa razy", t, sciezka); });
+    if (tyt.includes("Szafka narożnikowa – etap") && !(tyt.indexOf("Rodzaj frontu") >= 0 && tyt.indexOf("Rodzaj frontu") < tyt.indexOf("Szafka narożnikowa – etap"))) blad("kolejność: narożna – rodzaj frontu nie przed etapem", tyt.join(" › "), sciezka);
+    // v81: przeliczenia – wymiary niezgodne tylko z ostrzeżeniem; słupek z kilkoma frontami: fronty + szczeliny + wieńce = bok, zawiasy w swoich frontach
+    const w2 = odp.frontTyp === "wpuszczany" && odp.el !== "front" ? 2 * (odp.wien != null ? odp.wien : 18) : 0;
+    if (ob.kilka) {
+      const suma = r1(odp.od + odp.fr.reduce((a, b) => a + b, 0) + (odp.fr.length - 1) * odp.przerwa + odp.odG + w2);
+      if (odp.fr.concat(odp.odG).some(v => Math.abs(v - Math.round(v)) > 0.05)) blad("słupek: wysokość frontu / szczelina nie w pełnych mm", `${odp.fr.join(", ")}; od góry ${odp.odG}`, sciezka);
+      if (Math.abs(suma - odp.bok) > 0.6 || odp.odG < 0) blad("słupek: fronty nie mieszczą się na boku", `suma ${suma}, bok ${odp.bok}, od góry ${odp.odG}`, sciezka);
+      let b0 = odp.od + w2 / 2; const zak = odp.fr.map(f => { const z = [b0, b0 + f]; b0 += f + odp.przerwa; return z; });
+      ob.kilka.forEach(x => { if (!zak.some(([a, b]) => x > a && x < b)) blad("słupek: zawias poza frontem", `oś ${x} od dołu; fronty ${zak.map(z => z.map(fmt).join("–")).join(", ")}`, sciezka); });
+    } else if (odp.el !== "front" && odp.od != null && odp.odG != null && Math.abs((odp.bok || 720) - odp.H - odp.od - odp.odG - w2) > 0.6 && !/Wymiar się nie zgadza/.test(w.html))
+      blad("wymiary: niezgodne bez ostrzeżenia", `bok ${odp.bok}, front ${odp.H}, od ${odp.od}, odG ${odp.odG}`, sciezka);
+    bezMm(w.html).forEach(x => blad("podsumowanie: liczba bez „mm”", x, sciezka));
+    if (w.scen) { w.scen.kroki.forEach((k, i) => sprawdzZakaz(`krok ${i + 1}`, k.tekst, sciezka)); sprawdzZakaz("koniec", w.scen.koniec, sciezka); }
     // wymiary: front wpuszczany bez ujemnej szczeliny, front nie wyższy od boku (podpowiedzi kreatora)
     if (odp.frontTyp === "wpuszczany" && odp.el !== "front" && (odp.od < 0 || odp.odG < 0)) blad("wymiary: ujemna szczelina frontu wpuszczanego", `od ${odp.od}, odG ${odp.odG}, H ${odp.H}, bok ${odp.bok}`, sciezka);
     if (odp.el !== "front" && odp.H > (odp.bok || 720) + 100) blad("wymiary: front wyższy od boku o ponad 100 mm", `H ${odp.H}, bok ${odp.bok}`, sciezka);

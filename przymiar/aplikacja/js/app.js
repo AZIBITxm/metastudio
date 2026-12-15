@@ -415,9 +415,10 @@
       { id: "przymiar", t: "Przymiar (płaskownik + stopka C)", s: "bez listwy – szuflada po szufladzie", ok: !pPrz, powod: pPrz, odp: { tryb: "piny", sposob: "plaskownik" } }];
   }
   function ustawFilm(a, opis) {
+    a.hidden = false;
     if (scen && scen.film) {     // scenariusze z innych kreatorów (np. js/fronty.js) podają własny link
       const f = scen.film, ok = !!(f.spr && f.url);
-      a.classList.toggle("wyl", !ok);
+      a.classList.toggle("wyl", !ok); a.hidden = !ok;     // v81 (zawiasy, AVENTOS): karta filmu ukryta, dopóki filmu nie ma
       if (ok) { a.href = f.url; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
       opis.textContent = ok ? (f.opis || "film producenta") : (f.opis || "film – w przygotowaniu"); return;
     }
