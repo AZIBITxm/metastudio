@@ -256,7 +256,8 @@
   };
   // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
   const S3D = window.SZAFKI_3D;
-  if (S3D) S3D.zrodloTypu = () => odp.szafka;      // v103 (pkt 1): obrazki wg rodzaju szafki (stojąca / wisząca / słupek)
+  if (S3D) S3D.zrodloTypu = () => odp.szafka;
+  if (S3D) S3D.zrodloOdmiany = () => ({ odm: odp.odmiana, etap: odp.etap || 1, lewa: odp.strona === "lewe" });     // v113: obrazki wg odmiany i strony (lustro po lewej)      // v103 (pkt 1): obrazki wg rodzaju szafki (stojąca / wisząca / słupek)
   // v60: obrazki zależne od wybranej odmiany (narożna / równoległy) – odp czytane przy rysowaniu kroku
   const wgO = (k, f) => a => S3D.wgOdmiany(k, a, odp) || f(a);
   if (S3D) [["kat", st => st === 95 ? S3D.katRown(95) : S3D.kat(st)], ["front", S3D.front], ["strona", wgO("strona", S3D.strona)],
@@ -268,7 +269,7 @@
   // v86 (nadzór): wnękowa – na ekranie strony te same obrazki 3D co w klasycznej (przezroczysty front, widoczne zawiasy)
   const stronaImg = st => (odp.odmiana === "wneka" && S3D && S3D.strona(st)) || IMG.strona(st);
   // v93 (nadzór): wnękowa – zawiasy po lewej: obrazek z blendą lustrzanie (blenda po stronie zawiasów)
-  const lustroL = img => odp.odmiana === "wneka" && odp.strona === "lewe" && img ? img.replace("<svg ", '<svg style="transform:scaleX(-1)" ') : img;
+  const lustroL = img => odp.odmiana === "wneka" && odp.strona === "lewe" && img && !/k3d/.test(img) ? img.replace("<svg ", '<svg style="transform:scaleX(-1)" ') : img;
   // ---------- pomocnicze ----------
   const S = () => window.FRONTY_SILNIK;
   const A = () => window.APLIKACJA;
@@ -1066,7 +1067,7 @@
         { t: nar ? "Otwory pod puszkę zawiasu w pierwszym froncie" : "Otwory pod puszkę zawiasu we froncie", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
       if (p2) g.push({ t: nar ? "Prowadnik na pierwszym froncie" : odp.odmiana === "wneka" ? "Prowadnik na blendzie lub sąsiednim froncie" : "Prowadnik na sąsiednim froncie", s: nar ? "otwory pod prowadnik zaznaczysz na pierwszym froncie" : odp.odmiana === "wneka" ? "otwory pod prowadnik zaznaczysz na blendzie lub sąsiednim froncie" : "otwory pod prowadnik zaznaczysz na sąsiednim froncie", img: IMG.prowadnikFront(), v: "front", ust: ust("prowadnik", "front") },
         { t: nar ? "Otwory pod puszkę zawiasu w drugim froncie" : "Otwory pod puszkę zawiasu we froncie", s: "puszka i 2 wkręty", img: IMG.zawias(), v: "zawias-front", ust: ust("zawias", "front") });
-      if (nar && S3D && S3D.narMoc) g.forEach(x => { const im = S3D.narMoc(x.v); if (im) x.img = odp.strona === "lewe" ? im.replace("<svg ", '<svg style="transform:scaleX(-1)" ') : im; });     // v99: ta sama szafka narożna we wszystkich 4
+      if (nar && S3D && S3D.narMoc) g.forEach(x => { const im = S3D.narMoc(x.v); if (im) x.img = im; });     // v113: lustro przy lewej – w szafki-3d.js (sv)     // v99: ta sama szafka narożna we wszystkich 4
       const wyb = odp.moc ? (odp.moc === "prowadnik" ? (odp.elMoc === "front" ? "front" : "korpus") : "zawias-" + (odp.elMoc || "korpus")) : undefined;
       pyt({ tytul: "Mocowanie", wybrany: wyb, guziki: g,
         dalej: () => {
