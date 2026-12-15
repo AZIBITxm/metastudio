@@ -35,6 +35,7 @@
   function odswiezDol() {
     const id = widoczny(), d = $("dalej"), t = d.querySelector("i");
     if (id === "ekr-pytanie") { d.disabled = $("p-dalej").disabled; t.textContent = "Dalej"; }
+    else if (id === "ekr-wynik" && poKoncu && nastepnyWynik) { d.disabled = false; t.textContent = "Dalej"; }       // v86: po animacji – następna część (zawiasy, narożna)
     else if (id === "ekr-wynik") { d.disabled = $("w-start").hidden; t.textContent = "Instrukcja"; }
     else if (id === "ekr-gracz") { d.disabled = false; t.textContent = $("g-dalej").textContent.startsWith("Zakończ") ? "Zakończ" : "Dalej"; }
     else { d.disabled = true; t.textContent = "Dalej"; }
@@ -43,6 +44,7 @@
   $("dalej").onclick = () => {
     const id = widoczny();
     if (id === "ekr-pytanie") $("p-dalej").click();
+    else if (id === "ekr-wynik" && poKoncu && nastepnyWynik) nastepnyWynik();
     else if (id === "ekr-wynik") $("w-start").click();
     else if (id === "ekr-gracz") $("g-dalej").click();
   };
@@ -430,6 +432,7 @@
     opis.textContent = ok ? `film ${prod.nazwa} – oficjalny kanał producenta` : `film ${prod.nazwa} – w przygotowaniu`;
   }
   $("w-start").onclick = () => idzDo(gracz);
+  let nastepnyWynik = null, poKoncu = false;      // v86: wynik może podać następną część (po „Zakończ” dolny „Dalej”)
   let powrot = null;    // ekran, z którego uruchomiono animację: {id, naglowek}
 
   // ---------- odtwarzacz ----------
@@ -479,6 +482,7 @@
     const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");
+    if (p.id === "ekr-wynik") { poKoncu = true; odswiezDol(); }
     if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Następnie nawierca się otwory i montuje okucia według instrukcji producenta."); k.hidden = false; }
   }
 
@@ -490,7 +494,8 @@
     pytanie, idzDo, pokaz,
     kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
     resetHistorii: () => { historia = [okucia]; },      // kreatory startują z ekranu „Rodzaje okuć”
-    pokazWynik({ naglowek, html, scen: s }) {
+    pokazWynik({ naglowek, html, scen: s, nastepny }) {
+      nastepnyWynik = nastepny || null; poKoncu = false;
       scen = s; $("w-start").hidden = !s;      // bez scenariusza (np. zawias mini) – bez instrukcji 3D
       pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;

@@ -264,6 +264,8 @@
     ["narozna", e => e === 2 && odp.odmiana === "wneka" ? S3D.rownObok() : S3D.narozna(e)]]
     .forEach(([n, f]) => { const stary = IMG[n]; IMG[n] = (...a) => f(...a) || stary(...a); });
 
+  // v86 (nadzór): wnękowa – na ekranie strony te same obrazki 3D co w klasycznej (przezroczysty front, widoczne zawiasy)
+  const stronaImg = st => (odp.odmiana === "wneka" && S3D && S3D.strona(st)) || IMG.strona(st);
   // ---------- pomocnicze ----------
   const S = () => window.FRONTY_SILNIK;
   const A = () => window.APLIKACJA;
@@ -641,6 +643,19 @@
     odp.etap = 1; odp.kat = "155"; odp.el = "korpus";
     odp.nar1 = { bok: odp.bok, H: odp.H, od: odp.od, odG: odp.odG, pol: odp.pol, zaw: odp.zaw };
   }
+  // v86 (nadzór): narożna – po animacji jednej części „Dalej” od razu do następnej: prowadnik w korpusie → puszki w pierwszym
+  // froncie → prowadnik na pierwszym froncie → puszki w drugim froncie (bez wracania do mocowania); po ostatniej – brak
+  function narNastepna() {
+    if (odp.odmiana !== "narozna") return null;
+    const cz = [[1, "prowadnik"], [1, "zawias"], [2, "prowadnik"], [2, "zawias"]].filter(([, m]) => m === "prowadnik" || (kodOdl(odp.odlG) && kodOdl(odp.odlD)));
+    const i = cz.findIndex(([e, m]) => e === (odp.etap === 2 ? 2 : 1) && m === odp.moc), nx = cz[i + 1];
+    if (i < 0 || !nx) return null;
+    return () => {
+      if (nx[0] === 2) narEtap2(); else narEtap1();
+      odp.moc = nx[1]; odp.elMoc = nx[0] === 2 ? "front" : "korpus"; if (!odp.prow) odp.prow = "krzyz";
+      A().idzDo(P.wynik);
+    };
+  }
   function narEtap2() {
     if (odp.etap !== 2) narEtap1();
     const n1 = odp.nar1, H2 = odp.nar2Rowno === false && odp.H2 ? odp.H2 : n1.H, od2 = odp.nar2Rowno === false ? (odp.od2 || 0) : 0;
@@ -732,8 +747,8 @@
     },
     strona() {
       pyt({ tytul: "Po której stronie są zawiasy?", opis: "Patrząc na zamknięty front od przodu, wybierz stronę, po której znajduje się zawias.", wybrany: odp.strona, guziki: [
-        { t: "Lewa strona", s: "front otwiera się w lewo", img: odp.odmiana === "narozna" ? IMG.strona("prawe").replace("<svg ", '<svg style="transform:scaleX(-1)" ') : IMG.strona("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
-        { t: "Prawa strona", s: "front otwiera się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
+        { t: "Lewa strona", s: "front otwiera się w lewo", img: odp.odmiana === "narozna" ? IMG.strona("prawe").replace("<svg ", '<svg style="transform:scaleX(-1)" ') : stronaImg("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
+        { t: "Prawa strona", s: "front otwiera się w prawo", img: stronaImg("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
         dalej: () => { if (odp.odmiana === "wneka") return A().idzDo(P.gdzieProw); if (kilka()) return A().idzDo(P.sBok); if (obok()) return A().idzDo(P.polozenie); autoPol(); A().idzDo(P.bok); } });
     },
     // równoległy: gdzie idzie prowadnik – na korpus czy na front obok (tak jak przy uzupełniającym)
@@ -996,7 +1011,7 @@
         if (sr.length) h += `<div class="karta"><h2>Środkowe zawiasy</h2>Na bocznej krawędzi frontu zaznacz ołówkiem kreski <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu. Przyłóż listwę bez bolca tak, aby środek otworu ${oN} znalazł się na kresce.${trzT} Punktakiem zaznacz otwory.</div>`;
         h += `<div class="karta"><h2>Wiercenie</h2>Puszka: frez Ø${mini() ? "26" : "35"} mm, głębokość od ${fmt(odp.kat === "155" ? 12 : Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm. Wkręty ${Z.wkrety.opis.replace("wkręty ", "")} mm, otwory pilotujące wiertłem Ø2,5 mm. Nie przewierć frontu na wylot.</div>` + (ko ? "" : uwagi()) + kartaIlosc;   // P1: karta trzpieni już opisuje zawias uzupełniający / mini
       }
-      A().pokazWynik({ naglowek: NAG, html: h, scen });
+      A().pokazWynik({ naglowek: NAG, html: h, scen, nastepny: narNastepna() });
       if (!scen) { const f = document.getElementById("w-film"); if (f) f.hidden = true; }     // v81: bez filmu Blum (Ø26, 79T8500 – bez animacji)
     },
   };
