@@ -451,7 +451,7 @@
     // v73: teksty kroków od Pana Adama (ChatGPT, 14.12) – tryb rozkazujący; dymek przy płaskowniku pokazuje obie nastawy
     const dymek = u => ({ html: `przymiar <b>${od(u)}</b><br>element uzupełniający: <b>${elem}</b>` });
     const dymekP = u => ({ html: `przymiar <b>${od(u)}</b>` });      // v89 (nadzór): w kroku przymiaru tylko jego wartość; element – w swoim kroku
-    const rodzaj = (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);
+    const rodzaj = odp.odmiana === "wneka" ? (pf.prosty ? "prowadnik prosty" : "") : (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);     // v98: wnękowa – bez rodzaju frontu
     const pass = (u, dolna, rd) => {
       if (rd === undefined) rd = dolna;     // v72: rd – górny/dolny w rzeczywistości (przy zawiasach po prawej przyrząd odwrócony: geometria „dolna” = góra boku)
       const U = x => dolna ? Hb - x : x, P = dolna ? -0.8 : 0.8, kr = rd ? "spód boku" : `górną krawędź boku (${fmt(Hb)} mm)`, kto = rd ? "dolnego" : "górnego";
@@ -483,7 +483,7 @@
       const pD = odw ? { plk: "plk", prz: "prz", s: usD.odczytL, w: usD.odczytL, o: "odczyt" } : { plk: "plk2", prz: "prz2", s: usD.odczytL, w: JOIN - usD.odczytL, o: "odczyt2" };
       K({ tekst: `Ustaw górny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
         stan: { [pG.plk]: { on: 1, s: pG.s }, [pG.prz]: { on: 1, setv: 0 } }, podswietl: [pG.plk], [pG.o]: dymekP(us), widok: naListwie(pG.w) });
-      K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem} (${rodzaj}).`,
+      K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem}${rodzaj ? ` (${rodzaj})` : ""}.`,
         stan: { [pG.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w, 420) });
       K({ tekst: `Ustaw dolny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
         stan: { [pD.plk]: { on: 1, s: pD.s }, [pD.prz]: { on: 1, setv: 0 } }, podswietl: [pD.plk], [pD.o]: dymekP(usD), widok: naListwie(pD.w) });
@@ -1062,9 +1062,11 @@
       const el = nar2 ? "pierwszy front" : wn ? "blenda lub sąsiedni front" : obok() ? "sąsiedni front" : "bok", elD = nar2 ? "pierwszego frontu" : wn ? "blendy lub sąsiedniego frontu" : obok() ? "sąsiedniego frontu" : "boku";
       const dT = wp() && !obok() ? `szczelina na dole ${fmt(odp.od)} mm, wieniec ${fmt(wien())} mm` : sz.dol < 0 ? `front wystaje ${fmt(-sz.dol)} mm poniżej szafki` : `od dołu ${fmt(sz.dol)} mm`;
       const gT = wp() && !obok() ? `szczelina u góry ${fmt(odp.odG)} mm` : sz.gora > 0 ? `front wystaje ${fmt(sz.gora)} mm ponad szafkę` : `od góry ${fmt(-sz.gora)} mm`;
+      // v98 (nadzór): wnękowa – położenie względem blendy lub sąsiedniego frontu (bez odniesienia do szafki), bez rodzaju frontu
+      const polWn = odp.od > 0 ? `front ${fmt(odp.od)} mm wyżej niż blenda lub sąsiedni front` : odp.od < 0 ? `front ${fmt(-odp.od)} mm niżej niż blenda lub sąsiedni front` : "dolne krawędzie na równo z blendą lub sąsiednim frontem";
       const szN = ({ dolna: "Szafka dolna", gorna: "Szafka górna", slupek: "Słupek" }[odp.szafka] || "Szafka") + ({ narozna: ` narożnikowa – etap ${odp.etap || 1}`, wneka: " wnękowa" }[odp.odmiana] || "");
       const zawT = zaw ? `zawiasy od dołu frontu: ${zaw.map(fmt).join(" · ")} mm` : `górny zawias ${fmt(odp.odlG)} mm · dolny ${fmt(odp.odlD)} mm`;
-      const opis = `<div class="karta"><h2>${szN} · ${el} ${fmt(sz.Hb)} mm · ${nar2 ? "drugi front" : "front"} ${fmt(odp.H)} mm · ${zawT}</h2>${dT} · ${gT} · ${maleLit(k.t)} · ${maleLit(pf.t)} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b>${odp.moc === "prowadnik" ? ` · <b>prowadnik ${odp.prow === "prosty" ? "prosty" : "krzyżowy"}</b>` : ""}</div>`
+      const opis = `<div class="karta"><h2>${szN} · ${el} ${fmt(sz.Hb)} mm · ${nar2 ? "drugi front" : "front"} ${fmt(odp.H)} mm · ${zawT}</h2>${wn ? polWn : `${dT} · ${gT}`} · ${maleLit(k.t)}${wn ? "" : ` · ${maleLit(pf.t)}`} · zawiasy po ${odp.strona === "lewe" ? "lewej" : "prawej"} · <b>${n} zawias${n < 5 ? "y" : "ów"}</b>${odp.moc === "prowadnik" ? ` · <b>prowadnik ${odp.prow === "prosty" ? "prosty" : "krzyżowy"}</b>` : ""}</div>`
         + (dN ? ostrz(tekstNiezgodne(dN) + " Wynik liczony z wpisanych odległości od dołu i od góry.") : "");
       const kartaIlosc = `<div class="karta"><h2>Liczba zawiasów: ${n}</h2>Podpowiedź dla frontu ${fmt(odp.H)} mm według tabeli Blum: ${n0} (front do 900 mm – 2 zawiasy, do 1600 mm – 3, do 2000 mm – 4, do 2400 mm – 5). Ciężki front, np. szklany lub z lustrem, albo front o większej szerokości – jeden zawias więcej.`
         + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu do środka puszki.` : "") + `</div>`;
