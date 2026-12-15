@@ -744,7 +744,8 @@
     if (p1) cz.push(["prowadnik", "korpus"], ["zawias", "korpus"]);
     if (p2) cz.push(["prowadnik", "front"], ["zawias", "front"]);
     const l = cz.filter(([m]) => m === "prowadnik" || puszki), i = l.findIndex(([m, e]) => m === odp.moc && e === (odp.elMoc || "korpus")), nx = l[i + 1];
-    return () => { if (nx) mocUstaw(nx[0], nx[1]); A().idzDo(P.mocowanie); };
+    const skr = odp.odmiana === "zwykla" && odp.szafka !== "slupek" && !obok();     // v109 (pkt 5): po ostatniej części skrzydła – drugie skrzydło od początku
+    return () => { if (nx) mocUstaw(nx[0], nx[1]); else if (skr && l.length) { odp.strona = odp.strona === "lewe" ? "prawe" : "lewe"; mocUstaw(l[0][0], l[0][1]); } A().idzDo(P.mocowanie); };
   }
   // v108 (pkt 4): strona zawiasów wybierana na końcu – przełącznik na ekranie Mocowanie (słupek z kilkoma frontami: na ekranie Prowadnik);
   // ekran „Po której stronie są zawiasy?” pominięty, do tego miejsca obrazki w wersji prawej (strona wpływa tylko na wynik i animację)
@@ -759,8 +760,9 @@
     const g = document.getElementById("p-guziki"); if (!g) return;
     if (!odp.strona) odp.strona = "prawe";
     const d = document.createElement("div"); d.className = "sekcja przel-strony";
-    const nazwy = [["lewe", "Zawiasy po lewej"], ["prawe", "Zawiasy po prawej"]];
-    d.innerHTML = `<span>Strona zawiasów (patrząc na zamknięty front od przodu):</span>` + nazwy.map(([v, t]) => `<button type="button" data-v="${v}" class="${odp.strona === v ? "wyb" : ""}" aria-pressed="${odp.strona === v}">${t}</button>`).join("");
+    const skr = odp.odmiana === "zwykla" && odp.szafka !== "slupek";     // v109 (pkt 5): klasyczna jedno- lub dwuskrzydłowa
+    const nazwy = skr ? [["lewe", "Skrzydło lewe"], ["prawe", "Skrzydło prawe"]] : [["lewe", "Zawiasy po lewej"], ["prawe", "Zawiasy po prawej"]];
+    d.innerHTML = `<span>${skr ? "Które skrzydło ustawiasz? Skrzydło lewe ma zawiasy po lewej, prawe – po prawej (patrząc na zamknięte fronty od przodu). Przy dwóch skrzydłach ustaw oba po kolei." : "Strona zawiasów (patrząc na zamknięty front od przodu):"}</span>` + nazwy.map(([v, t]) => `<button type="button" data-v="${v}" class="${odp.strona === v ? "wyb" : ""}" aria-pressed="${odp.strona === v}">${t}</button>`).join("");
     d.querySelectorAll("button").forEach(b => { b.onclick = () => { if (odp.strona === b.dataset.v) return; odp.strona = b.dataset.v; ekran(); }; });
     g.prepend(d);
   }
@@ -800,7 +802,7 @@
     // krok 2: odmiana – też w słupku
     odmiana() {
       pyt({ tytul: "Odmiana szafki", wybrany: odp.odmiana, guziki: [
-        { t: "Klasyczna, z jednym frontem", s: "Szafka z jednym frontem mocowanym do korpusu.", img: IMG.szafka(odp.szafka || "dolna"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
+        { t: "Klasyczna, jedno- lub dwuskrzydłowa", s: "Ustawiasz jedno skrzydło, drugie wybierasz na końcu.", img: IMG.szafka(odp.szafka || "dolna"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
         { t: "Narożnikowa – front łamany", s: "Pierwszy front mocuje się do korpusu, a drugi front łamany – do pierwszego, zawiasem uzupełniającym.", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => { odp.odmiana = "narozna"; odp.etap = 1; odp.kat = "155"; odp.el = "korpus"; odp.poMoc = false; delete odp.nar1; } },
         { t: "Wnękowa lub z frontem na zawiasie równoległym", s: "Front znajduje się we wnęce albo jest połączony z sąsiednim frontem zawiasem równoległym.", img: IMG.wnekaOdmiana(), v: "wneka", ust: () => { odp.odmiana = "wneka"; odp.kat = "rown"; } }],
         dalej: () => A().idzDo(odp.szafka === "slupek" ? P.ileFrontow : P.poOdmianie()) });
