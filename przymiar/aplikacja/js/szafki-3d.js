@@ -7,7 +7,8 @@
   "use strict";
   const KOL = { korpus: [0xbd, 0xbd, 0xbd], front: [0xff, 0xff, 0xff], noga: [0x55, 0x55, 0x55], okucie: [0x80, 0x80, 0x80],
     szuflada: [0xe2, 0xe2, 0xe2], hl: [0xe8, 0x76, 0x1b], uchwyt: [0x33, 0x33, 0x33] };
-  const OBROT = { "szafk wisząca jamnik": 1, "szafka 60 plycinowy 860": 1 };      // front w modelu na osi +x – obrót, żeby był z przodu (+z)
+  const OBROT = { "szafk wisząca jamnik": 1, "szafka 60 plycinowy 860": 1, "szafka wisząca pojedyńcza korpus": 1, "szafka wisząca pojedyńcza otwarta": 1,
+    "szafka wisząca pojedyńcza front wpuszczany": 1, "szafka wisząca wnękowa zawias równoległy": 1, "szafka wisząca wnękowa zawias równoległy korpus": 1, "szafka wisząca wnękowa zawias równoległy otwarta": 1 };      // front w modelu na osi +x – obrót, żeby był z przodu (+z)
   const PX = [320, 272];                       // rozmiar obrazka (2 × kafelek), proporcje 80 × 68 jak dotychczasowe rysunki
 
   function rola(n) {
@@ -89,8 +90,10 @@
     });
     // v62: płytki prowadnika na lewym boku od wewnątrz – położenie prowadników z modelu „szafka 60” (tam po prawej), przeniesione na lewy bok
     // v99: narożna – prowadniki zawiasu uzupełniającego na wewnętrznej stronie pierwszego frontu, przy krawędzi od drugiego frontu
-    if (o.prowF1) [[200, 245], [680, 725]].forEach(([y0, y1]) => L.push({ n: "prowadnik", r: "okucie", b: [526, y0, 522, 560, y1, 534], hl: true }));
-    if (o.plytki) [[200, 235], [685, 720]].forEach(([y0, y1]) => L.push({ n: "prowadnik", r: "okucie", b: [18, y0, 467, 26, y1, 497], hl: true }));
+    // v103: położenia liczone z modelu (szafki stojące, wiszące, słupki)
+    if (o.prowF1) { const f1 = F.find(f => f.b[5] - f.b[2] < 30) || F[0]; if (f1) { const [x0, y0, , , y1, z1] = f1.b; [y0 + 100, y1 - 135].forEach(y => L.push({ n: "prowadnik", r: "okucie", b: [x0 + 4, y, z1, x0 + 38, y + 45, z1 + 12], hl: true })); } }
+    if (o.plytki) { const bl = L.filter(c => c.r === "korpus" && c.b && c.b[4] - c.b[1] > H * 0.6 && c.b[3] - c.b[0] < 30).sort((a, b) => a.b[0] - b.b[0])[0];
+      if (bl) { const [, y0, , x1, y1, z1] = bl.b; [y0 + 100, y1 - 135].forEach(y => L.push({ n: "prowadnik", r: "okucie", b: [x1, y, z1 - 50, x1 + 8, y + 35, z1 - 20], hl: true })); } }
     // wyróżnienia
     L.forEach(c => {
       if (o.hl instanceof RegExp && o.hl.test(c.n)) c.hl = true;
@@ -279,55 +282,69 @@
   const KORPUS = "szafka korpus", OTWARTY = "szafka 60 z otwartym frontem", ROWN = "szafka zawias równoległy front do drontu";
   const waski = c => c.r === "front" && c.b && c.b[3] - c.b[0] < 300, szeroki = c => c.r === "front" && c.b && c.b[3] - c.b[0] >= 300;
   const F1 = c => c.r === "front" && c.b && c.b[5] - c.b[2] < 30, F2 = c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30;     // narożna: pierwszy front (przodem), drugi (bokiem)
+  // v103 (pkt 1): obrazki zawiasów wg rodzaju szafki – stojąca (dolna), wisząca (gorna), słupek; rodzaj podaje kreator (K.zrodloTypu)
+  const typ = () => (K.zrodloTypu && K.zrodloTypu()) || "dolna";
+  const MOD = {
+    klas: { dolna: "szafka 60", gorna: "szafka wisząca pionowa", slupek: "szafka słupek" },
+    korpus: { dolna: KORPUS, gorna: "szafka wisząca pojedyńcza korpus", slupek: "szafka regał z półkami" },
+    otwarty: { dolna: OTWARTY, gorna: "szafka wisząca pojedyńcza otwarta", slupek: "szafka słupek" },
+    wpusz: { dolna: "szafka 60 front wewnętrzny", gorna: "szafka wisząca pojedyńcza front wpuszczany", slupek: "szafka słupek" },
+    nar: { dolna: "szafka narożnikowa", gorna: "szafka wisząca narożna", slupek: "szafka narożnikowa" },
+    narKorpus: { dolna: "szafka narożnikowa", gorna: "szafka wisząca narożna korpus", slupek: "szafka narożnikowa" },
+    rown: { dolna: ROWN, gorna: "szafka wisząca wnękowa zawias równoległy", slupek: ROWN },
+  };
+  // słupek narożny / równoległy – ta sama szafka powielona 3 razy jedna nad drugą
+  const sv = (rola, o) => { const t = typ(); return svg(MOD[rola][t] || MOD[rola].dolna, Object.assign({}, o, t === "slupek" && (rola === "nar" || rola === "narKorpus" || rola === "rown") ? { stos: 3 } : {})); };
+  const XL = () => typ() === "gorna" ? 310 : 510, XP = () => typ() === "gorna" ? 450 : 700;     // narożna: x łącznikowych prowadników / prowadników przy boku
   const K = {
     // zawiasy
     // rodzaj szafki: dolna (na nogach), górna (wisząca, bez nóg), słupek
     szafka: typ => typ === "gorna" ? svg("szafka wisząca pionowa") : typ === "slupek" ? svg("szafka słupek") : svg("szafka 60"),
     // etap 1 – front przodem (na korpusie, zawias 155°), etap 2 – front bokiem (na froncie 1, zawias uzupełniający)
-    narozna: e => svg("szafka narożnikowa", { klucz: e, hl: c => (c.r === "front" && c.b && ((c.b[5] - c.b[2] < 30) === (e === 1))) || (e === 1 ? /^zawias narożnikowy$/ : /łącznikowy/).test(c.n) }),
+    narozna: e => sv("nar", { klucz: e, hl: c => (c.r === "front" && c.b && ((c.b[5] - c.b[2] < 30) === (e === 1))) || (e === 1 ? /^zawias narożnikowy$/ : /łącznikowy/).test(c.n) }),
     // prowadnik na froncie obok: narożna – prowadnik na pierwszym froncie; równoległy – wąski front obok drzwi
-    prowadnikFront: odm => odm === "odmiana" ? svg("szafka narożnikowa", { bez: /zawias|prowadnik/ }) : odm === "wneka" ? svg(ROWN, { klucz: "pf", hl: waski }) : svg("szafka narożnikowa", { klucz: "pf", hl: c => (c.r === "front" && c.b && c.b[5] - c.b[2] < 30) || (/prowadnik/.test(c.n) && c.b && c.b[0] < 510) }),
-    wneka: () => svg(ROWN, { klucz: "bl", hl: waski }),           // grubość blendy – blenda (wąski front) pomarańczowa
-    wnekaOdmiana: () => svg(ROWN),
-    rownObok: () => svg(ROWN, { klucz: "ob", hl: szeroki }),       // drzwi na równo z frontem obok
+    prowadnikFront: odm => { const xl = XL(); return odm === "odmiana" ? sv("nar", { bez: /zawias|prowadnik/ }) : odm === "wneka" ? sv("rown", { klucz: "pf", hl: waski }) : sv("nar", { klucz: "pf" + xl, hl: new Function("c", `return (c.r === "front" && c.b && c.b[5] - c.b[2] < 30) || (/prowadnik/.test(c.n) && c.b && c.b[0] < ${xl})`) }); },
+    wneka: () => sv("rown", { klucz: "bl", hl: waski }),           // grubość blendy – blenda (wąski front) pomarańczowa
+    wnekaOdmiana: () => sv("rown"),
+    rownObok: () => sv("rown", { klucz: "ob", hl: szeroki }),       // drzwi na równo z frontem obok
     // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – front przesunięty o dy (na żywo, + w górę)
-    rownPrzes: (dy, lustro) => svg(ROWN, { klucz: "rp", wysun: { dy, f: szeroki }, hl: szeroki, lustro }),
+    rownPrzes: (dy, lustro) => sv("rown", { klucz: "rp", wysun: { dy, f: szeroki }, hl: szeroki, lustro }),
     // v99 (Pan Adam): położenie frontu względem dolnej krawędzi szafki – front przesunięty o dy (klasyczna, górna, słupek, narożna – pierwszy front)
     frontPrzes: (dy, odp) => {
       const odm = odp && odp.odmiana, sz = odp && odp.szafka;
-      if (odm === "narozna") return svg("szafka narożnikowa", { klucz: "fp", wysun: { dy, f: F1 }, hl: F1 });
-      return svg(sz === "gorna" ? "szafka wisząca pionowa" : sz === "slupek" ? "szafka słupek" : "szafka 60", { klucz: "fp", wysun: { dy }, hl: c => c.r === "front", bez: /^(zawias|prowadnik)/ });
+      if (odm === "narozna") return sv("nar", { klucz: "fp", wysun: { dy, f: F1 }, hl: F1 });
+      return svg(MOD.klas[sz] || MOD.klas.dolna, { klucz: "fp", wysun: { dy }, hl: c => c.r === "front", bez: /^(zawias|prowadnik)/ });
     },
     // v99 (Pan Adam): narożna – 4 przyciski Mocowania na tej samej szafce narożnej (lustro przy zawiasach po lewej)
-    narMoc: m => svg("szafka narożnikowa", m === "korpus" ? { klucz: "m1", hlBok: "p", hl: c => /^prowadnik/.test(c.n) && c.b && c.b[0] > 700 }
+    narMoc: m => sv("nar", m === "korpus" ? { klucz: "m1" + XP(), hlBok: "p", hl: new Function("c", `return /^prowadnik/.test(c.n) && c.b && c.b[0] > ${XP()}`) }
       : m === "zawias-korpus" ? { klucz: "m2", hl: F1 }
       : m === "front" ? { klucz: "m3", przezr: F1, prowF1: 1, bez: /łącznikowy|^prowadnik zawiasu bez Euro/ }
       : { klucz: "m4", hl: F2 }),
-    narPrzes: dy => svg("szafka narożnikowa", { klucz: "np", wysun: { dy, f: c => c.b[5] - c.b[2] >= 30 }, hl: c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30 }),
+    narPrzes: dy => sv("nar", { klucz: "np", wysun: { dy, f: c => c.b[5] - c.b[2] >= 30 }, hl: c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30 }),
     // v60: kroki po wyborze szafki narożnej / na zawiasie równoległym – obrazek tej szafki (null → obrazek zwykłej szafki)
     wgOdmiany: (klucz, arg, odp) => {
       const odm = odp && odp.odmiana, et = (odp && odp.etap) || 1, hlF = c => c.r === "front";
       if (odm === "narozna") {
         if (klucz === "front" || klucz === "zawias") return K.narozna(et);
-        if (klucz === "strona") return svg("szafka narożnikowa", { przezr: 1, hl: /^zawias/, lustro: arg === "lewe" });
-        if (klucz === "uklad") return arg === "gora" ? svg("szafka narożnikowa +", { hl: hlF }) : arg === "dol" ? svg("szafka narożnikowa", { wysun: { dy: -60 }, hl: hlF }) : svg("szafka narożnikowa");
+        if (klucz === "strona") return sv("nar", { przezr: 1, hl: /^zawias/, lustro: arg === "lewe" });
+        if (klucz === "uklad") return arg === "gora" ? (typ() === "dolna" ? svg("szafka narożnikowa +", { hl: hlF }) : sv("nar", { wysun: { dy: 60 }, hl: hlF })) : arg === "dol" ? sv("nar", { wysun: { dy: -60 }, hl: hlF }) : sv("nar");
       }
       if (odm === "wneka") {
-        if (klucz === "front" || klucz === "zawias") return svg(ROWN, { klucz: "ob", hl: szeroki });
-        if (klucz === "strona") return svg(ROWN, { uchwyt: "pionowy", uchwytFi: 0, lustro: arg === "lewe" });
-        if (klucz === "uklad") return arg === "gora" || arg === "dol" ? svg(ROWN, { wysun: { dy: arg === "gora" ? 60 : -60 }, hl: szeroki }) : svg(ROWN);
+        if (klucz === "front" || klucz === "zawias") return sv("rown", { klucz: "ob", hl: szeroki });
+        if (klucz === "strona") return sv("rown", { uchwyt: "pionowy", uchwytFi: 0, lustro: arg === "lewe" });
+        if (klucz === "uklad") return arg === "gora" || arg === "dol" ? sv("rown", { wysun: { dy: arg === "gora" ? 60 : -60 }, hl: szeroki }) : sv("rown");
       }
       return null;
     },
-    kat: () => svg(OTWARTY, { plytki: 1, puszki: { r: 28, od: 70 } }),       // zawias pomarańczowy: puszka we froncie, płytka na boku
-    katRown: () => svg(ROWN),
-    front: typ => svg(typ === "wpuszczany" ? "szafka 60 front wewnętrzny" : "szafka 60", { hl: [0] }),
-    strona: s => svg("szafka 60", { przezr: 1, hl: /^zawias/, uchwyt: "pionowy", lustro: s === "lewe" }),
+    kat: () => typ() === "slupek" ? svg("szafka słupek", { otworz: { kat: 110 }, hl: /^(zawias|prowadnik)/ }) : sv("otwarty", { plytki: 1, puszki: { r: 28, od: 70 } }),       // zawias pomarańczowy: puszka we froncie, płytka na boku
+    katRown: () => sv("rown"),
+    front: t => sv(t === "wpuszczany" ? "wpusz" : "klas", { hl: [0] }),
+    strona: s => sv("klas", { przezr: 1, hl: /^zawias/, uchwyt: "pionowy", lustro: s === "lewe" }),
     // przyrząd przy boku korpusu (od wewnątrz) – bok pomarańczowy; "plytki" (mocowanie) – pomarańczowe tylko płytki prowadnika
-    prowadnik: x => x === "plytki" ? svg(KORPUS, { plytki: 1 }) : svg(KORPUS, { hlBok: "l" }),
+    prowadnik: x => x === "plytki" ? sv("korpus", { plytki: 1 }) : sv("korpus", { hlBok: "l" }),
     // front – otwory pod puszkę: sama formatka frontu, 2 pomarańczowe kółka puszek
-    zawias: () => svg("szafka 60", { bez: /^(korpus|plecy|noga|zawias|prowadnik)/, puszki: { r: 24 } }),
-    uklad: u => u === "gora" ? svg("szafka 60 +", { hl: [0] }) : u === "dol" ? svg("szafka 60", { wysun: { dy: -60 }, hl: [0] }) : svg("szafka 60"),
+    zawias: () => sv("klas", { bez: /^(korpus|plecy|noga|zawias|prowadnik|zawieszk)/, puszki: { r: typ() === "slupek" ? 60 : 24 } }),
+    uklad: u => u === "gora" ? (typ() === "dolna" ? svg("szafka 60 +", { hl: [0] }) : sv("klas", { wysun: { dy: 60 }, hl: [0] })) : u === "dol" ? sv("klas", { wysun: { dy: -60 }, hl: [0] }) : sv("klas"),
     // słupek: klasyczny – model słupka z podziałem frontów; narożny / równoległy – ta szafka powielona n razy jedna nad drugą
     slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? svg(odm === "wneka" ? ROWN : "szafka narożnikowa", { stos: n })
       : n > 1 ? svg("szafka słupek", { fronty: Array(n).fill(1), bez: /^(zawias|prowadnik)/ }) : svg("szafka słupek"),
