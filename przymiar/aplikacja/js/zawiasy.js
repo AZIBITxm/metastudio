@@ -257,7 +257,7 @@
   // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
   const S3D = window.SZAFKI_3D;
   if (S3D) S3D.zrodloTypu = () => odp.szafka;
-  if (S3D) S3D.zrodloOdmiany = () => ({ odm: odp.odmiana, etap: odp.etap || 1, lewa: odp.strona === "lewe" });     // v113: obrazki wg odmiany i strony (lustro po lewej)      // v103 (pkt 1): obrazki wg rodzaju szafki (stojąca / wisząca / słupek)
+  if (S3D) S3D.zrodloOdmiany = () => ({ odm: odp.odmiana, etap: odp.etap || 1, lewa: odp.strona === "lewe", kilka: odp.frontow === "kilka" });     // v113: obrazki wg odmiany i strony (lustro po lewej)      // v103 (pkt 1): obrazki wg rodzaju szafki (stojąca / wisząca / słupek)
   // v60: obrazki zależne od wybranej odmiany (narożna / równoległy) – odp czytane przy rysowaniu kroku
   const wgO = (k, f) => a => S3D.wgOdmiany(k, a, odp) || f(a);
   if (S3D) [["kat", st => st === 95 ? S3D.katRown(95) : S3D.kat(st)], ["front", S3D.front], ["strona", wgO("strona", S3D.strona)],

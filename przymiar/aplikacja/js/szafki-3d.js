@@ -312,11 +312,14 @@
     if (K.log && K.log.length) K.log[K.log.length - 1].o += " lustro=true";
     return w.replace("<svg ", '<svg style="transform:scaleX(-1)" ');
   };
+  // v114 (nadzór): słupek narożny / wnękowy z jednym frontem – model rozciągnięty w pionie (nogi bez skali); kilka frontów – 3 szafki jedna na drugiej
+  const wysoki = nazwa => { const L = czesci(nazwa) || [], ys = L.filter(c => c.r === "noga").map(c => c.b ? c.b[4] : c.y[1]); return { skalaY: { od: ys.length ? Math.max(...ys) : 0, k: 2.8 } }; };
   const sv = (rola, o) => {
     const t = typ(), z = odmZ(), zam = ODM[z.odm] && ODM[z.odm][rola]; o = o || {};
     if (zam) { rola = zam; if (Array.isArray(o.hl) || o.hlFront) o = Object.assign({}, o, { hl: z.odm === "narozna" ? (z.etap === 2 ? F2 : F1) : szeroki });
       if (o.hlBok && z.odm === "wneka") o = Object.assign({}, o, { hlBok: undefined, hl: waski }); }     // wnękowa: prowadnik na blendzie
-    return lusS(svg(MOD[rola][t] || MOD[rola].dolna, Object.assign({}, o, t === "slupek" && (rola === "nar" || rola === "narKorpus" || rola === "rown") ? { stos: 3 } : {})), o);
+    const nazwa = MOD[rola][t] || MOD[rola].dolna;
+    return lusS(svg(nazwa, Object.assign({}, o, t === "slupek" && (rola === "nar" || rola === "narKorpus" || rola === "rown") ? (z.kilka ? { stos: 3 } : wysoki(nazwa)) : {})), o);
   };
   const XL = () => typ() === "gorna" ? 310 : 510, XP = () => typ() === "gorna" ? 450 : 700;     // narożna: x łącznikowych prowadników / prowadników przy boku
   const K = {
@@ -373,7 +376,7 @@
     zawias: () => sv("klas", { bez: /^(korpus|plecy|noga|zawias|prowadnik|zawieszk)/, puszki: { r: typ() === "slupek" ? 60 : 24 } }),
     uklad: u => u === "gora" ? (typ() === "dolna" && !ODM[odmZ().odm] ? lusS(svg("szafka 60 +", { hl: [0] }), {}) : sv("klas", { wysun: { dy: 60 }, hl: [0] })) : u === "dol" ? sv("klas", { wysun: { dy: -60 }, hl: [0] }) : sv("klas"),
     // słupek: klasyczny – model słupka z podziałem frontów; narożny / równoległy – ta szafka powielona n razy jedna nad drugą
-    slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? lusS(svg(odm === "wneka" ? ROWN : "szafka narożnikowa", { stos: n }), {})
+    slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? lusS(svg(odm === "wneka" ? ROWN : "szafka narożnikowa", n > 1 ? { stos: n } : wysoki(odm === "wneka" ? ROWN : "szafka narożnikowa")), {})
       : n > 1 ? lusS(svg("szafka słupek", { fronty: Array(n).fill(1), bez: /^(zawias|prowadnik)/ }), {}) : lusS(svg("szafka słupek", {}), {}),
     // szuflady
     rodzaj: typ => typ === "dwa" ? svg("szafka szuflady wewnętrzne", { przezr: 1, hl: c => c.r === "szuflada" })
