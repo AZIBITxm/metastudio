@@ -244,7 +244,7 @@
       // 1. listwa kątowa: otwór pomiarowy płaskownika na podziałce listwy kątowej; 2. płaskownik: element uzupełniający na wartość (10 mm / 30 mm); 3. otwory O29 / O30 – tylko oznaczenie
       b += L_(x0 - 12, U(rb), x0 - 30, U(rb), OR, 1.6) + `<polygon points="${fx(x0 - 9)},${fy(U(rb))} ${fx(x0 - 16)},${fy(U(rb) - 4)} ${fx(x0 - 16)},${fy(U(rb) + 4)}" fill="${OR}"/>`;
       const ka = p.dol ? [U(rb) + 13, U(rb) - 8] : [U(rb) - 4, U(rb) + 17];   // przy obróconym – podpis nadal nad liczbą
-      b += T_(x0 - 32, ka[0], "listwa kątowa", { fs: 14, fw: 700, c: OR, a: "end", dy: 8 }) + T_(x0 - 32, ka[1], fmt(p.lewa ? p.us.odczytP : p.us.odczytL), { fs: 21, fw: 800, c: OR, a: "end", dy: 8 });
+      b += T_(x0 - 32, ka[0], "listwa kątowa", { fs: 14, fw: 700, c: OR, a: "end", dy: 8 }) + T_(x0 - 32, ka[1], fmt((p.dol ? !p.lewa : p.lewa) ? p.us.odczytP : p.us.odczytL), { fs: 21, fw: 800, c: OR, a: "end", dy: 8 });
       const ypl = U(rb + 17) + 18;
       const pa = p.dol ? [ypl + 27, ypl + 4] : [ypl, ypl + 23];
       b += T_(x0 + 128, pa[0], "element uzupełniający:", { fs: 14, fw: 700, c: OR, dy: 12 }) + T_(x0 + 128, pa[1], elemV(p.pf), { fs: 21, fw: 800, c: OR, dy: 12 });
@@ -434,7 +434,7 @@
   function scenProwadnik(sam) {
     const q = policz(), { us, usD, pf, sz } = q, BX = S().BOKX, vB = v => -BX + v, Hb = sz.Hb;
     const katB = { czesc: "listwa", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
-    const lewa = odp.strona === "lewe", odw = !lewa, bokN = lewa ? "Lewy bok" : "Prawy bok", od = u => fmt(lewa ? u.odczytP : u.odczytL);
+    const lewa = odp.strona === "lewe", odw = !lewa, bokN = lewa ? "Lewy bok" : "Prawy bok", od = u => fmt(u === usD ? (lewa ? u.odczytL : u.odczytP) : (lewa ? u.odczytP : u.odczytL));     // v107 (pkt 3): wartość z podziałki (zero na końcu L): górny przymiar – bolec na końcu E1, dolny – na końcu E2
     const kroki = [], K = o => kroki.push(o), cel = { u: Hb / 2, v: vB(250), odl: Math.max(2300, Hb * 2.6), gora: 1.8, przod: 0.35, bok: -0.25 };
     const otwP = u => pf.prosty ? ["O15", "O17"].map(kd => ({ kod: kd, kf3: S().otworRzedu(kd, u.odczytL, pf.kreska) }))
       : ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, u.odczytL, pf.kreska) }));
@@ -495,11 +495,11 @@
       // przymiar leży wtedy na drugim końcu listwy (plk2), a pierwszy przejazd to geometryczny „dolny” (po obrocie – góra boku).
       const pG = odw ? { plk: "plk2", prz: "prz2", s: us.odczytL, w: JOIN - us.odczytL, o: "odczyt2" } : { plk: "plk", prz: "prz", s: us.odczytL, w: us.odczytL, o: "odczyt" };
       const pD = odw ? { plk: "plk", prz: "prz", s: usD.odczytL, w: usD.odczytL, o: "odczyt" } : { plk: "plk2", prz: "prz2", s: usD.odczytL, w: JOIN - usD.odczytL, o: "odczyt2" };
-      K({ tekst: `Ustaw górny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(us)} na podziałce, licząc od końca ${E1}. Dokręć śruby motylkowe.`,
+      K({ tekst: `Ustaw górny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(us)} na podziałce listwy. Dokręć śruby motylkowe.`,
         stan: { [pG.plk]: { on: 1, s: pG.s }, [pG.prz]: { on: 1, setv: 0 } }, podswietl: [pG.plk], [pG.o]: dymekP(us), widok: naListwie(pG.w) });
       K({ tekst: `Ustaw czarny element uzupełniający górnego przymiaru na ${elem}${rodzaj ? ` (${rodzaj})` : ""}.`,
         stan: { [pG.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pG.plk], [pG.o]: dymek(us), widok: naListwie(pG.w, 420) });
-      K({ tekst: `Ustaw dolny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(usD)} na podziałce, licząc od końca ${E2}. Dokręć śruby motylkowe.`,
+      K({ tekst: `Ustaw dolny przymiar (płaskownik z elementem uzupełniającym) – otwór pomiarowy przy wartości ${od(usD)} na podziałce listwy. Dokręć śruby motylkowe.`,
         stan: { [pD.plk]: { on: 1, s: pD.s }, [pD.prz]: { on: 1, setv: 0 } }, podswietl: [pD.plk], [pD.o]: dymekP(usD), widok: naListwie(pD.w) });
       K({ tekst: `Ustaw element uzupełniający dolnego przymiaru na ${elem}.`,
         stan: { [pD.prz]: { on: 1, setv: pf.kreska } }, podswietl: [pD.plk], [pD.o]: dymek(usD), widok: naListwie(pD.w, 420) });
@@ -1121,7 +1121,7 @@
         const zn = v => v < 0 ? `+ ${fmt(-v)}` : `− ${fmt(v)}`;
         h += `<div class="karta"><h2>Przyrząd 1 – od góry (płytka górna${nar2 ? ", pierwszy front" : obok() ? `, ${el}` : `, ${bokN} bok`})</h2>${nastawa(us, `górę ${elD} (${fmt(sz.Hb)} mm)`, `góry ${elD}`, lewa, pf)}</div>`;
         if (prz && !us.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us, pf, uP: uOtw(us, pf), lewa })}<p class="podpis">Górny przedni róg ${elD} od wewnątrz. Czarne kółko – bolec oparty o górną krawędź.</p></div>`;
-        h += `<div class="karta"><h2>Przyrząd 2 – od dołu (płytka dolna${usD.bezListwy ? "" : ", przyrząd obrócony"})</h2>${nastawa(usD, `spód ${elD}`, `spodu ${elD}`, lewa, pf)}</div>`;
+        h += `<div class="karta"><h2>Przyrząd 2 – od dołu (płytka dolna${usD.bezListwy ? "" : ", drugi koniec listwy"})</h2>${nastawa(usD, `spód ${elD}`, `spodu ${elD}`, !lewa, pf)}</div>`;
         if (pf.znacznik) h += `<div class="rys">${IMG.znacznikRys(pf)}<p class="podpis">Znacznik wysokości na ${fmt(pf.M)} mm (element uzupełniający ${elemNa(pf)}), linia ołówkiem, otwory prowadnika ${pf.prosty ? `${fmt(pf.A)} i ${fmt(pf.A + 32)}` : fmt(pf.A)} mm od krawędzi.</p></div>`;
         if (prz && !usD.bezListwy) h += `<div class="rys">${IMG.wynikProwadnik({ us: usD, pf, uP: uOtw(usD, pf), lewa, dol: true })}<p class="podpis">Dolny przedni róg ${elD} od wewnątrz. Czarne kółko – bolec oparty o spód.</p></div>`;
         if (zaw) h += listaKresek(zaw.map((z, i) => ({ os: r1(z + sz.dol), t: `zawias ${i + 1}${i === 0 ? " – przyrząd 2" : i === n - 1 ? " – przyrząd 1" : ""}` })).reverse(), `Wysokości prowadników od dołu ${obok() ? elD : "szafki"}`, pf, elD);
