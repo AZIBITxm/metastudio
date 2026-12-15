@@ -88,6 +88,8 @@
       L.push({ n: "uchwyt", r: "uchwyt", b: u, hl: o.hlUchwyt, fiU: f.fi });
     });
     // v62: płytki prowadnika na lewym boku od wewnątrz – położenie prowadników z modelu „szafka 60” (tam po prawej), przeniesione na lewy bok
+    // v99: narożna – prowadniki zawiasu uzupełniającego na wewnętrznej stronie pierwszego frontu, przy krawędzi od drugiego frontu
+    if (o.prowF1) [[200, 245], [680, 725]].forEach(([y0, y1]) => L.push({ n: "prowadnik", r: "okucie", b: [526, y0, 522, 560, y1, 534], hl: true }));
     if (o.plytki) [[200, 235], [685, 720]].forEach(([y0, y1]) => L.push({ n: "prowadnik", r: "okucie", b: [18, y0, 467, 26, y1, 497], hl: true }));
     // wyróżnienia
     L.forEach(c => {
@@ -95,7 +97,7 @@
       if (Array.isArray(o.hl) && c.fi != null && o.hl.includes(c.fi)) c.hl = true;
       if (typeof o.hl === "function" && o.hl(c)) c.hl = true;
       if (o.hlBok && c.r === "korpus" && c.b && c.b[4] - c.b[1] > H * 0.6 && (c.b[3] - c.b[0]) < 30 && (o.hlBok === "l" ? c.b[0] < W / 2 : c.b[0] > W / 2)) c.hl = true;
-      if (o.przezr && c.r === "front") c.prz = true;
+      if (o.przezr && c.r === "front" && (typeof o.przezr !== "function" || o.przezr(c))) c.prz = true;     // v99: przezr może wskazać jeden front
     });
     // drobne okucia wyróżnione – powiększone w obrysie szafki, żeby były widoczne na małym obrazku
     L.forEach(c => { if (c.hl && c.r === "okucie" && c.b && c.b[4] - c.b[1] < 60) { c.b[1] -= 20; c.b[4] += 20; c.b[2] -= 12; if (c.b[0] > W / 2) c.b[0] -= 10; else c.b[3] += 10; } });
@@ -276,6 +278,7 @@
   // modele Pana Adama do ścieżki zawiasów (v60): sam korpus, otwarty front, 2 fronty na zawiasie równoległym
   const KORPUS = "szafka korpus", OTWARTY = "szafka 60 z otwartym frontem", ROWN = "szafka zawias równoległy front do drontu";
   const waski = c => c.r === "front" && c.b && c.b[3] - c.b[0] < 300, szeroki = c => c.r === "front" && c.b && c.b[3] - c.b[0] >= 300;
+  const F1 = c => c.r === "front" && c.b && c.b[5] - c.b[2] < 30, F2 = c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30;     // narożna: pierwszy front (przodem), drugi (bokiem)
   const K = {
     // zawiasy
     // rodzaj szafki: dolna (na nogach), górna (wisząca, bez nóg), słupek
@@ -289,6 +292,17 @@
     rownObok: () => svg(ROWN, { klucz: "ob", hl: szeroki }),       // drzwi na równo z frontem obok
     // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – front przesunięty o dy (na żywo, + w górę)
     rownPrzes: (dy, lustro) => svg(ROWN, { klucz: "rp", wysun: { dy, f: szeroki }, hl: szeroki, lustro }),
+    // v99 (Pan Adam): położenie frontu względem dolnej krawędzi szafki – front przesunięty o dy (klasyczna, górna, słupek, narożna – pierwszy front)
+    frontPrzes: (dy, odp) => {
+      const odm = odp && odp.odmiana, sz = odp && odp.szafka;
+      if (odm === "narozna") return svg("szafka narożnikowa", { klucz: "fp", wysun: { dy, f: F1 }, hl: F1 });
+      return svg(sz === "gorna" ? "szafka wisząca pionowa" : sz === "slupek" ? "szafka słupek" : "szafka 60", { klucz: "fp", wysun: { dy }, hl: c => c.r === "front", bez: /^(zawias|prowadnik)/ });
+    },
+    // v99 (Pan Adam): narożna – 4 przyciski Mocowania na tej samej szafce narożnej (lustro przy zawiasach po lewej)
+    narMoc: m => svg("szafka narożnikowa", m === "korpus" ? { klucz: "m1", hlBok: "p", hl: c => /^prowadnik/.test(c.n) && c.b && c.b[0] > 700 }
+      : m === "zawias-korpus" ? { klucz: "m2", hl: F1 }
+      : m === "front" ? { klucz: "m3", przezr: F1, prowF1: 1, bez: /łącznikowy|^prowadnik zawiasu bez Euro/ }
+      : { klucz: "m4", hl: F2 }),
     narPrzes: dy => svg("szafka narożnikowa", { klucz: "np", wysun: { dy, f: c => c.b[5] - c.b[2] >= 30 }, hl: c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30 }),
     // v60: kroki po wyborze szafki narożnej / na zawiasie równoległym – obrazek tej szafki (null → obrazek zwykłej szafki)
     wgOdmiany: (klucz, arg, odp) => {

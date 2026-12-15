@@ -19,6 +19,7 @@
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
+  let puszkiStale = [];
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
   const clock0 = performance.now();
 
@@ -374,6 +375,7 @@
   }
   function rebuildMarks(upto) {
     while (toolsG.children.length) toolsG.remove(toolsG.children[0]);
+    puszkiStale.forEach(p => { addCup(p.u, p.v); (p.wkr || []).forEach(w => addPilot(w.u, w.v)); });
     for (let i = 0; i < upto; i++) {
       const k = steps[i];
       holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
@@ -414,6 +416,9 @@
     F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
+    // v99 (Pan Adam): narożna etap 2 – sama płyta pierwszego frontu leży płasko (bez frontu obok), z wywierconymi puszkami z etapu 1
+    if (front && scen.bezFrontu) front.visible = false;
+    puszkiStale = (scen.puszki || []).slice();
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];

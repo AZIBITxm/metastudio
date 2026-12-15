@@ -435,6 +435,13 @@
     const otwP = u => pf.prosty ? ["O15", "O17"].map(kd => ({ kod: kd, kf3: S().otworRzedu(kd, u.odczytL, pf.kreska) }))
       : ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, u.odczytL, pf.kreska) }));
     const kodyP = pf.prosty ? "O15 i O17" : "O29 i O30";
+    // v99 (Pan Adam): narożna etap 2 – pierwszy front leży płasko jak przy wierceniu puszek, z wywierconymi puszkami z etapu 1
+    // (te same wysokości: górny, dolny, środkowe; 22,5 mm od krawędzi przy korpusie); przymiar od krawędzi przy drugim froncie
+    const narPl = odp.odmiana === "narozna" && odp.etap === 2 && !sam, Gpl = q.W;
+    const puszki = narPl ? (() => { const n1 = odp.nar1 || {}, H1 = Hb, zl = n1.zaw && n1.zaw.length > 2 ? n1.zaw : [odp.odlD, r1(H1 - odp.odlG)];
+      return zl.map(z => ({ u: odw ? z : r1(H1 - z), v: vB(Gpl - 22.5) })); })() : [];
+    if (narPl) K({ tekst: "Połóż pierwszy front płasko, stroną wewnętrzną do góry – tak jak przy wierceniu puszek. Ten front ma już wywiercone otwory pod puszki zawiasów (etap 1). Otwory pod prowadnik zawiasu uzupełniającego zaznaczysz przy drugiej krawędzi – od strony, gdzie front łączy się z drugim frontem.",
+      stan: { kat: { czesc: "listwa", on: 0, obok: 1 } }, widok: { u: Hb / 2, v: vB(Gpl / 2), odl: Math.max(1500, Hb * 2.2) } });
     const sr = (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []).map(z => r1(Hb - (z + sz.dol)));     // środkowe – od góry boku
     const uPrw = [];      // osie prowadników (u od góry boku) – do znacznika
     // v67 (Pan Adam 14.12): nowa kolejność. a) bez korpusu: jedna listwa kątowa, na niej od razu oba przymiary (górny przy końcu
@@ -543,7 +550,7 @@
       });
     }
     K({ tekst: "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone.", stan: { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
-    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: q.PY.bok.G }, stoi: true, plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
+    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: q.PY.bok.G }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama
       wynik: { us, usD, pf, sz, lewa },
       koniec: "Otwory pod prowadniki są gotowe. Przykręć prowadniki zgodnie z instrukcją producenta." });
   }
@@ -641,11 +648,11 @@
   // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – jedna liczba ±mm (0 = dolne krawędzie
   // na równo, plus – front wyżej, minus – niżej), przyciski „−” i „+” (co 1 mm) i pole; obrazek z przesuniętym frontem na żywo
   function przesun(o) {
-    let v = odp[o.klucz] != null ? r1(odp[o.klucz]) : 0;
+    let v = odp[o.klucz] != null ? r1(odp[o.klucz]) : (o.domysl || 0);
     const licz = t => parseFloat(String(t).trim().replace(/^\+/, "").replace(/[−–]/, "-").replace(",", "."));
     pyt({ tytul: o.tytul, opis: o.opis, guziki: [], natychmiast: false, dalej: () => { odp[o.klucz] = v; o.dalej(); } });
     const g = document.getElementById("p-guziki"), bt = "width:64px;min-height:56px;flex:none;justify-content:center;display:flex;align-items:center";
-    g.innerHTML = `<div style="text-align:center"><div id="pr-obr" style="display:flex;justify-content:center"></div>
+    g.innerHTML = `<div style="text-align:center;grid-column:1/-1"><div id="pr-obr" style="display:flex;justify-content:center"></div>
       <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px">
         <button type="button" class="duzy" id="pr-minus" style="${bt}" aria-label="minus 1 mm"><b style="font-size:1.7em">−</b></button>
         <label style="display:flex;align-items:center;gap:6px;font-weight:700"><input id="pr-v" type="text" inputmode="text" style="width:86px;font-size:1.3em;text-align:center"> mm</label>
@@ -653,10 +660,10 @@
       <p id="pr-tx" class="opis" style="margin-top:8px;font-weight:600"></p></div>`;
     const inp = document.getElementById("pr-v"), dal = document.getElementById("p-dalej");
     const obraz = () => { const dy = v === 0 ? 0 : Math.sign(v) * Math.min(150, 25 + Math.abs(v) * 2.5), im = o.obraz(Math.round(dy));
-      document.getElementById("pr-obr").innerHTML = im ? im.replace(/<svg /, '<svg style="width:180px;height:153px" ') : ""; };
+      document.getElementById("pr-obr").innerHTML = im ? im.replace(/<svg /, o.duzy ? '<svg style="width:230px;height:196px" ' : '<svg style="width:180px;height:153px" ') : ""; };
     const odsw = wpis => {
       if (wpis !== false) inp.value = (v > 0 ? "+" : "") + fmt(v);
-      document.getElementById("pr-tx").textContent = v === 0 ? `0 mm – dolne krawędzie na równo` : `${o.co} ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż ${o.czego} (dolne krawędzie)`;
+      document.getElementById("pr-tx").textContent = o.tekst ? o.tekst(v) : v === 0 ? `0 mm – dolne krawędzie na równo` : `${o.co} ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż ${o.czego} (dolne krawędzie)`;
       obraz(); dal.disabled = false; };
     document.getElementById("pr-minus").onclick = () => { v = Math.max(-300, r1(v - 1)); odsw(); };
     document.getElementById("pr-plus").onclick = () => { v = Math.min(300, r1(v + 1)); odsw(); };
@@ -889,7 +896,14 @@
     },
     odl1() {
       const [k, et] = POL[odp.pol][0];
-      if (odp.pol === "rowno" || odp.pol === "odGory") return odl1Kier(k, et);
+      // v99 (Pan Adam): jeden ekran – położenie frontu względem dolnej krawędzi szafki (±mm, domyślnie 3); od góry wyliczone, pokazane w wyniku
+      if (odp.pol === "rowno" || odp.pol === "odGory") {
+        odp.pol = "rowno";
+        return przesun({ tytul: "Położenie frontu względem dolnej krawędzi szafki", opis: "Ustaw, gdzie jest dolna krawędź frontu względem dolnej krawędzi boku szafki. 0 – front na równo z dolną krawędzią szafki; plus – wyżej, minus – niżej.",
+          klucz: "od", domysl: 3, duzy: true, tekst: v => v === 0 ? "0 mm – front na równo z dolną krawędzią szafki" : `front ${fmt(Math.abs(v))} mm ${v > 0 ? "powyżej" : "poniżej"} dolnej krawędzi szafki`,
+          obraz: dy => (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
+          dalej: () => { odp.odG = r1((odp.bok || 720) - odp.H - odp.od - 2 * wien()); A().idzDo(odp.poMoc ? P.rodzajProw : P.ile); } });
+      }
       mm({ tytul: et, opis: odp.pol === "obok" ? (k === "od" ? "Podaj różnicę między dolną krawędzią Twojego frontu a dolną krawędzią sąsiedniego frontu. Wpisz 0 mm, jeśli krawędzie mają się pokrywać." : "Podaj różnicę między górnymi krawędziami obu frontów. Wpisz 0 mm, jeśli krawędzie mają się pokrywać.") : "Dopuszczalna jest inna wartość.", klucz: k, min: 0, max: 300, et: et + " (mm):", img: IMG.odstep(k === "od" ? "dol" : "gora", false),
         lista: PODP[odp.pol][0].map(v => [v, v ? "zwykle" : "bez odległości"]), dalej: () => {
           const [k2, , zn] = POL[odp.pol][1], w = drugaWyl();
@@ -981,6 +995,7 @@
         { t: nar ? "Otwory pod puszkę zawiasu w pierwszym froncie" : "Otwory pod puszkę zawiasu we froncie", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
       if (p2) g.push({ t: nar ? "Prowadnik na pierwszym froncie" : odp.odmiana === "wneka" ? "Prowadnik na blendzie lub sąsiednim froncie" : "Prowadnik na sąsiednim froncie", s: nar ? "otwory pod prowadnik zaznaczysz na pierwszym froncie" : odp.odmiana === "wneka" ? "otwory pod prowadnik zaznaczysz na blendzie lub sąsiednim froncie" : "otwory pod prowadnik zaznaczysz na sąsiednim froncie", img: IMG.prowadnikFront(), v: "front", ust: ust("prowadnik", "front") },
         { t: nar ? "Otwory pod puszkę zawiasu w drugim froncie" : "Otwory pod puszkę zawiasu we froncie", s: "puszka i 2 wkręty", img: IMG.zawias(), v: "zawias-front", ust: ust("zawias", "front") });
+      if (nar && S3D && S3D.narMoc) g.forEach(x => { const im = S3D.narMoc(x.v); if (im) x.img = odp.strona === "lewe" ? im.replace("<svg ", '<svg style="transform:scaleX(-1)" ') : im; });     // v99: ta sama szafka narożna we wszystkich 4
       const wyb = odp.moc ? (odp.moc === "prowadnik" ? (odp.elMoc === "front" ? "front" : "korpus") : "zawias-" + (odp.elMoc || "korpus")) : undefined;
       pyt({ tytul: "Mocowanie", wybrany: wyb, guziki: g,
         dalej: () => {
@@ -1003,6 +1018,7 @@
       const rown = odp.odmiana === "wneka";
       if (nar) {
         if (bt[0]) sek(bt[0], "Etap 1 – pierwszy front. Pierwszy front montujesz do boku szafki na zawiasie Blum 155°: otwory pod prowadnik zaznaczysz na boku szafki, otwory pod puszkę zawiasu na pierwszym froncie.");
+        document.getElementById("p-guziki").classList.add("etapy");      // v99: tablet – tekst etapu na całą szerokość, pod nim 2 przyciski
         if (bt[2]) sek(bt[2], "Etap 2 – drugi front. Drugi front łączysz z pierwszym zawiasem uzupełniającym Blum 79T8500: prowadnik przykręcisz do pierwszego frontu, otwory pod puszkę zaznaczysz na drugim froncie.");
         return;
       }
