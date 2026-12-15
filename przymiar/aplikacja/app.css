@@ -167,6 +167,9 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 
 /* ---------- dział Zawiasy (karta 01b, poprawki 14.12 rano) ---------- */
 #p-guziki .duzy.zobr:has(svg.zaw){justify-content:flex-start}
+/* v84 (Pan Adam): kreator zawiasów na tablecie i komputerze tak jak na telefonie – jedna kolumna kafelków (pola wpisu pod kafelkiem, napisy w obrysie) */
+#p-guziki:has(svg.zaw){grid-template-columns:1fr;max-width:640px}
+#p-guziki:has(svg.zaw) .duzy .txt{overflow-wrap:anywhere}
 #p-guziki .sekcja{margin:14px 2px 0;padding-top:12px;border-top:2px dashed #d9c9b6;font-size:17px;font-weight:800;color:var(--ciemny)}
 #p-guziki .sekcja:first-child{margin-top:0;padding-top:0;border-top:0}
 
