@@ -135,7 +135,8 @@
   function buildFront() {
     if (front) WR.remove(front);
     const g = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.BoxGeometry(F.W, 18, F.H), [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE]);
+    const mt = [WOOD_EDGE, WOOD_EDGE, WOOD, WOOD_EDGE, WOOD_EDGE, WOOD_EDGE].map(x => F.przezr ? Object.assign(x.clone(), { transparent: true, opacity: 0.45, depthWrite: false }) : x);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(F.W, 18, F.H), mt);      // v90: front półprzezroczysty (wnękowa) – przymiar widoczny z każdej strony
     m.position.set(F.W / 2, -9, F.H / 2); g.add(m);
     const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 }));
     ed.position.copy(m.position); g.add(ed);
@@ -178,7 +179,7 @@
   function buildKorpus(B) {
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
     const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka korpus"];
-    if (!B || !M) return;
+    if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
     const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
     const zU = y => y >= 100 ? (820 - y) * sy : B.H + (100 - y);
     M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
@@ -410,7 +411,7 @@
   // ---------- odtwarzanie ----------
   E.zaladuj = function (scen) {
     pokazCanvas(true);
-    F = Object.assign({}, F, scen.front || {});
+    F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
