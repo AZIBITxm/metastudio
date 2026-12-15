@@ -331,7 +331,7 @@
     const cz = { g: koniecDla(true, hak), d: koniecDla(false, hak) };
     // v82: Ø26 – otwory O2 + W3 W4, listwa na trzpieniach U3 U4 (12 mm od krawędzi); 79T8500 – O1 + W1 W2 na trzpieniach U1 U2 (10 mm)
     const KO = kolki(), oP = mini() ? ["O2", "W34"] : ["A", "B"], oN = mini() ? "O2" : "O1", dv = KO ? KO.s : 0;
-    const otw = cze => [S().otwor(oP[0], cze)[0]].concat(S().otwor(oP[1], cze)).map((h, i) => ({ x: h.x, y: h.y, kod: i ? oN + " wkręt" : oN + " puszka" }));
+    const otw = cze => [S().otwor(oP[0], cze)[0]].concat(S().otwor(oP[1], cze)).map((h, i) => ({ x: h.x, y: h.y, kod: i ? (KO ? "" : oN + " wkręt") : oN + " puszka" }));
     if (dv) { gor.kat.dv = dv; dol.kat.dv = dv; }
     const pG = otw(cz.g), pD = otw(cz.d), vOf = y => hak ? W - (y - dv) : y - dv;
     const cupG = { u: uFF(gor.kat, pG[0].x), v: vOf(pG[0].y) }, cupD = { u: uFF(dol.kat, pD[0].x), v: vOf(pD[0].y) };
@@ -365,13 +365,15 @@
     const zl = (odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, r1(H - odp.odlG)]).slice();        // od dołu frontu
     const kreski = zl.map((z, i) => ({ z, u: r1(H - z), bolec: (i === zl.length - 1 && kG) || (i === 0 && kD) ? true : false })).filter(x => !x.bolec);
     const wn = odp.odmiana === "wneka", kroki = [], K = o => kroki.push(o), cel = wn ? { u: H / 2, v: vOf(30), odl: Math.max(1700, H * 2.3) } : { u: H / 2, v: W / 2 - 110, odl: Math.max(1900, H * 2.5) };     // v90: wnękowa – kamera na przymiarze
-    K({ tekst: "Połącz listwę lewą i prawą w jedną listwę kątową. Do wyznaczenia górnego i dolnego zawiasu użyj obu końców listwy.", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: cel });
+    // v95 (nadzór): listwa odłożona obok frontu – kamera na listwie, etykiety bolców i trzpieni w kadrze przy 375 px
+    const celO = KO ? { u: H / 2, v: vOf(22) + (hak ? 140 : -140), odl: cel.odl } : cel;
+    K({ tekst: "Połącz listwę lewą i prawą w jedną listwę kątową. Do wyznaczenia górnego i dolnego zawiasu użyj obu końców listwy.", stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, podswietl: ["listwa"], widok: celO });
     if (KO) K({ tekst: `Włóż trzpienie Ø5 w otwory ${KO.U} na obu końcach listwy. Oparte o boczną krawędź frontu ustawiają listwę tak, że oś puszki wypada ${fmt(KO.os)} mm od bocznej krawędzi frontu${mini() ? " – puszkę Ø26 mm zaznaczysz przez otwór O2" : ""}.`,
-      stan: { bolce: tOn(1) }, otwory: q.trz.map((t, i) => ({ x: t.x, y: t.y, kod: i % 2 ? "" : KO.U.replace(" i ", " "), duzy: true })), podswietl: q.trz.map((_, i) => "bolec" + (i + 2)), widok: cel });
+      stan: { bolce: tOn(1) }, otwory: q.trz.map((t, i) => ({ x: t.x, y: t.y, kod: i % 2 ? "" : KO.U.replace(" i ", " "), duzy: true })), podswietl: q.trz.map((_, i) => "bolec" + (i + 2)), widok: celO });
     const katyMarks = [];
     if (jednym) {
       K({ tekst: kG === kD ? `Włóż bolce w otwory ${kG} na obu końcach listwy – górny i dolny zawias ${fmt(odp.odlG)} mm od krawędzi frontu.` : `Włóż bolec w otwór ${kG} na górnym końcu listwy (górny zawias ${fmt(odp.odlG)} mm) i w otwór ${kD} na dolnym końcu (dolny zawias ${fmt(odp.odlD)} mm).`,
-        stan: { bolce: [{ on: 1 }, { on: 1 }] }, otwory: [[gor.bolec, kG], [dol.bolec, kD]].map(([b, kod]) => ({ x: b.x, y: b.y, kod, duzy: true })), podswietl: ["bolec0", "bolec1"], widok: cel });
+        stan: { bolce: [{ on: 1 }, { on: 1 }] }, otwory: [[gor.bolec, kG], [dol.bolec, kD]].map(([b, kod]) => ({ x: b.x, y: b.y, kod, duzy: true })), podswietl: ["bolec0", "bolec1"], widok: celO });
       K({ tekst: `${KO ? "Połóż listwę na froncie" : "Przyłóż listwę do frontu grubym ramieniem przy jego bocznej krawędzi"}. Oprzyj bolce o górną i dolną krawędź frontu${KO ? `, a trzpienie ${KO.U} o boczną krawędź` : ""}.`, stan: { kat: { on: 1, obok: 0 } }, podswietl: ["listwa"], widok: cel });
       K({ tekst: `Punktakiem zaznacz otwory ${oN} przy obu końcach listwy: środek puszki oraz dwa otwory pod wkręty${KO ? ` ${KO.W}` : ""} – dla górnego i dolnego zawiasu.`, punktuj: pG.concat(pD), widok: cel, czas: 700 });
       katyMarks.push([gor.kat, pG], [dol.kat, pD]);
