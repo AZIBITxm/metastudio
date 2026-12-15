@@ -59,27 +59,6 @@
       b += l(s === "prawe" ? 25 : 55, 33, s === "prawe" ? 25 : 55, 45, K3, 2);
       return svg(AX, b);
     },
-    // v83 (nadzór): szafka frontem do patrzącego – rodzaj (dolna na nóżkach, górna wisząca, słupek wysoki) i odmiana
-    // (klasyczna, narożnikowa – dwa połączone fronty, wnękowa – we wnęce). o.typ: nakladany / wpuszczany; o.strona: lewe / prawe
-    // – ten sam rysunek, przy „prawe” lustrzane odbicie (zmienia się tylko strona zawiasów). data-model – sprawdzane w audycie.
-    model(sz, odm, o) {
-      sz = sz || "dolna"; odm = odm || "zwykla"; o = o || {};
-      const [x, y, w, h] = { dolna: [18, 22, 44, 38], gorna: [16, 14, 48, 28], slupek: [27, 4, 26, 60] }[sz] || [18, 22, 44, 38];
-      const nar = odm === "narozna", wn = odm === "wneka", wp = o.typ === "wpuszczany", dol = y + h + (sz === "gorna" ? 0 : 6);
-      let b = "";
-      if (sz === "gorna") b += r(2, 2, 76, 5, "#ece6df", "none", 0) + l(2, 7, 78, 7, SZ, 1);
-      if (wn) b += r(x - 9, sz === "gorna" ? 7 : Math.max(1, y - 7), w + 18, dol - (sz === "gorna" ? 7 : Math.max(1, y - 7)) + 1, "#ece6df", "none", 0) + t(40, Math.min(dol + 8, 71), "wnęka", { fs: 7, fw: 600, c: SZ });
-      if (sz !== "gorna") b += r(x + 3, y + h, 4, 6, K3, K3, 0.8) + r(x + w - 7, y + h, 4, 6, K3, K3, 0.8);
-      b += r(x, y, w, h, "#f6efe6", K3, 1.2);
-      const fx = wp ? x + 2.5 : x - 1, fy = wp ? y + 2.5 : y - 1, fw = wp ? w - 5 : w + 2, fh = wp ? h - 5 : h + 2, f1 = nar ? Math.round(fw * 0.56) : fw;
-      b += r(fx, fy, f1, fh, FR, K3, 1.3);
-      if (nar) b += pg(`${fx + f1},${fy} ${fx + fw},${fy + 4} ${fx + fw},${fy + fh - 4} ${fx + f1},${fy + fh}`, "#e2cfb6", K3, 1.2) + t(fx + f1 / 2, fy + fh / 2 + 3, "1", { fs: 8, fw: 800, c: SZ }) + t(fx + f1 + (fw - f1) / 2, fy + fh / 2 + 3, "2", { fs: 8, fw: 800, c: SZ });
-      const nZ = sz === "slupek" ? 3 : 2, ys = Array.from({ length: nZ }, (_, i) => fy + 6 + i * (fh - 12) / (nZ - 1));
-      b += ys.map(yy => c(fx + 5, yy, 3.2, "none", OR, 1.5, "2.2 1.6")).join("");
-      b += l(nar ? fx + fw - 3 : fx + fw - 4, fy + fh / 2 - 5, nar ? fx + fw - 3 : fx + fw - 4, fy + fh / 2 + 5, K3, 1.8);
-      if (o.strona === "prawe") b = `<g transform="translate(80 0) scale(-1 1)">${b.replace(/<text[^>]*>[^<]*<\/text>/g, "")}</g>` + (b.match(/<text[^>]*>[^<]*<\/text>/g) || []).map(tx => tx.replace(/x="([\d.]+)"/, (_, v) => `x="${80 - v}"`)).join("");
-      return svg("0 0 80 72", b).replace("<svg ", `<svg data-model="${sz}-${odm}"${o.strona ? ` data-strona="${o.strona}"` : ""} `);
-    },
     // odległość zawiasu: front z wymiarem do środka puszki (od góry i od dołu)
     // kt: "g" – tylko górny zawias, "d" – tylko dolny (szkic v2: osobno), brak – oba
     odleglosc(mm, kt) {
@@ -682,9 +661,9 @@
     // krok 2: odmiana – też w słupku
     odmiana() {
       pyt({ tytul: "Odmiana szafki", wybrany: odp.odmiana, guziki: [
-        { t: "Klasyczna, z jednym frontem", s: "Szafka z jednym frontem mocowanym do korpusu.", img: IMG.model(odp.szafka, "zwykla"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
-        { t: "Narożnikowa, z dwoma połączonymi frontami", s: "Jeden front mocuje się do korpusu, a drugi łączy z nim zawiasem uzupełniającym.", img: IMG.model(odp.szafka, "narozna"), v: "narozna", ust: () => { odp.odmiana = "narozna"; odp.etap = 1; odp.kat = "155"; odp.el = "korpus"; odp.poMoc = false; delete odp.nar1; } },
-        { t: "Wnękowa lub z frontem na zawiasie równoległym", s: "Front znajduje się we wnęce albo jest połączony z sąsiednim frontem zawiasem równoległym.", img: IMG.model(odp.szafka, "wneka"), v: "wneka", ust: () => { odp.odmiana = "wneka"; odp.kat = "rown"; } }],
+        { t: "Klasyczna, z jednym frontem", s: "Szafka z jednym frontem mocowanym do korpusu.", img: IMG.szafka(odp.szafka || "dolna"), v: "zwykla", ust: () => { if (odp.odmiana !== "zwykla" && ["155", "uzup", "rown"].includes(odp.kat)) delete odp.kat; odp.odmiana = "zwykla"; odp.el = "korpus"; odp.poMoc = false; delete odp.korpusWym; } },
+        { t: "Narożnikowa, z dwoma połączonymi frontami", s: "Jeden front mocuje się do korpusu, a drugi łączy z nim zawiasem uzupełniającym.", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => { odp.odmiana = "narozna"; odp.etap = 1; odp.kat = "155"; odp.el = "korpus"; odp.poMoc = false; delete odp.nar1; } },
+        { t: "Wnękowa lub z frontem na zawiasie równoległym", s: "Front znajduje się we wnęce albo jest połączony z sąsiednim frontem zawiasem równoległym.", img: IMG.wnekaOdmiana(), v: "wneka", ust: () => { odp.odmiana = "wneka"; odp.kat = "rown"; } }],
         dalej: () => A().idzDo(odp.szafka === "slupek" ? P.ileFrontow : P.poOdmianie()) });
     },
     // v81 (Pan Adam): narożna – najpierw rodzaj frontu (wspólny dla obu etapów), potem etap
@@ -743,18 +722,18 @@
     frontTyp() {
       const PR = DF.zawiasy.plytka.przymiar;
       pyt({ tytul: "Rodzaj frontu", wybrany: odp.frontTyp,
-        guziki: Object.keys(PR).map(k => ({ t: PR[k].t, s: PR[k].s, img: IMG.model(odp.szafka, odp.odmiana, { typ: k }), v: k, ust: () => { if (odp.frontTyp !== k) { delete odp.od; delete odp.odG; delete odp.pol; } odp.frontTyp = k; } })),
+        guziki: Object.keys(PR).map(k => ({ t: PR[k].t, s: PR[k].s, img: IMG.front(k), v: k, ust: () => { if (odp.frontTyp !== k) { delete odp.od; delete odp.odG; delete odp.pol; } odp.frontTyp = k; } })),
         dalej: () => A().idzDo(wp() ? P.grubosc : P.poFroncie()) });
     },
     // front wpuszczany: grubość frontu – prowadnik 37 + grubość + 1 od przedniej krawędzi (luz 1 mm)
     grubosc() {
-      mm({ tytul: "Grubość frontu", opis: "Prowadnik do frontu wpuszczanego: 37 mm + grubość frontu + 1 mm luzu od przedniej krawędzi boku.", klucz: "gr", min: 10, max: 40, domysl: 18, et: "Grubość frontu (mm):", img: IMG.model(odp.szafka, odp.odmiana, { typ: "wpuszczany" }),
+      mm({ tytul: "Grubość frontu", opis: "Prowadnik do frontu wpuszczanego: 37 mm + grubość frontu + 1 mm luzu od przedniej krawędzi boku.", klucz: "gr", min: 10, max: 40, domysl: 18, et: "Grubość frontu (mm):", img: IMG.front("wpuszczany"),
         lista: [[16, "prowadnik 54 mm od krawędzi"], [18, "domyślnie – prowadnik 56 mm od krawędzi"], [19, "prowadnik 57 mm od krawędzi"]], dalej: () => A().idzDo(P.poFroncie()) });
     },
     strona() {
       pyt({ tytul: "Po której stronie są zawiasy?", opis: "Patrząc na zamknięty front od przodu, wybierz stronę, po której znajduje się zawias.", wybrany: odp.strona, guziki: [
-        { t: "Lewa strona", s: "front otwiera się w lewo", img: IMG.model(odp.szafka, odp.odmiana, { typ: odp.frontTyp, strona: "lewe" }), v: "lewe", ust: () => { odp.strona = "lewe"; } },
-        { t: "Prawa strona", s: "front otwiera się w prawo", img: IMG.model(odp.szafka, odp.odmiana, { typ: odp.frontTyp, strona: "prawe" }), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
+        { t: "Lewa strona", s: "front otwiera się w lewo", img: odp.odmiana === "narozna" ? IMG.strona("prawe").replace("<svg ", '<svg style="transform:scaleX(-1)" ') : IMG.strona("lewe"), v: "lewe", ust: () => { odp.strona = "lewe"; } },
+        { t: "Prawa strona", s: "front otwiera się w prawo", img: IMG.strona("prawe"), v: "prawe", ust: () => { odp.strona = "prawe"; } }],
         dalej: () => { if (odp.odmiana === "wneka") return A().idzDo(P.gdzieProw); if (kilka()) return A().idzDo(P.sBok); if (obok()) return A().idzDo(P.polozenie); autoPol(); A().idzDo(P.bok); } });
     },
     // równoległy: gdzie idzie prowadnik – na korpus czy na front obok (tak jak przy uzupełniającym)

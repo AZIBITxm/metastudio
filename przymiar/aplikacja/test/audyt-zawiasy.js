@@ -37,14 +37,6 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     const t = k.innerHTML.replace(/<[^>]+>/g, " ").replace(/\d+(?:\s*·\s*\d+)*\s*mm\b/g, "").replace(/Ø\d+|\d+°|79T8500|etap \d|\d+ (?:zawias|front)\w*/g, "");
     return t.match(/\d+/g) || []; };
 
-  // v83: obrazki szafki dopasowane do wybranego rodzaju i odmiany (data-model = rodzaj-odmiana); strona: ten sam model, inna strona
-  function sprawdzObrazki(s, sciezka) {
-    const o = KZ.odp(), mdl = g => ((/data-model="([^"]+)"/.exec(g.img || "") || [])[1]), str = g => ((/data-strona="([^"]+)"/.exec(g.img || "") || [])[1]);
-    const gs = s.guziki || [], sz = o.szafka || "dolna";
-    if (s.tytul === "Odmiana szafki") gs.forEach(g => { if (mdl(g) !== `${sz}-${g.v}`) blad("obrazek: odmiana nie pasuje do rodzaju szafki", `${g.t}: ${mdl(g)} ≠ ${sz}-${g.v}`, sciezka); });
-    if (s.tytul === "Rodzaj frontu" || s.tytul === "Po której stronie są zawiasy?") gs.forEach(g => { if (mdl(g) !== `${sz}-${o.odmiana}`) blad("obrazek: model szafki nie pasuje do rodzaju i odmiany", `${s.tytul} › ${g.t}: ${mdl(g)} ≠ ${sz}-${o.odmiana}`, sciezka); });
-    if (s.tytul === "Po której stronie są zawiasy?" && gs.some(g => str(g) !== g.v)) blad("obrazek: strona zawiasów nie pasuje do kafelka", gs.map(g => `${g.v}/${str(g)}`).join(" "), sciezka);
-  }
   function galezie(s) {
     const opc = (s.guziki || []).filter(g => !g.wyl);
     const zapiszPola = () => { if (!s.pola) return true; const v = s.pola.wartosci(); if (!v || v.some(x => x == null || isNaN(x))) return false; s.pola.zapisz(v); return true; };
@@ -80,7 +72,6 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     if (wynik) { const w = wynik; wynik = null; sprawdz(w, sciezka); return; }
     if (!spec) return;
     sprawdzZakaz(`ekran „${spec.tytul}”`, tekstEkr(), sciezka);
-    sprawdzObrazki(spec, sciezka);
     licznik++;
     const odp0 = JSON.stringify(KZ.odp()), n = galezie(spec).length;
     const nowyEkran = () => { KZ.ustaw(JSON.parse(odp0)); spec = null; wynik = null; ostatniEkran = ekran; ekran(); return spec; };
