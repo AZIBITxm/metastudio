@@ -35,7 +35,7 @@
   function odswiezDol() {
     const id = widoczny(), d = $("dalej"), t = d.querySelector("i");
     if (id === "ekr-pytanie") { d.disabled = $("p-dalej").disabled; t.textContent = "Dalej"; }
-    else if (id === "ekr-wynik" && poKoncu && nastepnyWynik) { d.disabled = false; t.textContent = "Dalej"; }       // v86: po animacji – następna część (zawiasy, narożna)
+    else if (id === "ekr-wynik" && (poKoncu || dalejZawsze) && nastepnyWynik) { d.disabled = false; t.textContent = "Dalej"; }       // v86: po animacji – następna część (zawiasy, narożna)
     else if (id === "ekr-wynik") { d.disabled = $("w-start").hidden; t.textContent = "Instrukcja"; }
     else if (id === "ekr-gracz") { d.disabled = false; t.textContent = $("g-dalej").textContent.startsWith("Zakończ") ? "Zakończ" : "Dalej"; }
     else { d.disabled = true; t.textContent = "Dalej"; }
@@ -44,7 +44,7 @@
   $("dalej").onclick = () => {
     const id = widoczny();
     if (id === "ekr-pytanie") $("p-dalej").click();
-    else if (id === "ekr-wynik" && poKoncu && nastepnyWynik) nastepnyWynik();
+    else if (id === "ekr-wynik" && (poKoncu || dalejZawsze) && nastepnyWynik) nastepnyWynik();
     else if (id === "ekr-wynik") $("w-start").click();
     else if (id === "ekr-gracz") $("g-dalej").click();
   };
@@ -492,7 +492,7 @@
     opis.textContent = ok ? `film ${prod.nazwa} – oficjalny kanał producenta` : `film ${prod.nazwa} – w przygotowaniu`;
   }
   $("w-start").onclick = () => idzDo(gracz);
-  let nastepnyWynik = null, poKoncu = false;      // v86: wynik może podać następną część (po „Zakończ” dolny „Dalej”)
+  let nastepnyWynik = null, poKoncu = false, dalejZawsze = false;     // v101 (zawiasy, pkt 8): „Dalej” na karcie zawsze do następnej części      // v86: wynik może podać następną część (po „Zakończ” dolny „Dalej”)
   let powrot = null;    // ekran, z którego uruchomiono animację: {id, naglowek}
 
   // ---------- odtwarzacz ----------
@@ -512,6 +512,7 @@
       catch (e) { $("blad").hidden = false; return; }
     }
     $("g-otwory").hidden = !(scen.otworyPrzymiara && window.OPIS_PRZYRZADU);
+    $("g-wyjdz").hidden = !scen.wyjdz;      // v101 (zawiasy, pkt 8): „Wyjdź” w każdym kroku → karta „Ustawienia przyrządu”
     const w0 = wznow; wznow = 0;
     requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(w0); });
   }
@@ -529,6 +530,7 @@
   $("g-dalej").onclick = () => krok(SIL.biezacy() + 1);
   $("g-wstecz").onclick = () => krok(SIL.biezacy() - 1);
   $("g-powtorz").onclick = () => SIL.powtorz();
+  $("g-wyjdz").onclick = () => koniec(true);
   // v69 (Pan Adam 14.12): „Otwory przymiaru” – opis przyrządu (przymiar z numerami otworów), Wstecz wraca do tego samego kroku
   let wznow = 0;
   $("g-otwory").onclick = () => {
@@ -537,13 +539,13 @@
     try { sessionStorage.setItem("przymiar-opis", Math.max(0, O.CZESCI.findIndex(c => c.id === "przymiar"))); } catch (e) { /* */ }
     idzDo(O.P.opis);
   };
-  function koniec() {      // wracamy tam, gdzie kliknięto „Pokaż animację”
+  function koniec(wyj) {      // wracamy tam, gdzie kliknięto „Pokaż animację”
     if (historia[historia.length - 1] === gracz) { historia.pop(); zapisz(); if (wpisy > 0) { ignoruj = true; history.back(); } }
     const p = powrot || { id: "ekr-wynik", naglowek: "Szuflady" };
     pokaz(p.id, p.naglowek);
     const k = $("w-koniec");
     if (p.id === "ekr-wynik") { poKoncu = true; odswiezDol(); }
-    if (k && p.id === "ekr-wynik") { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Następnie nawierca się otwory i montuje okucia według instrukcji producenta."); k.hidden = false; }
+    if (k && p.id === "ekr-wynik" && !wyj) { k.textContent = "✓ " + (scen.koniec || "Miejsca otworów są zaznaczone. Następnie nawierca się otwory i montuje okucia według instrukcji producenta."); k.hidden = false; }
   }
 
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = [okucia]; idzDo(P.producent); };
@@ -556,8 +558,8 @@
     pytanie, idzDo, pokaz,
     kreator: (nazwa, d) => { KREATORY[nazwa] = d; },
     resetHistorii: () => { historia = [okucia]; },      // kreatory startują z ekranu „Rodzaje okuć”
-    pokazWynik({ naglowek, html, scen: s, nastepny }) {
-      nastepnyWynik = nastepny || null; poKoncu = !s;      // bez animacji – „Dalej” od razu
+    pokazWynik({ naglowek, html, scen: s, nastepny, dalejZawsze: dz }) {
+      nastepnyWynik = nastepny || null; poKoncu = !s; dalejZawsze = !!dz;      // bez animacji – „Dalej” od razu
       scen = s; $("w-start").hidden = !s;      // bez scenariusza (np. zawias mini) – bez instrukcji 3D
       pokaz("ekr-wynik", naglowek); if ($("w-koniec")) $("w-koniec").hidden = true;
       $("w-tresc").innerHTML = html;

@@ -345,7 +345,7 @@
     return { Z, hak, H, W, dG, dD, kod, kodG, kodD, gor, dol, cz, pG, pD, vOf, cupG, cupD, jednym, PY, sz, us, usD, pf, katB, pPrz, uP, pPrzD, uPD, KO, oN, dv };
   }
   function scenaBaza(q, kroki, extra) {
-    return Object.assign({ silnik: "FRONTY_SILNIK", front: { H: q.H, W: q.W, przezr: odp.odmiana === "wneka" ? 1 : 0 }, bok: { H: q.sz.Hb, G: q.PY.bok.G }, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec].concat(q.trz || []),
+    return Object.assign({ silnik: "FRONTY_SILNIK", wyjdz: true, front: { H: q.H, W: q.W, przezr: odp.odmiana === "wneka" ? 1 : 0 }, bok: { H: q.sz.Hb, G: q.PY.bok.G }, plaskownik: true, bolce: [q.gor.bolec, q.dol.bolec].concat(q.trz || []),
       zawiasy: [{ u: q.cupG.u, v: q.cupG.v, hak: q.hak }, { u: q.cupD.u, v: q.cupD.v, hak: q.hak }], kroki,
       film: { url: q.Z.film.url, spr: q.Z.film.spr, opis: "film Blum – w przygotowaniu" } }, extra);
   }
@@ -725,6 +725,19 @@
       A().idzDo(P.wynik);
     };
   }
+  // v101 (pkt 8): Mocowanie – które części są na ekranie; „Dalej” na karcie wyniku wraca do Mocowania z zaznaczoną następną częścią
+  function mocPakiety() {
+    const nar = odp.odmiana === "narozna", elOd = nar ? null : odp.odmiana === "wneka" ? (odp.el || "korpus") : null;   // narzucone wcześniej
+    return { p1: nar || !elOd || elOd === "korpus", p2: nar || elOd === "front" };       // v62: klasyczna – tylko Pakiet 1
+  }
+  function mocUstaw(moc, el) { if (odp.odmiana === "narozna") { if (el === "front") narEtap2(); else narEtap1(); } odp.moc = moc; odp.elMoc = el; }
+  function mocNastepna() {
+    const { p1, p2 } = mocPakiety(), puszki = kodOdl(odp.odlG) && kodOdl(odp.odlD), cz = [];
+    if (p1) cz.push(["prowadnik", "korpus"], ["zawias", "korpus"]);
+    if (p2) cz.push(["prowadnik", "front"], ["zawias", "front"]);
+    const l = cz.filter(([m]) => m === "prowadnik" || puszki), i = l.findIndex(([m, e]) => m === odp.moc && e === (odp.elMoc || "korpus")), nx = l[i + 1];
+    return () => { if (nx) mocUstaw(nx[0], nx[1]); A().idzDo(P.mocowanie); };
+  }
   const nar2S = () => (odp.odmiana === "narozna" && odp.etap === 2) || odp.odmiana === "wneka";     // v97: wnękowa – płyta blendy lub sąsiedniego frontu
   // v97 (Pan Adam): wnękowa – teksty kroków prowadnika na blendzie lub sąsiednim froncie (jak narożna, etap 2)
   const naBlende = t => naPierwszyFront(t).replace(/Zdejmij przyrząd z boku/g, "Zdejmij przyrząd z blendy lub sąsiedniego frontu")
@@ -986,10 +999,8 @@
     mocowanie() {
       const nar = odp.odmiana === "narozna";
       // v83 (nadzór): narożna – oba etapy na jednym ekranie; po etapie 1 „Dalej” od razu prowadzi do etapu 2 (te same wymiary)
-      if (nar && odp.etap !== 2 && odp.nar1Gotowy) { narEtap2(); odp.elMoc = "front"; }
-      const elOd = nar ? null : odp.odmiana === "wneka" ? (odp.el || "korpus") : null;   // narzucone wcześniej
-      const p1 = nar || !elOd || elOd === "korpus", p2 = nar || elOd === "front";       // v62: klasyczna – tylko Pakiet 1
-      const ust = (moc, el) => () => { if (nar) { if (el === "front") narEtap2(); else narEtap1(); } odp.moc = moc; odp.elMoc = el; };
+      const { p1, p2 } = mocPakiety();
+      const ust = (moc, el) => () => mocUstaw(moc, el);
       const g = [];
       if (p1) g.push({ t: "Prowadnik zawiasu mocowany do korpusu", img: IMG.prowadnik("plytki"), v: "korpus", ust: ust("prowadnik", "korpus") },
         { t: nar ? "Otwory pod puszkę zawiasu w pierwszym froncie" : "Otwory pod puszkę zawiasu we froncie", img: IMG.zawias(), v: "zawias-korpus", ust: ust("zawias", "korpus") });
@@ -1122,7 +1133,7 @@
         if (sr.length) h += `<div class="karta"><h2>Środkowe zawiasy</h2>Na bocznej krawędzi frontu zaznacz ołówkiem kreski <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu. Przyłóż listwę bez bolca tak, aby środek otworu ${oN} znalazł się na kresce.${trzT} Punktakiem zaznacz otwory.</div>`;
         h += `<div class="karta"><h2>Wiercenie</h2>Puszka: frez Ø${mini() ? "26" : "35"} mm, głębokość od ${fmt(odp.kat === "155" ? 12 : Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm. Wkręty ${Z.wkrety.opis.replace("wkręty ", "")} mm, otwory pilotujące wiertłem Ø2,5 mm. Nie przewierć frontu na wylot.</div>` + (ko ? "" : uwagi()) + kartaIlosc;   // P1: karta trzpieni już opisuje zawias uzupełniający / mini
       }
-      A().pokazWynik({ naglowek: NAG, html: h, scen, nastepny: narNastepna() || (scen ? wnNastepna() : null) });
+      A().pokazWynik({ naglowek: NAG, html: h, scen, nastepny: mocNastepna(), dalejZawsze: true });
       if (!scen) { const f = document.getElementById("w-film"); if (f) f.hidden = true; }     // v81: bez filmu Blum (Ø26, 79T8500 – bez animacji)
     },
   };
@@ -1188,7 +1199,7 @@
     h += listaKresek(ws.reverse(), "2. Korpus – kreski ołówkiem od dołu boku", pf, "boku");
     h += info("Na boku pracuj bez listwy kątowej: dosuń przymiar trzpieniami Ø5 (U17, U18) do przedniej krawędzi boku i ustaw kreskę na czole boku w wierzchołku rombu (otworze pomiarowym płaskownika).");
     if (k.uwaga) h += info(k.uwaga);
-    A().pokazWynik({ naglowek: NAG, html: h, scen: scenProwadnik(ws.map(w => ({ u: r1(odp.bok - w.os), t: w.t }))) });
+    A().pokazWynik({ naglowek: NAG, html: h, scen: scenProwadnik(ws.map(w => ({ u: r1(odp.bok - w.os), t: w.t }))), nastepny: mocNastepna(), dalejZawsze: true });
   }
 
   // ---------- start z ekranu „Rodzaje okuć” ----------
