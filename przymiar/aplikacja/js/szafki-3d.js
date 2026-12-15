@@ -64,6 +64,7 @@
     let L = czesci(nazwa); if (!L) return null;
     o = o || {};
     if (o.bez) L = L.filter(c => !o.bez.test(c.n));
+    if (o.ukryj) L = L.filter(c => !o.ukryj(c));
     if (o.stos > 1) {                            // cała szafka powielona jedna nad drugą (słupek), wyższe kopie bez nóg
       const ys = c => c.b ? [c.b[1], c.b[4]] : c.y, bez = L.filter(c => c.r !== "noga");
       const dy = Math.max(...L.map(c => ys(c)[1])) - Math.min(...bez.map(c => ys(c)[0]));
@@ -92,6 +93,11 @@
     // v99: narożna – prowadniki zawiasu uzupełniającego na wewnętrznej stronie pierwszego frontu, przy krawędzi od drugiego frontu
     // v103: położenia liczone z modelu (szafki stojące, wiszące, słupki)
     if (o.prowF1) { const f1 = F.find(f => f.b[5] - f.b[2] < 30) || F[0]; if (f1) { const [x0, y0, , , y1, z1] = f1.b; [y0 + 100, y1 - 135].forEach(y => L.push({ n: "prowadnik", r: "okucie", b: [x0 + 4, y, z1, x0 + 38, y + 45, z1 + 12], hl: true })); } }
+    // v104 (pkt 7c): krzyżyki na zewnętrznej stronie pierwszego frontu – tam, gdzie po drugiej stronie są prowadniki
+    const poSc = [];
+    if (o.krzyzF1) { const f1 = F.find(f => f.b[5] - f.b[2] < 30) || F[0]; if (f1) { const [x0, y0, , , y1, z1] = f1.b, a = 26, g = 6, z = z1 + 3;
+      [y0 + 122, y1 - 113].forEach(yc => { const xc = x0 + 21; [1, -1].forEach(q => poSc.push({ n: "krzyzyk", r: "okucie", hl: true,
+        s: [[[xc - a - q * g, yc - q * a + g, z], [xc - a + q * g, yc - q * a - g, z], [xc + a + q * g, yc + q * a - g, z], [xc + a - q * g, yc + q * a + g, z]]] }))}); } }
     if (o.plytki) { const bl = L.filter(c => c.r === "korpus" && c.b && c.b[4] - c.b[1] > H * 0.6 && c.b[3] - c.b[0] < 30).sort((a, b) => a.b[0] - b.b[0])[0];
       if (bl) { const [, y0, , x1, y1, z1] = bl.b; [y0 + 100, y1 - 135].forEach(y => L.push({ n: "prowadnik", r: "okucie", b: [x1, y, z1 - 50, x1 + 8, y + 35, z1 - 20], hl: true })); } }
     // wyróżnienia
@@ -105,15 +111,16 @@
     // drobne okucia wyróżnione – powiększone w obrysie szafki, żeby były widoczne na małym obrazku
     L.forEach(c => { if (c.hl && c.r === "okucie" && c.b && c.b[4] - c.b[1] < 60) { c.b[1] -= 20; c.b[4] += 20; c.b[2] -= 12; if (c.b[0] > W / 2) c.b[0] -= 10; else c.b[3] += 10; } });
     // geometria: wielokąty, potem ruchy frontów
-    L.forEach(c => { c.s = sciany(c); });
+    L.forEach(c => { c.s = sciany(c); }); L.push(...poSc);
     // v62: puszki zawiasu (kółka) na wewnętrznej stronie frontu – 100 mm od góry i od dołu, środek 22,5 mm od krawędzi po stronie zawiasu
     if (o.puszki) {
-      const f = L.find(c => c.r === "front"); if (f) {
+      const f = L.find(c => c.r === "front" && (!o.puszki.f || o.puszki.f(c))); if (f) {
         let p0, u, n, y0, y1;
         if (f.w) {                    // front otwarty (obrócony): krawędź przy zawiasie – punkt w[3], wewnętrzna płaszczyzna w[3] → w[2]
           const [a, , c2, d] = f.w, dl = Math.hypot(c2[0] - d[0], c2[1] - d[1]), dn = Math.hypot(d[0] - a[0], d[1] - a[1]);
           p0 = [d[0], d[1]]; u = [(c2[0] - d[0]) / dl, (c2[1] - d[1]) / dl]; n = [(d[0] - a[0]) / dn, (d[1] - a[1]) / dn]; [y0, y1] = f.y;
-        } else { p0 = [f.b[3], f.b[5]]; u = [-1, 0]; n = [0, 1]; y0 = f.b[1]; y1 = f.b[4]; }   // płaski front: zawiasy po prawej, widok od strony puszek
+        } else if (f.b[5] - f.b[2] >= 30) { p0 = [f.b[3], f.b[2]]; u = [0, 1]; n = [1, 0]; y0 = f.b[1]; y1 = f.b[4]; }   // v104: front bokiem (narożna, drugi front) – zawiasy przy tylnej krawędzi
+        else { p0 = [f.b[3], f.b[5]]; u = [-1, 0]; n = [0, 1]; y0 = f.b[1]; y1 = f.b[4]; }   // płaski front: zawiasy po prawej, widok od strony puszek   // płaski front: zawiasy po prawej, widok od strony puszek
         const r = o.puszki.r || 26, od = o.puszki.od || 22.5, N = 20;   // od – środek kółka od krawędzi (na małym obrazku można odsunąć, żeby było widać)
         [y0 + 100, y1 - 100].forEach(yc => {
           const cx = p0[0] + u[0] * od + n[0] * 4, cz = p0[1] + u[1] * od + n[1] * 4, k = [];
@@ -316,10 +323,12 @@
       return svg(MOD.klas[sz] || MOD.klas.dolna, { klucz: "fp", wysun: { dy }, hl: c => c.r === "front", bez: /^(zawias|prowadnik)/ });
     },
     // v99 (Pan Adam): narożna – 4 przyciski Mocowania na tej samej szafce narożnej (lustro przy zawiasach po lewej)
-    narMoc: m => sv("nar", m === "korpus" ? { klucz: "m1" + XP(), hlBok: "p", hl: new Function("c", `return /^prowadnik/.test(c.n) && c.b && c.b[0] > ${XP()}`) }
-      : m === "zawias-korpus" ? { klucz: "m2", hl: F1 }
-      : m === "front" ? { klucz: "m3", przezr: F1, prowF1: 1, bez: /łącznikowy|^prowadnik zawiasu bez Euro/ }
-      : { klucz: "m4", hl: F2 }),
+    // v104 (pkt 7): a) korpus narożnej (bez frontów) z płytkami prowadnika na boku, b) same otwory puszek w pierwszym froncie,
+    // c) pierwszy front przezroczysty z krzyżykami w miejscach prowadników po drugiej stronie, d) otwory puszek w drugim froncie
+    narMoc: m => m === "korpus" ? sv("nar", { klucz: "m1" + XP(), bez: /^(front|zawias)/, hl: new Function("c", `return /^prowadnik/.test(c.n) && c.b && c.b[0] > ${XP()}`), ukryj: new Function("c", `return /^prowadnik/.test(c.n) && c.b && c.b[0] < ${XL()}`) })
+      : m === "zawias-korpus" ? sv("nar", { klucz: "m2", bez: /^(zawias|prowadnik)/, puszki: { r: 30, f: F1 } })
+      : m === "front" ? sv("nar", { klucz: "m3", przezr: F1, krzyzF1: 1, bez: /^(zawias|prowadnik)/ })
+      : sv("nar", { klucz: "m4", bez: /^(zawias|prowadnik)/, puszki: { r: 30, f: F2 } }),
     narPrzes: dy => sv("nar", { klucz: "np", wysun: { dy, f: c => c.b[5] - c.b[2] >= 30 }, hl: c => c.r === "front" && c.b && c.b[5] - c.b[2] >= 30 }),
     // v60: kroki po wyborze szafki narożnej / na zawiasie równoległym – obrazek tej szafki (null → obrazek zwykłej szafki)
     wgOdmiany: (klucz, arg, odp) => {
