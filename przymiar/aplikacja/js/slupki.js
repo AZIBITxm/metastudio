@@ -463,7 +463,7 @@ window.SLUPKI = function (c) {
       k.tekst = naEl(k.tekst, rola);
       (k.napisy || []).forEach(x => { if (typeof x.t === "string") x.t = x.t.replace(/górną krawędź boku/, "górną krawędź boku").replace(/boku/g, ELD[rola]); });
     });
-    return dlaFrontu(fronty()[0], e2, () => c.scenaBaza(c.policz(), kroki, Object.assign({}, grupy[0].sc0, { stoi: rola !== "front1", bezFrontu: rola === "front1", plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],
+    return dlaFrontu(fronty()[0], e2, () => c.scenaBaza(c.policz(), kroki, Object.assign({}, grupy[0].sc0, { stoi: rola !== "front1", bezFrontu: rola === "front1", znakiZPlyta: nar(), plk2: true, odwroc: odw, otworyPrzymiara: true, zawiasy: [],
       koniec: "Otwory pod prowadniki są gotowe. Przykręć prowadniki zgodnie z instrukcją producenta." })));
   }
   // teksty z „bokiem” → blenda albo pierwszy front (te same zamiany co w szafkach)

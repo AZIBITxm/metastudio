@@ -20,7 +20,7 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
-  let PLASKO = false, OBR = false, NAR = false;      // v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
+  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupek narożny (S3): znaki punktaka znikają razem z frontem; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
@@ -326,7 +326,7 @@
       bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
     }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !NAR;     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -516,7 +516,7 @@
     plytaAkt = scen; setHighlights([]);
     F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
-    NAR = !!(scen.stoi && scen.bok && (MODELE[scen.bok.model] || {}).nar);
+    NAR = !!(scen.stoi && scen.bok && (MODELE[scen.bok.model] || {}).nar); ZNAKI = !!scen.znakiZPlyta;
     PLASKO = !scen.stoi && !!scen.bezFrontu;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     // v99 (Pan Adam): narożna etap 2 – sama płyta pierwszego frontu leży płasko (bez frontu obok), z wywierconymi puszkami z etapu 1
