@@ -5,7 +5,7 @@
 // Układ: ekran z filmem (scena) + opis + pas miniatur (komputer: pionowy z prawej, telefon: poziomy pod ekranem).
 // ==========================================
 (function () {
-    const API = 'https://zanders-inspiracje.vercel.app/api/inspiracje';
+    const API = 'https://inspiracje.worldfoundation.eu/api/inspiracje';
     const LANG = (document.documentElement.lang || 'pl').slice(0, 2);
     const TXT = ({
         pl: { loading: 'Ładowanie inspiracji…', empty: 'Inspiracje pojawią się tu wkrótce.', watch: 'Obejrzyj na', of: 'z', play: 'Odtwórz' },
