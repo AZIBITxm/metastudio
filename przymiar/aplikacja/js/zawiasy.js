@@ -295,8 +295,8 @@
   // gora – o ile góra frontu wystaje ponad bok (minus – front niżej niż góra boku)
   const r1 = v => Math.round(v * 10) / 10;
   function szafka() {
-    const Hb = odp.bok || 720, w = wien(), dol = r1((odp.od != null ? odp.od : 3) + w);
-    const gora = odp.odG != null ? r1(-(odp.odG + w)) : r1(dol + odp.H - Hb);      // plan v5: liczymy z wpisanych odległości
+    const Hb = odp.bok || 720, dol = r1((odp.od != null ? odp.od : 3) + wD());
+    const gora = odp.odG != null ? r1(-(odp.odG + wG())) : r1(dol + odp.H - Hb);      // plan v5: liczymy z wpisanych odległości
     return { Hb, dol, odG: -gora, gora };
   }
   function policzH() { odp.H = r1((odp.bok || 720) - (odp.od != null ? odp.od : 3) - (odp.odG != null ? odp.odG : 4)); }
@@ -305,9 +305,11 @@
   // podziałka listwy kątowej: listewka L odczyt 0–320, P 320–686 (pliki laser podziałki, przymiar/index.html) – poza nią „bez listwy”
   const PODZ = [0, 686];
   // prosty (v73): rząd O15–O28 czarnego elementu ma wypaść na osi – płaskownik 19,5 mm w drugą stronę niż O29
-  function ustawPlytki(os, prosty) {
-    if (prosty) { const u = Object.assign({}, ustawPlytki(r1(os + 19.5))); u.stale = false; u.wyl = os; u.prosty = true; return u; }     // v73: rząd O15–O28 na osi (19,5 od środka O29/O30)
-    const n = DF.zawiasy.plytka.ustawienia.find(x => Math.abs(x.os - os) <= 1);
+  // 17.12: dokl – inne wieńce albo szczelina niż 18 / 18 / 3 mm: dokładnie wyliczona oś, bez zaokrąglania o 1 mm do gotowego ustawienia
+  function ustawPlytki(os, prosty, dokl) {
+    if (dokl == null) dokl = wp() && !obok() && !(wG() === 18 && wD() === 18 && szcz() === 3);
+    if (prosty) { const u = Object.assign({}, ustawPlytki(r1(os + 19.5), false, dokl)); u.stale = false; u.wyl = os; u.prosty = true; return u; }     // v73: rząd O15–O28 na osi (19,5 od środka O29/O30)
+    const n = DF.zawiasy.plytka.ustawienia.find(x => Math.abs(x.os - os) <= (dokl ? 0.01 : 1));
     if (n) return Object.assign({ wyl: os, stale: true }, n);
     const u = { wyl: os, stale: false, os, romb: os + 5.5, odczytL: os + 15.5, odczytP: 670.5 - os };
     u.bezListwy = u.odczytL < PODZ[0] || u.odczytL > PODZ[1] || u.odczytP < PODZ[0] || u.odczytP > PODZ[1];
@@ -545,7 +547,7 @@
     }
     K({ tekst: narPl ? "Zdejmij przyrząd. Otwory pod prowadniki zawiasu uzupełniającego na pierwszym froncie są zaznaczone. W części 3 przyłożysz przyrząd do drugiego frontu i wywiercisz otwory pod puszki (karta, potem „Dalej”)." : "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone." + (pf.gtv ? " Przed zwykłym ustawieniem (prowadnik 37 mm) śruby motylkowe przełożyć z powrotem o jeden otwór bliżej listwy kątowej." : ""), stan: { kat: { czesc: sam ? "brak" : "listwa", on: 0, obok: 1, dol: 0 }, plk: sam ? { on: 0 } : { kolki: 0 },     // v120 (B17): słupek – bez listwy, przymiar odłożony
         bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: cel });
-    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: odp.szafka === "gorna" ? 300 : q.PY.bok.G, model: modelAnim() }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true,
+    return scenaBaza(q, kroki, { bok: nar2S() ? { H: Hb, G: odp.odmiana === "wneka" ? Math.min(q.W, 150) : q.W, plyta: 1 } : { H: Hb, G: odp.szafka === "gorna" ? 300 : q.PY.bok.G, model: modelAnim(), wien: wp() ? [wG(), wD()] : undefined }, stoi: !narPl, bezFrontu: narPl, puszki, plk2: true,
       plyty: odp.odmiana === "wneka" ? [{ x0: r1(-BX - 3 - q.W), z0: r1(odw ? (odp.od || 0) : (odp.odG || 0)), W: q.W, H: odp.H || q.H }] : null,     // v106 (pkt 9): front z zawiasami obok blendy
       odwroc: odw, otworyPrzymiara: true, zawiasy: [],     // v63: stojąca „szafka korpus” Pana Adama; v117: od v106 ten wiersz był przypadkiem w komentarzu – prawe zawiasy pokazywały lewy bok
       wynik: { us, usD, pf, sz, lewa },
@@ -560,24 +562,26 @@
     rowno: [["od", "Odległość frontu od dolnej krawędzi szafki", 1], ["odG", "Odległość frontu od górnej krawędzi szafki", 1]],
     gora: [["od", "Odległość frontu od dolnej krawędzi szafki", 1], ["odG", "O ile front wystaje ponad górną krawędź szafki", -1]],
     dol: [["odG", "Odległość frontu od górnej krawędzi szafki", 1], ["od", "O ile front wystaje poniżej dolnej krawędzi szafki", -1]],
-    wp: [["od", "Szczelina na dole – między frontem a korpusem", 1], ["odG", "Szczelina u góry – między frontem a korpusem", 1]],
     obok: [["od", "Dolna krawędź względem sąsiedniego frontu", 1], ["odG", "Górna krawędź względem sąsiedniego frontu", 1]],
     // v62 (Pan Adam): bez ekranu „Położenie frontu” – szafka górna: najpierw od góry, druga odległość wyliczona (dodatnio, opisowo)
     odGory: [["odG", "Odległość frontu od górnej krawędzi szafki", 1], ["od", "Odległość frontu od dolnej krawędzi szafki", 1]],
   };
   // podpowiedzi (zawsze do zmiany): górna z frontem wystającym na dole – 3 od góry, 18 na dole; dolna z frontem wystającym u góry – 3 od dołu, np. 38 u góry
-  const PODP = { rowno: [[3], [3, 4]], gora: [[3], [38]], dol: [[3], [18]], wp: [[3], [3]], obok: [[0, 3], [0, 3]], odGory: [[3], [3]] };
+  const PODP = { rowno: [[3], [3, 4]], gora: [[3], [38]], dol: [[3], [18]], obok: [[0, 3], [0, 3]], odGory: [[3], [3]] };
   // v62: położenie frontu bez osobnego ekranu – wynika z wysokości frontu i odległości (front wpuszczany – szczeliny)
   const autoPol = () => { if (!obok()) odp.pol = wp() ? "wp" : odp.szafka === "gorna" ? "odGory" : "rowno"; };
   const wp = () => odp.frontTyp === "wpuszczany";
   const obok = () => odp.el === "front";
-  const wien = () => (wp() && !obok() ? (odp.wien != null ? odp.wien : 18) : 0);     // front wpuszczany: między wieńcami
-  const drugaWyl = () => { const [p1, p2] = POL[odp.pol], v1 = odp[p1[0]]; return r1(((odp.bok || 720) - odp.H - v1 - 2 * wien()) * p2[2]); };
+  // front wpuszczany: między wieńcami; 17.12 – osobno górny, dolny i szczelina (odp.wien – stare linki: oba wieńce)
+  const wieniecMm = k => (wp() && !obok() ? (odp[k] != null ? odp[k] : odp.wien != null ? odp.wien : 18) : 0), wG = () => wieniecMm("wienG"), wD = () => wieniecMm("wienD"), wien = () => r1(wG() + wD());
+  const szcz = () => (odp.szcz != null ? odp.szcz : 3);
+  const fmtU = v => Number.isInteger(r1(v)) ? fmt(v) : String(r1(v)).replace(".", ",").replace("-", "−");      // wieńce i szczeliny: z ułamkiem (1,5 mm); reszta w pełnych mm
+  const drugaWyl = () => { const [p1, p2] = POL[odp.pol], v1 = odp[p1[0]]; return r1(((odp.bok || 720) - odp.H - v1 - wien()) * p2[2]); };
   function niezgodne() {          // różnica w mm: bok − (front + odległości z marginesami); 0 – wymiary się zgadzają
     if (odp.od == null || odp.odG == null || !odp.H) return 0;
-    return r1((odp.bok || 720) - odp.H - odp.od - odp.odG - 2 * wien());
+    return r1((odp.bok || 720) - odp.H - odp.od - odp.odG - wien());
   }
-  const tekstNiezgodne = d => `Wymiar się nie zgadza: ${obok() ? "sąsiedni front" : "bok"} ${fmt(odp.bok)} mm ≠ front ${fmt(odp.H)} mm + odległość od dołu ${fmt(odp.od)} mm + odległość od góry ${fmt(odp.odG)} mm${wien() ? ` + 2 × wieniec ${fmt(wien())} mm` : ""} – różnica <b>${fmt(Math.abs(d))} mm</b>.`;
+  const tekstNiezgodne = d => `Wymiar się nie zgadza: ${obok() ? "sąsiedni front" : "bok"} ${fmt(odp.bok)} mm ≠ front ${fmt(odp.H)} mm + odległość od dołu ${fmt(odp.od)} mm + odległość od góry ${fmt(odp.odG)} mm${wien() ? ` + wieniec górny ${fmt(wG())} mm + wieniec dolny ${fmt(wD())} mm` : ""} – różnica <b>${fmt(Math.abs(d))} mm</b>.`;
   function ilePodp(H) { const T = DF.zawiasy.liczbaZawiasow.podpowiedz; return (T.find(x => H <= x.doH) || T[T.length - 1]).n; }
   function rozlozH(H, n, a, b) { a = a || 100; b = H - (b || 100); const o = []; for (let i = 0; i < n; i++) o.push(Math.round(a + i * (b - a) / (n - 1))); return o; }     // v79: pełne mm – front i korpus z tej samej wartości
   const rozloz = n => rozlozH(odp.H, n);
@@ -644,7 +648,25 @@
   // v97 (Pan Adam): położenie frontu względem blendy / drugiego frontu względem pierwszego – jedna liczba ±mm (0 = dolne krawędzie
   // na równo, plus – front wyżej, minus – niżej), przyciski „−” i „+” (co 1 mm) i pole; obrazek z przesuniętym frontem na żywo
   // v110 (pkt 6): przybliżenie na krawędź frontu przy elemencie odniesienia – strzałka i wymiar zmieniają się na żywo
-  // s.typ: "przes" – front obok elementu (bok, blenda, pierwszy front), dolne krawędzie; "szczelina" – front nad wieńcem dolnym; "przerwa" – front nad frontem
+  // 17.12: wieńce i szczelina z boku – wieniec górny, szczelina, front, szczelina, wieniec dolny; podpisy takie jak pola na ekranie
+  function wienceRys(ET, [g, d, s]) {
+    const OR = "#e2761b", gr = v => v && Math.max(6, v * 1.7), sz = s && Math.max(5, Math.min(44, s * 4)), X = 12, FR = 22, Y0 = 8, HF = 112;
+    const yF = Y0 + gr(g) + sz, yD = yF + HF, yW = yD + sz, H = Math.max(yW + gr(d) + 10, yW + 40), q = [];
+    const r = (x, y, w, h, f, k) => h ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${k}" stroke-width="2"/>` : "";
+    const podpis = (y, t, v, kol) => { const w = t.split(" "), l = [""]; w.forEach(z => { if ((l[l.length - 1] + " " + z).trim().length > 20) l.push(z); else l[l.length - 1] = (l[l.length - 1] + " " + z).trim(); });
+      if (v != null) l.push(`${fmtU(v)} mm`); q.push({ y, l, kol, v: v != null }); };
+    podpis(Y0 + gr(g) / 2, ET[0], g, "#5b4a36"); podpis(yF - sz / 2, ET[2], s, OR); podpis(yF + HF / 2, "Front", null, "#5b4a36"); podpis(yD + sz / 2, ET[2], s, OR); podpis(yW + gr(d) / 2, ET[1], d, "#5b4a36");
+    // podpisy w kolumnie po prawej: po kolei, bez nachodzenia; linia prowadzi do elementu
+    const W = 17; let y = 0, b = r(X, Y0, 104, gr(g), "#e9e2d8", "#8a7a66") + r(X, yF, FR, HF, "#f6e3c8", OR) + r(X, yW, 104, gr(d), "#e9e2d8", "#8a7a66");
+    q.forEach(p => { const h = p.l.length * W; p.t = Math.max(y, p.y - h / 2); y = p.t + h + 7; });
+    const dno = Math.max(H, y);
+    q.forEach((p, i) => { const x0 = i === 2 ? X + FR : i % 2 ? X + FR + 4 : X + 104, ys = p.t + p.l.length * W / 2;
+      if (i % 2) b += `<line x1="${X}" y1="${p.y}" x2="${x0}" y2="${p.y}" stroke="${OR}" stroke-width="2.6"/>`;
+      b += `<polyline points="${x0},${p.y} 128,${p.y} 146,${ys}" fill="none" stroke="${p.kol}" stroke-width="1.3" stroke-dasharray="4 3"/>`
+        + p.l.map((t, j) => `<text x="150" y="${p.t + 13 + j * W}" font-family="system-ui,Segoe UI,Arial" font-size="${p.v && j === p.l.length - 1 ? 16 : 14.5}" font-weight="${p.v && j === p.l.length - 1 ? 800 : 600}" fill="${p.kol}">${t}</text>`).join(""); });
+    return `<svg viewBox="0 0 320 ${Math.ceil(dno + 4)}" style="width:100%;height:auto;display:block" role="img" aria-label="wieńce, szczeliny i front z boku">${b}</svg>`;
+  }
+  // s.typ: "przes" – front obok elementu (bok, blenda, pierwszy front), dolne krawędzie; "przerwa" – front nad frontem
   function schemat(v, s) {
     const Yb = 100, d = v === 0 ? 0 : Math.sign(v) * Math.min(40, 6 + Math.abs(v) * 2.2), OR = "#e2761b", tx = (x, y, t, st) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" ${st || 'font-size="13" font-weight="700" fill="#5b4a36"'}>${t}</text>`;
     const wier = (x, y, t) => { const w = [], sl = String(t).split(" "); sl.forEach(z => { if (w.length && (w[w.length - 1] + " " + z).length <= 14) w[w.length - 1] += " " + z; else w.push(z); });
@@ -653,9 +675,9 @@
     const kr = (y, x0, x1) => `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
     const strz = (x, ya, yb) => Math.abs(ya - yb) < 1 ? "" : `<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${OR}" stroke-width="2.4"/>` + [[ya, yb], [yb, ya]].map(([p, q]) => { const k = q > p ? 1 : -1; return `<polygon points="${x},${p} ${x - 6},${p + 10 * k} ${x + 6},${p + 10 * k}" fill="${OR}"/>`; }).join("");
     let b = "";
-    if (s.typ === "szczelina" || s.typ === "przerwa") {
-      const g = Math.abs(d), dol = s.typ === "przerwa";
-      b += rect(24, Yb, 252, dol ? 42 : 34, dol ? "#f6e3c8" : "#e9e2d8", dol ? OR : "#8a7a66") + wier(150, Yb + (dol ? 26 : 22), s.ref);
+    if (s.typ === "przerwa") {
+      const g = Math.abs(d);
+      b += rect(24, Yb, 252, 42, "#f6e3c8", OR) + wier(150, Yb + 26, s.ref);
       b += rect(24, -4, 252, Yb - g + 4, "#f6e3c8", OR) + wier(150, 40, s.co || "front");
       b += kr(Yb, 276, 300) + kr(Yb - g, 276, 300) + strz(292, Yb - g, Yb);
     } else {
@@ -930,7 +952,7 @@
       const sl = odp.szafka === "slupek";
       mm({ tytul: "Wysokość boku szafki", opis: "Zmierz bok, do którego przykręcisz prowadniki zawiasów. Mierz od jego dolnej do górnej krawędzi. Jeśli nad bokiem znajduje się listwa, uwzględnij ją w pomiarze, np. bok 720 mm + listwa 18 mm = 738 mm.",
         klucz: "bok", min: 200, max: 2800, et: "Wysokość boku (mm):", img: IMG.prowadnik(),
-        lista: sl ? [[2000, "słupek"], [2100, "słupek"], [2200, "słupek"]] : odp.szafka === "gorna" ? [[720, "szafka wisząca 720 mm"], [900, "szafka wisząca 900 mm"]] : [[720, "szafka 720 mm"], [780, "szafka wyższa, pod blat na wysokości 90 cm"]], dalej: () => A().idzDo(P.wysokosc) });
+        lista: sl ? [[2000, "słupek"], [2100, "słupek"], [2200, "słupek"]] : odp.szafka === "gorna" ? [[720, "szafka wisząca 720 mm"], [900, "szafka wisząca 900 mm"]] : [[720, "szafka 720 mm"], [780, "szafka wyższa, pod blat na wysokości 90 cm"]], dalej: () => A().idzDo(wp() ? P.wieniec : P.wysokosc) });
     },
     wysokosc() {
       const sl = odp.szafka === "slupek";
@@ -940,15 +962,25 @@
         return;
       }
       // v78 (Pan Adam): front nie może być dużo wyższy od boku – zawias wypadłby poza bokiem
-      const hMax = r1(wp() && !obok() ? (odp.bok || 720) - 30 : (odp.bok || 720) + 100);
+      const wpu = wp() && !obok(), hW = wpu ? Math.floor(r1((odp.bok || 720) - wien() - 2 * szcz())) : 0;       // 17.12: front między wieńcami ze szczeliną u góry i na dole, pełne mm
+      if (wpu) { if (odp.H != null && odp.H === odp.hWien) odp.H = hW; odp.hWien = hW; }          // wybrana podpowiedź idzie za zmianą wieńców i szczeliny
+      const hMax = r1(wpu ? Math.max((odp.bok || 720) - 30, (odp.bok || 720) - wien()) : (odp.bok || 720) + 100);
       mm({ tytul: "Wysokość frontu", opis: obok() ? "Podaj wysokość frontu, który montujesz." : "Podaj wysokość frontu od jego dolnej do górnej krawędzi. Jeśli żadna z podpowiedzi nie pasuje, wpisz własny wymiar w milimetrach.", klucz: "H", min: 100, max: hMax, blad: wp() && !obok() ? `Front wpuszczany mieści się między wieńcami: najwyżej ${fmt(hMax)} mm przy boku ${fmt(odp.bok)} mm.` : `Front za wysoki dla boku ${fmt(odp.bok)} mm – najwyżej ${fmt(hMax)} mm (zawias wypadłby poza bokiem).`, et: "Wysokość frontu (mm):", img: obok() && odp.odmiana === "wneka" ? lustroL(IMG.narozna(2)) : IMG.uklad(odp.pol === "gora" ? "gora" : odp.pol === "dol" ? "dol" : "klas"),
-        lista: wp() && !obok() ? [[odp.bok - 2 * 18 - 6, "między wieńcami 18 mm, szczeliny 3 mm"]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 mm od dołu, 4 mm od góry"]] : odp.szafka === "gorna" ? [[713, "front dopasowany do szafki 720 mm"], [893, "front dopasowany do szafki 900 mm"]] : [[713, "front dopasowany do szafki 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]],
-        dalej: () => A().idzDo(wp() && !obok() ? P.wieniec : P.odl1) });
+        lista: wp() && !obok() ? [[hW, `między wieńcami ${wG() === wD() ? fmtU(wG()) : `${fmtU(wG())} mm i ${fmtU(wD())}`} mm, szczeliny ${fmtU(szcz())} mm`]] : sl ? [[odp.bok - 7, "front dopasowany do boku – 3 mm od dołu, 4 mm od góry"]] : odp.szafka === "gorna" ? [[713, "front dopasowany do szafki 720 mm"], [893, "front dopasowany do szafki 900 mm"]] : [[713, "front dopasowany do szafki 720 mm"], [755, "z pochwytem"], [773, "szafka 780 mm"]],
+        dalej: () => {
+          if (!wpu) return A().idzDo(P.odl1);
+          odp.pol = "wp"; odp.od = szcz(); odp.odG = r1(odp.bok - odp.H - odp.od - wien()); A().idzDo(P.ile);      // 17.12: szczelina na dole z ekranu „Wieńce i szczelina”, u góry wyliczona
+        } });
     },
-    // front wpuszczany: grubość wieńców (front między wieńcem dolnym i górnym)
+    // 17.12 (Pan Adam): front wpuszczany – osobno wieniec górny, wieniec dolny i szczelina (nie zawsze 3 mm); przed wysokością frontu
     wieniec() {
-      mm({ tytul: "Grubość płyty korpusu", opis: "Front wpuszczany jest między wieńcem dolnym i górnym. Oś prowadnika liczy się od krawędzi boku: odległość zawiasu + szczelina + grubość płyty, np. zawias 100 mm + szczelina 3 mm + płyta 18 mm = 121 mm.", klucz: "wien", min: 0, max: 40, domysl: 18, et: "Grubość płyty korpusu (mm):", img: (S3D && S3D.frontRog && S3D.frontRog("wpuszczany")) || IMG.front("wpuszczany"),
-        lista: [[18, "płyta 18 mm"]], dalej: () => A().idzDo(slup() ? P.slH1 : P.odl1) });
+      const O = () => [wG(), wD(), szcz()], ET = ["Wieniec górny – grubość", "Wieniec dolny – grubość", "Szczelina między frontem a wieńcem"];
+      pyt({ tytul: "Wieńce i szczelina", opis: `Front wpuszczany jest między wieńcem górnym i dolnym. Grubości wieńców mogą być różne, szczelina może wynosić 0 mm.<div id="w-rys" class="rys" style="margin:10px 0 0;max-width:520px"></div>`,
+        guziki: [], pola: { etykiety: ET.map(t => t + " (mm):"), min: 0, max: 40, blad: "Grubość wieńca i szczelina: od 0 do 40 mm.", wypelnij: true, wartosci: O,
+          zapisz: x => { [odp.wienG, odp.wienD, odp.szcz] = x.map(r1); delete odp.wien; } },
+        dalej: () => A().idzDo(slup() ? P.slH1 : P.wysokosc) });
+      const p = [...document.querySelectorAll("#p-wpisz input")], rys = () => { document.getElementById("w-rys").innerHTML = wienceRys(ET, p.map((x, i) => { const v = parseFloat(String(x.value).replace(",", ".")); return v >= 0 && v <= 40 ? r1(v) : O()[i]; })); };
+      p.forEach((x, i) => { x.value = fmtU(O()[i]); x.addEventListener("input", rys); }); rys();
     },
     // v97 (Pan Adam): wnękowa – położenie frontu względem blendy lub sąsiedniego frontu (dolne krawędzie, ±mm); górna wyliczona
     przesWneka() {
@@ -957,6 +989,7 @@
         dalej: () => { odp.pol = "obok"; odp.odG = r1(odp.bok - odp.H - odp.od); odp.rownoObok = odp.od === 0 && odp.odG === 0; A().idzDo(P.ile); } });
     },
     odl1() {
+      if (wp() && !obok()) return P.wysokosc();      // 17.12: szczelina jest na ekranie „Wieńce i szczelina”
       const [k, et] = POL[odp.pol][0];
       // v99 (Pan Adam): jeden ekran – położenie frontu względem dolnej krawędzi szafki (±mm, domyślnie 3); od góry wyliczone, pokazane w wyniku
       if (odp.pol === "rowno" || odp.pol === "odGory") {
@@ -964,17 +997,16 @@
         return przesun({ tytul: "Położenie frontu względem dolnej krawędzi szafki", opis: "Ustaw, gdzie jest dolna krawędź frontu względem dolnej krawędzi boku szafki. 0 – front na równo z dolną krawędzią szafki; plus – wyżej, minus – niżej.",
           klucz: "od", domysl: 3, duzy: true, tekst: v => v === 0 ? "0 mm – front na równo z dolną krawędzią szafki" : `front ${fmt(Math.abs(v))} mm ${v > 0 ? "powyżej" : "poniżej"} dolnej krawędzi szafki`,
           obraz: dy => (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
-          dalej: () => { odp.odG = r1((odp.bok || 720) - odp.H - odp.od - 2 * wien()); A().idzDo(odp.poMoc ? P.rodzajProw : P.ile); } });
+          dalej: () => { odp.odG = r1((odp.bok || 720) - odp.H - odp.od); A().idzDo(odp.poMoc ? P.rodzajProw : P.ile); } });
       }
-      // v110 (pkt 6): pozostałe położenia (szczelina przy wpuszczanym, front obok sąsiedniego frontu) – też −/+; druga odległość wyliczona
-      const szcz = odp.pol === "wp", ob = odp.pol === "obok", pd = PODP[odp.pol] ? PODP[odp.pol][0][0] : 3;
-      return przesun({ tytul: szcz ? "Szczelina na dole – między frontem a wieńcem dolnym" : ob ? "Położenie frontu względem sąsiedniego frontu" : et,
-        opis: szcz ? "Front wpuszczany jest między wieńcami. Ustaw szczelinę między dolną krawędzią frontu a wieńcem dolnym; szczelina u góry wyliczy się z wysokości boku i frontu."
-          : ob ? "Ustaw, gdzie jest dolna krawędź frontu względem dolnej krawędzi sąsiedniego frontu. 0 – dolne krawędzie na równo; plus – wyżej, minus – niżej." : "Ustaw odległość; druga wyliczy się z wysokości boku i frontu.",
-        klucz: k, domysl: ob ? 0 : pd, min: szcz ? 0 : -300, co: "front", czego: ob ? "sąsiedni front" : "bok szafki",
-        schemat: szcz ? { typ: "szczelina", ref: "wieniec dolny", napis: "szczelina " } : { typ: "przes", ref: ob ? "sąsiedni front" : "bok szafki" },
-        tekst: szcz ? (v => `szczelina na dole ${fmt(v)} mm`) : ob ? (v => v === 0 ? "0 mm – dolne krawędzie na równo z sąsiednim frontem" : `front ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż sąsiedni front (dolne krawędzie)`) : null,
-        obraz: dy => szcz ? IMG.front("wpuszczany") : (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
+      // v110 (pkt 6): pozostałe położenia (front obok sąsiedniego frontu) – też −/+; druga odległość wyliczona
+      const ob = odp.pol === "obok", pd = PODP[odp.pol] ? PODP[odp.pol][0][0] : 3;
+      return przesun({ tytul: ob ? "Położenie frontu względem sąsiedniego frontu" : et,
+        opis: ob ? "Ustaw, gdzie jest dolna krawędź frontu względem dolnej krawędzi sąsiedniego frontu. 0 – dolne krawędzie na równo; plus – wyżej, minus – niżej." : "Ustaw odległość; druga wyliczy się z wysokości boku i frontu.",
+        klucz: k, domysl: ob ? 0 : pd, min: -300, co: "front", czego: ob ? "sąsiedni front" : "bok szafki",
+        schemat: { typ: "przes", ref: ob ? "sąsiedni front" : "bok szafki" },
+        tekst: ob ? (v => v === 0 ? "0 mm – dolne krawędzie na równo z sąsiednim frontem" : `front ${fmt(Math.abs(v))} mm ${v > 0 ? "wyżej" : "niżej"} niż sąsiedni front (dolne krawędzie)`) : null,
+        obraz: dy => (S3D && S3D.frontPrzes && S3D.frontPrzes(dy, odp)) || IMG.uklad("klas"),
         dalej: () => {
           const [k2, , zn] = POL[odp.pol][1]; odp[k2] = r1(drugaWyl() * zn);
           if (ob) odp.rownoObok = odp.od === 0 && odp.odG === 0;
@@ -997,7 +1029,7 @@
       const k1 = POL[odp.pol][0][0], v1 = odp[k1], o1 = v1 < 0 ? `${k1 === "od" ? "na dole" : "u góry"} front wystaje ${fmt(-v1)} mm` : `odstęp ${k1 === "od" ? "przy dole" : "przy górze"} ${fmt(v1)} mm`;
       const n1 = obok() ? (k1 === "od" ? "różnica przy dolnej krawędzi" : "różnica przy górnej krawędzi") : wp() ? (k1 === "od" ? "szczelina na dole" : "szczelina u góry") : (k1 === "od" ? "odstęp przy dole" : "odstęp przy górze");
       const wylOpis = auto ? `Aplikacja wylicza położenie drugiej krawędzi frontu z wysokości boku, wysokości frontu i pierwszej odległości: bok ${fmt(odp.bok)} mm, front ${fmt(odp.H)} mm, ${o1} → <b>${opisW(wyl)}</b>`
-        : `Wyliczone: ${obok() ? "sąsiedni front" : "bok"} ${fmt(odp.bok)} mm − Twój front ${fmt(odp.H)} mm − ${n1} ${fmt(odp[k1])} mm${wien() ? ` − 2 × wieniec ${fmt(wien())} mm` : ""} = <b>${fmt(wyl)} mm</b>`;
+        : `Wyliczone: ${obok() ? "sąsiedni front" : "bok"} ${fmt(odp.bok)} mm − Twój front ${fmt(odp.H)} mm − ${n1} ${fmt(odp[k1])} mm${wien() ? ` − wieniec górny ${fmt(wG())} mm − wieniec dolny ${fmt(wD())} mm` : ""} = <b>${fmt(wyl)} mm</b>`;
       pyt({ tytul: et, opis: `${wylOpis}. Można zmienić wyliczony wymiar.<div id="z-niezg"></div>`,
         wybrany: lista.some(x => x[0] === wpis) ? wpis : undefined,
         guziki: lista.map(([w, s, tt]) => ({ t: tt || `${fmt(w)} mm`, s, img: IMG.odstep(k === "od" ? "dol" : "gora", zn < 0), v: w, ust: () => zapis(w) })),
@@ -1111,8 +1143,8 @@
       const n = odp.n || 2, sr = srodkowe(), LZ = Z.liczbaZawiasow, n0 = ilePodp(odp.H), zaw = odp.zaw && odp.zaw.length === n ? odp.zaw : null, dN = niezgodne();
       const nar2 = odp.odmiana === "narozna" && odp.etap === 2, wn = odp.odmiana === "wneka", sz = szafka();
       const el = nar2 ? "pierwszy front" : wn ? "blenda lub sąsiedni front" : obok() ? "sąsiedni front" : "bok", elD = nar2 ? "pierwszego frontu" : wn ? "blendy lub sąsiedniego frontu" : obok() ? "sąsiedniego frontu" : "boku";
-      const dT = wp() && !obok() ? `szczelina na dole ${fmt(odp.od)} mm, wieniec ${fmt(wien())} mm` : sz.dol < 0 ? `front wystaje ${fmt(-sz.dol)} mm poniżej szafki` : `od dołu ${fmt(sz.dol)} mm`;
-      const gT = wp() && !obok() ? `szczelina u góry ${fmt(odp.odG)} mm` : sz.gora > 0 ? `front wystaje ${fmt(sz.gora)} mm ponad szafkę` : `od góry ${fmt(-sz.gora)} mm`;
+      const dT = wp() && !obok() ? `szczelina na dole ${fmtU(odp.od)} mm, wieniec dolny ${fmtU(wD())} mm` : sz.dol < 0 ? `front wystaje ${fmt(-sz.dol)} mm poniżej szafki` : `od dołu ${fmt(sz.dol)} mm`;
+      const gT = wp() && !obok() ? `szczelina u góry ${fmtU(odp.odG)} mm, wieniec górny ${fmtU(wG())} mm` : sz.gora > 0 ? `front wystaje ${fmt(sz.gora)} mm ponad szafkę` : `od góry ${fmt(-sz.gora)} mm`;
       // v98 (nadzór): wnękowa – położenie względem blendy lub sąsiedniego frontu (bez odniesienia do szafki), bez rodzaju frontu
       const polWn = odp.od > 0 ? `front ${fmt(odp.od)} mm wyżej niż blenda lub sąsiedni front` : odp.od < 0 ? `front ${fmt(-odp.od)} mm niżej niż blenda lub sąsiedni front` : "dolne krawędzie na równo z blendą lub sąsiednim frontem";
       const szN = ({ dolna: "Szafka dolna", gorna: "Szafka górna", slupek: "Słupek" }[odp.szafka] || "Szafka") + ({ narozna: ` narożnikowa – etap ${odp.etap || 1}`, wneka: " wnękowa" }[odp.odmiana] || "");
@@ -1124,7 +1156,7 @@
       const uwagi = () => (k.uwaga ? info(k.uwaga) : "") + (odp.kat === "rown" && odp.prod === "blum" ? info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy lub sąsiedniego frontu.`) : "");
       let scen = null, h = opis;
       // v79 (Pan Adam): front wyższy od światła (wpuszczany – ujemna szczelina) albo od boku
-      if (wp() && !obok() && (odp.od < 0 || odp.odG < 0)) h += ostrz(`Front wpuszczany jest wyższy od światła między wieńcami (szczelina ${fmt(odp.od)} mm na dole, ${fmt(odp.odG)} mm u góry). Proszę sprawdzić wysokość frontu.`);
+      if (wp() && !obok() && (odp.od < 0 || odp.odG < 0)) h += ostrz(`Front wpuszczany jest wyższy od światła między wieńcami (szczelina ${fmtU(odp.od)} mm na dole, ${fmtU(odp.odG)} mm u góry). Proszę sprawdzić wysokość frontu.`);
       else if (!obok() && odp.H > sz.Hb + 40) h += ostrz(`Front (${fmt(odp.H)} mm) jest wyższy od boku (${fmt(sz.Hb)} mm) o ${fmt(odp.H - sz.Hb)} mm. Proszę sprawdzić wymiary.`);     // pochwyt (755 na 720) – bez ostrzeżenia
       if (odp.moc === "prowadnik") {
         const lewa = odp.strona === "lewe", prawa = !lewa, bokN = lewa ? "lewy" : "prawy";     // v117: prawy bok – u góry koniec P listwy (przyrząd do góry nogami), rysunek karty z przodem po prawej
@@ -1207,7 +1239,7 @@
 
   // ---------- słupki (js/slupki.js) ----------
   const zOdp = (zm, fn) => { const st = odp; odp = Object.assign({}, st, zm); try { return fn(); } finally { odp = st; } };      // obliczenia dla jednego frontu słupka
-  const SL = window.SLUPKI({ odp: () => odp, zOdp, DF: () => DF, P, IMG, pyt, mm, fmt, r1, ostrz, info, duza, ol, maleLit, rozlozH, ilePodp, kodOdl, ustawPlytki, pfAkt, elemV, kolki, policz, scenaBaza, scenZawias, uOtw, nastawa, listaKresek, przelStrony, naPierwszyFront, naBlende });
+  const SL = window.SLUPKI({ odp: () => odp, zOdp, DF: () => DF, P, IMG, pyt, mm, fmt, fmtU, r1, ostrz, info, duza, ol, maleLit, rozlozH, ilePodp, kodOdl, ustawPlytki, pfAkt, elemV, kolki, policz, scenaBaza, scenZawias, uOtw, nastawa, listaKresek, przelStrony, naPierwszyFront, naBlende });
   Object.assign(P, SL.P);
   ["kat", "front", "odstep"].forEach(n => { const st = IMG[n]; IMG[n] = (...a) => (slup() && SL.obrazek(n, ...a)) || st(...a); });
 
@@ -1238,12 +1270,12 @@
     if (/[?&]mini/.test(q)) odp.kat = "mini";
     const zs = sp("z"); if (zs) { odp.zaw = zs.split(",").map(Number).filter(v => v > 0); odp.n = odp.zaw.length; odp.odlD = odp.zaw[0]; odp.odlG = r1(odp.H - odp.zaw[odp.n - 1]); }
     else odp.n = lp("n") || 2;
-    // etapy 3–6: &gr= &wien= (wpuszczany), &odmiana=narozna&etap=2 | &odmiana=wneka&rown=gtv|blum, &el=front, &prosty, słupek: &fr=600,600,800&przerwa=3
+    // etapy 3–6: &gr= &wienG= &wienD= &szcz= (wpuszczany; &wien= – oba wieńce, &od= – szczelina), &odmiana=narozna&etap=2 | &odmiana=wneka&rown=gtv|blum, &el=front, &prosty, słupek: &fr=600,600,800&przerwa=3
     odp.odmiana = sp("odmiana") || "zwykla"; odp.el = sp("el") || "korpus"; odp.prow = /[?&]prosty/.test(q) ? "prosty" : "krzyz";
-    if (lp("gr") != null) odp.gr = lp("gr"); if (lp("wien") != null) odp.wien = lp("wien");
+    if (lp("gr") != null) odp.gr = lp("gr"); ["wien", "wienG", "wienD", "szcz"].forEach(k => { if (lp(k) != null) odp[k] = lp(k); });
     if (odp.odmiana === "narozna") { odp.etap = lp("etap") || 1; odp.kat = odp.etap === 2 ? "uzup" : "155"; if (odp.etap === 2) { odp.el = "front"; if (lp("bok") == null) { odp.bok = odp.H; if (lp("od") == null) odp.od = 0; odp.odG = r1(odp.bok - odp.H - odp.od); odp.pol = "obok"; } } }     // v111: link etapu 2 – pierwszy front = H
     if (odp.odmiana === "wneka") { odp.kat = "rown"; odp.prod = sp("rown") || "gtv"; if (lp("blenda") != null) odp.blenda = lp("blenda"); }
-    if (odp.frontTyp === "wpuszczany" && odp.el !== "front") { odp.pol = "wp"; if (lp("od") == null) odp.od = 3; if (lp("odg") == null) odp.odG = r1(odp.bok - odp.H - odp.od - 2 * wien()); }
+    if (odp.frontTyp === "wpuszczany" && odp.el !== "front") { odp.pol = "wp"; if (lp("od") == null) odp.od = szcz(); else if (lp("szcz") == null && !slup()) odp.szcz = odp.od; if (lp("odg") == null) odp.odG = r1(odp.bok - odp.H - odp.od - wien()); }
     if (sp("fr") || slup()) SL.zLinku(q);      // słupki: js/slupki.js
     const ek0 = (/[?&]ekran=([\w-]+)/.exec(q) || [])[1], ek = { "rodzaj-frontu": "frontTyp", zawias: odp.odmiana === "wneka" ? "prodRown" : "kat" }[ek0] || ek0;       // v117: &ekran=mocowanie | frontTyp | prodRown | szafka… – od razu dany ekran (sprawdzanie)
     A().resetHistorii(); A().idzDo(ek && typeof P[ek] === "function" ? P[ek] : P.wynik);

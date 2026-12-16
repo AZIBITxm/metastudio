@@ -29,15 +29,16 @@
     return Object.assign({ n: "puszka", r: "okucie", s: [s] }, x);
   }
 
-  // o: odm, wp, bok, nogi, hlBok, lewa, duze (powiększenie okuć), fronty [{od, H, z, hl, zle, zleZ, od2, H2, z2, hl2}], blendy [{od, H, hl, prz}],
+  // o: odm, wp, wien [górny, dolny] (wpuszczany; domyślnie 18), bok, nogi, hlBok, lewa, duze (powiększenie okuć), fronty [{od, H, z, hl, zle, zleZ, od2, H2, z2, hl2}], blendy [{od, H, hl, prz}],
   //    prow / puszki ("hl" – wszystkie wyróżnione, false – bez), prow1 / puszki2 – narożna: zawias uzupełniający
   function zbuduj(o) {
     const K = K3(), M = K && K.czesci(MODEL[o.odm] || MODEL.zwykla); if (!M) return null;
     const ysT = c => c.b ? c.b[4] : c.y[1], T = Math.max(...M.filter(c => c.r === "korpus").map(ysT)), H = o.bok || 2000, g = o.duze || 1;
-    const f = y => y <= Y0 + 18 ? y : y >= T - 18 ? y - T + Y0 + H : Y0 + 18 + (y - Y0 - 18) * (H - 36) / (T - Y0 - 36);
+    const [wg, wd] = o.wien || [18, 18], f = y => y <= Y0 ? y : y <= Y0 + 18 ? Y0 + (y - Y0) * wd / 18 : y >= T - 18 ? Y0 + H - (T - y) * wg / 18 : Y0 + wd + (y - Y0 - 18) * (H - wg - wd) / (T - Y0 - 36);
     const ZF = o.odm === "zwykla" || !o.odm ? 578 : 503, bokX = o.odm === "narozna" ? 832 : 582;
     let L = M.filter(c => !(c.r === "front" || c.r === "okucie" || (c.r === "noga" && o.nogi === false) || (c.r === "korpus" && (c.b ? c.b[1] : c.y[0]) > Y0 + 100 && ysT(c) < T - 100)));      // bez półki – podział frontów podaje użytkownik
     L.forEach(c => { if (c.r === "noga") return; if (c.b) { c.b[1] = f(c.b[1]); c.b[4] = f(c.b[4]); } else c.y = c.y.map(f); });
+    L = L.filter(c => c.r === "noga" || (c.b ? c.b[4] - c.b[1] : c.y[1] - c.y[0]) > 0.5);      // wieniec 0 mm – bez płyty
     L.forEach(c => { if (o.hlBok && c.r === "korpus" && c.b && Math.abs(c.b[0] - bokX) < 2 && c.b[4] - c.b[1] > H * 0.6) c.hl = true; });
     const D = drzwi(o), D2 = drugi(D), SZARY = { kol: "okucieC" };
     (o.blendy || []).forEach(b => L.push({ n: "front blenda", r: "front", b: [424, Y0 + b.od, 503, 597, Y0 + b.od + b.H, 522], hl: b.hl, prz: b.prz !== false }));
