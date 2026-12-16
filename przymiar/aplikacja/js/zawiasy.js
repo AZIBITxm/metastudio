@@ -951,7 +951,7 @@
     },
     // front wpuszczany: grubość wieńców (front między wieńcem dolnym i górnym)
     wieniec() {
-      mm({ tytul: "Grubość płyty korpusu", opis: "Front wpuszczany jest między wieńcem dolnym i górnym. Oś prowadnika liczy się od krawędzi boku: odległość zawiasu + szczelina + grubość płyty, np. zawias 100 mm + szczelina 3 mm + płyta 18 mm = 121 mm.", klucz: "wien", min: 0, max: 40, domysl: 18, et: "Grubość płyty korpusu (mm):", img: IMG.odstep("gora", false),
+      mm({ tytul: "Grubość płyty korpusu", opis: "Front wpuszczany jest między wieńcem dolnym i górnym. Oś prowadnika liczy się od krawędzi boku: odległość zawiasu + szczelina + grubość płyty, np. zawias 100 mm + szczelina 3 mm + płyta 18 mm = 121 mm.", klucz: "wien", min: 0, max: 40, domysl: 18, et: "Grubość płyty korpusu (mm):", img: (S3D && S3D.frontRog && S3D.frontRog("wpuszczany")) || IMG.front("wpuszczany"),
         lista: [[18, "płyta 18 mm"]], dalej: () => A().idzDo(kilka() ? P.sOd : P.odl1) });
     },
     // v97 (Pan Adam): wnękowa – położenie frontu względem blendy lub sąsiedniego frontu (dolne krawędzie, ±mm); górna wyliczona
