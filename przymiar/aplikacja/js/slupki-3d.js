@@ -114,7 +114,7 @@
         zaj.sort((a, c) => a[0] - c[0]).forEach(([a, c]) => { if (yy - 12 < c && yy - 12 + n > a) yy = c + 13; });
         if (yy + n - 12 > h) { yy = Math.max(13, Math.min(...zaj.map(z => z[0])) - n + 10); }
         zaj.push([yy - 12, yy - 12 + n]);
-        return t.map((s, i) => `<text x="${x}" y="${yy + i * 15}" text-anchor="${o.lewa ? "end" : "start"}" font-family="system-ui,Segoe UI,Arial" font-size="${fs || 13}" font-weight="${i ? 600 : 800}" fill="${kol}">${esc(s)}</text>`).join("");
+        return t.map((s, i) => `<text x="${x}" y="${yy + i * 15}" text-anchor="${o.lewa ? "end" : "start"}" font-family="system-ui,Segoe UI,Arial" font-size="${fs || 13}" font-weight="${i && t[i - 1] !== "dolna" ? 600 : 800}" fill="${kol}">${esc(s)}</text>`).join("");
       };
       const kolX = k => kr + sg * (6 + (k || 0) * 18);
       let napisy = "";

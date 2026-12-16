@@ -135,7 +135,7 @@ window.SLUPKI = function (c) {
       fronty: F.map(q => ({ od: q.od, H: q.H, hl: q.i === akt && !x.drugi, zle: zf.has(q.i), z: x.bezZaw ? [] : q.z, zleZ: q.z.map((_, j) => zm.has(q.i + "|" + j)),
         H2: nar() && !x.bezDrugich ? q.H2 : 0, od2: q.od2, z2: x.bezZaw ? [] : q.z2, hl2: q.i === akt && x.drugi, zle2: zf2.has(q.i) })) }, x.o);
   }
-  const DOL = () => rown() && !wielBl() ? ["dolna krawędź", "blendy"] : ["dolna krawędź", "słupka"];
+  const DOL = () => rown() && !wielBl() ? ["dolna", "krawędź", "blendy"] : ["dolna", "krawędź", "słupka"];
   const ramka = s => `<div id="sl-obr" style="margin:10px 0 4px">${s || ""}</div><div id="sl-ostrz"></div>`;
   const obr = s => { const e = document.getElementById("sl-obr"); if (e) e.innerHTML = s || ""; };
   const pokazB = B => { const e = document.getElementById("sl-ostrz"); if (e) e.innerHTML = ostrzezenia(B); };
@@ -344,6 +344,11 @@ window.SLUPKI = function (c) {
   function scenPuszki() {
     const e2 = etap2(), G = grupyFrontow(e2), S = G.map(g => dlaFrontu(g.q[0], e2, c.scenZawias));
     S.forEach((s, gi) => { s.grupa = G[gi]; });
+    // trzpienie i bolce na obu końcach listwy: zbliżenie na jeden koniec, potem cała listwa – podpisy obu końców w kadrze
+    S.forEach(s => s.kroki.forEach(k => {
+      const o = (k.otwory || []).filter(h => h.duzy && h.kod); if (o.length < 2 || !k.zblizenie || !k.widok.kf) return;
+      k.widok = { kf: [(o[0].x + o[o.length - 1].x) / 2, (o[0].y + o[o.length - 1].y) / 2], odl: 1000 };
+    }));
     if (nF() < 2) return S;
     const ozn = g => `${nazwyF(g.q, e2)} (${g.q.length > 1 ? "po " : ""}${fmt(e2 ? g.q[0].H2 : g.q[0].H)} mm${g.q.length > 1 ? ", wszystkie tak samo" : ""})`;
     const W = Object.assign({}, S[0], { bolce: [], kroki: [], zawiasy: S[S.length - 1].zawiasy });
@@ -371,7 +376,8 @@ window.SLUPKI = function (c) {
     const grupy = []; zb.forEach(b => { const g = grupy.find(x => x.klucz === b.klucz); if (g) g.razem.push(b.F[0]); else { b.razem = [b.F[0]]; grupy.push(b); } });
     const rola = zb[0].rola, elem = c.elemV(pf), elemD = pf.gtv ? "O17 na 30" : elem, kody = pf.prosty ? "O15 i O17" : "O29 i O30", lustro = h => Object.assign({}, h, { kf3: [JOIN - h.kf3[0], h.kf3[1], h.kf3[2]] });
     const otwP = u => (pf.prosty ? ["O15", "O17"] : ["O29", "O30"]).map(kd => ({ kod: kd, kf3: (pf.prosty ? S.otworRzedu : S.otworPrzymiara)(kd, u.odczytL, pf.kreska) }));
-    const naListwie = (x, odl) => ({ kf: [x, 30], odl: odl || 520 }), ogolL = Object.assign(naListwie(JOIN / 2, 650), { kier: [-1.0, 0.9, -1.3] }), zBolca = (x, dol) => ({ kf: [x, 10], odl: 170, kier: [-0.9, -1.0, dol ? 0.55 : -0.55] });
+    const naListwie = (x, odl) => ({ kf: [x, 30], odl: odl || 520 }), ogolL = Object.assign(naListwie(JOIN / 2, 650), { kier: [-1.0, 0.9, -1.3] }), ogolP = nar() && !e2 ? Object.assign({}, ogolL, { kf: [JOIN / 2 - 45, 30], odl: 930 }) : ogolL,      // przekładanie bolca w narożnym: cała listwa, jak w szafce (v124)
+      zBolca = (x, dol) => ({ kf: [x, 10], odl: 170, kier: [-0.9, -1.0, dol ? 0.55 : -0.55] });
     const rodzaj = rown() ? (pf.prosty ? "prowadnik prosty" : "") : (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);
     // przymiar: górny przy końcu E1, dolny przy końcu E2; przy zawiasach po prawej scena odwrócona (jak w szafkach)
     const prz = gora => { const dr = gora === odw; return { plk: dr ? "plk2" : "plk", prz: dr ? "prz2" : "prz", o: dr ? "odczyt2" : "odczyt", w: u => dr ? JOIN - u.odczytL : u.odczytL, t: gora ? "górny" : "dolny", tD: gora ? "górnego" : "dolnego", tM: gora ? "górnym" : "dolnym" }; };
@@ -411,7 +417,7 @@ window.SLUPKI = function (c) {
       };
       const bolec = (gora, zamiana) => { const geoD = gora === odw;       // geoD – bolec na dalszym końcu listwy (bolec2)
         K({ tekst: zamiana ? `Zdejmij listwę. Przełóż bolec z końca ${gora ? E2 : E1} do otworu na końcu ${gora ? E1 : E2}.` : `Wsuń bolec przez cienkie ramię listwy, od wewnętrznej strony kąta, do otworu na końcu ${gora ? E1 : E2}.`,
-          stan: { korpus: { on: 0 }, kat: Object.assign({}, lez, { u0: u0(gora) }), bolecPlk: { on: geoD ? 0 : 1 }, bolec2: { on: geoD ? 1 : 0 } }, podswietl: [geoD ? "bolec2" : "bolecPlk"], zblizenie: zBolca(geoD ? JOIN - 10 : 10, geoD), widok: ogolL }); };
+          stan: { korpus: { on: 0 }, kat: Object.assign({}, lez, { u0: u0(gora) }), bolecPlk: { on: geoD ? 0 : 1 }, bolec2: { on: geoD ? 1 : 0 } }, podswietl: [geoD ? "bolec2" : "bolecPlk"], zblizenie: zBolca(geoD ? JOIN - 10 : 10, geoD), widok: zamiana ? ogolP : ogolL }); };
       const przyloz = gora => K({ tekst: `Od wewnętrznej strony korpusu przyłóż przyrząd do boku, do którego będą mocowane prowadniki (${L ? "lewy bok" : "prawy bok"}${odw ? ", przyrząd do góry nogami" : ""}). Zacznij od ${gora ? "górnego" : "dolnego"} przymiaru.`, stan: { korpus: { on: 1 } }, podswietl: ["bok"], widok: cel });
       const pass = (gora, m) => {
         const geoD = gora === odw, U = x => geoD ? Hb - x : x, P_ = geoD ? -0.8 : 0.8, kto = gora ? "górnego" : "dolnego", kr = gora ? `górną krawędź boku (${fmt(Hb)} mm)` : "spód boku", kt = nF() > 1 || m.n > 2 ? ` To ${m.t}.` : "";

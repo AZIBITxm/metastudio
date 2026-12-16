@@ -4,7 +4,7 @@
 // Kontakt zbierany ROZMOWĄ (bez formularza): telefon → imię → e-mail (można pominąć) → zgoda.
 // Język wg <html lang> (pl / de / en). Przycisk wywołujący: #custom-ai-button (ikona konsultanta).
 (function () {
-    const API = 'https://meble-crm.vercel.app/api/public';
+    const API = 'https://app.worldfoundation.eu/api/public';
     const LANG = ({ de: 'de', en: 'en' })[(document.documentElement.lang || 'pl').slice(0, 2)] || 'pl';
     const STORE = 'za-konsultant-v1-' + LANG; // osobna rozmowa dla każdej wersji językowej
 

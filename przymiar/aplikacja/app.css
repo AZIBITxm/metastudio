@@ -187,6 +187,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #p-guziki .sekcja:first-child{margin-top:0;padding-top:0;border-top:0}
 #p-guziki .sekcja{grid-column:1/-1}
 @media (min-width:768px){#p-guziki.etapy{grid-template-columns:repeat(2,1fr)}}
+#p-guziki.odmiany{grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));max-width:1080px}
 
 /* 14.12 rano L1–L4: opis przyrządu w „Pełny przyrząd” – części w 3D, piny i otwory */
 .op-wejscie{width:100%;max-width:900px;margin:0 0 14px}
