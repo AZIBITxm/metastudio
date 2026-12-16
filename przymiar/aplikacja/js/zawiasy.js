@@ -326,7 +326,7 @@
     const pG = otw(cz.g), pD = otw(cz.d), vOf = y => hak ? W - (y - dv) : y - dv;
     const cupG = { u: uFF(gor.kat, pG[0].x), v: vOf(pG[0].y) }, cupD = { u: uFF(dol.kat, pD[0].x), v: vOf(pD[0].y) };
     const jednym = Math.abs((dol.kat.x0 - gor.kat.x0) * (hak ? -1 : 1) - H) < 0.6;    // oba bolce naraz
-    const PY = Z.plytka, sz = szafka(), pf = pfAkt(), md = MD(), us = ustawPlytki(r1(dG - sz.gora + md), pf.prosty), usD = ustawPlytki(r1(dD + sz.dol + md), pf.prosty);
+    const PY = Z.plytka, sz = szafka(), pf = pfAkt(), us = ustawPlytki(r1(dG - sz.gora), pf.prosty), usD = ustawPlytki(r1(dD + sz.dol), pf.prosty);
     const katB = { czesc: "L", tryb: "plk", bok: 1, hak: 0, x0: 10, u0: 0 };
     const pPrz = ["O29", "O30"].map(kd => ({ kod: kd, kf3: S().otworPrzymiara(kd, us.odczytL, pf.kreska) }));
     const uP = pPrz.map(h => h.kf3[0] - katB.x0).sort((a, b) => a - b);
@@ -580,9 +580,7 @@
   function rozlozH(H, n, a, b) { a = a || 100; b = H - (b || 100); const o = []; for (let i = 0; i < n; i++) o.push(Math.round(a + i * (b - a) / (n - 1))); return o; }     // v79: pełne mm – front i korpus z tej samej wartości
   const rozloz = n => rozlozH(odp.H, n);
   const kilka = () => odp.szafka === "slupek" && odp.frontow === "kilka" && odp.el !== "front";     // v81: prowadnik na sąsiednim froncie – każda para frontów osobno (zwykła ścieżka)
-  // Blum do ślepego narożnika: przesunięcie osi prowadnika wg grubości płyty obok (tabela Blum: 16 mm – 6, 19 mm – 3, 22 mm – 0, czyli 22 − grubość);
-  // v90 (Pan Adam): zawsze płyta 18 mm → 4 mm
-  const MD = () => odp.kat === "rown" && odp.prod === "blum" ? Math.max(0, 22 - (odp.blenda || 18)) : 0;
+  // v121 (Pan Adam): oś prowadnika = odległość zawiasu na froncie + szczelina (front wpuszczany: + wieniec), od góry i od dołu – bez żadnych dodatków, także Blum do ślepego narożnika
   // prowadnik: odległość pierwszego otworu od przedniej krawędzi (front wpuszczany: + grubość frontu + 1 – GTV / plan v5)
   // krzyżowy: 37/32 (dwa otwory jeden nad drugim); prosty Blum: 20/32 na osi (20 i 52); równoległy GTV: 20/32 krzyżowy
   function pfAkt() {
@@ -1165,14 +1163,14 @@
         + (dN ? ostrz(tekstNiezgodne(dN) + " Wynik liczony z wpisanych odległości od dołu i od góry.") : "");
       const kartaIlosc = `<div class="karta"><h2>Liczba zawiasów: ${n}</h2>Podpowiedź dla frontu ${fmt(odp.H)} mm według tabeli Blum: ${n0} (front do 900 mm – 2 zawiasy, do 1600 mm – 3, do 2000 mm – 4, do 2400 mm – 5). Ciężki front, np. szklany lub z lustrem, albo front o większej szerokości – jeden zawias więcej.`
         + (sr.length ? `<br>Środkowe zawiasy: <b>${sr.map(fmt).join(" mm, ")} mm</b> od dolnej krawędzi frontu do środka puszki.` : "") + `</div>`;
-      const uwagi = () => (k.uwaga ? info(k.uwaga) : "") + (odp.kat === "rown" && odp.prod === "blum" ? info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy lub sąsiedniego frontu. Płyta 18 mm – aplikacja dodała ${MD()} mm przesunięcia prowadnika do wysokości osi.`) : "");
+      const uwagi = () => (k.uwaga ? info(k.uwaga) : "") + (odp.kat === "rown" && odp.prod === "blum" ? info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy lub sąsiedniego frontu.`) : "");
       let scen = null, h = opis;
       // v79 (Pan Adam): front wyższy od światła (wpuszczany – ujemna szczelina) albo od boku
       if (wp() && !obok() && (odp.od < 0 || odp.odG < 0)) h += ostrz(`Front wpuszczany jest wyższy od światła między wieńcami (szczelina ${fmt(odp.od)} mm na dole, ${fmt(odp.odG)} mm u góry). Proszę sprawdzić wysokość frontu.`);
       else if (!obok() && odp.H > sz.Hb + 40) h += ostrz(`Front (${fmt(odp.H)} mm) jest wyższy od boku (${fmt(sz.Hb)} mm) o ${fmt(odp.H - sz.Hb)} mm. Proszę sprawdzić wymiary.`);     // pochwyt (755 na 720) – bez ostrzeżenia
       if (odp.moc === "prowadnik") {
         const lewa = odp.strona === "lewe", prawa = !lewa, bokN = lewa ? "lewy" : "prawy";     // v117: prawy bok – u góry koniec P listwy (przyrząd do góry nogami), rysunek karty z przodem po prawej
-        const md = MD(), osG = r1(odp.odlG - sz.gora + md), osD = r1(odp.odlD + sz.dol + md);
+        const osG = r1(odp.odlG - sz.gora), osD = r1(odp.odlD + sz.dol);
         const us = ustawPlytki(osG, pf.prosty), usD = ustawPlytki(osD, pf.prosty);
         if (!obok() && (osG < 20 || osG > sz.Hb - 20 || osD < 20 || osD > sz.Hb - 20)) h += ostrz(`Zawias wypada poza bokiem (oś ${fmt(osG)} mm od góry, ${fmt(osD)} mm od spodu boku ${fmt(sz.Hb)}). Proszę sprawdzić wysokość frontu i odległości zawiasów.`);
         if ((!obok() || nar2 || wn) && !us.bezListwy && !usD.bezListwy) scen = scenProwadnik();
@@ -1312,7 +1310,7 @@
     const kil = kilka() && odp.fr;
     let ws = null;
     if (kil) { let dol = r1(odp.od + wien()); ws = []; odp.fr.forEach(f => { const b = dol; dol = r1(dol + f + odp.przerwa); rozlozH(f, ilePodp(f), odp.odlD, odp.odlG).forEach(z => ws.push(r1(b + z))); }); }
-    return { sz: szafka(), pf: pfAkt(), md: MD(), q: policz(), kilka: ws, kolki: !!kolki(), obok: obok(), ustaw: (os, pr) => ustawPlytki(os, pr) };
+    return { sz: szafka(), pf: pfAkt(), md: 0, q: policz(), kilka: ws, kolki: !!kolki(), obok: obok(), ustaw: (os, pr) => ustawPlytki(os, pr) };
   } };     // v78: test/audyt-zawiasy.js
   // odświeżenie strony wraca na ten sam ekran (js/app.js, sessionStorage)
   if (window.APLIKACJA && window.APLIKACJA.kreator) window.APLIKACJA.kreator("zawiasy", { P, odp: () => odp, ustaw: o => { odp = o; }, wczytaj });
