@@ -572,6 +572,7 @@
   function ilePodp(H) { const T = DF.zawiasy.liczbaZawiasow.podpowiedz; return (T.find(x => H <= x.doH) || T[T.length - 1]).n; }
   function rozlozH(H, n, a, b) { a = a || 100; b = H - (b || 100); const o = []; for (let i = 0; i < n; i++) o.push(Math.round(a + i * (b - a) / (n - 1))); return o; }     // v79: pełne mm – front i korpus z tej samej wartości
   const rozloz = n => rozlozH(odp.H, n);
+  const kilka = () => false;      // karty wspólne z main (v120): słupek nazywa przymiar tak samo jak szafka (górny / dolny)
   const slup = () => odp.szafka === "slupek";      // słupki (16.12): własne ekrany, obliczenia i instrukcje – js/slupki.js
   // Blum do ślepego narożnika: przesunięcie osi prowadnika wg grubości płyty obok (tabela Blum: 16 mm – 6, 19 mm – 3, 22 mm – 0, czyli 22 − grubość);
   // v90 (Pan Adam): zawsze płyta 18 mm → 4 mm
@@ -1198,9 +1199,9 @@
 
   // ---------- słupki (js/slupki.js) ----------
   const zOdp = (zm, fn) => { const st = odp; odp = Object.assign({}, st, zm); try { return fn(); } finally { odp = st; } };      // obliczenia dla jednego frontu słupka
-  const SL = window.SLUPKI({ odp: () => odp, zOdp, DF: () => DF, P, IMG, pyt, mm, fmt, r1, ostrz, info, duza, ol, maleLit, rozlozH, ilePodp, kodOdl, ustawPlytki, pfAkt, MD, elemV, kolki, policz, scenaBaza, scenZawias, uOtw, nastawa, listaKresek, przelStrony, naPierwszyFront, naBlende });
+  const SL = window.SLUPKI({ odp: () => odp, zOdp, DF: () => DF, P, IMG, pyt, mm, fmt, r1, ostrz, info, duza, ol, maleLit, rozlozH, ilePodp, kodOdl, ustawPlytki, pfAkt, elemV, kolki, policz, scenaBaza, scenZawias, uOtw, nastawa, listaKresek, przelStrony, naPierwszyFront, naBlende });
   Object.assign(P, SL.P);
-  ["kat", "front"].forEach(n => { const st = IMG[n]; IMG[n] = (...a) => (slup() && SL.obrazek(n, ...a)) || st(...a); });
+  ["kat", "front", "odstep"].forEach(n => { const st = IMG[n]; IMG[n] = (...a) => (slup() && SL.obrazek(n, ...a)) || st(...a); });
 
   // ---------- start z ekranu „Rodzaje okuć” ----------
   function wczytaj() { return DF ? Promise.resolve(DF) : fetch("dane/zawiasy.json", { cache: "no-cache" }).then(r => r.json()).then(d => (DF = d)); }

@@ -70,7 +70,7 @@ window.SLUPKI = function (c) {
   // elementy z prowadnikami: bok słupka, blenda (blendy) albo pierwsze fronty (narożnikowy, etap 2); zawiasy m od góry
   function plansze(e2) {
     const F = fronty(), zb = [], dod = (b, q, j, n, z, od0) => {
-      const md = rown() ? c.zOdp({ kat: "rown" }, c.MD) : 0, y = r1(od0 + z + (j === 0 ? md : j === n - 1 ? -md : 0));
+      const y = r1(od0 + z);
       b.m.push({ q, j, n, z, y, t: (q.t ? q.t + ", " : "") + `zawias ${j + 1}` });
     };
     if (e2) F.forEach(q => { const b = { H: q.H, F: [q], oB: q.od, rola: "front1", m: [] }; q.z2.forEach((z, j) => dod(b, q, j, q.nz, z, q.od2)); zb.push(b); });
@@ -130,10 +130,9 @@ window.SLUPKI = function (c) {
   function scena(ile, akt, x) {
     x = x || {};
     const F = fronty().slice(0, ile), B = x.czyste ? [] : bledy(ile, x.bezZaw), zf = new Set([].concat(...B.map(b => b.f))), zf2 = new Set([].concat(...B.map(b => b.f2))), zm = new Set([].concat(...B.map(b => b.m)));
-    const md = rown() ? zOdp({ kat: "rown" }, c.MD) : 0;
     const bl = !rown() ? null : wielBl() ? F.map(q => ({ od: q.od, H: q.H, hl: x.hlBl && q.i === akt })) : [{ od: 0, H: baza(), hl: x.hlBl }];
     return Object.assign({ odm: o().odmiana || "zwykla", wp: wp(), bok: o().bok || 2000, lewa: lewa(), blendy: bl,
-      fronty: F.map(q => ({ od: q.od, H: q.H, hl: q.i === akt && !x.drugi, zle: zf.has(q.i), z: x.bezZaw ? [] : q.z, zp: md ? q.z.map((z, j) => z + (j === 0 ? md : j === q.nz - 1 ? -md : 0)) : null, zleZ: q.z.map((_, j) => zm.has(q.i + "|" + j)),
+      fronty: F.map(q => ({ od: q.od, H: q.H, hl: q.i === akt && !x.drugi, zle: zf.has(q.i), z: x.bezZaw ? [] : q.z, zleZ: q.z.map((_, j) => zm.has(q.i + "|" + j)),
         H2: nar() && !x.bezDrugich ? q.H2 : 0, od2: q.od2, z2: x.bezZaw ? [] : q.z2, hl2: q.i === akt && x.drugi, zle2: zf2.has(q.i) })) }, x.o);
   }
   const DOL = () => rown() && !wielBl() ? ["dolna krawędź", "blendy"] : ["dolna krawędź", "słupka"];
@@ -376,7 +375,7 @@ window.SLUPKI = function (c) {
     const rodzaj = rown() ? (pf.prosty ? "prowadnik prosty" : "") : (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);
     // przymiar: górny przy końcu E1, dolny przy końcu E2; przy zawiasach po prawej scena odwrócona (jak w szafkach)
     const prz = gora => { const dr = gora === odw; return { plk: dr ? "plk2" : "plk", prz: dr ? "prz2" : "prz", o: dr ? "odczyt2" : "odczyt", w: u => dr ? JOIN - u.odczytL : u.odczytL, t: gora ? "górny" : "dolny", tD: gora ? "górnego" : "dolnego", tM: gora ? "górnym" : "dolnym" }; };
-    const T = { g: prz(true), d: prz(false) }, jest = { g: null, d: null, gE: false, dE: false };
+    const T = { g: prz(true), d: prz(false) }, jest = { g: null, d: null, gE: false, dE: false }; let kreskaOst = false;
     const dymP = m => ({ html: `przymiar <b>${fmt(m.od)}</b>` }), dymek = m => ({ html: `przymiar <b>${fmt(m.od)}</b><br>${pf.gtv ? "element" : "element uzupełniający"}: <b>${elemD}</b>` });
     const widB = (u, v, odl, P_) => ({ u, v: vB(v), odl, przod: P_ });
 
@@ -386,7 +385,7 @@ window.SLUPKI = function (c) {
       const narPl = rola === "front1", Gb = rola === "bok" ? c.DF().zawiasy.plytka.bok.G : narPl ? W : 150;
       const cel = { u: Hb / 2, v: vB(narPl ? Gb / 2 : 250), odl: narPl ? Math.max(1500, Hb * 2.2) : Math.max(2300, Hb * 2.6), gora: 1.8, przod: 0.35, bok: -0.25 };
       if (narPl) { delete cel.gora; delete cel.przod; delete cel.bok; }
-      const sc = { front: { H: b.F[0].H, W }, bok: { H: Hb, G: Gb, plyta: plyta ? 1 : undefined, slupek: plyta ? undefined : 1 },
+      const sc = { front: { H: b.F[0].H, W }, bok: { H: Hb, G: Gb, plyta: plyta ? 1 : undefined, slupek: plyta || nar() ? undefined : 1, model: !plyta && nar() ? "szafka narożnikowa" : undefined },
         plyty: rola === "blenda" ? b.F.map(q => ({ x0: r1(-BX - 3 - W), z0: r1(odw ? q.od - b.oB : Hb - (q.top - b.oB)), W, H: q.H })) : null,
         puszki: narPl ? b.F[0].z.map(z => ({ u: odw ? z : r1(Hb - z), v: vB(Gb - 22.5) })) : [] };
       const tyt = plyta && nF() > 1 && !(rola === "blenda" && !wielBl()) ? `${rola === "blenda" ? (b.razem.length > 1 ? "blendy " : "blenda ") + lista(b.razem.map(q => q.i + 1)) : (b.razem.length > 1 ? "pierwsze fronty " : "pierwszy front ") + lista(b.razem.map(q => q.i + 1))} (${b.razem.length > 1 ? "po " : ""}${fmt(Hb)} mm${b.razem.length > 1 ? ", wszystkie tak samo" : ""})` : "";
@@ -432,17 +431,18 @@ window.SLUPKI = function (c) {
         if (x === "g" || !G.length) przyloz(gora);
         M.forEach((m, i) => { if (i) ustaw(x, m, true); pass(gora, m); });
       });
+      kreskaOst = KR.length > 0;
       if (KR.length) {
         const uG = m => odw ? m.y : r1(Hb - m.y), uu = m => ustawPlytki(uG(m), pf.prosty), uK = m => r1(uu(m).romb), kz = odw ? -1 : 1, ile = m => fmt(m.kr);
         const naCzole = (u, odl) => ({ u, v: vB(-6), odl: odl || 300, kier: [-1.0, 0.75, -0.35 * kz] });
-        if (G.length || D.length) K({ tekst: "Zdjąć przyrząd z boku. Odkręcić przymiar od listwy kątowej – pozostałe zawiasy zaznacza się samym przymiarem, na kreskach ołówkiem.",
+        if (G.length || D.length) K({ tekst: `Zdjąć przyrząd z boku. Pozostałe zawiasy zaznacza się samym ${odw ? "dolnym" : "górnym"} przymiarem${jest[odw ? "d" : "g"] != null ? " – odkręcić go od listwy kątowej" : ", bez listwy kątowej"}. Na bok wejdą kreski ołówkiem.`,
           stan: { korpus: { on: 1 }, kat: { on: 1, obok: 1 }, bolecPlk: { on: 0 }, bolec2: { on: 0 }, plk: { on: 1 }, plk2: { on: 0 }, prz: { on: 1, setv: pf.kreska, gtv: pf.gtv ? 1 : 0 }, prz2: { on: 0 } }, podswietl: ["plk"], widok: cel });
         K({ tekst: `Włóż dwa trzpienie Ø5 z główką w otwory ustalające U17 i U18 płaskownika. ${pf.gtv ? "Sprawdzić, czy kreska otworu O17 jest przy 30 na podziałce płaskownika." : `Sprawdź, czy element uzupełniający jest na ${elem}.`}`,
           stan: { korpus: { on: 1 }, kat: Object.assign({}, katB, { czesc: "brak", on: 1, obok: 1, dol: 0 }), plk: { on: 1, s: uu(KR[0]).odczytL, kolki: 1 }, prz: { on: 1, setv: pf.kreska, gtv: pf.gtv ? 1 : 0 }, bolecPlk: { on: 0 }, plk2: { on: 0 }, prz2: { on: 0 }, bolec2: { on: 0 } }, podswietl: ["plk"], zblizenie: naCzole(uK(KR[0]), 190), widok: naCzole(uK(KR[0]), 520) });
         KR.forEach((m, i) => {
           const dymS = { html: `płaskownik <b>kreska ${ile(m)}</b><br>element uzupełniający <b>${elemD}</b>` };
           K({ tekst: `${i ? "Odsuń przymiar. " : ""}Na czole boku, czyli jego przedniej krawędzi, zaznacz ołówkiem kreskę ${ile(m)} mm od spodu boku (${m.t}).`,
-            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [{ t: ile(m), u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz], bok: -1.0, gora: 0.8, przod: 0.3 }) });
+            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [rola === "front1" ? { t: `kreska ${ile(m)} mm`, u: uK(m), v: vB(0), nad: 1 } : { t: `kreska ${ile(m)} mm`, u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz], bok: -0.8, gora: 0.7, przod: 0.7, kierP: [-0.8, 0.7, 0.7] }) });
           K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź. Ustaw go tak, by kreska ${ile(m)} mm była widoczna w wierzchołku rombu (otworze pomiarowym płaskownika).`, odczyt: dymS,
             stan: { kat: { on: 1, obok: 0 }, plk: { s: uu(m).odczytL } }, podswietl: ["plk"], widok: Object.assign(naCzole(uK(m), 210), { kier: [-0.75, 1.0, -0.2 * kz] }) });
           K({ tekst: `Punktakiem zaznacz oba otwory: ${kody}.`, punktuj: otwP(uu(m)), widok: { u: uG(m), v: vB(pf.odPrzodu), odl: 320, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
@@ -452,7 +452,7 @@ window.SLUPKI = function (c) {
       if (!bi) b.sc0 = sc;
       kroki.slice(kr0).forEach(k => { k.rola = rola; });
     });
-    K({ tekst: "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone." + (pf.gtv ? " Przed zwykłym ustawieniem (prowadnik 37 mm) śruby motylkowe przełożyć z powrotem o jeden otwór bliżej listwy kątowej." : ""), stan: { korpus: { on: 1 }, kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, widok: { u: grupy[grupy.length - 1].H / 2, v: vB(250), odl: Math.max(2300, grupy[grupy.length - 1].H * 2.6) } });
+    K({ tekst: "Zdejmij przyrząd. Otwory pod prowadniki są zaznaczone." + (pf.gtv ? " Przed zwykłym ustawieniem (prowadnik 37 mm) śruby motylkowe przełożyć z powrotem o jeden otwór bliżej listwy kątowej." : ""), stan: Object.assign({ korpus: { on: 1 }, bolecPlk: { on: 0 }, bolec2: { on: 0 } }, kreskaOst ? { kat: { czesc: "brak", on: 0, obok: 1, dol: 0 }, plk: { on: 0 } } : { kat: { czesc: "listwa", on: 0, obok: 1, dol: 0 }, plk: { kolki: 0 } }), widok: { u: grupy[grupy.length - 1].H / 2, v: vB(250), odl: Math.max(2300, grupy[grupy.length - 1].H * 2.6) } });
     if (rola !== "bok") kroki.forEach(k => {
       k.tekst = naEl(k.tekst, rola);
       (k.napisy || []).forEach(x => { if (typeof x.t === "string") x.t = x.t.replace(/górną krawędź boku/, "górną krawędź boku").replace(/boku/g, ELD[rola]); });
@@ -522,8 +522,7 @@ window.SLUPKI = function (c) {
       h += `<div class="karta"><h2>Wiercenie</h2>Puszka: frez Ø${ko && ko.O === "O2" ? 26 : 35} mm, głębokość od ${fmt(nar() && !e2 ? 12 : Z.puszka.glebMin)} do ${fmt(Z.puszka.glebMax)} mm. Wkręty ${Z.wkrety.opis.replace("wkręty ", "")} mm, otwory pilotujące wiertłem Ø2,5 mm. Nie przewiercić frontu na wylot.</div>`;
     }
     if (kat.uwaga) h += info(kat.uwaga);
-    if (rown() && q.prod === "blum") h += info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy. Płyta 18 mm – aplikacja dodała ${zOdp({ kat: "rown" }, c.MD)} mm przesunięcia górnego i dolnego prowadnika każdego frontu.`);
-    if (scen) scen.slupek = true;
+    if (rown() && q.prod === "blum") h += info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy.`);
     A().pokazWynik({ naglowek: "Zawiasy", html: h, scen, nastepny: nastepna(), dalejZawsze: true });
     const f = document.getElementById("w-film"); if (f) f.hidden = true;
   }
@@ -548,7 +547,8 @@ window.SLUPKI = function (c) {
   function obrazek(nazwa, a) {
     const n = nF(), x = { czyste: true, o: {} };
     if (nazwa === "kat") return G3.kafel(scena(n, -1, Object.assign(x, { o: { wszystkie: 1 } })));
-    if (nazwa === "front") return zOdp({ frontTyp: a, fr: [] }, () => G3.kafel(Object.assign(scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }), { fronty: scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }).fronty.map(q => Object.assign(q, { hl: true })) })));
+    if (nazwa === "odstep") a = "wpuszczany";      // „Grubość płyty korpusu” – front między wieńcami
+    if (nazwa === "front" || nazwa === "odstep") return zOdp({ frontTyp: a, fr: [] }, () => G3.kafel(Object.assign(scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }), { fronty: scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }).fronty.map(q => Object.assign(q, { hl: true })) })));
     return null;
   }
   return { P: PS, mocowanie, wynik, zLinku, obrazek, dane: () => ({ fronty: fronty(), plansze: plansze(etap2()), bledy: bledy() }) };
