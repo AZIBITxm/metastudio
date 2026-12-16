@@ -515,7 +515,7 @@
     }
     $("g-otwory").hidden = !(scen.otworyPrzymiara && window.OPIS_PRZYRZADU);
     const w0 = wznow; wznow = 0;
-    requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(w0); });
+    requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(Math.min(w0, n - 1)); });
   }
   function krok(i) {
     if (i >= n) { koniec(); return; }
@@ -566,7 +566,7 @@
       $("w-tresc").innerHTML = html;
       ustawFilm($("w-film"), $("w-film-opis"));
     },
-    pokazAnimacje: () => idzDo(gracz),
+    pokazAnimacje: od => { if (od > 0) wznow = od; idzDo(gracz); },      // v118: od – numer kroku od zera (link &krok=)
   };
 
   // ---------- dane i tryb offline ----------

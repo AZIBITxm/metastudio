@@ -379,7 +379,7 @@
     prowadnik: x => x === "plytki" ? sv("korpus", { plytki: 1, bazaL: zwykla() }) : sv("korpus", { hlBok: "p" }),     // v113: bok po stronie zawiasów (po prawej; przy lewej – lustro obrazka)
     // front – otwory pod puszkę: sama formatka frontu, 2 pomarańczowe kółka puszek; v117 (pkt 2, Pan Adam): front ustawiony jak otwarty –
     // równolegle do boku z prowadnikami, puszki przy krawędzi położonej głębiej (przy szafce)
-    zawias: () => sv("klas", { bez: /^(korpus|plecy|noga|zawias|prowadnik|zawieszk)/, puszki: { r: typ() === "slupek" ? 45 : 26, od: typ() === "slupek" ? 60 : 42 }, frontOtw: 1, bazaL: zwykla() }),
+    zawias: () => sv("klas", { bez: /^(zawias|prowadnik)/, puszki: { r: typ() === "slupek" ? 45 : 26, od: typ() === "slupek" ? 60 : 42 }, frontOtw: 1, bazaL: zwykla() }),
     uklad: u => u === "gora" ? (typ() === "dolna" && !ODM[odmZ().odm] ? lusS(svg("szafka 60 +", { hl: [0] }), {}) : sv("klas", { wysun: { dy: 60 }, hl: [0] })) : u === "dol" ? sv("klas", { wysun: { dy: -60 }, hl: [0] }) : sv("klas"),
     // słupek: klasyczny – model słupka z podziałem frontów; narożny / równoległy – ta szafka powielona n razy jedna nad drugą
     slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? lusS(svg(odm === "wneka" ? ROWN : "szafka narożnikowa", n > 1 ? { stos: n } : wysoki(odm === "wneka" ? ROWN : "szafka narożnikowa")), {})

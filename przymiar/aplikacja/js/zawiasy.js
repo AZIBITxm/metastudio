@@ -1297,9 +1297,9 @@
     const frs = sp("fr"); if (frs) { odp.szafka = "slupek"; odp.frontow = "kilka"; odp.fr = frs.split(",").map(Number); odp.nF = odp.fr.length; odp.przerwa = lp("przerwa") != null ? lp("przerwa") : 3;
       odp.odG = r1(odp.bok - 2 * wien() - odp.od - odp.fr.reduce((x, y) => x + y, 0) - (odp.nF - 1) * odp.przerwa); odp.H = Math.min(...odp.fr); }
     else if (odp.szafka === "slupek") odp.frontow = "jeden";
-    const ek = sp("ekran");       // v117: &ekran=mocowanie | frontTyp | prodRown | szafka… – od razu dany ekran (sprawdzanie)
+    const ek0 = (/[?&]ekran=([\w-]+)/.exec(q) || [])[1], ek = { "rodzaj-frontu": "frontTyp", zawias: odp.odmiana === "wneka" ? "prodRown" : "kat" }[ek0] || ek0;       // v117: &ekran=mocowanie | frontTyp | prodRown | szafka… – od razu dany ekran (sprawdzanie)
     A().resetHistorii(); A().idzDo(ek && typeof P[ek] === "function" ? P[ek] : P.wynik);
-    if (!/[?&]wynik/.test(q) && !ek) A().pokazAnimacje();
+    if (!/[?&]wynik/.test(q) && !ek) A().pokazAnimacje((lp("krok") || 1) - 1);       // v118: &krok=N – od razu dany krok instrukcji
   });
   window.KREATOR_ZAWIASOW = { P, scenZawias, scenProwadnik, odp: () => odp, ustaw: o => { odp = o; }, wczytaj, oblicz: () => {
     const kil = kilka() && odp.fr;
