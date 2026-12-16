@@ -521,7 +521,7 @@
       const naCzole = (u, odl) => ({ u, v: vB(-6), odl: odl || 300, kier: [-1.0, 0.75, -0.35 * kz] });
       const dymS = m => ({ html: `płaskownik <b>kreska ${odDolu(m)}</b><br>element uzupełniający <b>${elemD}</b>` });
       // v90 (nadzór): po listwie – zdjąć przyrząd i odkręcić przymiar od listwy (dalej sam przymiar); napis kreski dopiero przy kresce
-      if (!sam) K({ tekst: "Zdejmij przyrząd z boku. Odkręć górny przymiar od listwy kątowej – środkowe zawiasy zaznaczysz samym przymiarem.",
+      if (!sam) K({ tekst: `Zdejmij przyrząd z boku. Odkręć ${odw ? "dolny" : "górny"} przymiar od listwy kątowej – środkowe zawiasy zaznaczysz samym przymiarem.`,     // v119 (B1): kreski liczone dla przymiaru plk – przy zawiasach po prawej to dolny (górny jest lustrem, dałby 11 mm błędu)
         stan: { kat: { on: 1, obok: 1 }, bolecPlk: { on: 0 }, bolec2: { on: 0 }, plk2: { on: 0 }, prz2: { on: 0 } }, podswietl: ["plk"], widok: cel });
       K({ tekst: `Włóż dwa trzpienie Ø5 z główką w otwory ustalające U17 i U18 płaskownika. ${elemS}`,
         stan: { korpus: { on: 1 }, kat: Object.assign({ on: 1, obok: 1, dol: 0, u0: katB.u0 }, sam ? katB : {}, { czesc: "brak", on: 1, obok: 1, dol: 0 }), plk: { on: 1, s: ustawPlytki(uG(marks[0]), pf.prosty).odczytL, kolki: 1 }, prz: { on: 1, setv: pf.kreska, gtv: srG },
@@ -1230,7 +1230,7 @@
     const zn = odp.strona === "lewe" ? 1 : -1, kr = w => r1(w.os - zn * (pf.prosty ? 25 : 5.5));     // v73 prosty: romb 25 mm nad osią (płaskownik 19,5 + 5,5)
     return `<div class="karta"><h2>${tyt}</h2>Od spodu do kreski ołówkiem:<ul style="list-style:none;margin:6px 0;padding:0">`
       + ws.map(w => `<li style="padding:4px 0;border-bottom:1px solid #eee"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px"> <b style="font-size:1.25em;color:#c0601a">${fmt(kr(w))} mm</b> <small>${w.t}</small></label></li>`).join("")
-      + `</ul>${ol([`Na ${elD === "boku" ? "czole boku (obrzeże)" : "sąsiednim froncie"} zaznacz ołówkiem kreskę na każdej z tych wysokości.`, `Przyłóż przymiar (płaskownik z elementem uzupełniającym, trzpienie Ø5 w otworach U17 U18) do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi sąsiedniego frontu"} tak, aby kreska była w wierzchołku rombu (otwór pomiarowy płaskownika) – wtedy ${pf.prosty ? "rząd otworów O15–O28" : "środek między O29 i O30"} wypada na osi prowadnika.`].concat(otworyLi(pf, elD)).concat(["Przykręć prowadnik w zaznaczonych punktach."]))}</div>`;
+      + `</ul>${ol([`Na ${elD === "boku" ? "czole boku (obrzeże)" : "sąsiednim froncie"} zaznacz ołówkiem kreskę na każdej z tych wysokości.`, `Przyłóż ${kilka() ? "" : zn > 0 ? "górny " : "dolny "}przymiar (płaskownik z elementem uzupełniającym, trzpienie Ø5 w otworach U17 U18) do ${elD === "boku" ? "przedniej krawędzi boku" : "krawędzi sąsiedniego frontu"} tak, aby kreska była w wierzchołku rombu (otwór pomiarowy płaskownika) – wtedy ${pf.prosty ? "rząd otworów O15–O28" : "środek między O29 i O30"} wypada na osi prowadnika.`].concat(otworyLi(pf, elD)).concat(["Przykręć prowadnik w zaznaczonych punktach."]))}</div>`;
   }
   // kołki boczne: mini Ø26 – U3 U4 (front +12, puszka O2, wkręty W3 W4); uzupełniający – U1 U2 (front +10, O1, W1 W2)
   function kolki() {
