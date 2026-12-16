@@ -69,7 +69,11 @@ h1{font-size:26px;margin:4px 0 14px;line-height:1.2}
 .lbl.kod{margin:-44px 0 0 10px;background:var(--or);color:#fff;font-size:17px;padding:3px 9px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .lbl.odczyt{margin:-58px 0 0 -40px;background:#fff;color:var(--ciemny);border:3px solid var(--or);font-size:18px;padding:4px 10px;border-radius:10px}
 .lbl.odczyt b{font-size:24px;color:var(--or-ciemny)}
-.lbl.napis{margin:-14px 0 0 -30px;background:rgba(26,26,26,.82);color:#fff;font-size:15px;padding:3px 8px;border-radius:6px}
+/* v117 (zawiasy): dymek nad przymiarem – położenie liczy silnik */
+.lbl.odczyt.nad{margin:0;white-space:normal;width:max-content}
+.lbl.odczyt.nad b{white-space:nowrap}
+@media (max-width:600px){.lbl.odczyt.nad{font-size:15px;padding:3px 8px}.lbl.odczyt.nad b{font-size:19px}}
+.lbl.napis{margin:-14px 0 0 -30px;background:rgba(26,26,26,.82);color:#fff;font-size:15px;padding:3px 8px;border-radius:6px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;text-wrap:balance}
 #panel{flex:none;background:#fff;border-top:4px solid var(--or);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 #g-tekst{margin:0 0 10px;font-size:21px;line-height:1.35;font-weight:600;min-height:2.7em}
 #g-uwaga{margin:-4px 0 10px;font-size:15px;line-height:1.35;background:#fff4d6;border:2px solid #e8b400;border-radius:10px;padding:6px 10px}

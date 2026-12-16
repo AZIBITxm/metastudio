@@ -20,6 +20,7 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
+  let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
   const clock0 = performance.now();
 
@@ -248,6 +249,9 @@
     return { g, DR, kolki };
   }
 
+  // v117 (GTV 20 mm): śruby elementu o jeden otwór dalej (13 → 37, 161 → 185) – place() w modelu bierze otwory z BOLTS_PRI
+  const SRUBY = SZ.BOLTS_PRI, SRUBY_GTV = [37, 185];
+  function ustawPrz(DR, sv, on, gtv) { SZ.BOLTS_PRI = gtv ? SRUBY_GTV : SRUBY; DR.place("A", sv, on); SZ.BOLTS_PRI = SRUBY; }
   // ---------- stan ----------
   function emptyState(nb) {
     return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, plk2: { on: 0, s: 60 }, prz2: { on: 0, setv: 0 }, bolec2: { on: 0 }, korpus: { on: 1 }, zawiasy: [] };
@@ -272,7 +276,7 @@
       const s = a.plk.on && b.plk.on ? lerp(a.plk.s, b.plk.s, ease(t)) : b.plk.on ? b.plk.s : a.plk.s;
       plk.g.position.set(s, 0, l * 140);
       const pa = a.prz || {}, pb = b.prz || {}, sv = pa.on && pb.on ? lerp(pa.setv, pb.setv, ease(t)) : pb.on ? pb.setv : (pa.setv || 0);
-      plk.DR.place("A", sv, !!(t < 0.5 ? pa.on : pb.on));
+      ustawPrz(plk.DR, sv, !!(t < 0.5 ? pa.on : pb.on), (t < 0.5 ? pa : pb).gtv);
       plk.kolki.visible = !!(t < 0.5 ? a.plk.kolki : b.plk.kolki);
       const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
       bolecPlk.visible = bl < 0.999; bolecPlk.position.set(((t < 0.5 ? a : b).bolecPlk.x) || 7.5, -4 - bl * 60, -D.FACE - 13);     // 15.12: bolec w U12 / U13 / U14 / U15 (x z kroku)
@@ -283,12 +287,12 @@
       const s2 = A2.on && B2.on ? lerp(A2.s, B2.s, ease(t)) : B2.on ? B2.s : A2.s;
       plk2.g.position.set(s2, 0, l * 140);
       const pa2 = a.prz2 || {}, pb2 = b.prz2 || {}, sv2 = pa2.on && pb2.on ? lerp(pa2.setv, pb2.setv, ease(t)) : pb2.on ? pb2.setv : (pa2.setv || 0);
-      plk2.DR.place("A", sv2, !!(t < 0.5 ? pa2.on : pb2.on));
+      ustawPrz(plk2.DR, sv2, !!(t < 0.5 ? pa2.on : pb2.on), (t < 0.5 ? pa2 : pb2).gtv);
       const bl2 = lerp(1 - ((a.bolec2 || {}).on || 0), 1 - ((b.bolec2 || {}).on || 0), t);
       bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
     }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn;
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn;     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -340,10 +344,21 @@
   function placeLabels() {
     const w = R.domElement.clientWidth, h = R.domElement.clientHeight;
     labels.forEach(l => {
+      if (l.nad) {            // v117 (pkt 5): dymek nad przymiarem, obok listwy, cały na ekranie
+        const a = obrys(l.nad.prz, cam, w, h), b = l.nad.lis.length ? obrys(l.nad.lis, cam, w, h) : null;
+        if (b) { const wolne = Math.round((b[0] + b[2] > a[0] + a[2] ? b[0] : w - b[2]) - 12); l.el.style.maxWidth = wolne > 170 ? wolne + "px" : "none"; }      // wąski ekran: dłuższy dymek łamie się, zamiast wchodzić na listwę
+        const lw = l.el.offsetWidth, lh = l.el.offsetHeight;
+        let x0 = 6, x1 = w - lw - 6; if (b) { if (b[0] + b[2] > a[0] + a[2]) x1 = Math.min(x1, Math.max(x0, b[0] - lw - 6)); else x0 = Math.max(x0, Math.min(x1, b[2] + 6)); }
+        l.el.style.display = a[2] < 0 || a[0] > w || a[3] < 0 || a[1] > h ? "none" : "";
+        l.el.style.transform = `translate(${clamp((a[0] + a[2] - lw) / 2, x0, x1)}px, ${clamp(a[1] - lh - 10, 6, Math.max(6, h - lh - 6))}px)`; return;
+      }
       const p = l.getPos(); if (!p) { l.el.style.display = "none"; return; }
       v3.copy(p).project(cam);
       if (v3.z > 1) { l.el.style.display = "none"; return; }
-      l.el.style.display = ""; l.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * w}px, ${(-v3.y * 0.5 + 0.5) * h}px)`;
+      let x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h; l.el.style.display = "";
+      if (KADR && x > 0 && x < w && y > 0 && y < h + 60 && l.el.classList.contains("napis")) { const m = 30, lw = l.el.offsetWidth; x = clamp(x, m + 6, Math.max(m + 6, w - lw + m - 6)); y = clamp(y, 70, Math.max(70, h - l.el.offsetHeight + 8)); }      // v117: napis cały na ekranie (margines −30 z app.css)
+      if (KADR && x > 0 && x < w && l.el.classList.contains("kod")) x = Math.max(0, Math.min(x, w - l.el.offsetWidth - 14));      // v117: oznaczenie otworu też (margines 10)
+      l.el.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
   const worldKF = (x, y, z) => LG.localToWorld(new THREE.Vector3(x, z === undefined ? 1 : z, -y));
@@ -408,11 +423,37 @@
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
+  // v117 (pkt 5, Pan Adam): krok z ustawianiem wymiaru – kamera z tego samego kierunku, ale listwa kątowa przy boku ekranu (lewy bok – lewy brzeg,
+  // prawy bok w lustrze – prawy), cały przymiar w kadrze, nad nim miejsce na dymek. Punkty: prz – płaskownik z elementem, lis – listwa przy nim.
+  function punktyKadru(st, k) {
+    const dr = !!(k.odczyt2 && plk2), p = dr ? st.plk2 : st.plk, z = (dr ? st.prz2 : st.prz) || {}, bezL = st.kat.czesc === "brak";
+    const dl = bezL ? 150 : Math.max(SZ.L, SZ.B + (z.setv || 0) - SZ.KL + SZ.PL), g0 = SZ.W / 2 - SZ.EDGE_A - SZ.PW, g1 = SZ.W / 2, X = x => dr ? JOIN - x : x;
+    const box = (x0, x1, y0, y1, z0, z1) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => WR.localToWorld(kfToFf(st.kat, new THREE.Vector3(X(i & 1 ? x1 : x0), i & 2 ? y1 : y0, i & 4 ? z1 : z0), true)));
+    return { prz: box(p.s + g0, p.s + g1, D.END, D.END + dl, -D.FACE, -D.FACE + SZ.T + SZ.PT + 8), lis: bezL ? [] : box(p.s - 90, p.s + 90, -48, 0, -44, 10) };
+  }
+  const obrys = (pkt, c, w, h) => { let a = [1e9, 1e9, -1e9, -1e9]; const v = new THREE.Vector3(); pkt.forEach(p => { v.copy(p).project(c); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); return a; };
+  function kadruj(st, k, v) {
+    const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return v;
+    const P = punktyKadru(st, k), c = cam.clone(), tgt = v.tgt.clone(), dir = v.pos.clone().sub(v.tgt), min = dir.length() * (w < h * 1.1 ? 0.5 : 0.8);
+    const waski = w < h * 1.1, mx = waski ? 10 : w * 0.12, gora = 48 + (/<br>/.test(k.odczyt2 ? k.odczyt2.html : k.odczyt.html) ? (waski ? 88 : 74) : 46) + 12, dol = 14;
+    c.aspect = w / h; c.updateProjectionMatrix();
+    for (let i = 0; i < 10; i++) {
+      c.position.copy(tgt).add(dir); c.lookAt(tgt); c.updateMatrixWorld(true);
+      const a = obrys(P.prz, c, w, h), b = obrys(P.prz.concat(P.lis), c, w, h), l = P.lis.length ? obrys(P.lis, c, w, h) : [a[0], 0, a[0], 0];
+      const s = Math.max((b[2] - b[0]) / (w - 2 * mx), (a[3] - a[1]) / (h - gora - dol)), d0 = dir.length();
+      dir.setLength(Math.max(min, d0 * clamp(s, 0.7, 1.5)));
+      const praw = l[0] + l[2] > a[0] + a[2], px = d0 * 2 * Math.tan(cam.fov * Math.PI / 360) / h;       // praw – listwa po prawej
+      const dx = praw ? b[2] - (w - mx) : b[0] - mx, dy = a[1] - (gora + Math.max(0, h - gora - dol - (a[3] - a[1])) / 2);
+      tgt.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(c.quaternion), dx * px).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(c.quaternion), -dy * px);
+    }
+    return { tgt, pos: tgt.clone().add(dir) };
+  }
+  const widokKroku = (st, k) => { const v = viewFor(st, k.widok); return KADR && (k.odczyt || k.odczyt2) ? kadruj(st, k, v) : v; };
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
   // ---------- odtwarzanie ----------
   E.zaladuj = function (scen) {
-    pokazCanvas(true);
+    pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
     F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
@@ -457,7 +498,8 @@
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
     // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
     if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: viewFor(b, k.widok) }; }
-    else flyTo(viewFor(b, k.widok), 1300);
+    else flyTo(widokKroku(b, k), 1300);
+    kadrAkt = KADR && (k.odczyt || k.odczyt2) ? { b, k } : null;
     return i;
   };
   E.powtorz = () => E.idz(cur);
@@ -475,6 +517,7 @@
     const lab = v => typeof v === "object" ? v.html : "odczyt <b>" + v + "</b>";     // v73: dymek może pokazać obie nastawy (płaskownik + element)
     if (k.odczyt2 && plk2) addLabel(lab(k.odczyt2), () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel(lab(k.odczyt), () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
+    if (KADR && (k.odczyt || k.odczyt2)) labels.forEach(l => { if (l.el.classList.contains("odczyt")) { l.nad = punktyKadru(b, k); l.el.classList.add("nad"); } });
     (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"));
     (k.linie || []).forEach(addLinia);
   }
@@ -530,8 +573,9 @@
     [punch, frez, wiertlo].forEach(o => { o.visible = false; WR.add(o); });
     ctl = new THREE.OrbitControls(cam, canvasEl);
     ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.minDistance = 40; ctl.maxDistance = 6000;
-    ctl.addEventListener("start", () => { camTw = null; if (anim) anim.powrot = null; });
-    function size() { const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    ctl.addEventListener("start", () => { camTw = null; kadrAkt = null; if (anim) anim.powrot = null; });
+    function size() { const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+      if (kadrAkt) flyTo(widokKroku(kadrAkt.b, kadrAkt.k), 500); }       // v117: po zmianie wysokości okna (dłuższy tekst kroku) kadr liczony na nowo
     new ResizeObserver(size).observe(canvasEl); size();
     buildFront();
     (function loop(now) {
@@ -550,7 +594,7 @@
     })(performance.now());
   };
   E.pokaz = pokazCanvas;
-  E.debug = () => ({ R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
+  E.debug = () => ({ labels, obrys, plk, plk2, R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
   // v78: audyt (test/audyt-zawiasy.js) – dla każdego kroku pozycje w układzie FF (u, v): punktowanie, frez, wiertło, kreski,
   // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan trzpieni; plus strona sceny i zawiasy
   E.audyt = function () {

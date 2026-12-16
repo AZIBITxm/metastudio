@@ -81,6 +81,8 @@
         o.fronty.forEach(v => { const h = dost * v / suma; L.push({ n: "front", r: "front", b: [b[0], y, b[2], b[3], y + h, b[5]] }); y += h + g; });
       }
     }
+    // v117 (pkt 2): front otwarty o 90° na zawiasach po lewej – płyta równoległa do lewego boku (punkty jak w modelu „z otwartym frontem”)
+    if (o.frontOtw) L.forEach(c => { if (c.r === "front" && c.b) { const [x0, y0, z0, x1, y1, z1] = c.b, g = z1 - z0; c.y = [y0, y1]; c.w = [[x0, z0], [x0, z0 + x1 - x0], [x0 + g, z0 + x1 - x0], [x0 + g, z0]]; delete c.b; } });
     const F = frontyPo(L); F.forEach((f, i) => { f.fi = i; });
     if (o.wysun) F.filter(f => !o.wysun.f || o.wysun.f(f)).forEach(f => { f.b[1] += o.wysun.dy; f.b[4] += o.wysun.dy; });     // v97: wysun.f – tylko wybrane fronty
     if (o.uchwyt) F.filter(f => o.uchwytFi == null || f.fi === o.uchwytFi).forEach(f => {
@@ -308,7 +310,7 @@
   const odmZ = () => (K.zrodloOdmiany && K.zrodloOdmiany()) || {};
   // lustro całego obrazka (jak widok z lewej strony): bok z zawiasami nadal widoczny; obrazki z własnym o.lustro (przyciski strony) bez zmian
   const lusS = (w, o) => {
-    if (!w || !odmZ().lewa || (o && o.lustro !== undefined)) return w;
+    if (!w || (o && o.lustro !== undefined) || !!odmZ().lewa === !!(o && o.bazaL)) return w;     // v117 (pkt 1): o.bazaL – w modelu zawiasy są po lewej, więc lustro przy prawych
     if (K.log && K.log.length) K.log[K.log.length - 1].o += " lustro=true";
     return w.replace("<svg ", '<svg style="transform:scaleX(-1)" ');
   };
@@ -321,6 +323,7 @@
     const nazwa = MOD[rola][t] || MOD[rola].dolna;
     return lusS(svg(nazwa, Object.assign({}, o, t === "slupek" && (rola === "nar" || rola === "narKorpus" || rola === "rown") ? (z.kilka ? { stos: 3 } : wysoki(nazwa)) : {})), o);
   };
+  const zwykla = () => !ODM[odmZ().odm];     // v117: szafka prosta (klasyczna)
   const XL = () => typ() === "gorna" ? 310 : 510, XP = () => typ() === "gorna" ? 450 : 700;     // narożna: x łącznikowych prowadników / prowadników przy boku
   const K = {
     // zawiasy
@@ -366,14 +369,17 @@
       }
       return null;
     },
-    kat: () => typ() === "slupek" && !ODM[odmZ().odm] ? lusS(svg("szafka słupek", { otworz: { kat: 110 }, hl: /^(zawias|prowadnik)/ }), {}) : sv("otwarty", { plytki: 1, puszki: { r: 28, od: 70 } }),       // zawias pomarańczowy: puszka we froncie, płytka na boku
+    kat: () => typ() === "slupek" && !ODM[odmZ().odm] ? lusS(svg("szafka słupek", { otworz: { kat: 110 }, hl: /^(zawias|prowadnik)/ }), {}) : sv("otwarty", { plytki: 1, puszki: { r: 28, od: 70 }, bazaL: zwykla() }),       // zawias pomarańczowy: puszka we froncie, płytka na boku
     katRown: () => sv("rown"),
+    // v117 (pkt 3, Pan Adam): ekran „Rodzaj frontu” – zawsze to samo zbliżenie na prawy górny róg zwykłej szafki
+    frontRog: t => svg(t === "wpuszczany" ? "szafka 60 front wewnętrzny" : "szafka 60", { klucz: "rog", hl: [0], bez: /^(zawias|prowadnik|noga)/, kadr: [440, 690, 440, 600, 820, 522] }),
     front: t => sv(t === "wpuszczany" ? "wpusz" : "klas", { hl: [0] }),
     strona: s => sv("klas", { przezr: 1, hl: /^zawias/, uchwyt: "pionowy", lustro: s === "lewe" }),
     // przyrząd przy boku korpusu (od wewnątrz) – bok pomarańczowy; "plytki" (mocowanie) – pomarańczowe tylko płytki prowadnika
-    prowadnik: x => x === "plytki" ? sv("korpus", { plytki: 1 }) : sv("korpus", { hlBok: "p" }),     // v113: bok po stronie zawiasów (po prawej; przy lewej – lustro obrazka)
-    // front – otwory pod puszkę: sama formatka frontu, 2 pomarańczowe kółka puszek
-    zawias: () => sv("klas", { bez: /^(korpus|plecy|noga|zawias|prowadnik|zawieszk)/, puszki: { r: typ() === "slupek" ? 60 : 24 } }),
+    prowadnik: x => x === "plytki" ? sv("korpus", { plytki: 1, bazaL: zwykla() }) : sv("korpus", { hlBok: "p" }),     // v113: bok po stronie zawiasów (po prawej; przy lewej – lustro obrazka)
+    // front – otwory pod puszkę: sama formatka frontu, 2 pomarańczowe kółka puszek; v117 (pkt 2, Pan Adam): front ustawiony jak otwarty –
+    // równolegle do boku z prowadnikami, puszki przy krawędzi położonej głębiej (przy szafce)
+    zawias: () => sv("klas", { bez: /^(korpus|plecy|noga|zawias|prowadnik|zawieszk)/, puszki: { r: typ() === "slupek" ? 45 : 26, od: typ() === "slupek" ? 60 : 42 }, frontOtw: 1, bazaL: zwykla() }),
     uklad: u => u === "gora" ? (typ() === "dolna" && !ODM[odmZ().odm] ? lusS(svg("szafka 60 +", { hl: [0] }), {}) : sv("klas", { wysun: { dy: 60 }, hl: [0] })) : u === "dol" ? sv("klas", { wysun: { dy: -60 }, hl: [0] }) : sv("klas"),
     // słupek: klasyczny – model słupka z podziałem frontów; narożny / równoległy – ta szafka powielona n razy jedna nad drugą
     slupekFronty: (n, odm) => odm === "wneka" || odm === "narozna" ? lusS(svg(odm === "wneka" ? ROWN : "szafka narożnikowa", n > 1 ? { stos: n } : wysoki(odm === "wneka" ? ROWN : "szafka narożnikowa")), {})
