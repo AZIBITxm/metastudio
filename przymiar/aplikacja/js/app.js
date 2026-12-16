@@ -34,6 +34,7 @@
   // „Dalej” na dole: na pytaniu = „Dalej” kreatora, na wyniku = start instrukcji, w instrukcji = następny krok
   function odswiezDol() {
     const id = widoczny(), d = $("dalej"), t = d.querySelector("i");
+    $("dol").classList.toggle("gracz", id === "ekr-gracz");      // v115 (Pan Adam 16.12): w animacji „Powtórz ruch” i „Wyjdź” w jednym rzędzie z dolną nawigacją
     if (id === "ekr-pytanie") { d.disabled = $("p-dalej").disabled; t.textContent = "Dalej"; }
     else if (id === "ekr-wynik" && (poKoncu || dalejZawsze) && nastepnyWynik) { d.disabled = false; t.textContent = "Dalej"; }       // v86: po animacji – następna część (zawiasy, narożna)
     else if (id === "ekr-wynik") { d.disabled = $("w-start").hidden; t.textContent = "Instrukcja"; }

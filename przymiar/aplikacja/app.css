@@ -125,6 +125,14 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #dol .nav[disabled]{border-color:#ddd;background:#f6f3f0;color:#bbb;cursor:default}
 #dol .nav:active:not([disabled]){transform:translateY(1px)}
 #ekr-gracz #panel{padding-bottom:10px}
+/* v115 (Pan Adam 16.12): animacja – wszystkie przyciski w jednym rzędzie na dole */
+#dol .nav[hidden],#dol:not(.gracz) .tylko-gracz,#panel .sterowanie[hidden]{display:none}
+#dol.gracz{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#dol.gracz::before{display:none}
+#ekr-gracz #g-tekst{margin-bottom:0}
+#ekr-gracz #g-uwaga{margin:8px 0 0}
+@media (max-width:480px){#dol.gracz{gap:5px;padding-left:8px;padding-right:8px}#dol.gracz .nav{font-size:13px;padding:4px 1px}}
+@media (max-width:350px){#dol.gracz .nav{font-size:12px;border-width:2px}}
 #panel .sterowanie{grid-template-columns:1fr}
 #panel .ster[hidden]{display:none}
 #scena{position:relative}.g-otwory{position:absolute;top:10px;right:10px;z-index:5;font:inherit;font-size:15px;font-weight:700;padding:8px 12px;border-radius:12px;border:2px solid var(--or);background:rgba(255,255,255,.92);color:var(--ciemny);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}.g-otwory[hidden]{display:none}

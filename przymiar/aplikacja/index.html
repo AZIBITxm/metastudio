@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikony/ikona-192.png">
 <link rel="apple-touch-icon" href="ikony/ikona-192.png">
-<link rel="stylesheet" href="app.css?v=114">
+<link rel="stylesheet" href="app.css?v=115">
 </head><body>
 
 <!-- nagłówek jak na stronie zandersatelier.com (index-pl.html / styles.css): napis na środku, menu hamburger z prawej -->
@@ -91,10 +91,8 @@
     <div id="panel">
       <p id="g-tekst"></p>
       <p id="g-uwaga" hidden></p>
-      <div class="sterowanie">
+      <div class="sterowanie" hidden>
         <button id="g-wstecz" class="ster" hidden>◀ Wstecz</button>
-        <button id="g-powtorz" class="ster">↻ Powtórz ruch</button>
-        <button id="g-wyjdz" class="ster" hidden>✕ Wyjdź</button>
         <button id="g-dalej" class="ster glowny" hidden>Dalej ▶</button>
       </div>
     </div>
@@ -105,6 +103,8 @@
 <!-- nawigacja na dole: Wstecz · Strona główna · Dalej (Pan Adam 13.12); nad nią tło z białego w przezroczyste -->
 <nav id="dol">
   <button id="wstecz" class="nav"><span>◀</span>Wstecz</button>
+  <button id="g-powtorz" class="nav tylko-gracz"><span>↻</span>Powtórz ruch</button>
+  <button id="g-wyjdz" class="nav tylko-gracz" hidden><span>✕</span>Wyjdź</button>
   <button id="dom" class="nav"><span>⌂</span>Strona główna</button>
   <button id="dalej" class="nav glowny"><span>▶</span><i>Dalej</i></button>
 </nav>
@@ -113,19 +113,19 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="js/szafki-modele.js?v=114"></script>
-<script src="js/szafki-3d.js?v=114"></script>
-<script src="js/modele.js?v=114"></script>
-<script src="js/silnik.js?v=114"></script>
-<script src="js/obrazki.js?v=114"></script>
-<script src="js/szuflady-obrazki.js?v=114"></script>
-<script src="js/szuflady.js?v=114"></script>
-<script src="js/szuflady-plaskownik.js?v=114"></script>
-<script src="js/szafka.js?v=114"></script>
-<script src="js/app.js?v=114"></script>
-<script src="js/fronty-silnik.js?v=114"></script>
-<script src="js/szuflady-front.js?v=114"></script>
-<script src="js/fronty.js?v=114"></script>
-<script src="js/zawiasy.js?v=114"></script>
-<script src="js/legenda.js?v=114"></script>
+<script src="js/szafki-modele.js?v=115"></script>
+<script src="js/szafki-3d.js?v=115"></script>
+<script src="js/modele.js?v=115"></script>
+<script src="js/silnik.js?v=115"></script>
+<script src="js/obrazki.js?v=115"></script>
+<script src="js/szuflady-obrazki.js?v=115"></script>
+<script src="js/szuflady.js?v=115"></script>
+<script src="js/szuflady-plaskownik.js?v=115"></script>
+<script src="js/szafka.js?v=115"></script>
+<script src="js/app.js?v=115"></script>
+<script src="js/fronty-silnik.js?v=115"></script>
+<script src="js/szuflady-front.js?v=115"></script>
+<script src="js/fronty.js?v=115"></script>
+<script src="js/zawiasy.js?v=115"></script>
+<script src="js/legenda.js?v=115"></script>
 </body></html>
