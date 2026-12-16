@@ -455,6 +455,8 @@
     const lustro = h => Object.assign({}, h, { kf3: [JOIN - h.kf3[0], h.kf3[1], h.kf3[2]] });
     const naListwie = (x, odl) => ({ kf: [x, 30], odl: odl || 520 });
     const ogolL = Object.assign(naListwie(JOIN / 2, 650), { kier: [-1.0, 0.9, -1.3] });     // v97: po zbliżeniu na otwór bolca – cała listwa
+    // v124 (B20): narożna – przy przekładaniu bolca szafka schowana (jak przy wkładaniu), listwa z oboma końcami w kadrze; szafka wraca w następnym kroku
+    const narSz = !narPl && /narożn/.test(modelAnim() || ""), bezSz = narSz ? { korpus: { on: 0 } } : {}, zSz = narSz ? { korpus: { on: 1 } } : {}, ogolP = narSz ? Object.assign({}, ogolL, { kf: [JOIN / 2 - 45, 30], odl: 930 }) : ogolL;
     const zBolca = (x, dol) => ({ kf: [x, 10], odl: 170, kier: [-0.9, -1.0, dol ? 0.55 : -0.55] });     // kamera od strony wkładania bolca
     const elem = elemV(pf), elemD = pf.gtv ? "O17 na 30" : elem, elemS = pf.gtv ? "Sprawdzić, czy kreska otworu O17 jest przy 30 na podziałce płaskownika." : `Sprawdź, czy element uzupełniający jest na ${elem}.`;
     const srG = pf.gtv ? 1 : 0;      // v117: śruby w drugich otworach (silnik: prz.gtv)
@@ -462,13 +464,13 @@
     const dymek = u => ({ html: `przymiar <b>${od(u)}</b><br>${pf.gtv ? "element" : "element uzupełniający"}: <b>${elemD}</b>` });
     const dymekP = u => ({ html: `przymiar <b>${od(u)}</b>` });      // v89 (nadzór): w kroku przymiaru tylko jego wartość; element – w swoim kroku
     const rodzaj = odp.odmiana === "wneka" ? (pf.prosty ? "prowadnik prosty" : "") : (pf.prosty ? "prowadnik prosty, " : "") + maleLit(pf.t);     // v98: wnękowa – bez rodzaju frontu
-    const pass = (u, dolna, rd) => {
+    const pass = (u, dolna, rd, st) => {
       if (rd === undefined) rd = dolna;     // v72: rd – górny/dolny w rzeczywistości (przy zawiasach po prawej przyrząd odwrócony: geometria „dolna” = góra boku)
       const U = x => dolna ? Hb - x : x, P = dolna ? -0.8 : 0.8, kr = rd ? "spód boku" : `górną krawędź boku (${fmt(Hb)} mm)`, kto = rd ? "dolnego" : "górnego";
       const kat = dolna ? { on: 1, obok: 0, u0: u0D } : { on: 1, obok: 0, u0: katB.u0 };
       K({ tekst: rd ? "Oprzyj bolec dolnego przymiaru o spód boku i dociśnij cienkie ramię listwy do jego przedniej krawędzi."
           : `Oprzyj bolec górnego przymiaru o górną krawędź boku (${fmt(Hb)} mm). Dociśnij cienkie ramię listwy do przedniej krawędzi boku.`,
-        stan: { kat }, podswietl: ["listwa"], widok: { u: U(200), v: vB(60), odl: 900, przod: P }, napisy: [{ t: `bolec o ${kr}`, u: U(0), v: vB(3), w: 30, nad: narPl ? (rd ? -1 : 1) : 0 }] });
+        stan: Object.assign({ kat }, st), podswietl: ["listwa"], widok: { u: U(200), v: vB(60), odl: 900, przod: P }, napisy: [{ t: `bolec o ${kr}`, u: U(0), v: vB(3), w: 30, nad: narPl ? (rd ? -1 : 1) : 0 }] });
       const pk = otwP(u).map(h => dolna ? lustro(h) : h);
       if (pf.prosty) {          // v73: prosty – punktuje się od razu otwory pod prowadnik przez czarny element (bez linii i odmierzania)
         K({ tekst: `Punktakiem zaznacz na boku oba otwory ${kto} przymiaru w czarnym elemencie: O15 i O17. To otwory pod prowadnik prosty – ${fmt(pf.A)} i ${fmt(pf.A + 32)} mm od przedniej krawędzi boku.`,
@@ -503,14 +505,14 @@
         K({ tekst: bolecT, stan: { korpus: { on: 0 }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], zblizenie: zBolca(10, false), widok: ogolL });
         przylozK();
         pass(us, false);
-        K({ tekst: przekT, stan: { kat: Object.assign({}, lez, { u0: u0D }), bolecPlk: { on: 0 }, bolec2: { on: 1 } }, podswietl: ["bolec2"], zblizenie: zBolca(JOIN - 10, true), widok: ogolL });
-        pass(usD, true);
+        K({ tekst: przekT, stan: { kat: Object.assign({}, lez, { u0: u0D }), bolecPlk: { on: 0 }, bolec2: { on: 1 }, ...bezSz }, podswietl: ["bolec2"], zblizenie: zBolca(JOIN - 10, true), widok: ogolP });
+        pass(usD, true, undefined, zSz);
       } else {
         K({ tekst: bolecT, stan: { korpus: { on: 0 }, kat: Object.assign({}, lez, { u0: u0D }), bolec2: { on: 1 } }, podswietl: ["bolec2"], zblizenie: zBolca(JOIN - 10, true), widok: ogolL });
         przylozK();
         pass(us, true, false);
-        K({ tekst: przekT, stan: { kat: Object.assign({}, lez, { u0: katB.u0 }), bolec2: { on: 0 }, bolecPlk: { on: 1 } }, podswietl: ["bolecPlk"], zblizenie: zBolca(10, false), widok: ogolL });
-        pass(usD, false, true);
+        K({ tekst: przekT, stan: { kat: Object.assign({}, lez, { u0: katB.u0 }), bolec2: { on: 0 }, bolecPlk: { on: 1 }, ...bezSz }, podswietl: ["bolecPlk"], zblizenie: zBolca(10, false), widok: ogolP });
+        pass(usD, false, true, zSz);
       }
     }
     // Z10: środkowe prowadniki (albo słupek z kilkoma frontami) – sam przymiar z kołkami U17 U18, bez listwy kątowej

@@ -310,7 +310,7 @@
       bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
     }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn;     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !NAR;     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
