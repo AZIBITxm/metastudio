@@ -20,7 +20,7 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
-  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupek narożny (S3): znaki punktaka znikają razem z frontem; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
+  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupki (S3): znaki punktaka znikają razem z płytą; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
