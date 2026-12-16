@@ -442,7 +442,7 @@ window.SLUPKI = function (c) {
         KR.forEach((m, i) => {
           const dymS = { html: `płaskownik <b>kreska ${ile(m)}</b><br>element uzupełniający <b>${elemD}</b>` };
           K({ tekst: `${i ? "Odsuń przymiar. " : ""}Na czole boku, czyli jego przedniej krawędzi, zaznacz ołówkiem kreskę ${ile(m)} mm od spodu boku (${m.t}).`,
-            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [{ t: ile(m), u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz] }) });
+            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [{ t: ile(m), u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz], bok: -1.0, gora: 0.8, przod: 0.3 }) });
           K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź. Ustaw go tak, by kreska ${ile(m)} mm była widoczna w wierzchołku rombu (otworze pomiarowym płaskownika).`, odczyt: dymS,
             stan: { kat: { on: 1, obok: 0 }, plk: { s: uu(m).odczytL } }, podswietl: ["plk"], widok: Object.assign(naCzole(uK(m), 210), { kier: [-0.75, 1.0, -0.2 * kz] }) });
           K({ tekst: `Punktakiem zaznacz oba otwory: ${kody}.`, punktuj: otwP(uu(m)), widok: { u: uG(m), v: vB(pf.odPrzodu), odl: 320, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
@@ -523,6 +523,7 @@ window.SLUPKI = function (c) {
     }
     if (kat.uwaga) h += info(kat.uwaga);
     if (rown() && q.prod === "blum") h += info(`Blum – zawias do ślepego narożnika: prowadnik krzyżowy, 37 mm od przedniej krawędzi blendy. Płyta 18 mm – aplikacja dodała ${zOdp({ kat: "rown" }, c.MD)} mm przesunięcia górnego i dolnego prowadnika każdego frontu.`);
+    if (scen) scen.slupek = true;
     A().pokazWynik({ naglowek: "Zawiasy", html: h, scen, nastepny: nastepna(), dalejZawsze: true });
     const f = document.getElementById("w-film"); if (f) f.hidden = true;
   }

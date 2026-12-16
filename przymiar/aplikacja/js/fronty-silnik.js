@@ -180,7 +180,7 @@
   const NOGA_M = new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.6 });
   function buildKorpus(B) {
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
-    SLUP = !!(B && B.slupek); if (SLUP) return buildSlupek(B);
+    if (B && B.slupek) return buildSlupek(B);
     const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka korpus"];
     if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
     const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
@@ -373,8 +373,14 @@
       let x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h; l.el.style.display = "";
       if (KADR && x > 0 && x < w && y > 0 && y < h + 60 && l.el.classList.contains("napis")) { const m = 30, lw = l.el.offsetWidth; x = clamp(x, m + 6, Math.max(m + 6, w - lw + m - 6)); y = clamp(y, 70, Math.max(70, h - l.el.offsetHeight + 8)); }      // v117: napis cały na ekranie (margines −30 z app.css)
       if (KADR && x > 0 && x < w && l.el.classList.contains("kod")) x = Math.max(0, Math.min(x, w - l.el.offsetWidth - 14));      // v117: oznaczenie otworu też (margines 10)
-      if (SLUP && l.el.classList.contains("kod")) { const lw = l.el.offsetWidth, lh = l.el.offsetHeight; if (kody.some(k => Math.abs(k[0] - x) < Math.max(k[2], lw) + 2 && Math.abs(k[1] - y) < lh + 2)) y = Math.min(h + 40, y + lh + 28); kody.push([x, y, lw]); }      // słupek: dwa oznaczenia blisko siebie – drugie pod otworem
+      if (SLUP && l.el.classList.contains("kod")) { kody.push({ l, x, y, w: l.el.offsetWidth, h: l.el.offsetHeight }); return; }
       l.el.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    // słupek: oznaczenia blisko siebie nie zachodzą – puszka i wkręty jedno pod drugim w kolejności otworów, O15/O17 nad i pod otworem
+    kody.sort((p, q) => p.y - q.y).forEach((k, i) => {
+      const na = kody.slice(0, i).filter(q => Math.abs(q.x - k.x) < Math.max(q.w, k.w) + 2 && k.y - q.y < q.h + 4);
+      if (na.length) k.y = /^O1[57]$/.test(k.l.el.textContent) ? k.y + k.h + 28 : Math.max(...na.map(q => q.y + q.h + 4));
+      k.l.el.style.transform = `translate(${k.x}px, ${k.y}px)`;
     });
   }
   const worldKF = (x, y, z) => LG.localToWorld(new THREE.Vector3(x, z === undefined ? 1 : z, -y));
@@ -489,7 +495,7 @@
     puszkiStale = (scen.puszki || []).slice();
   }
   E.zaladuj = function (scen) {
-    pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
+    pokazCanvas(true); KADR = !!scen.kadr; SLUP = !!scen.slupek; kadrAkt = null;
     plytyKroku = []; odPlyty = [];
     { let p = scen, od = 0; scen.kroki.forEach((k, i) => { if (k.scena) { p = Object.assign({}, scen, k.scena); od = i; } plytyKroku.push(p); odPlyty.push(od); }); }
     ulozPlyty(scen);
