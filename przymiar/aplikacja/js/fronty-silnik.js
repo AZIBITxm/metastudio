@@ -20,7 +20,7 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
-  let PLASKO = false, OBR = false, NAR = false;      // v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
+  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupek narożny (S3): znaki punktaka znikają razem z frontem; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
@@ -184,6 +184,7 @@
   const MODELE = { "szafka narożnikowa": { dol: 100, przod: 503, gl: 500, lico: 832, nar: 1 }, "szafka wisząca narożna korpus": { dol: 0, przod: 300, gl: 300, lico: 582, nar: 1 },
     "szafka wisząca pojedyńcza korpus": { dol: 0, przod: 300, gl: 300, lico: 282, obrot: 1 } };
   function buildKorpus(B) {
+    if (B && B.slupek) return buildSlupek(B);
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
     const MD = B && B.model && MODELE[B.model], M = window.SZAFKI_MODELE && window.SZAFKI_MODELE[MD ? B.model : "szafka korpus"];
     if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
@@ -210,6 +211,21 @@
     });
     // v72 (Pan Adam): zawiasy po prawej – przyrząd do góry nogami na prawym boku. Cała scena WR obrócona o 180° wokół osi głębokości
     // (y → −18 − y, u → H − u); szafka odbita w pionie, żeby po obrocie stała i miała bok z zawiasami po prawej.
+    if (ODW) { g.scale.z = -1; g.position.z = B.H; }
+    korpus3d = g; WR.add(g);
+  }
+  // słupki (16.12): model „szafka słupek” Pana Adama bez frontu, zawiasów i półki; wieńce zostają 18 mm, rozciąga się tylko środek
+  function buildSlupek(B) {
+    if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
+    const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka słupek"]; if (!M) return;
+    const g = new THREE.Group(), sg = B.G / 575, zU = y => y < 100 ? B.H + (100 - y) : y <= 118 ? B.H - (y - 100) : y >= 1982 ? 2000 - y : 18 + (1982 - y) * (B.H - 36) / 1864;
+    M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
+      if (/^(front|zawias|prowadnik)/.test(n) || (n === "korpus" && (y0 === 1041 || (x0 < 1 && x1 < 19)))) return;
+      const X0 = -BOKX + (578 - z1) * sg, X1 = -BOKX + (578 - z0) * sg, Z0 = zU(y1), Z1 = zU(y0);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, x1 - x0, Z1 - Z0), n === "noga" ? NOGA_M : KORP_M);
+      b.position.set((X0 + X1) / 2, (x0 + x1) / 2 - 18, (Z0 + Z1) / 2); g.add(b);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
+    });
     if (ODW) { g.scale.z = -1; g.position.z = B.H; }
     korpus3d = g; WR.add(g);
   }
@@ -310,7 +326,7 @@
       bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
     }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !NAR;     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -336,7 +352,7 @@
   function objById(id) {
     if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
     if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "bolec2") return bolec2;
-    const m = /^bolec(\d)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
+    const m = /^bolec(\d+)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
     return null;
   }
   function setHighlights(ids) {
@@ -430,7 +446,7 @@
   function rebuildMarks(upto) {
     while (toolsG.children.length) toolsG.remove(toolsG.children[0]);
     puszkiStale.forEach(p => { addCup(p.u, p.v); (p.wkr || []).forEach(w => addPilot(w.u, w.v)); });
-    for (let i = 0; i < upto; i++) {
+    for (let i = upto < steps.length && odPlyty[upto] || 0; i < upto; i++) {      // słupki: ślady tylko z tej samej płyty
       const k = steps[i];
       holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
       (k.frez || []).forEach(p => addCup(p.u, p.v));
@@ -494,11 +510,13 @@
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
   // ---------- odtwarzanie ----------
-  E.zaladuj = function (scen) {
-    pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
+  // słupki (16.12): krok może zmienić płytę na następną (k.scena: {front, bok, plyty, puszki}) – kolejny front, blenda albo pierwszy front narożnej
+  let plytyKroku = [], odPlyty = [], plytaAkt = null;
+  function ulozPlyty(scen) {
+    plytaAkt = scen; setHighlights([]);
     F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
-    NAR = !!(scen.stoi && scen.bok && (MODELE[scen.bok.model] || {}).nar);
+    NAR = !!(scen.stoi && scen.bok && (MODELE[scen.bok.model] || {}).nar); ZNAKI = !!scen.znakiZPlyta;
     PLASKO = !scen.stoi && !!scen.bezFrontu;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     // v99 (Pan Adam): narożna etap 2 – sama płyta pierwszego frontu leży płasko (bez frontu obok), z wywierconymi puszkami z etapu 1
@@ -513,6 +531,12 @@
       WR.add(plytyDod);
     }
     puszkiStale = (scen.puszki || []).slice();
+  }
+  E.zaladuj = function (scen) {
+    pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
+    plytyKroku = []; odPlyty = [];
+    { let p = scen, od = 0; scen.kroki.forEach((k, i) => { if (k.scena) { p = Object.assign({}, scen, k.scena); od = i; } plytyKroku.push(p); odPlyty.push(od); }); }
+    ulozPlyty(scen);
     bolce.forEach(o => LG.remove(o.g)); bolce = [];
     (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];
@@ -533,6 +557,7 @@
   E.idz = function (i) {
     i = clamp(i, 0, steps.length - 1); cur = i;
     const a = i ? states[i - 1] : E.st0, b = states[i], k = steps[i];
+    if (plytyKroku[i] !== plytaAkt) ulozPlyty(plytyKroku[i]);
     rebuildMarks(i); clearFx(); setHighlights([]);
     applyState(a, a, 1);
     const tools = [];
@@ -663,7 +688,7 @@
       return out;
     };
     return { stoi: STOI, odw: ODW, H: F.H, W: F.W, Hb: HM, BOKX, zawiasy: zawiasy.map(z => ({ u: z.u, v: z.v })),
-      kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat,
+      kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat, plyta: { H: (plytyKroku[i].front || F).H, Hb: plytyKroku[i].bok ? plytyKroku[i].bok.H : null, od: odPlyty[i] },
         punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
         frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
         linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]) })) };
