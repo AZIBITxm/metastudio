@@ -292,6 +292,7 @@
         dalej: () => idz(P.wynik) });
     },
     wynik() {
+      nastepnyWynik = null; poKoncu = false; dalejZawsze = false;      // v116: „Dalej” po zawiasach nie prowadzi do ekranu zawiasów
       pokaz("ekr-wynik", "Szuflady"); $("w-koniec").hidden = true; $("w-start").hidden = false;
       scen = (odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, opcjeScen());
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
@@ -513,7 +514,6 @@
       catch (e) { $("blad").hidden = false; return; }
     }
     $("g-otwory").hidden = !(scen.otworyPrzymiara && window.OPIS_PRZYRZADU);
-    $("g-wyjdz").hidden = !scen.wyjdz;      // v101 (zawiasy, pkt 8): „Wyjdź” w każdym kroku → karta „Ustawienia przyrządu”
     const w0 = wznow; wznow = 0;
     requestAnimationFrame(() => { n = SIL.zaladuj(scen); krok(w0); });
   }
