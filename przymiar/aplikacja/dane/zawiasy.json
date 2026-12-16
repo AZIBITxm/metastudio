@@ -41,7 +41,7 @@
    {
     "kat": "std",
     "t": "Zawias z puszką Ø35 mm",
-    "s": "Standardowa puszka o średnicy 35 mm. Pasuje do większości zawiasów, m.in. Blum, GTV i Häfele.",
+    "s": "Standardowa puszka o średnicy 35 mm. Pasuje do większości zawiasów, między innymi Blum, GTV i Häfele.",
     "img": 110,
     "spr": true,
     "skad": "decyzja Pana Adama 14.12: jeden prowadnik i to samo wiercenie dla wszystkich kątów („to jest na jednym pikusiu robione”)"
@@ -49,7 +49,7 @@
    {
     "kat": "mini",
     "t": "Zawias z puszką Ø26 mm",
-    "s": "Mniejsza puszka o średnicy 26 mm, do cienkich frontów i małych szafek.",
+    "s": "Mniejsza puszka o średnicy 26 mm, stosowana w cienkich frontach i małych szafkach.",
     "img": 110,
     "mini": true,
     "spr": true,
@@ -62,7 +62,7 @@
     "img": 155,
     "osobno": true,
     "spr": true,
-    "uwaga": "Zawias Blum 155°: najpierw montuje się pierwszy front do boku szafki, drugi front łączy się z nim w etapie 2. Prowadnik krzyżowy jak przy zwykłym zawiasie, z dodatkowym wkrętem w środku prowadnika (wkręt co najmniej 20 mm). Głębokość otworu puszki od 12 do 13 mm.",
+    "uwaga": "Zawias Blum 155°: najpierw zamontować pierwszy front do boku szafki, a w etapie 2 połączyć z nim drugi front. Prowadnik krzyżowy zamontować tak jak przy zwykłym zawiasie, z dodatkowym wkrętem pośrodku prowadnika (wkręt o długości co najmniej 20 mm). Głębokość otworu pod puszkę: od 12 do 13 mm.",
     "skad": "DANE - zawiasy równoległy, uzupełniający, 155-175 (wątek 06, katalog Blum 2024/2025 s. 85 i 152)"
    },
    {
@@ -72,7 +72,7 @@
     "img": 60,
     "osobno": true,
     "spr": true,
-    "uwaga": "Zawias uzupełniający Blum 79T8500: prowadnik krzyżowy przykręca się do pierwszego frontu, w osi zawiasu, bez przesunięcia o 3 mm (fronty w jednej linii). Między frontami luz 1 mm.",
+    "uwaga": "Zawias uzupełniający Blum 79T8500: prowadnik krzyżowy przykręcić do pierwszego frontu, w osi zawiasu, bez przesunięcia o 3 mm (fronty są wtedy w jednej linii). Między frontami pozostawić luz 1 mm.",
     "skad": "plan zawiasów v5 (Pan Adam 14.12) i DANE wątku 06 (Blum corner bi-fold hinge, GTV uzupełniający A = 37)"
    },
    {
