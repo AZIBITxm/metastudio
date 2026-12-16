@@ -181,8 +181,11 @@
     for (let i = 0; i < sc.length; i++) { const a = sc[i], b = sc[(i + 1) % sc.length]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }
     const d = Math.hypot(nx, ny, nz) || 1; return [nx / d, ny / d, nz / d];
   }
-  function obraz(L, kadr, dir) {
+  // opt (słupki, js/slupki-3d.js): px – rozmiar obrazka, okno {c, h, fx, fy} – wycinek (punkt c w miejscu fx, fy obrazka, h – wysokość wycinka w mm),
+  // pkt – punkty do przeliczenia na piksele (wymiary rysowane na obrazku); wtedy wynik to {u, p}
+  function obraz(L, kadr, dir, opt) {
     const r = rysownik(); if (!r) return null;
+    const RP = (opt && opt.px) || PX;
     const S = new THREE.Scene(), DIR = new THREE.Vector3(...(dir || [0.62, 0.5, 1])).normalize();
     const pos = { o: [], p: [] }, kol = { o: [], p: [] }, kr = [];
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
@@ -220,14 +223,18 @@
       const arr = pk || (i < pos.o.length ? pos.o : pos.p), j = pk ? i : i < pos.o.length ? i : i - pos.o.length;
       v.set(arr[j], arr[j + 1], arr[j + 2]).applyMatrix4(inv); a = [Math.min(a[0], v.x), Math.min(a[1], v.y), Math.max(a[2], v.x), Math.max(a[3], v.y)];
     }
-    let w = a[2] - a[0], h = a[3] - a[1]; const asp = PX[0] / PX[1], cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2;
+    let w = a[2] - a[0], h = a[3] - a[1], cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2; const asp = RP[0] / RP[1];
     if (w / h > asp) h = w / asp; else w = h * asp;
     w *= 1.08; h *= 1.08;
+    if (opt && opt.okno) { const q = opt.okno; h = q.h; w = h * asp; v.set(...q.c).applyMatrix4(inv); cx = v.x + (0.5 - q.fx) * w; cy = v.y - (0.5 - q.fy) * h; }
     Object.assign(cam, { left: cx - w / 2, right: cx + w / 2, top: cy + h / 2, bottom: cy - h / 2 }); cam.updateProjectionMatrix();
+    if (RP !== PX) r.setSize(RP[0], RP[1], false);
     r.render(S, cam);
     const url = r.domElement.toDataURL("image/png");
+    if (RP !== PX) r.setSize(PX[0], PX[1], false);
+    const pp = opt && (opt.pkt || []).map(q => { v.set(...q).applyMatrix4(inv); return [(v.x - cam.left) / (cam.right - cam.left) * RP[0], (cam.top - v.y) / (cam.top - cam.bottom) * RP[1]]; });
     S.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); });
-    return url;
+    return opt ? { u: url, p: pp } : url;
   }
 
   // svg(model, opcje, klasa) → <svg class="mini ax"> z obrazkiem albo null (brak WebGL / modelu)
@@ -420,7 +427,7 @@
       polki: () => svg("szafka regał z półkami", { hl: c => c.r === "korpus" && c.b && c.b[4] - c.b[1] < 30 && c.b[1] > 150 && c.b[4] < 1850 }),
     },
   };
-  K.svg = svg;
+  K.svg = svg; K.czesci = czesci; K.sciany = sciany; K.obraz = obraz; K.KOL = KOL;      // słupki: js/slupki-3d.js
   K.zbuduj = zbuduj;
   window.SZAFKI_3D = K;
 
