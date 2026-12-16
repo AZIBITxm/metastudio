@@ -18,7 +18,7 @@
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
-  let F = { H: 713, W: 446 };
+  let F = { H: 713, W: 446 }, SLUP = false;
   let puszkiStale = []; let plytyDod = null;
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
@@ -180,7 +180,7 @@
   const NOGA_M = new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.6 });
   function buildKorpus(B) {
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
-    if (B && B.slupek) return buildSlupek(B);
+    SLUP = !!(B && B.slupek); if (SLUP) return buildSlupek(B);
     const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka korpus"];
     if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
     const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
@@ -357,7 +357,7 @@
   }
   const v3 = new THREE.Vector3();
   function placeLabels() {
-    const w = R.domElement.clientWidth, h = R.domElement.clientHeight;
+    const w = R.domElement.clientWidth, h = R.domElement.clientHeight, kody = [];
     labels.forEach(l => {
       if (l.nad) {            // v117 (pkt 5): dymek nad przymiarem, obok listwy, cały na ekranie
         const a = obrys(l.nad.prz, cam, w, h), b = l.nad.lis.length ? obrys(l.nad.lis, cam, w, h) : null;
@@ -373,6 +373,7 @@
       let x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h; l.el.style.display = "";
       if (KADR && x > 0 && x < w && y > 0 && y < h + 60 && l.el.classList.contains("napis")) { const m = 30, lw = l.el.offsetWidth; x = clamp(x, m + 6, Math.max(m + 6, w - lw + m - 6)); y = clamp(y, 70, Math.max(70, h - l.el.offsetHeight + 8)); }      // v117: napis cały na ekranie (margines −30 z app.css)
       if (KADR && x > 0 && x < w && l.el.classList.contains("kod")) x = Math.max(0, Math.min(x, w - l.el.offsetWidth - 14));      // v117: oznaczenie otworu też (margines 10)
+      if (SLUP && l.el.classList.contains("kod")) { const lw = l.el.offsetWidth, lh = l.el.offsetHeight; if (kody.some(k => Math.abs(k[0] - x) < Math.max(k[2], lw) + 2 && Math.abs(k[1] - y) < lh + 2)) y = Math.min(h + 40, y + lh + 28); kody.push([x, y, lw]); }      // słupek: dwa oznaczenia blisko siebie – drugie pod otworem
       l.el.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
