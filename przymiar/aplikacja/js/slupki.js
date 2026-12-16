@@ -442,7 +442,7 @@ window.SLUPKI = function (c) {
         KR.forEach((m, i) => {
           const dymS = { html: `płaskownik <b>kreska ${ile(m)}</b><br>element uzupełniający <b>${elemD}</b>` };
           K({ tekst: `${i ? "Odsuń przymiar. " : ""}Na czole boku, czyli jego przedniej krawędzi, zaznacz ołówkiem kreskę ${ile(m)} mm od spodu boku (${m.t}).`,
-            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [rola === "front1" ? { t: `kreska ${ile(m)} mm`, u: uK(m), v: vB(0), nad: 1 } : { t: `kreska ${ile(m)} mm`, u: uK(m), v: vB(-30), w: -9 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz], bok: -0.8, gora: 0.7, przod: 0.7, kierP: [-0.8, 0.7, 0.7] }) });
+            stan: { kat: { on: 0, obok: 1 } }, linie: [{ czolo: 1, u: uK(m) }], napisy: [rola === "front1" ? { t: `kreska ${ile(m)} mm`, u: uK(m), v: vB(0), nad: 1 } : { t: `kreska ${ile(m)} mm`, u: r1(uK(m) - 8 * kz), v: vB(0), w: -9, nad: 1 }], podswietl: ["bok"], widok: Object.assign(naCzole(uK(m), 260), { kier: [-1.0, 0.25, -0.25 * kz], bok: -0.8, gora: 0.7, przod: 0.7, kierP: [-0.8, 0.7, 0.7] }) });
           K({ tekst: `Przyłóż przymiar do boku tak, aby trzpienie U17 i U18 opierały się o jego przednią krawędź. Ustaw go tak, by kreska ${ile(m)} mm była widoczna w wierzchołku rombu (otworze pomiarowym płaskownika).`, odczyt: dymS,
             stan: { kat: { on: 1, obok: 0 }, plk: { s: uu(m).odczytL } }, podswietl: ["plk"], widok: Object.assign(naCzole(uK(m), 210), { kier: [-0.75, 1.0, -0.2 * kz] }) });
           K({ tekst: `Punktakiem zaznacz oba otwory: ${kody}.`, punktuj: otwP(uu(m)), widok: { u: uG(m), v: vB(pf.odPrzodu), odl: 320, kier: [-0.9, 1.0, -0.3 * kz] }, czas: 700 });
