@@ -819,6 +819,7 @@
     .replace(/docisnąć do jego przedniej krawędzi/g, "docisnąć do krawędzi od strony drugiego frontu")
     .replace(/przedniej krawędzi boku/g, "krawędzi pierwszego frontu od strony drugiego frontu")
     .replace(/górną krawędź boku/g, "górną krawędź pierwszego frontu").replace(/spód boku/g, "dolną krawędź pierwszego frontu").replace(/spodu boku/g, "dolnej krawędzi pierwszego frontu")
+    .replace(/opierały się o przednią krawędź/g, "opierały się o tę krawędź")
     .replace(/na boku/g, "na pierwszym froncie").replace(/do boku/g, "do pierwszego frontu");
   function narEtap2() {
     if (odp.etap !== 2) narEtap1();
