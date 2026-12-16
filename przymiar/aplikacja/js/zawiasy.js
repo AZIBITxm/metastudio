@@ -831,6 +831,7 @@
         { t: "Narożnikowa – front łamany", s: "Pierwszy front mocuje się do korpusu, a drugi front łamany – do pierwszego, zawiasem uzupełniającym.", img: IMG.prowadnikFront("odmiana"), v: "narozna", ust: () => karta(odp.szafka, "narozna") },
         { t: "Wnękowa lub z frontem na zawiasie równoległym", s: "Front znajduje się we wnęce albo jest połączony z sąsiednim frontem zawiasem równoległym.", img: IMG.wnekaOdmiana(), v: "wneka", ust: () => karta(odp.szafka, "wneka") }],
         dalej: () => A().idzDo(odp.szafka === "slupek" ? P.ileFrontow : P.poOdmianie()) });
+      document.getElementById("p-guziki").classList.add("odmiany");      // v123 (S2): szersze kafelki – „dwuskrzydłowa” mieści się w ramce
     },
     // v81 (Pan Adam): narożna – najpierw rodzaj frontu (wspólny dla obu etapów), potem etap
     poOdmianie() { return odp.odmiana === "narozna" ? P.frontTyp : odp.odmiana === "wneka" ? P.prodRown : P.kat; },

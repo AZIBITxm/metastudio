@@ -449,7 +449,7 @@
   }
 
   // ---------- kamera ----------
-  function viewFor(st, w) {
+  function viewFor(st, w, ust) {      // ust – krok z ustawianiem wymiaru (v123, B19: narożna jak zwykła szafka, także na wąskim ekranie)
     w = w || {};
     let tgt, dist;
     if (w.u !== undefined) { tgt = new THREE.Vector3(w.v !== undefined ? w.v : 40, 0, w.u); dist = w.odl || 380; }
@@ -461,7 +461,7 @@
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
     if (STOI && w.kier) dir = new THREE.Vector3(w.kier[0], w.kier[1], w.kier[2]).normalize();
     else if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? (ODW ? 0.45 : -0.45) : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();     // ODW: widok ogólny dalej z góry
-    if (STOI && NAR && !w.kier && dist > 600) { dir = new THREE.Vector3(-1.25, 0.42, (ODW ? 1 : -1) * 0.62).normalize(); if (dist > 1400) { tgt.y = 300; dist *= 1.3; } }      // v120 (B7): narożna – bardziej od przodu, drugie ramię szafki nie zasłania boku z przyrządem
+    if (STOI && NAR && !w.kier && !ust && dist > 600) { dir = new THREE.Vector3(-1.25, 0.42, (ODW ? 1 : -1) * 0.62).normalize(); if (dist > 1400) { tgt.y = 300; dist *= 1.3; } }      // v120 (B7): narożna – bardziej od przodu, drugie ramię szafki nie zasłania boku z przyrządem
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
@@ -490,7 +490,7 @@
     }
     return { tgt, pos: tgt.clone().add(dir) };
   }
-  const widokKroku = (st, k) => { const v = viewFor(st, k.widok); return KADR && (k.odczyt || k.odczyt2) ? kadruj(st, k, v) : v; };
+  const widokKroku = (st, k) => { const ust = KADR && !!(k.odczyt || k.odczyt2), v = viewFor(st, k.widok, ust); return ust ? kadruj(st, k, v) : v; };
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
   // ---------- odtwarzanie ----------

@@ -121,7 +121,7 @@
     pokaz("ekr-pytanie", naglowek || "Szuflady");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
-    const g = $("p-guziki"); g.innerHTML = ""; g.classList.remove("etapy");      // v99: układ etapów (narożna, Mocowanie) tylko na swoim ekranie
+    const g = $("p-guziki"); g.innerHTML = ""; g.classList.remove("etapy", "odmiany");      // v99: układ etapów (narożna, Mocowanie) tylko na swoim ekranie
     const w = $("p-wpisz"); w.innerHTML = ""; w.hidden = !pola;
     const dal = $("p-dalej"); dal.disabled = true; dal.hidden = natychmiast && !pola;
     let inp = [], err = null;
