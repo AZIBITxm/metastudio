@@ -20,6 +20,8 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
+  let PLASKO = false, OBR = false, NAR = false;      // v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
+  let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
   const clock0 = performance.now();
@@ -178,13 +180,28 @@
   //  model z (głębokość, przednia krawędź 503) → FF x = −BOKX + (503 − z). Potem cała scena (WR) obracana, żeby szafka stała.
   const KORP_M = new THREE.MeshStandardMaterial({ color: 0xc9c9c9, roughness: 0.85 });
   const NOGA_M = new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.6 });
+  // v120 (B7): dol – spód korpusu w modelu, przod / gl – przednia krawędź i głębokość boku z zawiasami, lico – wewnętrzne lico tego boku (po prawej), obrot – front na osi +x
+  const MODELE = { "szafka narożnikowa": { dol: 100, przod: 503, gl: 500, lico: 832, nar: 1 }, "szafka wisząca narożna korpus": { dol: 0, przod: 300, gl: 300, lico: 582, nar: 1 },
+    "szafka wisząca pojedyńcza korpus": { dol: 0, przod: 300, gl: 300, lico: 282, obrot: 1 } };
   function buildKorpus(B) {
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
-    const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka korpus"];
+    const MD = B && B.model && MODELE[B.model], M = window.SZAFKI_MODELE && window.SZAFKI_MODELE[MD ? B.model : "szafka korpus"];
     if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
     const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
     const zU = y => y >= 100 ? (820 - y) * sy : B.H + (100 - y);
-    M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
+    if (MD) {      // v120 (B7): inny model – płyta z zawiasami to bok z buildBok, reszta przeliczona (g – głębokość od przodu, s – szerokość od lica tej płyty)
+      const uY = y => y >= MD.dol ? (MD.dol + 720 - y) * sy : B.H + (MD.dol - y), sk = B.G / MD.gl;
+      const pkt = (x, z) => { const g = MD.obrot ? x : z, s = MD.obrot ? z : x; return [-BOKX + (MD.przod - g) * (g > MD.przod ? 1 : sk), MD.lico - s]; };
+      M.forEach(c => {
+        const n = c[0], wiel = Array.isArray(c[3]), y0 = wiel ? c[1] : c[2], y1 = wiel ? c[2] : c[5];
+        if (/^(front|zawias|prowadnik)/.test(n) || (n !== "noga" && y1 - y0 < 20 && y0 > MD.dol + 20 && y1 < MD.dol + 700)) return;      // bez frontów i półek (zasłaniają przyrząd)
+        const P = wiel ? c[3].map(p => pkt(p[0], p[1])) : [pkt(c[1], c[3]), pkt(c[4], c[3]), pkt(c[4], c[6]), pkt(c[1], c[6])];
+        if (!wiel && P.every(p => p[1] < 0.5 && p[0] < -BOKX + B.G + 1) && y1 - y0 > 600) return;      // płyta z zawiasami
+        const sh = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: uY(y0) - uY(y1), bevelEnabled: false });
+        const b = new THREE.Mesh(geo, n === "noga" ? NOGA_M : /^zawieszka/.test(n) ? NICKEL : KORP_M); b.position.z = uY(y1); g.add(b);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
+      });
+    } else M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
       if (n === "korpus" && x0 < 1 && x1 < 19) return;                 // lewy bok modelu – to płyta boku z buildBok
       const X0 = -BOKX + (503 - z1) * sg, X1 = -BOKX + (503 - z0) * sg, Y0 = x0 - 18, Y1 = x1 - 18, Z0 = zU(y1), Z1 = zU(y0);
       const b = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, Y1 - Y0, Z1 - Z0), n === "noga" ? NOGA_M : KORP_M);
@@ -199,12 +216,13 @@
   // obrót sceny: FF −z (góra boku) → w górę, FF +y (wnętrze szafki) → +x, FF +x (w głąb szafki) → −z (szafka przodem do kamery)
   const Q_STOI = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 1));
   function ustawStoi(on, B, odw) {
-    STOI = !!on; ODW = !!(on && odw && B);
+    STOI = !!on; ODW = !!(on && odw && B); OBR = !!(!on && odw && B);
     WR.quaternion.copy(on ? Q_STOI : new THREE.Quaternion()); WR.position.set(0, 0, 0);
     if (ODW) {        // M: p → (x, −y − 18, H − z), potem obrót do stania
       WR.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI));
       WR.position.copy(new THREE.Vector3(0, -18, B.H).applyQuaternion(Q_STOI));
     }
+    if (OBR) { WR.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI); WR.position.set(-2 * BOKX + B.G, 0, B.H); }      // v120 (B12): góra frontu u góry, przyrząd przy prawej krawędzi
     WR.updateMatrixWorld(true);
     if (front) front.visible = !on; if (ground) ground.visible = !on;
     if (bok && bok.children[0]) bok.children[0].material = on ? [KORP_M, KORP_M, KORP_M, KORP_M, KORP_M, KORP_M] : bok.children[0].material;
@@ -327,14 +345,14 @@
   }
 
   // ---------- etykiety i pierścienie ----------
-  function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; }
+  function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; otwEkr = []; }
   function addRingKF(x, y, big) {        // pierścień na otworze listwy kątowej (w układzie listwy, na wierzchu płyty)
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
-    r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
+    r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); otwEkr.push(Object.assign(() => worldKF(x, y), { r: big ? 18 : 9 })); return r;
   }
   function addRingFF(u, v, rad, w) {
     const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
-    r.rotation.x = Math.PI / 2; r.position.set(v, w || 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); return r;
+    r.rotation.x = Math.PI / 2; r.position.set(v, w || 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); otwEkr.push(() => WR.localToWorld(new THREE.Vector3(v, w || 0.8, u))); return r;
   }
   function addLabel(text, getPos, cls) {
     const el = document.createElement("div"); el.className = "lbl " + (cls || ""); el.innerHTML = text; labelsEl.appendChild(el);
@@ -342,8 +360,10 @@
   }
   const v3 = new THREE.Vector3();
   function placeLabels() {
-    const w = R.domElement.clientWidth, h = R.domElement.clientHeight;
-    labels.forEach(l => {
+    const w = R.domElement.clientWidth, h = R.domElement.clientHeight, zaj = [], ekr = f => { v3.copy(f()).project(cam); return [(v3.x * 0.5 + 0.5) * w, (-v3.y * 0.5 + 0.5) * h, f.r || 9]; };
+    const otw = KADR ? otwEkr.map(ekr) : [], gO = document.getElementById("g-otwory"), gx = gO && gO.offsetWidth ? w - gO.offsetWidth - 14 : w;      // gx – lewy brzeg przycisku „Otwory przymiaru”
+    const wsp = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    (KADR ? labels.slice().sort((a, b) => a.el.classList.contains("kod") - b.el.classList.contains("kod")) : labels).forEach(l => {
       if (l.nad) {            // v117 (pkt 5): dymek nad przymiarem, obok listwy, cały na ekranie
         const a = obrys(l.nad.prz, cam, w, h), b = l.nad.lis.length ? obrys(l.nad.lis, cam, w, h) : null;
         if (b) { const wolne = Math.round((b[0] + b[2] > a[0] + a[2] ? b[0] : w - b[2]) - 12); l.el.style.maxWidth = wolne > 170 ? wolne + "px" : "none"; }      // wąski ekran: dłuższy dymek łamie się, zamiast wchodzić na listwę
@@ -356,6 +376,25 @@
       v3.copy(p).project(cam);
       if (v3.z > 1) { l.el.style.display = "none"; return; }
       let x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h; l.el.style.display = "";
+      if (KADR && l.poz && x > -40 && x < w + 40 && y > -40 && y < h + 40) {      // v120 (B10, B13): napis nad wskazanym miejscem (albo pod nim / obok), nigdy na nim
+        l.el.style.maxWidth = Math.min(250, w - 12) + "px";
+        const lw = l.el.offsetWidth, lh = l.el.offsetHeight, X = v => clamp(v, 6, Math.max(6, w - lw - 6)); let tx, ty;
+        if (l.poz === "nad") { tx = X(x - lw / 2); ty = y - lh - 26; if (ty < 60 && tx + lw > gx) tx = Math.max(6, gx - lw - 6); if (ty < 8 || (ty < 56 && tx + lw > gx)) ty = 60 + lh < y - 4 ? 60 : y + 26; }
+        else if (l.poz === "pod") { tx = X(l.bok ? (l.bok > 0 ? x + 24 : x - lw - 24) : x - lw / 2); ty = y + 26; if (ty + lh > h - 6) ty = y - lh - 26; }
+        else { tx = X(l.poz > 0 ? x + 10 : x - lw - 10); ty = clamp(y - lh / 2, 62, h - lh - 6); }
+        zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx + 30}px, ${ty + 14}px)`; return;
+      }
+      if (KADR && x > 0 && x < w && y > 0 && y < h && l.el.classList.contains("kod")) {      // v120 (B4, B5, B9): oznaczenia nie zachodzą na siebie ani na otwory
+        const lw = l.el.offsetWidth, lh = l.el.offsetHeight, bt = [gx, 0, w, 56];
+        const K = [[10, -44], [-lw - 10, -44], [20, -lh / 2], [-lw - 20, -lh / 2], [10, 18], [-lw - 10, 18], [10, -48 - lh], [-lw - 10, -48 - lh], [10, 22 + lh], [-lw - 10, 22 + lh]];
+        let naj = null;
+        K.forEach(([dx, dy], i) => { if (naj && naj.k === 0) return; const a = [x + dx, y + dy, x + dx + lw, y + dy + lh];
+          const poza = Math.max(0, 4 - a[0]) + Math.max(0, a[2] - w + 4) + Math.max(0, 4 - a[1]) + Math.max(0, a[3] - h + 4);
+          const k = poza * 60 + wsp(a, bt) + zaj.reduce((s, b) => s + 4 * wsp(a, b), 0) + otw.reduce((s, o) => s + 3 * wsp(a, [o[0] - o[2], o[1] - o[2], o[0] + o[2], o[1] + o[2]]), 0);
+          if (!naj || k < naj.k) naj = { a, k: k < 1 ? 0 : k + i }; });
+        const tx = clamp(naj.a[0], 4, Math.max(4, w - lw - 4)), ty = clamp(naj.a[1], 4, Math.max(4, h - lh - 4));
+        zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx - 10}px, ${ty + 44}px)`; return;
+      }
       if (KADR && x > 0 && x < w && y > 0 && y < h + 60 && l.el.classList.contains("napis")) { const m = 30, lw = l.el.offsetWidth; x = clamp(x, m + 6, Math.max(m + 6, w - lw + m - 6)); y = clamp(y, 70, Math.max(70, h - l.el.offsetHeight + 8)); }      // v117: napis cały na ekranie (margines −30 z app.css)
       if (KADR && x > 0 && x < w && l.el.classList.contains("kod")) x = Math.max(0, Math.min(x, w - l.el.offsetWidth - 14));      // v117: oznaczenie otworu też (margines 10)
       l.el.style.transform = `translate(${x}px, ${y}px)`;
@@ -406,6 +445,7 @@
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 18.6), OLOWEK); m.rotation.y = -Math.PI / 2; m.position.set(-BOKX - 0.25, -9, l.u); toolsG.add(m); return;
     }
     const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(l.v1 - l.v0), 1.4), OLOWEK); m.rotation.x = -Math.PI / 2; m.position.set((l.v0 + l.v1) / 2, 0.18, l.u); toolsG.add(m);
+    if (l.brzeg !== undefined) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 18), OLOWEK); b.rotation.y = l.brzeg ? Math.PI / 2 : -Math.PI / 2; b.position.set(l.v0 + (l.brzeg ? 0.25 : -0.25), -9, l.u); toolsG.add(b); }      // v120 (B10): kreska także na brzegu frontu
   }
 
   // ---------- kamera ----------
@@ -417,9 +457,11 @@
     else { tgt = new THREE.Vector3(F.W / 2, 0, F.H / 2); dist = w.odl || Math.max(F.H, F.W) * 1.9 + 300; }
     dist *= Math.max(1, 1.15 / (cam.aspect || 1));
     let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
+    if (PLASKO) { if (w.kierP) dir.set(w.kierP[0], w.kierP[1], w.kierP[2]).normalize(); else dir.x *= 0.4; dir.z = Math.abs(dir.z) * (OBR ? -1 : 1); }
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
     if (STOI && w.kier) dir = new THREE.Vector3(w.kier[0], w.kier[1], w.kier[2]).normalize();
     else if (STOI) dir = new THREE.Vector3(-1.25, 0.8, dist > 1400 ? (ODW ? 0.45 : -0.45) : (w.przod || 0) < 0 ? -0.35 : 0.35).normalize();     // ODW: widok ogólny dalej z góry
+    if (STOI && NAR && !w.kier && dist > 600) { dir = new THREE.Vector3(-1.25, 0.42, (ODW ? 1 : -1) * 0.62).normalize(); if (dist > 1400) { tgt.y = 300; dist *= 1.3; } }      // v120 (B7): narożna – bardziej od przodu, drugie ramię szafki nie zasłania boku z przyrządem
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
@@ -456,6 +498,8 @@
     pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
     F = Object.assign({}, F, { przezr: 0 }, scen.front || {});
     HM = scen.bok ? scen.bok.H : F.H;
+    NAR = !!(scen.stoi && scen.bok && (MODELE[scen.bok.model] || {}).nar);
+    PLASKO = !scen.stoi && !!scen.bezFrontu;
     buildFront(); buildBok(scen.bok); ustawStoi(scen.stoi, scen.bok, scen.odwroc);
     // v99 (Pan Adam): narożna etap 2 – sama płyta pierwszego frontu leży płasko (bez frontu obok), z wywierconymi puszkami z etapu 1
     if (front && scen.bezFrontu) front.visible = false;
@@ -518,7 +562,7 @@
     if (k.odczyt2 && plk2) addLabel(lab(k.odczyt2), () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel(lab(k.odczyt), () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (KADR && (k.odczyt || k.odczyt2)) labels.forEach(l => { if (l.el.classList.contains("odczyt")) { l.nad = punktyKadru(b, k); l.el.classList.add("nad"); } });
-    (k.napisy || []).forEach(n => addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"));
+    (k.napisy || []).forEach(n => { const et = addLabel(n.t, () => n.kf ? worldKF(n.kf[0], n.kf[1]) : WR.localToWorld(new THREE.Vector3(n.v, n.w || 2, n.u)), n.cls || "napis"); et.poz = n.nad ? (n.nad < 0 ? "pod" : "nad") : n.bok || 0; et.bok = n.bok; });
     (k.linie || []).forEach(addLinia);
   }
   function stepAnim(now) {
