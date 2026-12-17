@@ -1,5 +1,5 @@
 // Lista filmów: aplikacja „Zanders Inspiracje” (osobny projekt na Vercelu, dodawanie przez menu Udostępnij w telefonie)
-const INSPIRACJE_API = 'https://zanders-inspiracje.vercel.app/api/inspiracje';
+const INSPIRACJE_API = 'https://inspiracje.worldfoundation.eu/api/inspiracje';
 
 // Napisy okna wg języka strony (<html lang>): pl / de / en
 const TT_LANG = (document.documentElement.lang || 'pl').slice(0, 2);
