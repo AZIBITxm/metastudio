@@ -20,7 +20,7 @@
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
   let puszkiStale = []; let plytyDod = null;
-  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupek narożny (S3): znaki punktaka znikają razem z frontem; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
+  let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupki (S3): znaki punktaka znikają razem z płytą; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
   let KADR = false, kadrAkt = null;      // v117 (pkt 5): zawiasy – kadr kroku z dymkiem (listwa przy boku ekranu, dymek nad przymiarem)
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), camTw = null;
@@ -189,22 +189,25 @@
     const MD = B && B.model && MODELE[B.model], M = window.SZAFKI_MODELE && window.SZAFKI_MODELE[MD ? B.model : "szafka korpus"];
     if (!B || !M || B.plyta) return;      // v90: sama płyta (narożna etap 2 – pierwszy front) – bez modelu korpusu
     const g = new THREE.Group(), sy = B.H / 720, sg = B.G / 500;
-    const zU = y => y >= 100 ? (820 - y) * sy : B.H + (100 - y);
+    // 17.12: front wpuszczany – wieńce w swojej grubości (B.wien: górny, dolny); dol – spód korpusu w modelu, wysokość modelu 720
+    const zWien = (y, dol) => { const [wg, wd] = B.wien, h = y - dol; return h < 0 ? B.H - h : h <= 18 ? B.H - h * wd / 18 : h >= 702 ? (720 - h) * wg / 18 : wg + (702 - h) * (B.H - wg - wd) / 684; };
+    const zU = y => B.wien ? zWien(y, 100) : y >= 100 ? (820 - y) * sy : B.H + (100 - y);
     if (MD) {      // v120 (B7): inny model – płyta z zawiasami to bok z buildBok, reszta przeliczona (g – głębokość od przodu, s – szerokość od lica tej płyty)
-      const uY = y => y >= MD.dol ? (MD.dol + 720 - y) * sy : B.H + (MD.dol - y), sk = B.G / MD.gl;
+      const uY = y => B.wien ? zWien(y, MD.dol) : y >= MD.dol ? (MD.dol + 720 - y) * sy : B.H + (MD.dol - y), sk = B.G / MD.gl;
       const pkt = (x, z) => { const g = MD.obrot ? x : z, s = MD.obrot ? z : x; return [-BOKX + (MD.przod - g) * (g > MD.przod ? 1 : sk), MD.lico - s]; };
       M.forEach(c => {
         const n = c[0], wiel = Array.isArray(c[3]), y0 = wiel ? c[1] : c[2], y1 = wiel ? c[2] : c[5];
         if (/^(front|zawias|prowadnik)/.test(n) || (n !== "noga" && y1 - y0 < 20 && y0 > MD.dol + 20 && y1 < MD.dol + 700)) return;      // bez frontów i półek (zasłaniają przyrząd)
         const P = wiel ? c[3].map(p => pkt(p[0], p[1])) : [pkt(c[1], c[3]), pkt(c[4], c[3]), pkt(c[4], c[6]), pkt(c[1], c[6])];
         if (!wiel && P.every(p => p[1] < 0.5 && p[0] < -BOKX + B.G + 1) && y1 - y0 > 600) return;      // płyta z zawiasami
+        if (uY(y0) - uY(y1) < 0.5) return;      // wieniec 0 mm
         const sh = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1]))), geo = new THREE.ExtrudeGeometry(sh, { depth: uY(y0) - uY(y1), bevelEnabled: false });
         const b = new THREE.Mesh(geo, n === "noga" ? NOGA_M : /^zawieszka/.test(n) ? NICKEL : KORP_M); b.position.z = uY(y1); g.add(b);
         const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
       });
     } else M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
       if (n === "korpus" && x0 < 1 && x1 < 19) return;                 // lewy bok modelu – to płyta boku z buildBok
-      const X0 = -BOKX + (503 - z1) * sg, X1 = -BOKX + (503 - z0) * sg, Y0 = x0 - 18, Y1 = x1 - 18, Z0 = zU(y1), Z1 = zU(y0);
+      const X0 = -BOKX + (503 - z1) * sg, X1 = -BOKX + (503 - z0) * sg, Y0 = x0 - 18, Y1 = x1 - 18, Z0 = zU(y1), Z1 = zU(y0); if (Z1 - Z0 < 0.5) return;
       const b = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, Y1 - Y0, Z1 - Z0), n === "noga" ? NOGA_M : KORP_M);
       b.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2); g.add(b);
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);
@@ -214,14 +217,14 @@
     if (ODW) { g.scale.z = -1; g.position.z = B.H; }
     korpus3d = g; WR.add(g);
   }
-  // słupki (16.12): model „szafka słupek” Pana Adama bez frontu, zawiasów i półki; wieńce zostają 18 mm, rozciąga się tylko środek
+  // słupki (16.12): model „szafka słupek” Pana Adama bez frontu, zawiasów i półki; wieńce zostają 18 mm (front wpuszczany: B.wien), rozciąga się tylko środek
   function buildSlupek(B) {
     if (korpus3d) { WR.remove(korpus3d); korpus3d = null; }
     const M = window.SZAFKI_MODELE && window.SZAFKI_MODELE["szafka słupek"]; if (!M) return;
-    const g = new THREE.Group(), sg = B.G / 575, zU = y => y < 100 ? B.H + (100 - y) : y <= 118 ? B.H - (y - 100) : y >= 1982 ? 2000 - y : 18 + (1982 - y) * (B.H - 36) / 1864;
+    const g = new THREE.Group(), sg = B.G / 575, [wg, wd] = B.wien || [18, 18], zU = y => y < 100 ? B.H + (100 - y) : y <= 118 ? B.H - (y - 100) * wd / 18 : y >= 1982 ? (2000 - y) * wg / 18 : wg + (1982 - y) * (B.H - wg - wd) / 1864;
     M.forEach(([n, x0, y0, z0, x1, y1, z1]) => {
       if (/^(front|zawias|prowadnik)/.test(n) || (n === "korpus" && (y0 === 1041 || (x0 < 1 && x1 < 19)))) return;
-      const X0 = -BOKX + (578 - z1) * sg, X1 = -BOKX + (578 - z0) * sg, Z0 = zU(y1), Z1 = zU(y0);
+      const X0 = -BOKX + (578 - z1) * sg, X1 = -BOKX + (578 - z0) * sg, Z0 = zU(y1), Z1 = zU(y0); if (Z1 - Z0 < 0.5) return;
       const b = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, x1 - x0, Z1 - Z0), n === "noga" ? NOGA_M : KORP_M);
       b.position.set((X0 + X1) / 2, (x0 + x1) / 2 - 18, (Z0 + Z1) / 2); g.add(b);
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: 0x8a8a8a })); e.position.copy(b.position); g.add(e);

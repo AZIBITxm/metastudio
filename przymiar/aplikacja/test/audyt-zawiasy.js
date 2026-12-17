@@ -100,7 +100,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       if (odp.etap === 2 && n1 && (odp.bok !== n1.H || (odp.nar2Rowno !== false && odp.H !== n1.H))) blad("narożna: etap 2 nie z danych etapu 1", `bok ${odp.bok} ≠ front 1 ${n1.H} albo front 2 ${odp.H}`, sciezka);
     }
     // v81: przeliczenia – wymiary niezgodne tylko z ostrzeżeniem; słupek z kilkoma frontami: fronty + szczeliny + wieńce = bok, zawiasy w swoich frontach
-    const w2 = odp.frontTyp === "wpuszczany" && odp.el !== "front" ? 2 * (odp.wien != null ? odp.wien : 18) : 0;
+    const w2 = odp.frontTyp === "wpuszczany" && odp.el !== "front" ? ["wienG", "wienD"].reduce((a, k) => a + (odp[k] != null ? odp[k] : odp.wien != null ? odp.wien : 18), 0) : 0;
     if (ob.kilka) {
       const suma = r1(odp.od + odp.fr.reduce((a, b) => a + b, 0) + (odp.fr.length - 1) * odp.przerwa + odp.odG + w2);
       if (odp.fr.concat(odp.odG).some(v => Math.abs(v - Math.round(v)) > 0.05)) blad("słupek: wysokość frontu / szczelina nie w pełnych mm", `${odp.fr.join(", ")}; od góry ${odp.odG}`, sciezka);
