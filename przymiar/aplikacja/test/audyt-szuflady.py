@@ -7,6 +7,7 @@ KAT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 class Cichy(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 def serwer():
+    http.server.ThreadingHTTPServer.request_queue_size = 200      # 17.12: domyślna kolejka 5 gubiła skrypty (np. js/fronty-silnik.js) przy wielu stronach naraz
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Cichy, directory=KAT)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 async def main():
     arg = [x for x in sys.argv[1:] if not x.startswith(("max=", "los="))]; los = ([int(x[4:]) for x in sys.argv[1:] if x.startswith("los=")] or [0])[0]; mx = [int(x[4:]) for x in sys.argv[1:] if x.startswith("max=")]
@@ -18,7 +19,7 @@ async def main():
         for z in ziarna:
             pg = await br.new_page(viewport={"width": 375, "height": 812})
             pg.on("pageerror", lambda e: print("BŁĄD STRONY", str(e)[:300]))
-            await pg.goto(f"http://127.0.0.1:{port}/aplikacja/index.html"); await pg.wait_for_function("window.KREATOR_SZUFLAD_UI && window.KREATOR_SZUFLAD_UI.dane() && window.SILNIK"); await pg.wait_for_timeout(1000)
+            await pg.goto(f"http://127.0.0.1:{port}/aplikacja/index.html"); await pg.wait_for_function("window.KREATOR_SZUFLAD_UI && window.KREATOR_SZUFLAD_UI.dane() && window.SILNIK && window.FRONTY_SILNIK && window.KREATOR_FRONTU_SZUFLADY && !!window.KREATOR_PLASKOWNIK && typeof window.SLUPKI === \"function\""); await pg.wait_for_timeout(1000)
             await pg.add_script_tag(content=js)
             r = await pg.evaluate(f"window.AUDYT_SZUFLADY({{ seed: {z}, max: {mx}, los: {los} }})")
             razem += r["kombinacje"]; bledy += r["bledy"]
