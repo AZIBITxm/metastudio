@@ -68,6 +68,7 @@ window.SLUPKI = function (c) {
     const w = koniec === "L" ? s : J - s;
     return [w - 11, w + 11].every(x => szczeliny.some(([a, b]) => x >= a - 0.01 && x <= b + 0.01));
   }
+  const BRAK_SZCZELINY = "Listwa kątowa nie ma szczeliny na śrubę przymiaru w tym miejscu, dlatego kreska.";
   const maxZasieg = 648;        // najdalsza oś od krawędzi, przy której obie śruby są jeszcze w listwie
   // elementy z prowadnikami: bok słupka, blenda (blendy) albo pierwsze fronty (narożnikowy, etap 2); zawiasy m od góry
   function plansze(e2) {
@@ -486,7 +487,7 @@ window.SLUPKI = function (c) {
         + z.map((zz, j) => ({ zz, j })).reverse().map(({ zz, j }) => {
           const kod = j === q.nz - 1 ? kodOdl(G) : j === 0 ? kodOdl(D) : null, [m, rola] = M[q.i + "|" + j];
           const pu = kod ? `bolec w <b>${kod}</b> o ${j ? "górną" : "dolną"} krawędź frontu (${fmt(j ? G : D)} mm)` : `kreska ołówkiem ${duza(fmt(zz) + " mm")} od dołu frontu, środek ${O} na kresce, listwa bez bolca`;
-          return `<div style="padding:7px 0 7px 10px;border-left:4px solid ${m.zle ? "#c62828" : "#e2761b"};margin:8px 0"><b>Zawias ${j + 1}${j === q.nz - 1 ? " (górny)" : j === 0 ? " (dolny)" : ""}</b><br>Puszka: ${pu}<br>Prowadnik: ${opisProw(m, rola)}${m.mostek ? `<br><small>Listwa kątowa nie ma szczeliny na śrubę przymiaru w tym miejscu, dlatego kreska.</small>` : ""}${m.zle ? `<br><b style="color:#c62828">${m.zle === "wieniec" ? "Prowadnik na wieńcu!" : "Prowadnik poza elementem!"}</b>` : ""}</div>`; }).join("") + "</div>"
+          return `<div style="padding:7px 0 7px 10px;border-left:4px solid ${m.zle ? "#c62828" : "#e2761b"};margin:8px 0"><b>Zawias ${j + 1}${j === q.nz - 1 ? " (górny)" : j === 0 ? " (dolny)" : ""}</b><br>Puszka: ${pu}<br>Prowadnik: ${opisProw(m, rola)}${m.mostek ? `<br><small>${BRAK_SZCZELINY}</small>` : ""}${m.zle ? `<br><b style="color:#c62828">${m.zle === "wieniec" ? "Prowadnik na wieńcu!" : "Prowadnik poza elementem!"}</b>` : ""}</div>`; }).join("") + "</div>"
         + (!e2 && q.i > 0 && q.przerwa > 10 ? `<div style="color:#6b5a45;padding:4px 0"><small>przerwa między frontami ${q.i} i ${q.i + 1}: <b>${fmt(q.przerwa)} mm</b></small></div>` : "");
     }).join("");
   }
@@ -557,5 +558,5 @@ window.SLUPKI = function (c) {
     if (nazwa === "front" || nazwa === "odstep") return zOdp({ frontTyp: a, fr: [] }, () => G3.kafel(Object.assign(scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }), { fronty: scena(n, -1, { czyste: true, bezZaw: true, bezDrugich: true }).fronty.map(q => Object.assign(q, { hl: true })) })));
     return null;
   }
-  return { P: PS, mocowanie, wynik, zLinku, obrazek, dane: () => ({ fronty: fronty(), plansze: plansze(etap2()), bledy: bledy() }) };
+  return { P: PS, mocowanie, wynik, zLinku, obrazek, wZasiegu, maxZasieg, BRAK_SZCZELINY, dane: () => ({ fronty: fronty(), plansze: plansze(etap2()), bledy: bledy() }) };
 };
