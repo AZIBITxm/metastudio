@@ -390,7 +390,7 @@
           if (w.dol == null) return;
           const hs = otworyWar(w).map(x => Math.round(x + f.przes));
           f.hs = hs;
-          if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} jest ${mm(-f.przes)} wyżej niż w katalogu – dolny otwór wypada ${mm(Math.min(...hs))} od krawędzi. Sprawdzić położenie frontu w instrukcji producenta.</div>`; return; }
+          if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} jest ${mm(-f.przes)} wyżej niż w katalogu – dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`}. Sprawdzić położenie frontu w instrukcji producenta.</div>`; return; }
           if (Math.max(...hs) > f.h - 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} ma ${mm(f.h)}, a górny otwór wypada ${mm(Math.max(...hs))} od jego dolnej krawędzi. Wybrać niższy bok szuflady albo wyższy front.</div>`; return; }
           h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.${f.przes > 0 ? `<br><small>Front jest ${mm(f.przes)} niżej niż w katalogu, dlatego otwory są o tyle wyżej.</small>` : f.przes < 0 ? `<br><small>Front jest ${mm(-f.przes)} wyżej niż w katalogu, dlatego otwory są o tyle niżej.</small>` : ""}</div>`;
         });

@@ -164,7 +164,7 @@
             napisy: [{ t: `kreska ${fmt(d.a)} mm`, cf: [d.a + 12, 20, bok === 1 ? FACE_Z : FACE_Z + 564], cls: "odczyt" }], czas: 1800 });
           przyloz(`Płaskownik przyłożyć do ${BOKU[bok]} szafki, a trzpienie docisnąć do przedniej krawędzi boku. Kreskę ustawić w wierzchołku rombu (otworze pomiarowym płaskownika).${zp ? otwTxt : ` To oś ${nr}.`}`, { plk: 0, d: -30, odl: 420, przod: 0.6, gora: 0.05 });
         }
-        const bokTxt = `${nr}, ${bok === 1 ? "prawy" : "lewy"} bok`;
+        const bokTxt = `${n === 1 ? "" : `szuflada ${d.k + 1}, `}${bok === 1 ? "prawy" : "lewy"} bok`;
         if (kody.length) K.push({ tekst: `Punktakiem zaznaczyć ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw} (${bokTxt}).`,
           punktuj: kody.map(k => ({ plk: 0, d: k.d, kod: k.kod })), widok: wPunkt(d, 120) });
         const i0 = Math.max(0, ust.findIndex(u => Math.abs(u.v - curV) < 0.01));

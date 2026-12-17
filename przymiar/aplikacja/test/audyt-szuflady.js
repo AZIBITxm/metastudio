@@ -21,7 +21,14 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   const bledy = [], typy = {}, kombinacje = [], uwagi = {};
   // teksty do przeglądu (test/teksty-szuflady.py): każdy ekran, wynik i krok raz – z pierwszą ścieżką kliknięć, w kolejności przejścia
   const teksty = [], widziane = new Set();
-  const zbierz = (rodzaj, klucz, tresc, sciezka) => { const k = rodzaj + "|" + klucz.replace(/\d+/g, "#"); if (!opcje.teksty || widziane.has(k)) return; widziane.add(k); teksty.push({ rodzaj, tresc, sciezka: sciezka.slice() }); };
+  // które liczby w zdaniu się zmieniają (do znaków ⟦ ⟧): wzór zdania → liczba wystąpień i wartości na każdej pozycji
+  const zmienne = {};
+  const liczby = t => t.replace(/\r/g, "").split("\n").flatMap(l => l.split(/(?<=[^\d\s][.!?])\s*(?=[A-ZĄĆĘŁŃÓŚŹŻℹ⚠])/)).forEach(l => {
+    l = l.trim().replace(/^\d+\.\s*/, ""); const w = l.match(/\d+(?:,\d+)?/g); if (!w) return;
+    const k = l.replace(/\d+(?:,\d+)?/g, "#"), z = zmienne[k] = zmienne[k] || { n: 0, w: w.map(() => []) }; z.n++;
+    w.forEach((x, i) => { if (z.w[i].length < 2 && !z.w[i].includes(x)) z.w[i].push(x); });
+  });
+  const zbierz = (rodzaj, klucz, tresc, sciezka) => { if (opcje.teksty) liczby(tresc); const k = rodzaj + "|" + klucz.replace(/\d+/g, "#"); if (!opcje.teksty || widziane.has(k)) return; widziane.add(k); teksty.push({ rodzaj, tresc, sciezka: sciezka.slice() }); };
   const blad = (typ, opis, sciezka) => { typy[typ] = (typy[typ] || 0) + 1; if (bledy.length < 600) bledy.push({ typ, opis, sciezka: sciezka.join(" › ") }); };
   const uwaga = typ => { uwagi[typ] = (uwagi[typ] || 0) + 1; };
   const fmt = v => String(Math.round(v));
@@ -250,5 +257,5 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   if (opcje.los) for (let k = 0; k < opcje.los; k++) { UI.ustaw({}); spec = null; wynik = null; licznik = Math.floor(los() * 1000); window.APLIKACJA.idzDo(P.producent); dfs([], P.producent); }
   else dfs([], P.producent);
   window.APLIKACJA = A0;
-  return { kombinacje: kombinacje.length, bledy, typy, uwagi, przyklad: kombinacje.slice(0, 3), teksty };
+  return { kombinacje: kombinacje.length, bledy, typy, uwagi, przyklad: kombinacje.slice(0, 3), teksty, zmienne };
 };

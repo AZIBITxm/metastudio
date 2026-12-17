@@ -281,7 +281,7 @@
   function viewFor(st, w) {
     w = w || {};
     const bok = st.listwa.bok;
-    let tgt, dist;
+    let tgt, dist, min = 0;                                     // min: odległość, przy której cała listwa / szafka mieści się w kadrze w pionie
     if (w.plk !== undefined) {
       const p = st.plk[w.plk];
       tgt = lfToCf(st.listwa, new THREE.Vector3(p.s, w.d !== undefined ? w.d : -10, PLK_TOP));
@@ -293,12 +293,12 @@
     } else if (w.cel === "korpus") {
       // 15.12: słupek (wysoki korpus) – kamera na dolną część, gdzie są szuflady (jak przy szafce 720 mm)
       const hk = K.H > 1000 && !st.oba ? Math.min(K.H, JOIN + 60) : K.H;
-      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = (w.odl || 1900) * (st.oba && K.H > 1000 ? K.H / 800 : 1);
+      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = (w.odl || 1900) * (st.oba && K.H > 1000 ? K.H / 800 : 1); if (st.oba) min = K.H * 2.45;
     } else {
-      tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, 70, FACE_Z)); dist = w.odl || 1250;
+      tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, 70, FACE_Z)); dist = w.odl || 1250; if (dist >= 1000) min = 1500;
     }
     const sg = w.sg !== undefined ? w.sg : bok === 2 ? -1 : 1;
-    dist *= Math.max(1, 1.15 / (cam.aspect || 1));             // telefon pionowo – oddal
+    dist = Math.max(dist * Math.max(1, 1.15 / (cam.aspect || 1)), min);             // telefon pionowo – oddal
     const dir = new THREE.Vector3(w.gora !== undefined ? w.gora : 0.28, w.przod !== undefined ? -w.przod : -0.75, sg).normalize();
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: root.localToWorld(tgt), pos: root.localToWorld(pos) };
