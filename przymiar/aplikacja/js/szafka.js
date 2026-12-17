@@ -46,13 +46,13 @@
 
   // S1 (Pan Adam 14.12): Klasyczna – korpus 720 · Wyższa – wysokość korpusu wpisuje się samemu · Z pochwytem – front wystaje
   // poza górną krawędź szafki (także przy wyższym korpusie: uchwyt i pochwyt to dwie różne rzeczy, pochwyt = front wystaje)
-  function rodzaj({ naglowek, dalej }) {
-    const A = window.APLIKACJA;
+  function rodzaj({ naglowek, dalej, obraz }) {      // obraz(typ) – obrazek działu (szuflady: rodzaj szuflady wybrany wcześniej)
+    const A = window.APLIKACJA, obr = t => (obraz && obraz(t)) || obrazek(t);
     A.pytanie({ tytul: "Jaka to szafka?", naglowek, wybrany: stan ? stan.typ : undefined, guziki: [
-      { t: "Klasyczna", s: "Korpus 720 mm.", img: obrazek("klas"), v: "klas" },
-      { t: "Wyższa", s: "Własna wysokość korpusu, np. 780 mm.", img: obrazek("uch"), v: "uch" },
-      { t: "Z pochwytem", s: "Front wystaje poza górną krawędź szafki.", img: obrazek("poch"), v: "poch" },
-      { t: "Słupek", s: "Wysoka szafka, szuflady na dole, nad nimi drzwi.", img: obrazek("slup"), v: "slup" }]
+      { t: "Klasyczna", s: "Korpus 720 mm.", img: obr("klas"), v: "klas" },
+      { t: "Wyższa", s: "Własna wysokość korpusu, np. 780 mm.", img: obr("uch"), v: "uch" },
+      { t: "Z pochwytem", s: "Front wystaje poza górną krawędź szafki.", img: obr("poch"), v: "poch" },
+      { t: "Słupek", s: "Wysoka szafka, szuflady na dole, nad nimi drzwi.", img: obr("slup"), v: "slup" }]
       .map(b => Object.assign(b, { ust: () => {
         if (!stan || stan.typ !== b.v) ustaw(Object.assign({ typ: b.v }, DOMYSLNE[b.v]));
       } })),
@@ -61,7 +61,7 @@
   function pochwyt({ naglowek, dalej }) {
     const A = window.APLIKACJA, d = DOMYSLNE.poch, s = stan && stan.typ === "poch" ? stan : null;
     A.pytanie({ tytul: "Jakie wymiary szafki z pochwytem?", naglowek,
-      opis: "Górny front wystaje poza górną krawędź szafki. Korpus może być klasyczny albo wyższy. Fronty razem mierz od dołu dolnego frontu do góry górnego, ze szczelinami między frontami.",
+      opis: "Górny front wystaje poza górną krawędź szafki. Korpus może być klasyczny albo wyższy. Fronty razem zmierzyć od dołu dolnego frontu do góry górnego, ze szczelinami między frontami.",
       wybrany: s && s.H === d.H && s.razem === d.razem ? "std" : undefined,
       guziki: [{ t: `Korpus ${d.H} mm, fronty razem ${d.razem} mm`, s: `front wystaje ${fmt(SZ + d.razem - d.H)} mm poza korpus`, v: "std", ust: () => ustaw({ typ: "poch", H: d.H, razem: d.razem }) }],
       pola: { naglowek: "Inne wymiary:", etykiety: ["Wysokość korpusu (mm):", "Fronty razem ze szczelinami (mm):", "Front wystaje poza korpus (mm):"],
@@ -74,7 +74,7 @@
   // „Wyższa”: wysokość wpisuje się samemu – pole na górze, kafelki to tylko podpowiedzi najczęstszych wymiarów
   function uchwyt({ naglowek, dalej }) {
     const A = window.APLIKACJA, s = stan && stan.typ === "uch" ? stan : null;
-    A.pytanie({ tytul: "Jaka jest wysokość korpusu?", naglowek, opis: "Wpisz wysokość korpusu (wymiar boku, bez nóżek) albo wybierz jedną z najczęstszych.",
+    A.pytanie({ tytul: "Jaka jest wysokość korpusu?", naglowek, opis: "Wpisać wysokość korpusu (wymiar boku, bez nóżek) albo wybrać jedną z najczęstszych.",
       wybrany: s && [780, 800, 820].includes(s.H) ? s.H : undefined,
       guziki: [780, 800, 820].map(H => ({ t: `${H} mm`, v: H, ust: () => ustaw({ typ: "uch", H }) })),
       pola: { naglowek: "Wysokość korpusu:", etykiety: ["Wysokość korpusu (mm):"], min: 300, max: 1500, wypelnij: true, wartosci: () => [stan && stan.typ === "uch" ? stan.H : null], zapisz: v => ustaw({ typ: "uch", H: Math.round(v[0]) }) },
@@ -84,7 +84,7 @@
   // S5: słupek z szufladami – wysokość słupka (szuflady na dole, nad nimi drzwi)
   function slupek({ naglowek, dalej }) {
     const A = window.APLIKACJA, s = stan && stan.typ === "slup" ? stan : null;
-    A.pytanie({ tytul: "Jaka jest wysokość słupka?", naglowek, opis: "Wpisz wysokość korpusu słupka (wymiar boku, bez nóżek) albo wybierz jedną z najczęstszych.",
+    A.pytanie({ tytul: "Jaka jest wysokość słupka?", naglowek, opis: "Wpisać wysokość korpusu słupka (wymiar boku, bez nóżek) albo wybrać jedną z najczęstszych.",
       wybrany: s && [2000, 2100, 2200].includes(s.H) ? s.H : undefined,
       guziki: [2000, 2100, 2200].map(H => ({ t: `${H} mm`, v: H, ust: () => ustaw({ typ: "slup", H }) })),
       pola: { naglowek: "Inna wysokość:", etykiety: ["Wysokość słupka (mm):"], min: 1000, max: 2800, wypelnij: true, wartosci: () => [stan && stan.typ === "slup" ? stan.H : null], zapisz: v => ustaw({ typ: "slup", H: Math.round(v[0]) }) },
@@ -95,9 +95,9 @@
     stan: () => stan ? Object.assign({}, stan) : null,
     ustaw: s => ustaw(Object.assign({}, s)),
     obrazek,
-    kroki(P, { naglowek, dalej }) {
+    kroki(P, { naglowek, dalej, obraz }) {
       const idz = k => window.APLIKACJA.idzDo(k);
-      P.szafka = () => rodzaj({ naglowek, dalej: typ => typ === "klas" ? dalej("klas") : idz(typ === "poch" ? P.szafkaPoch : typ === "slup" ? P.szafkaSlup : P.szafkaUch) });
+      P.szafka = () => rodzaj({ naglowek, obraz, dalej: typ => typ === "klas" ? dalej("klas") : idz(typ === "poch" ? P.szafkaPoch : typ === "slup" ? P.szafkaSlup : P.szafkaUch) });
       P.szafkaSlup = () => slupek({ naglowek, dalej: () => dalej("slup") });
       P.szafkaPoch = () => pochwyt({ naglowek, dalej: () => dalej("poch") });
       P.szafkaUch = () => uchwyt({ naglowek, dalej: () => dalej("uch") });

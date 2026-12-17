@@ -254,7 +254,7 @@
   function budujSzuflady(f, o) {
     const H = o.H || 720, NOGA = 100, WI = 18, G = 3, sd = o.sd != null ? o.sd : 3, D = 510, Wd = 600, wew = o.typ !== "zew", slup = o.szafka === "slup", n = f.length;
     if (f.every(v => v < 30)) {             // proporcje → mm (ekran „Ile szuflad?”)
-      const dost = slup ? 283 * n : (wew ? H - 2 * WI : H) - sd - G - (n - 1) * G, s = f.reduce((a, v) => a + v, 0);
+      const dost = slup ? 283 * n : (wew ? H - 2 * WI - sd - G : o.razem ? o.razem : H - sd - G) - (n - 1) * G, s = f.reduce((a, v) => a + v, 0);
       f = f.map(v => slup ? 283 : Math.floor(dost * v / s));
     }
     const L = [], box = (n_, r, b, x) => L.push(Object.assign({ n: n_, r, b }, x || {}));
@@ -263,10 +263,20 @@
     box("korpus bok", "korpus", [0, y0, 3, WI, y0 + H, D]); box("korpus bok", "korpus", [Wd - WI, y0, 3, Wd, y0 + H, D]);
     box("korpus wieniec", "korpus", [WI, y0, 3, Wd - WI, y0 + WI, D]); box("korpus wieniec", "korpus", [WI, y0 + H - WI, 3, Wd - WI, y0 + H, D]);
     box("plecy", "korpus", [3, y0 + 2, 0, Wd - 3, y0 + H - 3, 3]);
+    // 17.12 (pkt 8): z pochwytem – listwa nad korpusem jak w modelu „szafka szuflady 3 sztuki +”; górny front (albo drzwi) ją zasłania
+    const wyst = o.szafka === "poch" && o.razem ? Math.max(0, (o.sd0 != null ? o.sd0 : sd) + o.razem - H) : 0;
+    if (o.szafka === "poch") { const hp = Math.max(70, wyst + 32);
+      box("korpus listwa", "korpus", [0, y0 + H, D - 38, Wd, y0 + H + 18, D]); box("korpus listwa", "korpus", [0, y0 + H + 18, D - 38, Wd, y0 + H + hp, D - 20]); }
+    if (o.hlBoki) L.forEach(c => { if (c.n === "korpus bok") c.hl = true; });
     let y = y0 + (wew ? WI : 0) + sd; const fr = [];
     f.forEach((h, i) => {
       const b = wew ? [WI + 3, y, D - 19 - (o.typ === "dwa" ? 22 : 0), Wd - WI - 3, y + h, D - (o.typ === "dwa" ? 22 : 0)] : [2, y, D, Wd - 2, y + h, D + 19];
       fr.push({ b, i });
+      if (o.prowadnice) {         // Mocowanie › Prowadnica: szafka bez szuflad, pomarańczowe prowadnice na bokach (oś 57 mm nad dołem frontu)
+        const os = y + 57, zp = D - 2 - (o.cof || 0);
+        [[WI, WI + 12], [Wd - WI - 12, Wd - WI]].forEach(([a, c]) => box("prowadnica", "okucie2", [a, os - 24, 60, c, os + 24, zp], { hl: true }));
+        y += h + G; return;
+      }
       // szuflada za frontem: boki, tył i dno (prosta skrzynka)
       const sy0 = y + 12, sy1 = Math.max(sy0 + 40, Math.min(y + h - 25, sy0 + 230)), zf = b[2] - 2, zt = 40;
       box("szuflada", "szuflada", [WI + 12, sy0, zt, WI + 28, sy1, zf]); box("szuflada", "szuflada", [Wd - WI - 28, sy0, zt, Wd - WI - 12, sy1, zf]);
@@ -274,13 +284,13 @@
       y += h + G;
     });
     const hl = o.hl || [];
-    fr.forEach(({ b, i }) => box("front", "front", b, { hl: hl.includes(i), prz: wew && !hl.includes(i), fi: i }));
+    if (!o.prowadnice) fr.forEach(({ b, i }) => box("front", "front", b, { hl: hl.includes(i), fi: i }));
     if (slup) {          // drzwi nad szufladami (przy szufladach wewnętrznych nad nimi półka)
       if (wew) box("korpus półka", "korpus", [WI, y - G, 3, Wd - WI, y - G + WI, D - 30]);
       const yb = y + (wew ? WI : 0);
-      if (y0 + H - 2 - yb > 60) box("front drzwi", "front", [2, yb, D, Wd - 2, y0 + H - 2, D + 19]);
+      if (y0 + H - 2 - yb > 60 && o.typ !== "dwa") box("front drzwi", "front", [2, yb, D, Wd - 2, y0 + H - 2, D + 19]);
     }
-    if (o.typ === "dwa") box("front drzwi", "front", [2, y0 + 2, D, Wd - 2, y0 + H - 2, D + 19], { prz: true });
+    if (o.typ === "dwa") box("front drzwi", "front", [2, y0 + 2, D, 21, y0 + H - 2 + (wyst ? wyst + 2 : 0), D + 596]);      // drzwi otwarte – widać szuflady za nimi
     return L;
   }
   const DIR_SZ = [0.4, 0.2, 1];
@@ -288,7 +298,7 @@
     const kl = JSON.stringify(["sz", f, o]);
     if (pamiec.has(kl)) return pamiec.get(kl);
     let s = null;
-    try { const L = budujSzuflady(f.slice(), o); L.forEach(c => { c.s = sciany(c); }); const u = obraz(L, null, DIR_SZ);
+    try { const L = budujSzuflady(f.slice(), o); L.forEach(c => { c.s = sciany(c); }); const u = obraz(L, o.kadr || null, DIR_SZ);
       if (u) s = `<svg class="mini ax k3d sz3d" viewBox="0 0 80 68" aria-hidden="true"><image href="${u}" width="80" height="68"/></svg>`; } catch (e) { s = null; }
     pamiec.set(kl, s); return s;
   }
@@ -398,7 +408,7 @@
     // o.slup – słupek: szuflady na dole, nad nimi drzwi (reszta wysokości o.H); o.hl – podświetlony front (od dołu)
     szuflady: (wagi, o) => {
       o = o || {}; const hl = o.hl != null ? [o.hl] : undefined;
-      if (o.H) return svgSzuflady(wagi, { typ: o.typ || "zew", szafka: o.szafka || (o.slup ? "slup" : "klas"), H: o.H, sd: o.sd, hl: hl || [] });
+      if (o.H) return svgSzuflady(wagi, { typ: o.typ || "zew", szafka: o.szafka || (o.slup ? "slup" : "klas"), H: o.H, razem: o.razem, sd: o.sd, sd0: o.sd0, hl: hl || [] });
       if (o.slup) {
         const H = o.H || 2000, f = wagi.map(v => v < 30 ? 283 : v), suma = f.reduce((a, v) => a + v, 0);
         return svg("szafka słupek", { bez: /^(zawias|prowadnik)/, fronty: [...f, Math.max(200, H - suma - 3 * f.length)], hl: hl || f.map((_, i) => i), przezr: o.typ === "dwa" ? 1 : undefined });
@@ -407,8 +417,13 @@
       if (o.typ === "wew") return svg("szafka szuflady front wewnętrzny", { fronty: wagi, hl });
       return svg("szafka szuflady 3 szt", { bez: SZ, fronty: wagi, hl });
     },
-    mocProwadnica: () => svg("szafka szuflady 3 szt", { bez: new RegExp(SZ.source + "|^front"), hlBok: "l" }),
-    mocFront: () => svg("szafka szuflady 3 szt", { bez: SZ, hl: [1] }),
+    // 17.12 (pkt 8): Mocowanie na wybranym meblu (f – fronty albo proporcje, o – mebel z js/app.js)
+    mocProwadnica: (f, o) => o ? svgSzuflady(f, { typ: o.typ, szafka: o.szafka, H: o.H, razem: o.razem, sd: o.sd, cof: o.cof, prowadnice: 1 }) : svg("szafka szuflady 3 szt", { bez: new RegExp(SZ.source + "|^front"), hlBok: "l" }),
+    mocFront: (f, o) => o ? svgSzuflady(f, { typ: o.typ, szafka: o.szafka, H: o.H, razem: o.razem, sd: o.sd, hl: f.map((_, i) => i) }) : svg("szafka szuflady 3 szt", { bez: SZ, hl: [1] }),
+    // „Jaka to szafka?” w dziale Szuflady – z wybranym rodzajem szuflady; ten sam kadr, żeby było widać różnicę wysokości (słupek osobno)
+    szafkaSzuflad: (typ, rodzaj) => { const H = { klas: 720, uch: 780, poch: 720, slup: 2000 }[typ], z = rodzaj !== "zew";
+      const f = typ === "slup" ? [283, 283, 283] : [2, 2, 1];
+      return svgSzuflady(f, { typ: rodzaj, szafka: typ, H, razem: typ === "poch" ? 755 : null, sd: 3, hl: typ === "slup" ? [0, 1, 2] : typ === "poch" && !z ? [2] : [], hlBoki: typ === "uch", kadr: typ === "slup" ? null : [0, 0, 0, 600, 890, rodzaj === "dwa" ? 1106 : 529] }); },
     // rodzaj szafki (szafka.js)
     szafkaRodzaj: typ => typ === "slup" ? svg("szafka słupek", { bez: /^(zawias|prowadnik)/, fronty: [283, 283, 283, 1100], hl: [0, 1, 2] })
       : typ === "poch" ? svg("szafka szuflady 3 sztuki +", { bez: SZ, hl: [2] })

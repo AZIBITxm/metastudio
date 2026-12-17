@@ -96,8 +96,23 @@
     return svg(b, `0 0 ${W} ${yb + 30}`, "rysunek sz-rys-front");
   }
 
+  // 17.12 (pkt 7): przybliżenie dolnej krawędzi frontu przy elemencie odniesienia (wzór: zawiasy) – strzałka i wymiar na żywo
+  // zew – front obok boku szafki (dolne krawędzie); wew – front nad wieńcem dolnym
+  function polozenie(v, o) {
+    const Yb = 100, d = v === 0 ? 0 : Math.sign(v) * Math.min(40, 6 + Math.abs(v) * 2.2), BR = "#5b4a36", FM = `font-family="Arial,sans-serif"`;
+    const tx = (x, y, t, st) => `<text x="${x}" y="${y}" text-anchor="middle" ${FM} ${st || `font-size="13" font-weight="700" fill="${BR}"`}>${t}</text>`;
+    const rect = (x, y, w, h, f, k) => `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, h)}" fill="${f}" stroke="${k}" stroke-width="2"/>`;
+    const kr = (y, x0, x1) => `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    const strz = (x, ya, yb) => Math.abs(ya - yb) < 1 ? "" : `<line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${OR}" stroke-width="2.4"/>` + [[ya, yb], [yb, ya]].map(([p, q]) => { const k = q > p ? 1 : -1; return `<polygon points="${x},${p} ${x - 6},${p + 10 * k} ${x + 6},${p + 10 * k}" fill="${OR}"/>`; }).join("");
+    let b;
+    if (o.wew) b = rect(24, Yb, 252, 34, "#e9e2d8", "#8a7a66") + tx(150, Yb + 22, "wieniec dolny") + rect(24, -4, 252, Yb - d + 4, "#f6e3c8", OR) + tx(150, 40, o.co) + kr(Yb, 276, 300) + kr(Yb - d, 276, 300) + strz(292, Yb - d, Yb);
+    else b = rect(20, -4, 118, Yb + 4, "#e9e2d8", "#8a7a66") + tx(79, 40, "bok szafki") + rect(144, -4, 118, Yb - d + 4, "#f6e3c8", OR) + tx(203, 40, o.co) + kr(Yb, 138, 300) + kr(Yb - d, 262, 300) + strz(288, Yb - d, Yb);
+    b += tx(150, 172, `${o.wew ? "szczelina " : v > 0 ? "+" : ""}${v < 0 ? "−" + Math.abs(v) : v} mm`, `font-size="24" font-weight="800" fill="${OR}"`);
+    return `<svg viewBox="0 0 300 180" style="width:min(320px,calc(100% - 108px));height:auto;background:#fffaf3;border-radius:12px" aria-hidden="true">${b}</svg>`;
+  }
+
   // 14.12 (v59): obrazki szafek z modeli 3D Pana Adama (js/szafki-3d.js); bez WebGL – dotychczasowe rysunki
   const K3 = window.SZAFKI_3D, z3 = (f, stary) => K3 ? (...a) => f(...a) || stary(...a) : stary;
   window.OBRAZKI_SZUFLADY = { rodzaj: z3(t => K3.rodzaj(t), rodzaj), szuflady: z3((w, o) => K3.szuflady(w, o), szuflady), korpus, prowadnica,
-    mocProwadnica: z3(() => K3.mocProwadnica(), mocProwadnica), mocFront: z3(() => K3.mocFront(), mocFront), frontOtwory };
+    mocProwadnica: z3((f, o) => K3.mocProwadnica(f, o), mocProwadnica), mocFront: z3((f, o) => K3.mocFront(f, o), mocFront), frontOtwory, polozenie };
 })();

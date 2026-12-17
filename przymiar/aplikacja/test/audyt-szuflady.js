@@ -29,24 +29,29 @@ window.AUDYT_SZUFLADY = async function (opcje) {
 
   // ---------- teksty ----------
   // żadnych skrótów roboczych ani notatek: „do potwierdzenia”, „w przygotowaniu”, skróty katalogowe FA / NF / FAS / FST, „podpiny”, „wychodzi”
-  const ZAKAZ = /do potwierdzenia|w przygotowaniu|wartość robocza|Pan(a|u)? Adam|\bwątek|TERAZ W PRACY|Placeholder|\bFAS?\b|\bNF\b|\bFST\b|podpin|górny wychodzi|\bel\. |film Blum|automatyczn\w* przyrząd|\bNL\b|Na pinach|⚠ brak|undefined|NaN|\bnull\b/;
-  const sprawdzZakaz = (gdzie, t, sciezka) => { const m = ZAKAZ.exec(tekst(t)); if (m) blad("tekst: zakazany skrót / notatka robocza na ekranie", `${gdzie}: „${m[0]}” – ${tekst(t).slice(Math.max(0, m.index - 40), m.index + 40)}`, sciezka); };
+  const ZAKAZ = /do potwierdzenia|w przygotowaniu|wartość robocza|Pan(a|u)? Adam|\bwątek|TERAZ W PRACY|Placeholder|\bFAS?\b|\bNF\b|\bFST\b|podpin|górny wychodzi|\bel\. |film Blum|automatyczn\w* przyrząd|\bNL\b|[Nn]a pinach|⚠ brak|undefined|NaN|\bnull\b/;
+  // 17.12: teksty bezosobowe, bez trybu rozkazującego, bez „ustaw” i „należy”
+  const ROZKAZ = /(^|[^a-ząćęłńóśźż])(ustaw|należy|przygotuj|połącz|załóż|włóż|wyjmij|zdejmij|przyłóż|przykręć|dokręć|odkręć|poluzuj|przesuń|odsuń|dosuń|obróć|oprzyj|opuść|zaznacz|sprawdź|wybierz|wpisz|podaj|cofnij|zmierz|mierz|zmniejsz|zmień|nawierć|przełóż|przejdź|wsuń|skręć|połóż|podnieś|ustawisz|zaznaczysz|montujesz|możesz)(?![a-ząćęłńóśźż])/i;
+  const sprawdzZakaz = (gdzie, t, sciezka) => { const r = ROZKAZ.exec(tekst(t)); if (r) blad("tekst: tryb rozkazujący albo „należy”", `${gdzie}: „${r[2]}” – ${tekst(t).slice(Math.max(0, r.index - 30), r.index + 50)}`, sciezka); const m = ZAKAZ.exec(tekst(t)); if (m) blad("tekst: zakazany skrót / notatka robocza na ekranie", `${gdzie}: „${m[0]}” – ${tekst(t).slice(Math.max(0, m.index - 40), m.index + 40)}`, sciezka); };
   const tekstEkr = () => { const e = document.getElementById("ekr-pytanie"); return e ? e.innerText : ""; };
   // pełne mm: żadnych dziesiątych (poza oznaczeniami katalogowymi: Ø, wkręty 3,5 × 15, nośność)
   const KAT = /Ø\s?\d+(,\d)?(\s?×\s?\d+)?|\d+,\d+\s?×\s?\d+|\d+,\d+\s?\/\s?−\d+,\d+|\+\d+,\d\/−\d+,\d/g;
   const dzies = t => (tekst(t).replace(KAT, "").match(/\b\d+[,.]\d+\b/g) || []);
 
   // ---------- gałęzie ekranu ----------
-  const KATEG = /^(Jakiego producenta są szuflady\?|Który system .*|Jaka to szuflada\?|Ile szuflad\?|Jaka to szafka\?|Jaka jest długość prowadnicy\?|Co montujesz\?|Jak ustawić przyrząd\?|Jaka jest wysokość boku szuflady\?)$/;
+  const KATEG = /^(Jakiego producenta są szuflady\?|Który system .*|Jaka to szuflada\?|Ile szuflad\?|Jaka to szafka\?|Jaka jest długość prowadnicy\?|Mocowanie|Jak ustawić przyrząd\?|Jaka jest wysokość boku szuflady\?)$/;
   const WLASNE = {          // wartości wpisywane z ręki (pola) – na zmianę z kafelkami
     "Jaka jest wysokość korpusu?": [[650], [800], [900]],
     "Jakie wymiary szafki z pochwytem?": [[720, 760], [780, 815]],
-    "Jaka szczelina pod dolnym frontem?": [[2], [5]],
     "Jaka jest wysokość słupka?": [[1950], [2250]],
     "Ile front zachodzi na bok korpusu?": [[18]],
     "Jaka szczelina między frontem a bokiem korpusu?": [[4]],
   };
   function galezie(s) {
+    if (s.polozenie) {       // 17.12: położenie frontu −/+ – na zmianę domyślne 3 mm i skrajne wartości
+      const w = [null, 0, s.polozenie.min, 5, 30][licznik % 5];
+      return [{ nazwa: w == null ? "domyślnie" : `${w} mm`, f: () => { if (w != null) s.polozenie.ustaw(w); s.dalej(); } }];
+    }
     const opc = (s.guziki || []).filter(g => !g.wyl);
     const zapiszPola = () => { if (!s.pola) return true; const v = s.pola.wartosci(); if (!v || v.some(x => x == null || isNaN(x))) return false; s.pola.zapisz(v); return true; };
     if (KATEG.test(s.tytul) || !s.pola) {
@@ -76,6 +81,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     pokazWynik: o => { wynik = Object.assign({ typ: "front" }, o, { html: o.html }); },
     pokazAnimacje: () => {}, resetHistorii: () => {} });
   const stanSzafki = () => JSON.stringify(window.SZAFKA.stan());
+  let ziarno = opcje.seed * 7919 + 17; const los = () => { ziarno = (ziarno * 1103515245 + 12345) % 2147483648; return ziarno / 2147483648; };
   function dfs(sciezka, ekran) {
     if (kombinacje.length >= opcje.max) return;
     if (wynik) { const w = wynik; wynik = null; sprawdz(w, sciezka); return; }
@@ -98,7 +104,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
       return;
     }
     const nowyEkran = () => { UI.ustaw(JSON.parse(odp0)); const s = JSON.parse(sz0); if (s) window.SZAFKA.ustaw(s); spec = null; wynik = null; ostatniEkran = ekran; ekran(); return spec; };
-    for (let i = 0; i < n; i++) {
+    for (const i of opcje.los ? [Math.floor(los() * n)] : Array.from({ length: n }, (_, j) => j)) {      // los: jedna losowa gałąź
       const s = nowyEkran(); if (!s) break;
       const gs = galezie(s), g = gs[Math.min(i, gs.length - 1)];
       if (!g) { blad("audyt: ekran zmienił liczbę wyborów", s.tytul, sciezka); continue; }
@@ -148,9 +154,9 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     [1, 2].forEach(b => osie.forEach(h => glab.forEach(d => ocz.push({ b, h, d }))));
     const pkt = [].concat(...a.kroki.map(k => k.punch));
     // 15.12 (nadzór): komplet krok po kroku – najpierw listwy, potem płaskowniki, potem elementy uzupełniające
-    if (scen.kroki.some(k => /komplet/.test(k.tekst))) {
-      if (!/^Połącz listwę/.test(scen.kroki[0].tekst)) blad("animacja: komplet nie zaczyna się od połączenia listew", scen.kroki[0].tekst.slice(0, 80), sciezka);
-      const iPl = scen.kroki.findIndex(k => /^Załóż płaskownik/.test(k.tekst)), iEl = scen.kroki.findIndex(k => /dosuń element uzupełniający/.test(k.tekst)), iPrz = scen.kroki.findIndex(k => /^Przyłóż komplet/.test(k.tekst));
+    if (wy.komplet && scen.kroki.some(k => /który był u góry/.test(k.tekst))) {
+      if (!/^Listwę lewą i prawą połączyć/.test(scen.kroki[0].tekst)) blad("animacja: komplet nie zaczyna się od połączenia listew", scen.kroki[0].tekst.slice(0, 80), sciezka);
+      const iPl = scen.kroki.findIndex(k => /^Płaskownik szuflady/.test(k.tekst)), iEl = scen.kroki.findIndex(k => /lement uzupełniający przyłożyć/.test(k.tekst)), iPrz = scen.kroki.findIndex(k => /^Przyrząd przyłożyć/.test(k.tekst));
       if (!(iPl > 0 && iEl > iPl && iPrz > iEl)) blad("animacja: komplet – kolejność listwy › płaskowniki › elementy › przyłożenie", `${iPl}/${iEl}/${iPrz}`, sciezka);
     }
     const miarka = scen.kroki.filter(k => /miarką/.test(k.tekst)).map(k => k.tekst).join(" ");
@@ -175,11 +181,12 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     // kroki: 3D zgodne z tekstem
     a.kroki.forEach((k, i) => {
       const t = k.tekst, gdzie = `krok ${i + 1}`;
-      if (/Punktuje się|Zaznacz punktakiem/.test(t) !== k.punch.length > 0) blad("krok: tekst „Punktuje się” ≠ punkty w 3D", `${gdzie}: ${t.slice(0, 80)} (punkty: ${k.punch.length})`, sciezka);
+      if (/[Pp]unktakiem zaznaczyć/.test(t) !== k.punch.length > 0) blad("krok: tekst „Punktuje się” ≠ punkty w 3D", `${gdzie}: ${t.slice(0, 80)} (punkty: ${k.punch.length})`, sciezka);
       k.punch.forEach(p => {
         if (!k.naBoku || p.bok !== k.listwa.bok) blad("krok: punktowanie bez przyrządu przyłożonego do boku", gdzie, sciezka);
         if (p.h < -TOL || p.h > H + TOL || p.d < -TOL || p.d > a.Dg + TOL) blad("bok: punkt poza bokiem (w powietrzu)", `${gdzie}: ${fmt(p.h)}/${fmt(p.d)}`, sciezka);
       });
+      { const b = k.naBoku && (/(?:Prawy bok:|do prawego boku|prawy bok\))/.test(t) ? 1 : /(?:Lewy bok:|do lewego boku|lewy bok\))/.test(t) ? 2 : 0); if (b && b !== k.listwa.bok) blad("krok: prawy / lewy bok w tekście ≠ 3D", `${gdzie}: ${t.slice(0, 60)}`, sciezka); }
       const m = /na (\d+)(?: i (\d+))? mm od przedniej/.exec(t);
       if (m && k.punch.length) { const l = [m[1], m[2]].filter(Boolean).map(Number); if (l.some(x => !k.punch.some(p => fmt(p.d) === fmt(x)))) blad("krok: wymiar w tekście ≠ punkty w 3D", `${gdzie}: ${l.join(", ")} / ${[...new Set(k.punch.map(p => fmt(p.d)))].join(", ")}`, sciezka); }
       // nic nie wystaje poza korpus: płaskowniki z elementem uzupełniającym między wieńcami
@@ -188,17 +195,17 @@ window.AUDYT_SZUFLADY = async function (opcje) {
       });
       // piny tylko w otworach listwy U9–U11
       k.plyty.filter(pl => pl.pin).forEach(pl => { if (!BAZY_LF.some(x => Math.abs(x - pl.s) < 0.01)) blad("krok: pin poza otworem listwy", `${gdzie}: płaskownik na ${pl.s}`, sciezka); });
-      const pm = /(?:otworu|otwór) (U9|U10|U11)\b/.exec(t);
+      const pm = /do otworu (U9|U10|U11)\b/.exec(t);
       if (pm && !/wyjmuje się pin z otworu|pin wyjmuje się z otworu|[wW]yjmij pin z otworu/.test(t.slice(0, pm.index + 12)) && !k.plyty.some(pl => pl.pin && Math.abs(pl.s - kodBazy[pm[1]]) < 0.01)) blad("krok: pin z tekstu nie siedzi w otworze listwy", `${gdzie}: ${pm[1]}`, sciezka);
       // odczyt na podziałce = płaskownik w 3D
       if (k.odczyt) { const pl = k.plyty.find(x => x.j === k.odczyt.plk); if (!pl || fmt(pl.s) !== String(k.odczyt.s)) blad("krok: odczyt ≠ położenie płaskownika w 3D", `${gdzie}: odczyt ${k.odczyt.s}, płaskownik ${pl ? fmt(pl.s) : "brak"}`, sciezka);
-        const mt = /wskazywał\w* (\d+)/.exec(t); if (mt && mt[1] !== String(k.odczyt.s)) blad("krok: liczba w tekście ≠ odczyt", `${gdzie}: ${mt[1]} / ${k.odczyt.s}`, sciezka); }
+        const mt = /przy wartości (\d+)/.exec(t); if (mt && mt[1] !== String(k.odczyt.s)) blad("krok: liczba w tekście ≠ odczyt", `${gdzie}: ${mt[1]} / ${k.odczyt.s}`, sciezka); }
       // bolec
-      const bm = /Włóż bolec w otwór (U\d+)/.exec(t);
+      const bm = /Bolec włożyć w otwór (U\d+)/.exec(t);
       if (bm) { const b = DANE.bolec.find(x => x.kod === bm[1]); if (!k.bolec || !b || Math.abs(k.bolec.x - b.x) > 0.01) blad("krok: bolec w innym otworze niż w tekście", `${gdzie}: ${bm[1]}`, sciezka); }
-      if (/bolec oprze się o górę korpusu/.test(t) && (!k.bolec || Math.abs(k.bolec.h - (H + 2.5)) > TOL)) blad("krok: bolec nie opiera się o górę korpusu", `${gdzie}: bolec ${k.bolec ? fmt(k.bolec.h) : "brak"}, H ${H}`, sciezka);
-      if (/równo ze spodem korpusu/.test(t) && Math.abs(k.x0 - (k.listwa.bok === 2 ? JOIN : 0)) > TOL) blad("krok: listwa nie jest równo ze spodem", `${gdzie}: ${fmt(k.x0)}`, sciezka);
-      if (/oprze się na wieńcu dolnym|opiera się na wieńcu dolnym|leżeć na wieńcu dolnym|krawędzią na wieńcu dolnym/.test(t) && k.naBoku) {
+      if (/bolec oprzeć o górną krawędź boku/.test(t) && (!k.bolec || Math.abs(k.bolec.h - (H + 2.5)) > TOL)) blad("krok: bolec nie opiera się o górę korpusu", `${gdzie}: bolec ${k.bolec ? fmt(k.bolec.h) : "brak"}, H ${H}`, sciezka);
+      if (/wyrównać ze spodem boku/.test(t) && Math.abs(k.x0 - (k.listwa.bok === 2 ? JOIN : 0)) > TOL) blad("krok: listwa nie jest równo ze spodem", `${gdzie}: ${fmt(k.x0)}`, sciezka);
+      if (/oprzeć na wieńcu dolnym|leży na wieńcu dolnym/.test(t) && k.naBoku) {
         const dol = Math.min(...k.plyty.map(pl => pl.lo));
         if (Math.abs(dol - wien) > TOL) blad("krok: przyrząd nie opiera się na wieńcu dolnym", `${gdzie}: najniżej ${fmt(dol)} mm, wieniec ${wien}`, sciezka);
       }
@@ -212,7 +219,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
       if (/podaje instrukcja producenta/.test(t)) uwaga("front bez animacji: brak wymiarów w katalogu");
       else if (/Wysokość otworów zależy od położenia frontu/.test(t)) uwaga("front bez animacji: otwory według położenia frontu");
       else if (/górny otwór wypada|dolny otwór wypada/.test(t)) uwaga("front bez animacji: front za niski na bok szuflady");
-      else if (/Otwory zaznacz miarką/.test(t)) uwaga("front bez animacji: przyrząd bez ustawienia – miarka");
+      else if (/zaznaczyć na froncie kreską ołówkiem/.test(t)) uwaga("front bez animacji: przyrząd bez ustawienia – miarka");
       else blad("front: brak instrukcji bez podanego powodu", t.slice(0, 160), sciezka);
       return;
     }
@@ -228,7 +235,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     pkt.forEach(p => { if (!ocz.some(o => bl(p, o))) blad("front: punkt poza otworami z wyniku", `u ${fmt(p.u)} v ${fmt(p.v)}`, sciezka); });
     pkt.forEach(p => { if (p.u < -TOL || p.u > a.H + TOL || p.v < -TOL || p.v > a.W + TOL) blad("front: punkt poza frontem", `u ${fmt(p.u)} v ${fmt(p.v)}`, sciezka); });
     a.kroki.forEach((k, i) => {
-      if (/Punktuje się|Zaznacz punktakiem/.test(k.tekst) !== k.punch.length > 0) blad("front: tekst „Punktuje się” ≠ punkty w 3D", `krok ${i + 1}`, sciezka);
+      if (/[Pp]unktakiem zaznaczyć/.test(k.tekst) !== k.punch.length > 0) blad("front: tekst „Punktuje się” ≠ punkty w 3D", `krok ${i + 1}`, sciezka);
       if (!k.punch.length) return;
       // bolec oparty o krawędź frontu (dolną): środek bolca 2,5 mm za krawędzią
       if (!k.bolce.length || !k.bolce.some(b => Math.abs(Math.abs(b.u - (scen.wynik.uDol != null ? scen.wynik.uDol : 0)) - 2.5) <= TOL)) blad("front: bolec nie opiera się o dolną krawędź frontu", `krok ${i + 1}: ${k.bolce.map(b => fmt(b.u)).join(",")}`, sciezka);
@@ -240,7 +247,8 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   // ---------- start ----------
   UI.ustaw({}); spec = null; wynik = null;
   window.APLIKACJA.idzDo(P.producent);
-  dfs([], P.producent);
+  if (opcje.los) for (let k = 0; k < opcje.los; k++) { UI.ustaw({}); spec = null; wynik = null; licznik = Math.floor(los() * 1000); window.APLIKACJA.idzDo(P.producent); dfs([], P.producent); }
+  else dfs([], P.producent);
   window.APLIKACJA = A0;
   return { kombinacje: kombinacje.length, bledy, typy, uwagi, przyklad: kombinacje.slice(0, 3), teksty };
 };

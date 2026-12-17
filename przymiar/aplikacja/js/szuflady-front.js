@@ -11,6 +11,7 @@
   const fmt = v => String(Math.round(v));
   const OFF = 25;                         // rząd O15–O28 elementu uzupełniającego od osi płaskownika (SILNIK.PRZ_OFF)
   const BOLCE = { 1: [{ kod: "U12", x: 7.5 }, { kod: "U13", x: 47.5 }], 2: [{ kod: "U14", x: 678.5 }, { kod: "U15", x: 638.5 }] };
+  const duza = t => t[0].toUpperCase() + t.slice(1);
   const KS = () => window.KREATOR_SZUFLAD;
   // odczyt płaskownika dla wysokości h (od dołu frontu) i bolca b: strona 1 – u = x − (xb + 2,5); strona 2 (obrót) – u = (xb − 2,5) − x
   const x0 = (strona, b) => strona === 1 ? b.x + 2.5 : b.x - 2.5;
@@ -43,41 +44,41 @@
     const pkt = (s, h) => ({ kf3: FS.otworRzedu(el.kod, s, el.setv), kod: el.kod });
     const wid = (nr, h) => ({ u: h, v: nr === 1 ? c + 40 : W - c - 40, odl: 520 });
     const pierwszy = U.s1[0];
-    k({ tekst: `Przygotuj listwy kątowe lewą i prawą skręcone w jedną listwę, płaskownik z elementem uzupełniającym, bolec i punktak. Połóż ${nazwa || "front"} licem do dołu.${inne ? ` Te same punkty zaznacz potem na ${inne}.` : ""}`,
+    k({ tekst: `${duza(nazwa || "front")} położyć licem do dołu. Listwę lewą i prawą połączyć w jedną listwę kątową.${inne ? ` Te same punkty zaznaczyć potem na ${inne}.` : ""}`,
       stan: { kat: kat(1, pierwszy.b, 0) }, podswietl: ["L", "P"], widok: { u: hf / 2, v: W / 2, odl: 1100 } });
-    k({ tekst: `Włóż bolec w otwór ${pierwszy.b.kod} przy końcu L listwy, od wewnętrznej strony kąta.`, stan: { bolecPlk: { on: 1, x: pierwszy.b.x } }, podswietl: ["bolecPlk"], widok: { kf: [pierwszy.b.x, 0], odl: 380 } });
-    k({ tekst: `Załóż płaskownik na listwę i przesuń go tak, aby otwór pomiarowy wskazywał ${fmt(pierwszy.s)} mm na podziałce listwy. Dokręć śruby motylkowe.`,
+    k({ tekst: `Bolec włożyć w otwór ${pierwszy.b.kod} przy końcu L listwy, od wewnętrznej strony kąta.`, stan: { bolecPlk: { on: 1, x: pierwszy.b.x } }, podswietl: ["bolecPlk"], widok: { kf: [pierwszy.b.x, 0], odl: 380 } });
+    k({ tekst: `Płaskownik przykręcić do listwy i ustawić tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(pierwszy.s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`,
       stan: { plk: { on: 1, s: pierwszy.s } }, podswietl: ["plk"], odczyt: fmt(pierwszy.s), widok: { kf: [pierwszy.s, 20], odl: 420 } });
-    k({ tekst: `Odsuń element uzupełniający: ustaw jego kreskę 0 na ${fmt(el.setv)} mm na podziałce płaskownika i dokręć śruby. Otwór ${el.kod} wypadnie ${fmt(c)} mm od bocznej krawędzi frontu.`,
+    k({ tekst: `Kreskę 0 elementu uzupełniającego ustawić na ${fmt(el.setv)} mm na podziałce płaskownika i dokręcić śruby. Otwór ${el.kod} wypadnie ${fmt(c)} mm od bocznej krawędzi frontu.`,
       stan: { prz: { on: 1, setv: el.setv } }, podswietl: ["plk"], widok: { kf: [pierwszy.s, 40], odl: 380 } });
     let bol = pierwszy.b, naFr = false;
     [1, 2].forEach(nr => {
       const L = nr === 1 ? U.s1 : U.s2, kr = nr === 1 ? "prawej" : "lewej";
       L.forEach((x, i) => {
         if (nr === 2 && i === 0) {
-          k({ tekst: `Zdejmij listwę z frontu i obróć ją. Przełóż bolec w otwór ${x.b.kod} przy końcu P listwy.`, stan: { kat: kat(2, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 }, czas: 2200 });
+          k({ tekst: `Listwę zdjąć z frontu i obrócić. Bolec przełożyć do otworu ${x.b.kod} przy końcu P listwy.`, stan: { kat: kat(2, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 }, czas: 2200 });
           bol = x.b; naFr = false;
         } else if (x.b !== bol) {
-          k({ tekst: `Zdejmij listwę z frontu i przełóż bolec w otwór ${x.b.kod}.`, stan: { kat: kat(nr, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 } });
+          k({ tekst: `Listwę zdjąć z frontu. Bolec przełożyć do otworu ${x.b.kod}.`, stan: { kat: kat(nr, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 } });
           bol = x.b; naFr = false;
         }
         if (i > 0 || nr === 2)
-          k({ tekst: `Poluzuj śruby motylkowe płaskownika, przesuń go tak, aby otwór pomiarowy wskazywał ${fmt(x.s)} mm na podziałce listwy, i dokręć śruby.`,
+          k({ tekst: `Płaskownik przesunąć tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(x.s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`,
             stan: { plk: { s: x.s } }, podswietl: ["plk"], odczyt: fmt(x.s), widok: naFr ? wid(nr, x.h) : { kf: [x.s, 20], odl: 420 } });
         if (!naFr) {
-          k({ tekst: `Przyłóż listwę grubym ramieniem do ${kr} bocznej krawędzi frontu. Bolec oprzyj o dolną krawędź frontu.`,
+          k({ tekst: `Grube ramię listwy przyłożyć do ${kr} bocznej krawędzi frontu. Bolec oprzeć o dolną krawędź frontu.`,
             stan: { kat: kat(nr, x.b, 1) }, podswietl: ["L", "P"], widok: wid(nr, x.h + 60), czas: 2000,
             napisy: [{ t: "bolec o dolną krawędź", u: -6, v: nr === 1 ? 8 : W - 8, w: 12 }] });
           naFr = true;
         }
-        k({ tekst: `Zaznacz punktakiem otwór ${el.kod}: ${fmt(x.h)} mm od dolnej krawędzi frontu, ${fmt(c)} mm od ${kr} krawędzi.`,
+        k({ tekst: `Punktakiem zaznaczyć otwór ${el.kod}: ${fmt(x.h)} mm od dolnej krawędzi frontu, ${fmt(c)} mm od ${kr} krawędzi.`,
           punktuj: [pkt(x.s, x.h)], widok: wid(nr, x.h) });
       });
     });
-    k({ tekst: `Zdejmij przyrząd. Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolecPlk: { on: 0 } }, widok: { u: hf / 2, v: W / 2, odl: 1100 } });
+    k({ tekst: `Przyrząd zdjąć. Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolecPlk: { on: 0 } }, widok: { u: hf / 2, v: W / 2, odl: 1100 } });
     const punkty = [].concat(...hs.map(h => [{ u: h, v: c }, { u: h, v: W - c }]));
     return { silnik: "FRONTY_SILNIK", front: { H: hf, W }, bolce: [], plaskownik: true, kroki: K, wynik: { punkty, uDol: 0 },
-      koniec: "Punkty mocowania frontu są zaznaczone. Nawierć otwory i przykręć mocowanie frontu według instrukcji producenta." };
+      koniec: "Punkty mocowania frontu są zaznaczone. Nawiercić otwory i przykręcić mocowanie frontu według instrukcji producenta." };
   }
   window.KREATOR_FRONTU_SZUFLADY = { ustawienia, scenariusz, element };
 })();

@@ -99,7 +99,28 @@
     cab.bot = boxCF(0, 0, z1, 18, Dg, z2, WOOD_EDGE);
     cab.top = boxCF(H - 18, 0, z1, H, Dg, z2, WOOD_EDGE);
     [cab.s1, cab.s2, cab.bot, cab.top].forEach(m => g.add(m));
+    buildMebel(g);
     cab.g = g; root.add(g);
+  }
+  // 17.12 (szuflady, pkt 8): wybrany mebel – nóżki, listwa pochwytu, słupek (drzwi nad szufladami, półka), fronty szuflad i drzwi.
+  // K.mebel (js/app.js): {typ: "zew" | "wew" | "dwa", szafka: "klas" | "uch" | "poch" | "slup", H, razem, sd, cof, fronty}; bez K.mebel – sam korpus
+  const DUCH = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.4, depthWrite: false });
+  const NOGA = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.7 });
+  function buildMebel(g) {
+    cab.fr = null; const M = K.mebel; if (!M) return;
+    const { H, Dg, Wi } = K, z0 = FACE_Z - 18, z3 = FACE_Z + Wi + 18, G = 3, GF = 18, wew = M.typ !== "zew";
+    [[40, z0 + 45], [40, z3 - 75], [Dg - 70, z0 + 45], [Dg - 70, z3 - 75]].forEach(([y, z]) => g.add(boxCF(-100, y, z, 0, y + 30, z + 30, NOGA)));
+    const wyst = M.szafka === "poch" && M.razem ? Math.max(0, M.sd + M.razem - H) : 0;
+    if (M.szafka === "poch") { const hp = Math.max(70, wyst + 32); g.add(boxCF(H, 0, z0, H + 18, 38, z3, WOOD_EDGE)); g.add(boxCF(H + 18, 20, z0, H + hp, 38, z3, WOOD_EDGE)); }
+    const fr = new THREE.Group(), panel = (x0, x1, y0, a, b) => fr.add(boxCF(x0, y0, a, x1, y0 + GF, b, DUCH));
+    let x = (wew ? 18 : 0) + M.sd; const cof = wew ? Math.max(0, (M.cof || 0) - GF) : 0;
+    (M.fronty || []).forEach(h => { if (wew) panel(x, x + h, cof, FACE_Z + 3, FACE_Z + Wi - 3); else panel(x, x + h, -GF - 1, z0 + 2, z3 - 2); x += h + G; });
+    if (M.szafka === "slup") {
+      if (wew) g.add(boxCF(x - G, 30, FACE_Z, x - G + 18, Dg, FACE_Z + Wi, WOOD_EDGE));
+      if (M.typ !== "dwa" && H - 2 - x > 60) panel(x + (wew ? 18 : 0), H - 2, -GF - 1, z0 + 2, z3 - 2);
+    }
+    if (M.typ === "dwa") fr.add(boxCF(2, -598, z3 - 20, wyst ? H + wyst : H - 2, -1, z3 - 2, DUCH));      // drzwi otwarte, zawiasy po lewej
+    cab.fr = fr; fr.visible = false; g.add(fr);
   }
   function fadeSide(bok) {    // bok, przy którym pracujemy – pełny; drugi przezroczysty, żeby nie zasłaniał
     cab.s1.material = bok === 2 ? WOOD_FADE : WOOD;
@@ -161,6 +182,7 @@
     const arc = (a.listwa.bok !== b.listwa.bok) ? Math.sin(Math.PI * t) * 260 : 0;
     applyPose({ rot: lerp(qa.rot, qb.rot, t), x: lerp(qa.x, qb.x, t), y: lerp(qa.y, qb.y, t) - arc, z: lerp(qa.z, qb.z, t) });
     LG.visible = !(b.listwa.ukryta && t >= 0.98) && !(a.listwa.ukryta && t < 0.02);
+    if (cab.fr) cab.fr.visible = !!b.oba;      // fronty i drzwi na ostatnim obrazie (przyrząd zdjęty) – w trakcie pracy zasłaniałyby przyrząd
     fadeSide(b.oba ? 0 : t < 0.5 ? (a.listwa.bok || 1) : (b.listwa.bok || 1));
     gP.position.x = D.SHIFT + lerp(1 - a.zlacze, 1 - b.zlacze, t) * 140;
     gP.position.z = lerp(1 - a.zlacze, 1 - b.zlacze, t) * 60;
@@ -268,8 +290,8 @@
       tgt = lfToCf(st.listwa, new THREE.Vector3(...w.lf)); dist = w.odl || 400;
     } else if (w.cel === "korpus") {
       // 15.12: słupek (wysoki korpus) – kamera na dolną część, gdzie są szuflady (jak przy szafce 720 mm)
-      const hk = K.H > 1000 ? Math.min(K.H, JOIN + 60) : K.H;
-      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = w.odl || 1900;
+      const hk = K.H > 1000 && !st.oba ? Math.min(K.H, JOIN + 60) : K.H;
+      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = (w.odl || 1900) * (st.oba && K.H > 1000 ? K.H / 800 : 1);
     } else {
       tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, 70, FACE_Z)); dist = w.odl || 1250;
     }
@@ -285,7 +307,7 @@
 
   // ---------- odtwarzanie kroku ----------
   E.zaladuj = function (scen) {
-    K = Object.assign(K, scen.korpus || {});
+    K = Object.assign(K, { mebel: null }, scen.korpus || {});
     buildCabinet();
     plk.forEach(o => LG.remove(o.g)); pins.forEach(p => LG.remove(p));
     plk = []; pins = [];

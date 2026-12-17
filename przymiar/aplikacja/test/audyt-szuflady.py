@@ -1,4 +1,4 @@
-# Audyt ścieżki „Szuflady” – python przymiar/aplikacja/test/audyt-szuflady.py [ziarna…]   (wymaga: pip install playwright, Chrome)
+# Audyt ścieżki „Szuflady” – python przymiar/aplikacja/test/audyt-szuflady.py [ziarna…] [los=N – N losowych ścieżek zamiast całego drzewa]   (wymaga: pip install playwright, Chrome)
 # Sam stawia serwer http na katalogu przymiar/, otwiera aplikację, odpala test/audyt-szuflady.js. Kod wyjścia 1 przy błędach.
 # Szczegóły ostatniego przebiegu: test/audyt-szuflady-ostatni.json
 import asyncio, sys, json, threading, http.server, functools, os
@@ -9,7 +9,7 @@ class Cichy(http.server.SimpleHTTPRequestHandler):
 def serwer():
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Cichy, directory=KAT)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 async def main():
-    arg = [x for x in sys.argv[1:] if not x.startswith("max=")]; mx = [int(x[4:]) for x in sys.argv[1:] if x.startswith("max=")]
+    arg = [x for x in sys.argv[1:] if not x.startswith(("max=", "los="))]; los = ([int(x[4:]) for x in sys.argv[1:] if x.startswith("los=")] or [0])[0]; mx = [int(x[4:]) for x in sys.argv[1:] if x.startswith("max=")]
     ziarna = [int(x) for x in arg] or [0, 1, 2]; mx = mx[0] if mx else 40000
     srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; uwagi = {}; bledy = []
     js = open(os.path.join(KAT, "aplikacja", "test", "audyt-szuflady.js"), encoding="utf8").read()
@@ -20,7 +20,7 @@ async def main():
             pg.on("pageerror", lambda e: print("BŁĄD STRONY", str(e)[:300]))
             await pg.goto(f"http://127.0.0.1:{port}/aplikacja/index.html"); await pg.wait_for_function("window.KREATOR_SZUFLAD_UI && window.KREATOR_SZUFLAD_UI.dane() && window.SILNIK"); await pg.wait_for_timeout(1000)
             await pg.add_script_tag(content=js)
-            r = await pg.evaluate(f"window.AUDYT_SZUFLADY({{ seed: {z}, max: {mx} }})")
+            r = await pg.evaluate(f"window.AUDYT_SZUFLADY({{ seed: {z}, max: {mx}, los: {los} }})")
             razem += r["kombinacje"]; bledy += r["bledy"]
             for k, v in r["typy"].items(): typy[k] = typy.get(k, 0) + v
             for k, v in r["uwagi"].items(): uwagi[k] = uwagi.get(k, 0) + v
