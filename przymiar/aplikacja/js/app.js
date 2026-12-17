@@ -391,8 +391,8 @@
             const kat = osieSposobu(null), inne = [];
             try { metody().filter(x => x.ok && x.id !== "wymiary").forEach(x => { const o = osieSposobu(x.odp); if (!kat || !o) return; const r = o.map((v, k) => Math.round(v - kat[k])); if (!r.some(v => v)) return;
               const jak = v => v > 0 ? `o ${mm(v)} wyżej` : v < 0 ? `o ${mm(-v)} niżej` : "bez zmian", gr = [...new Set(r)];
-              inne.push(`„${NAZWY_MET[x.id]}” – ${gr.length === 1 ? `otwory ${jak(r[0])}` : gr.map(v => { const k = r.map((u, i) => u === v ? i + 1 : 0).filter(Boolean); return `${k.length > 1 ? "fronty" : "front"} ${k.join(" i ")} ${jak(v)}`; }).join(", ")}`); }); } catch (e) { /* */ }
-            h += `<div class="ostrz">ℹ Otwory policzone dla prowadnic ustawionych według katalogu („Listwa z podziałką”).${inne.length ? ` Przy innym sposobie szuflady stoją wyżej, a front jedzie razem z szufladą: ${inne.join("; ")}.` : ""}</div>`;
+              inne.push(`„${NAZWY_MET[x.id]}” – ${gr.length === 1 ? `otwory ${jak(r[0])}` : gr.map(v => { const k = r.map((u, i) => u === v ? i + 1 : 0).filter(Boolean); return `${k.length > 1 ? "fronty" : "front"} ${k.length > 1 ? k.slice(0, -1).join(", ") + " i " + k[k.length - 1] : k[0]} ${jak(v)}`; }).join(", ")}`); }); } catch (e) { /* */ }
+            h += `<div class="ostrz">ℹ Otwory policzone dla prowadnic ustawionych według katalogu („Listwa z podziałką”).${inne.length ? ` Przy innym sposobie ustawienia szuflady stoją inaczej niż w katalogu, a front jedzie razem z szufladą: ${inne.join("; ")}.` : ""}</div>`;
           }
         }
         if (w.dol == null) h += `<div class="ostrz">ℹ Wysokość otworów zależy od położenia frontu względem szuflady. Pierwszy otwór ${czysc(w.dolTekst)}, kolejne co ${w.rozstaw.map(mm).join(" · ")}.</div>`;
