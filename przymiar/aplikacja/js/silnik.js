@@ -108,7 +108,7 @@
   const NOGA = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.7 });
   function buildMebel(g) {
     cab.fr = null; const M = K.mebel; if (!M) return;
-    const { H, Dg, Wi } = K, z0 = FACE_Z - 18, z3 = FACE_Z + Wi + 18, G = 3, GF = 18, wew = M.typ !== "zew";
+    const { H, Dg, Wi } = K, z0 = FACE_Z - 18, z3 = FACE_Z + Wi + 18, G = M.sz != null ? M.sz : 3, GF = 18, wew = M.typ !== "zew";
     [[40, z0 + 45], [40, z3 - 75], [Dg - 70, z0 + 45], [Dg - 70, z3 - 75]].forEach(([y, z]) => g.add(boxCF(-100, y, z, 0, y + 30, z + 30, NOGA)));
     const wyst = M.szafka === "poch" && M.razem ? Math.max(0, M.sd + M.razem - H) : 0;
     if (M.szafka === "poch") { const hp = Math.max(70, wyst + 32); g.add(boxCF(H, 0, z0, H + 18, 38, z3, WOOD_EDGE)); g.add(boxCF(H + 18, 20, z0, H + hp, 38, z3, WOOD_EDGE)); }

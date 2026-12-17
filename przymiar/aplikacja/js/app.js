@@ -202,7 +202,7 @@
   const txPol = v => v === 0 ? "na równo z dolną krawędzią szafki" : `${mm(Math.abs(v))} ${v > 0 ? "powyżej" : "poniżej"} dolnej krawędzi szafki`;
   // 17.12 (pkt 8): każdy obrazek na wybranym meblu (rodzaj szuflady, rodzaj szafki, wysokość, położenie frontu)
   const K3D = () => window.SZAFKI_3D;
-  const mebel = () => { const sz = odp.szafka || { typ: "klas" }; return { typ: odp.rodzaj || "zew", szafka: sz.typ, slup: sz.typ === "slup", H: odp.H || 720, razem: sz.typ === "poch" ? sz.razem : null, sd: sDol(), cof: wew() ? odp.cofniecie || 0 : 0, fronty: (odp.fronty || []).slice() }; };
+  const mebel = () => { const sz = odp.szafka || { typ: "klas" }; return { typ: odp.rodzaj || "zew", szafka: sz.typ, slup: sz.typ === "slup", H: odp.H || 720, razem: sz.typ === "poch" ? sz.razem : null, sd: sDol(), sz: SZC(), cof: wew() ? odp.cofniecie || 0 : 0, fronty: (odp.fronty || []).slice() }; };
   const obrS = (f, o) => OS.szuflady(f, Object.assign(mebel(), o || {}));
   const obrM = co => { const f = odp.fronty && odp.fronty.length ? odp.fronty : Array(odp.n || 3).fill(1); return co === "front" ? OS.mocFront(f, mebel()) : OS.mocProwadnica(f, mebel()); };
   let instrukcje = [];      // instrukcje ostatniego wyniku frontu (link &instr=N)
@@ -272,8 +272,8 @@
     fronty() {
       const n = odp.n, s = SZC(), sz = odp.szafka, slup = sz.typ === "slup", opcje = opcjeFrontow();
       const zgodne = odp.fronty && odp.fronty.length === n ? opcje.find(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)) : null;
-      const wym = wew() ? `światło między wieńcami ${mm(swiatlo())} (${slup ? "słupek" : "korpus"} ${mm(odp.H)} − 2 × ${mm(WIEN())}), szczelina na dole ${mm(sDol())}${slup ? ", nad szufladami drzwi" : `, u góry ${mm(s)}`}`
-        : sz.typ === "poch" ? `fronty razem ${mm(sz.razem)}, korpus ${mm(odp.H)}` : slup ? `słupek ${mm(odp.H)}, nad szufladami drzwi` : `korpus ${mm(odp.H)}, ${odp.n > 1 ? "dolny front" : "front"} ${txPol(sDol())}, u góry ${mm(s)}`;
+      const wym = wew() ? `światło między wieńcami ${mm(swiatlo())} (${slup ? "słupek" : "korpus"} ${mm(odp.H)} − 2 × ${mm(WIEN())}), szczelina na dole ${mm(sDol())}${slup ? ", nad szufladami drzwi" : `, u góry ${mm(SZ0())}`}`
+        : sz.typ === "poch" ? `fronty razem ${mm(sz.razem)}, korpus ${mm(odp.H)}` : slup ? `słupek ${mm(odp.H)}, nad szufladami drzwi` : `korpus ${mm(odp.H)}, ${odp.n > 1 ? "dolny front" : "front"} ${txPol(sDol())}, u góry ${mm(SZ0())}`;
       const dost = dostFrontow();
       pyt({ tytul: "Jakie wysokości frontów?", opis: `Fronty liczy się od dołu, szczeliny między nimi po ${mm(s)}. Wymiar: ${wym}.`,
         wybrany: zgodne ? zgodne.f : undefined,
