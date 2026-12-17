@@ -8,7 +8,7 @@
 // Wszystkie liczby w pełnych mm.
 (function () {
   "use strict";
-  const fmt = v => String(Math.round(v));
+  const fmt = v => String(Math.round(v * 2) / 2).replace(".", ",");      // 17.12 (główny nadzór): dokładność 0,5 mm
   const OFF = 25;                         // rząd O15–O28 elementu uzupełniającego od osi płaskownika (SILNIK.PRZ_OFF)
   const BOLCE = { 1: [{ kod: "U12", x: 7.5 }, { kod: "U13", x: 47.5 }], 2: [{ kod: "U14", x: 678.5 }, { kod: "U15", x: 638.5 }] };
   const duza = t => t[0].toUpperCase() + t.slice(1);

@@ -118,6 +118,7 @@
   // Kafelek od razu przechodzi dalej (Pan Adam 09.12); wyjątek natychmiast:false (wysokości frontów) – tam wybór + „Dalej”.
   function pytanie({ tytul, opis, guziki, pola, dalej, wybrany, naglowek, natychmiast }) {
     natychmiast = natychmiast !== false;
+    const fmtQ = (naglowek || "Szuflady") === "Szuflady" ? fmtP : fmt;      // 17.12: w szufladach pola z dokładnością 0,5 mm, inne działy bez zmian
     pokaz("ekr-pytanie", naglowek || "Szuflady");
     $("p-tytul").textContent = tytul;
     $("p-opis").innerHTML = opis || ""; $("p-opis").hidden = !opis;
@@ -136,8 +137,8 @@
       if (!bt.wyl && wybrany !== undefined && JSON.stringify(wybrany) === JSON.stringify(bt.v)) { e.classList.add("wybrany"); wlacz(); }
       g.appendChild(e);
     });
-    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmt(v[i]) : ""); if (err) err.textContent = "";
-      const PO = pola.podpowiedz; if (PO && inp[PO.i]) { inp[PO.i].dataset.recznie = ""; const sg = podp(); if (sg != null && inp[PO.i].value !== "" && inp[PO.i].value !== fmt(sg)) inp[PO.i].dataset.recznie = "1"; sprawdz(); } }
+    function wypelnij() { const v = pola.wartosci(); inp.forEach((x, i) => x.value = v && v[i] != null ? fmtQ(v[i]) : ""); if (err) err.textContent = "";
+      const PO = pola.podpowiedz; if (PO && inp[PO.i]) { inp[PO.i].dataset.recznie = ""; const sg = podp(); if (sg != null && inp[PO.i].value !== "" && inp[PO.i].value !== fmtQ(sg)) inp[PO.i].dataset.recznie = "1"; sprawdz(); } }
     // pola.podpowiedz = {i, f(wartości), tekst(podpowiedź, wpisane)} – pole podpowiadane, zawsze można wpisać z ręki (Pan Adam 13.12)
     function podp() { const PO = pola.podpowiedz, inne = inp.filter((x, i) => i !== PO.i); return inne.every(x => liczba(x) > 0) ? PO.f(inp.map(liczba)) : null; }
     const liczba = x => parseFloat(String(x.value).replace(",", "."));
@@ -146,14 +147,14 @@
       if (WY) {
         const inne = inp.filter((x, i) => i !== WY.i);
         if (inne.every(x => liczba(x) > 0)) {
-          const v = WY.f(inp.map(liczba)); inp[WY.i].value = fmt(v);
+          const v = WY.f(inp.map(liczba)); inp[WY.i].value = fmtQ(v);
           if (v < WY.min) { err.textContent = WY.za_malo(v); dal.disabled = true; return; }
         } else inp[WY.i].value = "";
       }
       const PO = pola.podpowiedz;
       if (PO) {
         const x = inp[PO.i], sg = podp();
-        if (!x.dataset.recznie) x.value = sg != null && sg > 0 ? fmt(sg) : "";
+        if (!x.dataset.recznie) x.value = sg != null && sg > 0 ? fmtQ(sg) : "";
         x.parentNode.querySelector(".pp").textContent = sg == null ? "" : PO.tekst(sg, x.value.trim() === "" ? null : liczba(x));
       }
       err.textContent = "";
@@ -196,7 +197,9 @@
   const SZ0 = () => DANE.wspolne.szczelina.mm;                                     // szczelina nad górnym frontem (3 mm)
   const SZC = () => odp.szczMiedzy != null ? odp.szczMiedzy : SZ0();               // 17.12 (plan „fronty z pomiaru”, pkt 2): szczelina między frontami – wpisana albo z łącznej wysokości
   const sDol = () => odp.szczelinaDol != null ? odp.szczelinaDol : SZ0();          // S4: szczelina pod dolnym frontem
-  const mm = v => `${fmt(v)} mm`;
+  // 17.12 (główny nadzór): w szufladach dokładność 0,5 mm – zapis z przecinkiem, pełne liczby bez „,0”
+  const fmtP = v => { const n = Math.round(v * 2) / 2; return isNaN(n) ? String(v) : String(n || 0).replace(".", ","); };
+  const mm = v => `${fmtP(v)} mm`;
   // 17.12 (nadzór): szczelina między frontami trzymana z dokładnością 0,5 mm (np. 2,5 mm z łącznej wysokości) – pokazywana z przecinkiem
   const pol5 = v => Math.round(v * 2) / 2, mmS = v => `${String(pol5(v)).replace(".", ",")} mm`;
   const wew = () => odp.rodzaj !== "zew";
@@ -255,7 +258,7 @@
         <p id="pr-tx" class="opis" style="margin-top:8px;font-weight:600"></p><div id="pr-ost" class="ostrz" hidden></div></div>`;
       const inp = $("pr-v"), dal = $("p-dalej");
       const odsw = wpis => {
-        if (wpis !== false) inp.value = (v > 0 && min < 0 ? "+" : "") + fmt(v);
+        if (wpis !== false) inp.value = (v > 0 && min < 0 ? "+" : "") + fmtP(v);
         $("pr-tx").textContent = wew() ? `szczelina na dole ${mm(v)}` : `${co} ${txPol(v)}`;
         // obrazek całej szafki: przesunięcie powiększone, żeby było widoczne
         $("pr-obr").innerHTML = OS.polozenie(v, { wew: wew(), co }) + obrS(Array(odp.n).fill(1), { hl: 0, sd0: v, sd: v === 0 ? 0 : Math.sign(v) * Math.min(70, 12 + Math.abs(v) * 1.5) }).replace(/<svg /, '<svg style="width:100px;height:86px" ');
@@ -268,7 +271,7 @@
       $("pr-minus").onclick = () => { v = Math.max(min, v - 1); odsw(); };
       $("pr-plus").onclick = () => { v = Math.min(max, v + 1); odsw(); };
       inp.oninput = () => { const x = parseFloat(inp.value.trim().replace(/^\+/, "").replace(/[−–]/, "-").replace(",", "."));
-        if (x >= min && x <= max) { v = Math.round(x); odsw(false); } else { dal.disabled = true; $("pr-tx").textContent = `Dopuszczalna wartość: od ${fmt(min)} do ${fmt(max)} mm.`; } };
+        if (x >= min && x <= max) { v = pol5(x); odsw(false); } else { dal.disabled = true; $("pr-tx").textContent = `Dopuszczalna wartość: od ${fmtP(min)} do ${fmtP(max)} mm.`; } };
       dal.hidden = false; odsw();
     },
     fronty() {
@@ -282,10 +285,10 @@
         guziki: opcje.map(o => ({ t: o.t, s: o.f.map(mm).join(" + "), img: obrS(o.f), v: o.f, polecany: o.pol || "", ust: () => { odp.fronty = o.f.slice(); odp.frontyReczne = false; } })),
         pola: { naglowek: "Inne wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${n === 1 ? "" : i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} (mm):`),
           img: i => obrS(zgodne ? zgodne.f : odp.fronty && odp.fronty.length === n ? odp.fronty : Array(n).fill(1), { hl: i }), min: 60, max: 1500, wartosci: () => odp.fronty && odp.fronty.length === n ? odp.fronty : null,
-          zapisz: v => { odp.fronty = v.map(x => Math.round(x)); odp.frontyReczne = !opcje.some(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)); },
+          zapisz: v => { odp.fronty = v.map(x => pol5(x)); odp.frontyReczne = !opcje.some(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)); },
           wypelnij: true,
           // górny front wychodzi z wymiaru, ale zawsze można go wpisać z ręki – nic nie blokuje (Pan Adam 13.12)
-          podpowiedz: n > 1 && !slup ? { i: n - 1, f: v => Math.round(dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)),
+          podpowiedz: n > 1 && !slup ? { i: n - 1, f: v => pol5(dost - v.slice(0, n - 1).reduce((a, b) => a + b, 0)),
             tekst: (sg, w) => sg <= 0 ? `dolne fronty przekraczają wymiar o ${mm(-sg)}; wpisać górny front`
               : w == null || Math.abs(w - sg) < 0.5 ? `do wymiaru zostaje ${mm(sg)}; można wpisać inną wartość`
               : `do wymiaru zostaje ${mm(sg)}, wpisano ${mm(w)} – o ${mm(Math.abs(w - sg))} ${w > sg ? "więcej" : "mniej"}` } : null },
@@ -392,7 +395,7 @@
         guziki: [{ t: "Wszystkie naraz – od dołu szafki", s: "Każda szuflada mierzona od dołu szafki. Otwory wszystkich frontów od razu.", v: "dol", ust: () => { if (odp.pomTryb === "kolejno") setTimeout(() => P.frontPomiar()); odp.pomTryb = "dol"; } },
           ...(n > 1 ? [{ t: "Po kolei – od górnej krawędzi frontu", s: "Szuflada 1 od dołu szafki. Po zamontowaniu frontu – od jego górnej krawędzi do otworu w następnej szufladzie.", v: "kolejno", ust: () => { if (odp.pomTryb !== "kolejno") setTimeout(() => P.frontPomiar()); odp.pomTryb = "kolejno"; } }] : [])],
         pola: { naglowek: "Pomiar (mm):", etykiety: Array.from({ length: n }, (_, k) => `Szuflada ${k + 1}: ${kol && k > 0 ? `od górnej krawędzi frontu ${k}` : "od dołu szafki"} do otworu`),
-          min: -50, max: 3000, wartosci: () => odp.pomiar && odp.pomiar.length === n ? odp.pomiar : null, zapisz: v => { odp.pomiar = v.map(x => Math.round(x)); if (!odp.pomTryb) odp.pomTryb = "dol"; } },
+          min: -50, max: 3000, wartosci: () => odp.pomiar && odp.pomiar.length === n ? odp.pomiar : null, zapisz: v => { odp.pomiar = v.map(x => pol5(x)); if (!odp.pomTryb) odp.pomTryb = "dol"; } },
         natychmiast: false, dalej: () => idz(P.frontWynik) });
     },
     frontWynik() {
@@ -415,7 +418,7 @@
         fr.forEach((f, k) => {
           if (!ok) return;
           const p = odp.pomiar[k], h1 = kol && k > 0 ? p - SZC() : p - f.dol;
-          const hs = odstepyWar(w).map(x => Math.round(h1 + x));
+          const hs = odstepyWar(w).map(x => pol5(h1 + x));
           f.hs = hs;
           const skad = kol && k > 0 ? `pomiar ${mm(p)} od górnej krawędzi frontu ${k}, szczelina ${mmS(SZC())}` : `pomiar ${mm(p)} od dołu szafki, dolna krawędź frontu ${txOdDolu(f.dol)}`, skadD = skad[0].toUpperCase() + skad.slice(1);
           if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""}: dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`} (${skad}). Sprawdzić pomiar i położenie frontu.</div>`; return; }
@@ -423,7 +426,7 @@
           h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.<br><small>${skadD}.</small></div>`;
         });
         const fr0 = fr.find(f => f.hs && !f.zaWysoko);
-        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null)}</span>`;
+        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmtP(c) : null)}</span>`;
         if (d.uwaga && d.spr !== false) h += `<div class="ostrz">ℹ ${czysc(d.uwaga)}</div>`;
         if (c != null && ok && window.KREATOR_FRONTU_SZUFLADY) {
           const grupy = [];
@@ -543,7 +546,7 @@
     const w = $("p-wpisz"), b = document.createElement("div");
     b.innerHTML = `<p class="opis">Szczeliny między frontami – wpisać szczelinę albo łączną wysokość frontów:</p>
       <label><span>Szczelina między frontami (mm):</span><input id="sz-s" type="text" inputmode="decimal" value="${String(pol5(SZC())).replace(".", ",")}"></label>
-      <label><span>albo łącznie – od dolnej krawędzi dolnego do górnej krawędzi górnego frontu (mm):<small class="auto" id="sz-lt"></small></span><input id="sz-l" type="text" inputmode="decimal" value="${odp.lacznie ? fmt(odp.lacznie) : ""}"></label>`;
+      <label><span>albo łącznie – od dolnej krawędzi dolnego do górnej krawędzi górnego frontu (mm):<small class="auto" id="sz-lt"></small></span><input id="sz-l" type="text" inputmode="decimal" value="${odp.lacznie ? fmtP(odp.lacznie) : ""}"></label>`;
     w.hidden = false; w.appendChild(b);
     const lt = () => { const L = liczbaPola($("sz-l")), f = frontyPol(), n = odp.n; $("sz-lt").textContent = L > 0 && f ? ((L - f.reduce((a, c) => a + c, 0)) / (n - 1) >= 0 ? `szczeliny po ${mmS((L - f.reduce((a, c) => a + c, 0)) / (n - 1))}` : "fronty są wyższe niż łączna wysokość") : ""; };
     $("sz-s").onchange = () => { const s = liczbaPola($("sz-s")); if (s >= 0 && s <= 40) { odp.szczMiedzy = pol5(s); delete odp.lacznie; P.fronty(); } };

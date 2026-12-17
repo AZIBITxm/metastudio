@@ -43,7 +43,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   const tekstEkr = () => { const e = document.getElementById("ekr-pytanie"); return e ? e.innerText : ""; };
   // pełne mm: żadnych dziesiątych (poza oznaczeniami katalogowymi: Ø, wkręty 3,5 × 15, nośność)
   const KAT = /Ø\s?\d+(,\d)?(\s?×\s?\d+)?|\d+,\d+\s?×\s?\d+|\d+,\d+\s?\/\s?−\d+,\d+|\+\d+,\d\/−\d+,\d/g;
-  const dzies = t => (tekst(t).replace(KAT, "").match(/\b\d+[,.]\d+\b/g) || []);
+  const dzies = t => (tekst(t).replace(KAT, "").match(/\b\d+[,.]\d+\b/g) || []).filter(x => !/^\d+,5$/.test(x));      // 17.12 (główny nadzór): dokładność 0,5 mm – dozwolone „,5”
 
   // ---------- gałęzie ekranu ----------
   const KATEG = /^(Jakiego producenta są szuflady\?|Który system .*|Jaka to szuflada\?|Ile szuflad\?|Jaka to szafka\?|Jaka jest długość prowadnicy\?|Mocowanie|Jak ustawić przyrząd\?|Jaka jest wysokość boku szuflady\?)$/;
