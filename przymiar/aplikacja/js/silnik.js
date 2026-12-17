@@ -114,7 +114,7 @@
     if (M.szafka === "poch") { const hp = Math.max(70, wyst + 32); g.add(boxCF(H, 0, z0, H + 18, 38, z3, WOOD_EDGE)); g.add(boxCF(H + 18, 20, z0, H + hp, 38, z3, WOOD_EDGE)); }
     const fr = new THREE.Group(), panel = (x0, x1, y0, a, b) => fr.add(boxCF(x0, y0, a, x1, y0 + GF, b, DUCH));
     let x = (wew ? 18 : 0) + M.sd; const cof = wew ? Math.max(0, (M.cof || 0) - GF) : 0;
-    (M.fronty || []).forEach(h => { if (wew) panel(x, x + h, cof, FACE_Z + 3, FACE_Z + Wi - 3); else panel(x, x + h, -GF - 1, z0 + 2, z3 - 2); x += h + G; });
+    (M.fronty || []).forEach((h, k) => { if (wew) panel(x, x + h, cof, FACE_Z + 3, FACE_Z + Wi - 3); else panel(x, x + h, -GF - 1, z0 + 2, z3 - 2); x += h + (M.szczeliny && M.szczeliny[k] != null ? M.szczeliny[k] : G); });
     if (M.szafka === "slup") {
       if (wew) g.add(boxCF(x - G, 30, FACE_Z, x - G + 18, Dg, FACE_Z + Wi, WOOD_EDGE));
       if (M.typ !== "dwa" && H - 2 - x > 60) panel(x + (wew ? 18 : 0), H - 2, -GF - 1, z0 + 2, z3 - 2);

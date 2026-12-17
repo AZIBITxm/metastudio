@@ -59,7 +59,7 @@
   }
   // ---------- obliczenia ----------
   function policz(dane, o) {
-    const W = dane.wspolne, H = o.H, sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
+    const W = dane.wspolne, H = o.H, sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, gz = k => o.szczeliny && o.szczeliny[k] != null ? o.szczeliny[k] : sz, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
     const bazy = W.bazy.lista, wew = o.rodzaj === "wew";
     const przOff = wew ? window.SILNIK.PRZ_OFF : 0;
     const ostrz = [], info = [];
@@ -82,7 +82,7 @@
       const hs = n === 2 ? [bazy[0].s, bazy[2].s] : o.fronty.map((f, k) => bazy[k].s);
       if (maFronty) { let d = fd; o.fronty.forEach((f, k) => {
         if (hs[k] < d + 20 || hs[k] > d + f - 40) ostrz.push(`Szuflada ${k + 1}: pin ${fmt(hs[k])} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm).`);
-        d += f + sz; }); }
+        d += f + gz(k); }); }
       const kompletOk = n >= 2 && !wew && dwaOtwory(row).every(x => PLK_SIATKA(x.d));
       hs.forEach((h, k) => { const b = bazy.find(x => Math.abs(x.s - h) < 0.01); sz_.push({ k, front: o.fronty[k] || 0, h, baza: b || null }); });
       if (kompletOk) {
@@ -103,7 +103,7 @@
         const h = dol + odFrontu;
         const baza = bazy.find(b => Math.abs(b.s - h) < 0.5);
         sz_.push({ k, front: f, dolFrontu: dol, h, baza: baza || null });
-        dol += f + sz;
+        dol += f + gz(k);
       });
       info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu${hSys ? ` (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm)` : ` (${sys.nazwa}: katalog nie podaje wysokości od wieńca – przyjęto dół frontu + ${off} mm)`}. Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
     }
@@ -143,7 +143,7 @@
     }
     // 17.12 (plan „fronty z pomiaru”, pkt 2): przy obniżonym albo podniesionym froncie oś prowadnicy może wyjść poza front – prowadnica nie wychodzi
     if (o.fronty && o.fronty.length) { let d = (wew ? wien : 0) + sd;
-      o.fronty.forEach((f, k) => { const x = sz_[k]; if (x && (x.h < d || x.h > d + f) && !ostrz.some(t => t.startsWith(`Szuflada ${k + 1}: pin`))) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(x.h)} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`); d += f + sz; }); }
+      o.fronty.forEach((f, k) => { const x = sz_[k]; if (x && (x.h < d || x.h > d + f) && !ostrz.some(t => t.startsWith(`Szuflada ${k + 1}: pin`))) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(x.h)} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`); d += f + gz(k); }); }
     return { szuflady: sz_, boki, ostrz, info, wew, przOff, sys, komplet };
   }
 

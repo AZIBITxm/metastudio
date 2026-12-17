@@ -187,7 +187,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     // oś szuflady w obrębie jej frontu (zewnętrzne), oś nie nad wieńcem górnym
     if (odp.fronty && !w.html.includes("nie wypada w jej froncie")) {
       let d = (odp.rodzaj === "zew" ? 0 : wien) + (odp.szczelinaDol != null ? odp.szczelinaDol : W.szczelina.mm), szm = odp.szczMiedzy != null ? odp.szczMiedzy : W.szczelina.mm;
-      odp.fronty.forEach((f, k) => { const h = osie[k]; if (h != null && (h < d || h > d + f)) blad("prowadnica: oś szuflady poza jej frontem", `szuflada ${k + 1}: oś ${fmt(h)}, front ${fmt(d)}–${fmt(d + f)}`, sciezka); d += f + szm; });
+      odp.fronty.forEach((f, k) => { const h = osie[k]; if (h != null && (h < d || h > d + f)) blad("prowadnica: oś szuflady poza jej frontem", `szuflada ${k + 1}: oś ${fmt(h)}, front ${fmt(d)}–${fmt(d + f)}`, sciezka); d += f + (odp.szczeliny && odp.szczeliny[k] != null ? odp.szczeliny[k] : szm); });
     }
     osie.forEach((h, k) => { if (h < wien + 10 || h > H - wien - 10) blad("prowadnica: oś w wieńcu albo poza korpusem", `szuflada ${k + 1}: ${fmt(h)} (H ${H})`, sciezka); });
     // kroki: 3D zgodne z tekstem
