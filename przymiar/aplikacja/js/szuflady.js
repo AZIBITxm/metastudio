@@ -59,7 +59,7 @@
   }
   // ---------- obliczenia ----------
   function policz(dane, o) {
-    const W = dane.wspolne, H = o.H, sz = W.szczelina.mm, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
+    const W = dane.wspolne, H = o.H, sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
     const bazy = W.bazy.lista, wew = o.rodzaj === "wew";
     const przOff = wew ? window.SILNIK.PRZ_OFF : 0;
     const ostrz = [], info = [];
@@ -91,7 +91,7 @@
         if (gora > sufit + 0.01) ostrz.push(`Górny element uzupełniający sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
       }
       if (hSys && bazy[0].s > hSys + 0.5)
-        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą, dlatego otwory we froncie są o ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu – podaje je część „Front”.`);
+        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą – otwory we froncie wyznacza pomiar w części „Front”.`);
       if (hSys && bazy[0].s < hSys - 0.5)
         ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm. W takim przypadku wybrać sposób „Listwa z podziałką”.`);
       dol = 0;
@@ -141,6 +141,9 @@
       for (let i = ostrz.length - 1; i >= 0; i--) if (/nie trafiają w szczeliny listwy/.test(ostrz[i])) ostrz.splice(i, 1);
       sz_.forEach(d => { if (!d.baza && !okS(d.h)) ostrz.push(`Szuflada ${d.k + 1}: odczyt ${fmt(d.h)} wypada między szczelinami listwy – śruby płaskownika nie trafiają w szczeliny listwy. Wysokość zaznaczyć kreską ołówkiem.`); });
     }
+    // 17.12 (plan „fronty z pomiaru”, pkt 2): przy obniżonym albo podniesionym froncie oś prowadnicy może wyjść poza front – prowadnica nie wychodzi
+    if (o.fronty && o.fronty.length) { let d = (wew ? wien : 0) + sd;
+      o.fronty.forEach((f, k) => { const x = sz_[k]; if (x && (x.h < d || x.h > d + f) && !ostrz.some(t => t.startsWith(`Szuflada ${k + 1}: pin`))) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(x.h)} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`); d += f + sz; }); }
     return { szuflady: sz_, boki, ostrz, info, wew, przOff, sys, komplet };
   }
 

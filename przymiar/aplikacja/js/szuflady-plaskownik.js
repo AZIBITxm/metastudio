@@ -30,7 +30,7 @@
   // Szuflada 1: płaskownik krawędzią na wieńcu (oś 18 + 17 = 35), przymiar od góry → otwory 35 + 25 = 60 (INSTRUKCJA §5, „oś 42”).
   // d.h = wysokość otworów (oś prowadnicy), d.a = oś płaskownika, d.side = strona przymiara ("dol" | "gora" | null).
   function policz(dane, o) {
-    const W = dane.wspolne, H = o.H, sz = W.szczelina.mm, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, wien = W.gruboscWienca.mm;
+    const W = dane.wspolne, H = o.H, sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, wien = W.gruboscWienca.mm;
     const piny = o.tryb === "piny", tol = piny ? W.tolerancjaBazy.mm : 0.5;
     const sys = system(dane, o), hSys = sys.wysokosc && sys.wysokosc.mm ? wien + sys.wysokosc.mm : null;
     const KR = window.SILNIK.PRZ_KRAWEDZ, OFF = window.SILNIK.PRZ_OFF, hPrz = wien + KR, hKraw = wien + POL_PLK;
@@ -50,7 +50,7 @@
       if (hSys && hSys > hPin + 0.5)
         ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a ustawienie od wieńca daje ${fmt(hPin)} mm. W takim przypadku wybrać sposób „Listwa z podziałką”.`);
       if (hSys && hSys < hPin - 0.5)
-        info.push(`Szuflada 1 jest ${fmt(hPin - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą, dlatego otwory we froncie są o ${fmt(hPin - hSys)} mm wyżej niż w katalogu – podaje je część „Front”.`);
+        info.push(`Szuflada 1 jest ${fmt(hPin - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą – otwory we froncie wyznacza pomiar w części „Front”.`);
     } else {
       const h1 = hSys || fd + off, odFrontu = h1 - fd;
       let d = fd; hs = o.fronty.map(f => { const h = d + odFrontu; d += f + sz; return h; });
@@ -101,6 +101,9 @@
       : d.m === "krawedz" ? `płaskownik krawędzią na wieńcu dolnym, oś płaskownika ${fmt(d.a)} mm`
       : d.m === "stopka" ? `stopka C, trzpień w otworze T${d.T} oparty o ${d.od === "gora" ? "górną" : "dolną"} krawędź boku`
       : `kreska ołówkiem ${fmt(d.a)} mm od spodu, w wierzchołku rombu płaskownika`) + (d.m === "przymiar" ? "" : strP(d));
+    // 17.12 (plan „fronty z pomiaru”, pkt 2): oś prowadnicy poza frontem – przy tym położeniu frontu prowadnica nie wychodzi
+    if (o.fronty && o.fronty.length) { let d = (wew ? wien : 0) + sd;
+      o.fronty.forEach((f, k) => { const x = szuflady[k]; if (x && (x.h < d || x.h > d + f)) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(x.h)} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`); d += f + sz; }); }
     const boki = { 1: szuflady.map(d => ({ k: d.k, odn: "dol", s: d.h, opis: opis(d).trim() })), 2: null };
     boki[2] = boki[1];
     return { szuflady, boki, ostrz, info, wew, zp, pk, dwa, cof, sys, komplet: null, plaskownik: true,

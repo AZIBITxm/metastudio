@@ -55,6 +55,10 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     "Jaka szczelina między frontem a bokiem korpusu?": [[4]],
   };
   function galezie(s) {
+    if (s.tytul === "Pomiar do otworów mocowania frontu") {      // 17.12: pomiar – wartości szacowane z katalogu (wynik musi się zgadzać z dawnym), na zmianę od dołu i po kolei
+      const tr = licznik % 2 && s.guziki.length > 1 ? "kolejno" : "dol";
+      return [{ nazwa: `pomiar ${tr}`, f: () => { UI.odp().pomTryb = tr; s.pola.zapisz(UI.pomiarSzac()); s.dalej(); } }];
+    }
     if (s.polozenie) {       // 17.12: położenie frontu −/+ – na zmianę domyślne 3 mm i skrajne wartości
       const w = [null, 0, s.polozenie.min, 5, 30][licznik % 5];
       return [{ nazwa: w == null ? "domyślnie" : `${w} mm`, f: () => { if (w != null) s.polozenie.ustaw(w); s.dalej(); } }];
@@ -106,7 +110,8 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     licznik++;
     const odp0 = JSON.stringify(UI.odp()), sz0 = stanSzafki(), n = galezie(spec).length;
     if (!n) {                                        // ekran bez dalszych wyborów (np. wynik frontu bez animacji)
-      if (spec.tytul === "Jak ustawić przyrząd?") blad("brak możliwego sposobu ustawienia", sciezka.join(" › ").slice(-160), sciezka);
+      if (spec.tytul === "Jak ustawić przyrząd?" && UI.odp().szczelinaDol != null && UI.ostrzPolozenia(UI.odp().szczelinaDol)) uwaga("brak sposobu ustawienia – ostrzeżenie już na ekranie położenia frontu");
+      else if (spec.tytul === "Jak ustawić przyrząd?") blad("brak możliwego sposobu ustawienia", sciezka.join(" › ").slice(-160), sciezka);
       else { kombinacje.push(sciezka.join(" › ")); uwaga(`liść bez wyniku: ${spec.tytul}`); }
       return;
     }
@@ -181,8 +186,8 @@ window.AUDYT_SZUFLADY = async function (opcje) {
     if (odp.metoda === "piny" && odp.n === 3) { const o = osie.map(fmt).join("/"); if (o !== "60/346/632") blad("regresja D3: piny 60 / 346 / 632", o, sciezka); }
     // oś szuflady w obrębie jej frontu (zewnętrzne), oś nie nad wieńcem górnym
     if (odp.fronty && !w.html.includes("nie wypada w jej froncie")) {
-      let d = (odp.rodzaj === "zew" ? 0 : wien) + (odp.szczelinaDol != null ? odp.szczelinaDol : W.szczelina.mm);
-      odp.fronty.forEach((f, k) => { const h = osie[k]; if (h != null && (h < d || h > d + f)) blad("prowadnica: oś szuflady poza jej frontem", `szuflada ${k + 1}: oś ${fmt(h)}, front ${fmt(d)}–${fmt(d + f)}`, sciezka); d += f + W.szczelina.mm; });
+      let d = (odp.rodzaj === "zew" ? 0 : wien) + (odp.szczelinaDol != null ? odp.szczelinaDol : W.szczelina.mm), szm = odp.szczMiedzy != null ? odp.szczMiedzy : W.szczelina.mm;
+      odp.fronty.forEach((f, k) => { const h = osie[k]; if (h != null && (h < d || h > d + f)) blad("prowadnica: oś szuflady poza jej frontem", `szuflada ${k + 1}: oś ${fmt(h)}, front ${fmt(d)}–${fmt(d + f)}`, sciezka); d += f + szm; });
     }
     osie.forEach((h, k) => { if (h < wien + 10 || h > H - wien - 10) blad("prowadnica: oś w wieńcu albo poza korpusem", `szuflada ${k + 1}: ${fmt(h)} (H ${H})`, sciezka); });
     // kroki: 3D zgodne z tekstem
