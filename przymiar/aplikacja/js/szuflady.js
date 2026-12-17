@@ -91,7 +91,7 @@
         if (gora > sufit + 0.01) ostrz.push(`Górny element uzupełniający sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
       }
       if (hSys && bazy[0].s > hSys + 0.5)
-        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
+        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą, dlatego otwory we froncie są o ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu – podaje je część „Front”.`);
       if (hSys && bazy[0].s < hSys - 0.5)
         ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm. W takim przypadku wybrać sposób „Listwa z podziałką”.`);
       dol = 0;

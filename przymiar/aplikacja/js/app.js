@@ -375,7 +375,7 @@
     },
     frontWynik() {
       const d = daneFrontu(), prod = DANE.producenci.find(p => p.id === odp.prod), sys = sysAkt(), W0 = 596;
-      const fr = frontyInfo(), naz = k => odp.n === 1 ? "" : `${k + 1}${k === 0 ? " (dolny)" : k === odp.n - 1 ? " (górny)" : ""}`;
+      const fr = frontyInfo(), msp = sposobFrontu(), naz = k => odp.n === 1 ? "" : `${k + 1}${k === 0 ? " (dolny)" : k === odp.n - 1 ? " (górny)" : ""}`;
       let h = `<span class="sz-front">${obrM("front")}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(mm).join(" + ")}, ${odp.n > 1 ? "dolny front" : "front"} ${wew() ? `${mm(sDol())} nad wieńcem dolnym` : txPol(sDol())}.</span>`;
       const scenariusze = [];
       if (!d) {
@@ -385,14 +385,24 @@
         const c = bm != null ? Math.round(bm + (odp.rodzaj === "zew" ? (odp.nal != null ? odp.nal : 16) : -(odp.nal != null ? odp.nal : 2))) : null;
         h += `<div class="karta"><b>Mocowanie:</b> ${d.mocowanie}<br><b>Otwór:</b> ${czysc(d.otwor)}<br><b>Od bocznej krawędzi frontu:</b> ${c != null ? mm(c) : "według instrukcji producenta"}${w.nazwa ? `<br><b>Bok szuflady:</b> ${w.nazwa}` : ""}</div>`;
         if (c == null) h += `<div class="ostrz">ℹ Odległość otworów od bocznej krawędzi frontu podaje instrukcja producenta dołączona do szuflady.</div>`;
+        if (w.dol != null) {
+          if (msp) h += `<div class="ostrz">ℹ Otwory policzone dla prowadnic ustawionych sposobem „${NAZWY_MET[msp.id]}”.</div>`;
+          else {      // sposób nieznany – katalog, a różnice pozostałych sposobów jednym zdaniem
+            const kat = osieSposobu(null), inne = [];
+            try { metody().filter(x => x.ok && x.id !== "wymiary").forEach(x => { const o = osieSposobu(x.odp); if (!kat || !o) return; const r = o.map((v, k) => Math.round(v - kat[k])); if (!r.some(v => v)) return;
+              const jak = v => v > 0 ? `o ${mm(v)} wyżej` : v < 0 ? `o ${mm(-v)} niżej` : "bez zmian", gr = [...new Set(r)];
+              inne.push(`„${NAZWY_MET[x.id]}” – ${gr.length === 1 ? `otwory ${jak(r[0])}` : gr.map(v => { const k = r.map((u, i) => u === v ? i + 1 : 0).filter(Boolean); return `${k.length > 1 ? "fronty" : "front"} ${k.join(" i ")} ${jak(v)}`; }).join(", ")}`); }); } catch (e) { /* */ }
+            h += `<div class="ostrz">ℹ Otwory policzone dla prowadnic ustawionych według katalogu („Listwa z podziałką”).${inne.length ? ` Przy innym sposobie szuflady stoją wyżej, a front jedzie razem z szufladą: ${inne.join("; ")}.` : ""}</div>`;
+          }
+        }
         if (w.dol == null) h += `<div class="ostrz">ℹ Wysokość otworów zależy od położenia frontu względem szuflady. Pierwszy otwór ${czysc(w.dolTekst)}, kolejne co ${w.rozstaw.map(mm).join(" · ")}.</div>`;
         fr.forEach((f, k) => {
           if (w.dol == null) return;
           const hs = otworyWar(w).map(x => Math.round(x + f.przes));
           f.hs = hs;
-          if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} jest ${mm(-f.przes)} wyżej niż w katalogu – dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`}. Sprawdzić położenie frontu w instrukcji producenta.</div>`; return; }
+          if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} jest ${mm(-f.przes)} wyżej względem szuflady niż w katalogu – dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`}. Sprawdzić położenie frontu w instrukcji producenta.</div>`; return; }
           if (Math.max(...hs) > f.h - 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} ma ${mm(f.h)}, a górny otwór wypada ${mm(Math.max(...hs))} od jego dolnej krawędzi. Wybrać niższy bok szuflady albo wyższy front.</div>`; return; }
-          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.${f.przes > 0 ? `<br><small>Front jest ${mm(f.przes)} niżej niż w katalogu, dlatego otwory są o tyle wyżej.</small>` : f.przes < 0 ? `<br><small>Front jest ${mm(-f.przes)} wyżej niż w katalogu, dlatego otwory są o tyle niżej.</small>` : ""}</div>`;
+          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.${f.wyzej > 0 ? `<br><small>Szuflada jest ${mm(f.wyzej)} wyżej niż w katalogu, a front jedzie razem z nią, dlatego otwory są o ${mm(f.wyzej)} wyżej.</small>` : f.wyzej < 0 ? `<br><small>Szuflada jest ${mm(-f.wyzej)} niżej niż w katalogu, a front jedzie razem z nią, dlatego otwory są o ${mm(-f.wyzej)} niżej.</small>` : ""}${f.przesF > 0 ? `<br><small>Front jest ${mm(f.przesF)} niżej niż w katalogu, dlatego otwory są o tyle wyżej.</small>` : f.przesF < 0 ? `<br><small>Front jest ${mm(-f.przesF)} wyżej niż w katalogu, dlatego otwory są o tyle niżej.</small>` : ""}${f.wyzej && f.przesF ? `<br><small>Razem otwory ${f.przes > 0 ? `o ${mm(f.przes)} wyżej` : f.przes < 0 ? `o ${mm(-f.przes)} niżej` : "jak"} ${f.przes ? "niż " : ""}w katalogu.</small>` : ""}</div>`;
         });
         const fr0 = fr.find(f => f.hs && !f.zaWysoko);
         if (w.dol != null && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null)}</span>`;
@@ -500,17 +510,27 @@
   const otworyWar = w => w.rozstaw.reduce((a, r) => (a.push(a[a.length - 1] + r), a), [w.dol]).map(x => Math.round(x));
   const czysc = t => String(t || "").replace(/\bFST \+ ([\d,]+)/g, "$1 mm nad poziomem podanym w katalogu Grass").replace(/\s*\((?:[^()]*FA[^()]*)\)/g, "").replace(/\b(FAS?|NF)\b/g, "nałożenie frontu").replace(/(\d+),(\d)/g, (m, a, b) => String(Math.round(parseFloat(a + "." + b))));
   // S4: oś szuflady k z ustawienia prowadnic (sposób domyślny); położenie standardowe frontu: dół = oś − (oś szuflady 1 − 3 mm)
+  // 17.12 (nadzór, Pan Adam „Tak, obniżyć”): front jedzie z szufladą – otwory liczone od osi, które daje wybrany sposób ustawienia (piny / podziałka / przymiar), osobno dla każdej szuflady
+  const NAZWY_MET = { piny: "Listwa z pinami", wymiary: "Listwa z podziałką", przymiar: "Przymiar bez listwy" };
+  function osieSposobu(x) {     // x – odp sposobu ({tryb, sposob}); null = katalog (listwa z podziałką)
+    const o = Object.assign(opcjeScen(), { nl: odp.nl || ((sysAkt() || {}).prowadnice || [{}])[0].nl }, x || { tryb: "producent", sposob: "listwa" });
+    try { return (o.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).policz(DANE, o).szuflady.map(d => d.h); } catch (e) { return null; }
+  }
+  // sposób ustawienia prowadnic dla ścieżki „Front”: wybrany wcześniej (i możliwy przy tych wymiarach), inaczej nieznany
+  function sposobFrontu() {
+    if (!odp.metoda) return null;
+    try { const m = metody().find(x => x.id === odp.metoda); return m && m.ok ? m : null; } catch (e) { return null; }
+  }
   function frontyInfo() {
-    const f = odp.fronty || [], s = SZC();
-    let osie = null;
-    // osie szuflad, które idą dokładnie za frontami (ustawienie według katalogu – listwa z podziałką); na pinach osie są te same, gdy fronty są „na pinach”
-    try { osie = window.KREATOR_SZUFLAD.policz(DANE, Object.assign(opcjeScen(), { tryb: "producent", sposob: "listwa" })).szuflady.map(d => d.h); } catch (e) { osie = null; }
+    const f = odp.fronty || [], s = SZC(), kat = osieSposobu(null), m = sposobFrontu(), sp = m ? osieSposobu(m.odp) : kat;
     let d = dolFrontu1();
     return f.map((h, k) => {
       const dol = d; d += h + s;
-      if (!osie || osie[k] == null) return { h, przes: 0 };
-      const std = osie[k] - (osie[0] - (wew() ? WIEN() : 0) - SZC()), r = Math.round(std - dol);
-      return { h, przes: r };      // + front niżej niż spód szuflady → otwory wyżej; − front wyżej → otwory niżej
+      if (!kat || kat[k] == null) return { h, przes: 0, przesF: 0, wyzej: 0 };
+      // położenie standardowe frontu względem szuflady z katalogu: dół dolnego frontu 3 mm nad spodem / wieńcem przy osi z katalogu
+      const std = kat[k] - (kat[0] - (wew() ? WIEN() : 0) - SZC()), przesF = Math.round(std - dol);
+      const wyzej = sp && sp[k] != null ? Math.round(sp[k] - kat[k]) : 0;      // szuflada wyżej niż w katalogu (sposób ustawienia)
+      return { h, przes: przesF + wyzej, przesF, wyzej };      // + otwory wyżej (front niżej względem szuflady albo szuflada wyżej); − otwory niżej
     });
   }
   function ustawFilm(a, opis) {

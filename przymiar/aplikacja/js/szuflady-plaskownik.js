@@ -50,7 +50,7 @@
       if (hSys && hSys > hPin + 0.5)
         ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a ustawienie od wieńca daje ${fmt(hPin)} mm. W takim przypadku wybrać sposób „Listwa z podziałką”.`);
       if (hSys && hSys < hPin - 0.5)
-        info.push(`Szuflada 1 jest ${fmt(hPin - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(hSys)} mm od spodu). To nie przeszkadza – szuflada wchodzi, a oba boki są symetryczne.`);
+        info.push(`Szuflada 1 jest ${fmt(hPin - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą, dlatego otwory we froncie są o ${fmt(hPin - hSys)} mm wyżej niż w katalogu – podaje je część „Front”.`);
     } else {
       const h1 = hSys || fd + off, odFrontu = h1 - fd;
       let d = fd; hs = o.fronty.map(f => { const h = d + odFrontu; d += f + sz; return h; });
