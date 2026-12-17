@@ -205,10 +205,10 @@
       const naPrz = (j, v) => { stP[j] = Object.assign({}, stP[j], { prz: v }); return { plk: stP.map(x => Object.assign({}, x)) }; };
       K2.push({ tekst: "Element uzupełniający przyłożyć do dolnego płaskownika (szuflada 1) od strony spodu szafki. Kreskę 0 elementu ustawić na 0 mm na podziałce płaskownika. Następnie dokręcić śruby motylkowe.",
         stan: naPrz(0, "A"), podswietl: ["prz0"], widok: { plk: 0, odl: 420 },
-        napisy: [{ t: "element uzupełniający: 0 mm", lf: [hs[0] - 30, 160, 18], cls: "odczyt" }] });
+        napisy: [{ t: "kreska 0 na 0 mm", lf: [hs[0] - 30, 70, 18], cls: "odczyt" }] });
       K2.push({ tekst: `Drugi element uzupełniający przyłożyć do górnego płaskownika (szuflada ${n}) od strony góry szafki. Kreskę 0 elementu ustawić na 0 mm. Następnie dokręcić śruby motylkowe. Przy lewym boku ten element będzie na dole.`,
         stan: naPrz(n - 1, "B"), podswietl: ["prz" + (n - 1)], widok: { plk: n - 1, odl: 420 },
-        napisy: [{ t: "element uzupełniający: 0 mm", lf: [hs[n - 1] + 30, 160, 18], cls: "odczyt" }] });
+        napisy: [{ t: "kreska 0 na 0 mm", lf: [hs[n - 1] + 30, 70, 18], cls: "odczyt" }] });
       K2.push({ tekst: "Przyrząd przyłożyć do prawego boku szafki. Cienkie ramię listwy docisnąć do przedniej krawędzi boku, a dolny element uzupełniający oprzeć na wieńcu dolnym.",
         stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
       K2.push({ tekst: `Prawy bok: punktakiem zaznaczyć otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });

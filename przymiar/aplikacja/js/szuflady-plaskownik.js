@@ -126,6 +126,7 @@
       stopka: d.m === "stopka" ? { on: 1, T: d.T, kier: (bok === 1 ? 1 : -1) * (d.od === "gora" ? 1 : -1) } : { on: 0 },
       kreski: kreski.slice(),
     }, extra || {});
+    const wPunkt = (d, y) => Object.assign({ plk: 0, d: y, odl: 650, przod: 0.45 }, d.a > o.H - 180 ? { gora: -0.12 } : {});      // pod wieńcem górnym – kamera lekko od dołu
     const wPlk = (d, odl) => ({ plk: 0, d: 60, odl: odl || 520, przod: 0.6 });
 
     [1, 2].forEach(bok => {
@@ -159,13 +160,13 @@
         } else {
           kreski = kreski.concat([{ bok, h: d.a }]);
           K.push({ tekst: `${zStopki}Na przedniej krawędzi ${BOKU[bok]} zaznaczyć ołówkiem kreskę ${fmt(d.a)} mm od spodu boku. ${zdejmijPrz}${zalozPrz}${!mialKol ? "Trzpienie Ø5 włożyć w otwory U17 i U18 płaskownika." : ""}`.trim(),
-            stan: st(bok, d), widok: { cel: "korpus", odl: 1500 },
-            napisy: [{ t: `kreska ${fmt(d.a)} mm`, cf: [d.a, 0, bok === 1 ? FACE_Z : FACE_Z + 564], cls: "odczyt" }], czas: 1800 });
+            stan: st(bok, d), widok: { cf: [d.a, 20, bok === 1 ? FACE_Z : FACE_Z + 564], odl: 560, przod: 1.3, gora: 0.1 },
+            napisy: [{ t: `kreska ${fmt(d.a)} mm`, cf: [d.a + 12, 20, bok === 1 ? FACE_Z : FACE_Z + 564], cls: "odczyt" }], czas: 1800 });
           przyloz(`Płaskownik przyłożyć do ${BOKU[bok]} szafki, a trzpienie docisnąć do przedniej krawędzi boku. Kreskę ustawić w wierzchołku rombu (otworze pomiarowym płaskownika).${zp ? otwTxt : ` To oś ${nr}.`}`, { plk: 0, d: -30, odl: 420, przod: 0.6, gora: 0.05 });
         }
         const bokTxt = `${nr}, ${bok === 1 ? "prawy" : "lewy"} bok`;
         if (kody.length) K.push({ tekst: `Punktakiem zaznaczyć ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw} (${bokTxt}).`,
-          punktuj: kody.map(k => ({ plk: 0, d: k.d, kod: k.kod })), widok: { plk: 0, d: 120, odl: 650, przod: 0.45 } });
+          punktuj: kody.map(k => ({ plk: 0, d: k.d, kod: k.kod })), widok: wPunkt(d, 120) });
         const i0 = Math.max(0, ust.findIndex(u => Math.abs(u.v - curV) < 0.01));
         ust.slice(i0).concat(ust.slice(0, i0)).forEach((u, ui) => {
           if (ui) K.push({ tekst: `Element uzupełniający przesunąć tak, aby kreska 0 znalazła się przy ${fmt(u.v)} mm na podziałce płaskownika. Następnie dokręcić śruby.`,
@@ -173,7 +174,7 @@
           curV = u.v;
           const kp = u.otw.map(z => ({ kod: dane.kodyPrzymiaru[z.p], p: z.p, t: z.t, typ: typOtw(w.dwa.find(x => Math.abs(x.t - z.t) < 0.01)) }));
           K.push({ tekst: `Punktakiem zaznaczyć ${kp.length === 1 ? "otwór" : "otwory"} elementu uzupełniającego ${kp.map(x => `${x.kod} (${x.p ? fmt(x.p) + " mm od kreski 0" : "przy kresce 0"}${x.typ})`).join(" i ")} (${bokTxt}). ${kp.length === 1 ? "Wypada" : "Wypadają"} na ${kp.map(x => fmt(x.t)).join(" i ")} mm od przedniej krawędzi.`,
-            punktuj: kp.map(x => ({ plk: 0, d: x.p, kod: x.kod, prz: 1 })), widok: { plk: 0, d: u.v + 120, odl: 650, przod: 0.45 } });
+            punktuj: kp.map(x => ({ plk: 0, d: x.p, kod: x.kod, prz: 1 })), widok: wPunkt(d, u.v + 120) });
         });
       });
     });
@@ -260,6 +261,8 @@
     (st.kreski || []).forEach(k => {
       const z = k.bok === 2 ? FACE_Z + 564 - 0.3 : FACE_Z + 0.3;
       X.kreski.add(box(k.h - 0.6, 0, z - 0.1, k.h + 0.6, 40, z + 0.1, new THREE.MeshBasicMaterial({ color: 0x333333 })));
+      const z0 = k.bok === 2 ? FACE_Z + 564 : FACE_Z - 18;                       // 17.12: kreska na przedniej krawędzi boku (jak w tekście), przez całą grubość
+      X.kreski.add(box(k.h - 0.6, -0.4, z0, k.h + 0.6, 0.2, z0 + 18, new THREE.MeshBasicMaterial({ color: 0x333333 })));
     });
   }
   function nakladka() {

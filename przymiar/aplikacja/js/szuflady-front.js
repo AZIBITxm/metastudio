@@ -45,7 +45,7 @@
     const wid = (nr, h) => ({ u: h, v: nr === 1 ? c + 40 : W - c - 40, odl: 520 });
     const pierwszy = U.s1[0];
     k({ tekst: `${duza(nazwa || "front")} położyć licem do dołu. Listwę lewą i prawą połączyć w jedną listwę kątową.${inne ? ` Te same punkty zaznaczyć potem na ${inne}.` : ""}`,
-      stan: { kat: kat(1, pierwszy.b, 0) }, podswietl: ["L", "P"], widok: { u: hf / 2, v: W / 2, odl: 1100 } });
+      stan: { kat: kat(1, pierwszy.b, 0) }, podswietl: ["L", "P"], widok: { u: hf / 2, v: W / 2, odl: 1700 } });
     k({ tekst: `Bolec włożyć w otwór ${pierwszy.b.kod} przy końcu L listwy, od wewnętrznej strony kąta.`, stan: { bolecPlk: { on: 1, x: pierwszy.b.x } }, podswietl: ["bolecPlk"], widok: { kf: [pierwszy.b.x, 0], odl: 380 } });
     k({ tekst: `Płaskownik przykręcić do listwy i ustawić tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(pierwszy.s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`,
       stan: { plk: { on: 1, s: pierwszy.s } }, podswietl: ["plk"], odczyt: fmt(pierwszy.s), widok: { kf: [pierwszy.s, 20], odl: 420 } });
@@ -56,10 +56,10 @@
       const L = nr === 1 ? U.s1 : U.s2, kr = nr === 1 ? "prawej" : "lewej";
       L.forEach((x, i) => {
         if (nr === 2 && i === 0) {
-          k({ tekst: `Listwę zdjąć z frontu i obrócić. Bolec przełożyć do otworu ${x.b.kod} przy końcu P listwy.`, stan: { kat: kat(2, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 }, czas: 2200 });
+          k({ tekst: `Listwę zdjąć z frontu i obrócić. Bolec przełożyć do otworu ${x.b.kod} przy końcu P listwy.`, stan: { kat: kat(2, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1700 }, czas: 2200 });
           bol = x.b; naFr = false;
         } else if (x.b !== bol) {
-          k({ tekst: `Listwę zdjąć z frontu. Bolec przełożyć do otworu ${x.b.kod}.`, stan: { kat: kat(nr, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1100 } });
+          k({ tekst: `Listwę zdjąć z frontu. Bolec przełożyć do otworu ${x.b.kod}.`, stan: { kat: kat(nr, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1700 } });
           bol = x.b; naFr = false;
         }
         if (i > 0 || nr === 2)
@@ -68,14 +68,14 @@
         if (!naFr) {
           k({ tekst: `Grube ramię listwy przyłożyć do ${kr} bocznej krawędzi frontu. Bolec oprzeć o dolną krawędź frontu.`,
             stan: { kat: kat(nr, x.b, 1) }, podswietl: ["L", "P"], widok: wid(nr, x.h + 60), czas: 2000,
-            napisy: [{ t: "bolec o dolną krawędź", u: -6, v: nr === 1 ? 8 : W - 8, w: 12 }] });
+            napisy: [{ t: "bolec", u: -6, v: nr === 1 ? 8 : W - 8, w: 12 }] });
           naFr = true;
         }
         k({ tekst: `Punktakiem zaznaczyć otwór ${el.kod}: ${fmt(x.h)} mm od dolnej krawędzi frontu, ${fmt(c)} mm od ${kr} krawędzi.`,
           punktuj: [pkt(x.s, x.h)], widok: wid(nr, x.h) });
       });
     });
-    k({ tekst: `Przyrząd zdjąć. Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolecPlk: { on: 0 } }, widok: { u: hf / 2, v: W / 2, odl: 1100 } });
+    k({ tekst: `Przyrząd zdjąć. Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolecPlk: { on: 0 } }, widok: { u: hf / 2, v: W / 2, odl: 1700 } });
     const punkty = [].concat(...hs.map(h => [{ u: h, v: c }, { u: h, v: W - c }]));
     return { silnik: "FRONTY_SILNIK", front: { H: hf, W }, bolce: [], plaskownik: true, kroki: K, wynik: { punkty, uDol: 0 },
       koniec: "Punkty mocowania frontu są zaznaczone. Nawiercić otwory i przykręcić mocowanie frontu według instrukcji producenta." };

@@ -288,6 +288,8 @@
       dist = w.odl || 190;
     } else if (w.lf) {
       tgt = lfToCf(st.listwa, new THREE.Vector3(...w.lf)); dist = w.odl || 400;
+    } else if (w.cf) {
+      tgt = new THREE.Vector3(...w.cf); dist = w.odl || 500;
     } else if (w.cel === "korpus") {
       // 15.12: słupek (wysoki korpus) – kamera na dolną część, gdzie są szuflady (jak przy szafce 720 mm)
       const hk = K.H > 1000 && !st.oba ? Math.min(K.H, JOIN + 60) : K.H;
