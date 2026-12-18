@@ -57,18 +57,27 @@ varying vec3 N,P;varying float I;
 void main(){
  if(shadow>.5){gl_FragColor=vec4(.10,.15,.19,.10);return;}
  vec3 n=normalize(N),v=normalize(dir*1100.-(P-center)),r=reflect(-v,n);
- float diffuse=.48+.22*max(dot(n,normalize(vec3(-.4,-.6,1.))),0.);
- float band=pow(max(0.,dot(r,normalize(vec3(-.35,-.65,.8)))),18.);
- float strip=pow(max(0.,1.-abs(r.y+.22)),12.);
- float grain=.0015*sin(P.x*.3+P.y*1.8);
+ float diffuse=max(dot(n,normalize(vec3(-.4,-.6,1.))),0.);
+ // Odbicia dużych, jasnych paneli w otoczeniu aluminium.
+ float sky=smoothstep(-.25,.75,r.z);
+ float rx=r.x/(abs(r.z)+.35),ry=r.y/(abs(r.z)+.35);
+ float panel=(1.-smoothstep(.20,.42,abs(rx-.52)))*(1.-smoothstep(1.1,1.5,abs(ry)));
+ float strip=(1.-smoothstep(.055,.15,abs(rx+.36)))*sky;
+ float broad=1.-smoothstep(.12,.75,abs(ry-.48));
+ float grain=.001*sin(P.x*.3+P.y*1.8);
  vec3 col;
  if(material>.5){
-  float light=sin(P.x*.011+P.y*.017+1.+r.x*2.);
-  float reflection=smoothstep(-.35,.72,light);
-  col=vec3(.79,.83,.87)*(diffuse+.11)+vec3(.60,.62,.65)*band+vec3(.27)*strip+grain;
-  col+=vec3(.17,.18,.19)*reflection*max(n.z,0.);
+  float light=.18+.13*diffuse+.17*sky+.34*panel+.19*strip+.12*broad;
+  col=vec3(.88,.94,1.)*light+vec3(.035)*max(n.z,0.)+grain;
+  // Szerokie odbicie softboksu na płaskiej powierzchni metalu.
+  float phase=P.x*.010+P.y*.016+r.x*2.;
+  float falloff=.5+.5*sin(phase);
+  float gloss=pow(max(0.,cos(phase*1.45-.7)),8.);
+  col*=mix(.72,1.13,falloff);
+  col+=vec3(.20,.22,.24)*gloss*max(n.z,0.);
+  col=pow(max(col,vec3(.001)),vec3(1./2.2));
  }
- else{col=vec3(.065,.078,.09)*(diffuse+.45)+vec3(.12)*band;}
+ else{col=vec3(.065,.078,.09)*(diffuse+.45)+vec3(.12)*panel;}
  col=mix(col,vec3(.075,.10,.12),I);
  gl_FragColor=vec4(col,1.);
 }`));
