@@ -19,8 +19,11 @@ output{font-variant-numeric:tabular-nums;color:#175575;font-weight:700}.muted{co
 <p>Przymiar główny 1L + 1P, płaskownik dodatkowy i przymiar pomocniczy.</p></header>
 <section><nav><button data-view="iso" aria-pressed="true">Perspektywa</button><button data-view="top">Z góry</button><button data-view="bottom">Od spodu</button><button data-view="joint">Styk 1L / 1P</button><button data-view="mount">Mocowanie plastiku</button><button id="reset">Przywróć widok</button></nav>
 <canvas id="scene" aria-label="Interaktywny model 3D złożenia"></canvas>
-<nav><button id="minus" aria-label="Oddal">−</button><button id="plus" aria-label="Przybliż">+</button></nav>
-<p class="muted">Przeciągnij, aby obrócić. Kółko myszy lub dwa palce zmieniają powiększenie. Shift i przeciąganie przesuwa widok.</p></section>
+<nav><button id="minus" aria-label="Oddal">−</button><button id="plus" aria-label="Przybliż">+</button>
+<button id="pan" aria-pressed="false">Przesuwanie widoku</button>
+<button data-pan="left" aria-label="Przesuń widok w lewo">←</button><button data-pan="right" aria-label="Przesuń widok w prawo">→</button>
+<button data-pan="up" aria-label="Przesuń widok w górę">↑</button><button data-pan="down" aria-label="Przesuń widok w dół">↓</button></nav>
+<p class="muted">Przeciągnij, aby obrócić. Włącz przesuwanie i przeciągnij widok. Możesz też użyć prawego przycisku myszy, Shift lub dwóch palców. Kółko myszy zmienia powiększenie.</p></section>
 <section><h2>Elementy i mocowania</h2><div class="controls">
 <div class="control"><strong>Przymiar główny 1L + 1P</strong><p class="muted">Złożenie pozostaje połączone. Przycisk „Styk 1L / 1P” przybliża miejsce połączenia.</p></div>
 <div class="control"><label><input id="showA" type="checkbox" checked> Płaskownik dodatkowy 7</label>
@@ -120,10 +123,10 @@ meshes.H=h.finish();
 let plastics=[];
 for(let i=0;i<=6;i++){
  let x=103+32*i,start=x-37,b=meshBuilder();
- b.box(start,-3,-15,start+276,37,0);
- b.box(start+26,-12,-15,start+40,-3,0);b.box(start+218,-12,-15,start+232,-3,0);
+ b.box(start,-3,6,start+276,37,21);
+ b.box(start+26,-12,6,start+40,-3,21);b.box(start+218,-12,6,start+232,-3,21);
  plastics.push(b.finish());
- let f=meshBuilder();for(let X of [x,x+32]){f.cyl(X,17,-18,6.2,1.9);f.cyl(X,17,5.8,6.5,3.2);f.wing(X,17,-18)}
+ let f=meshBuilder();for(let X of [x,x+32]){f.cyl(X,17,-3,21.2,1.9);f.cyl(X,17,20.8,21.5,3.2);f.wing(X,17,-3)}
  plastics.push(f.finish());
 }
 gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
@@ -156,7 +159,7 @@ function draw(){
 }
 function view(k){
  mode=k;let fit=Math.max(1,(cv.clientWidth/cv.clientHeight)/1.8);
- [yaw,pitch,center,span]=({iso:[-.65,.70,[306,77,-68],950*fit],top:[0,Math.PI/2,[343,125,4],900*fit],bottom:[0,-Math.PI/2,[343,125,4],900*fit],joint:[-.65,.70,[342.5,9,4],95*fit],mount:[-.65,-.70,[100+offset,30,4],230*fit]})[k];
+ [yaw,pitch,center,span]=({iso:[-.65,.70,[306,77,-68],950*fit],top:[0,Math.PI/2,[343,125,4],900*fit],bottom:[0,-Math.PI/2,[343,125,4],900*fit],joint:[-.65,.70,[342.5,9,4],95*fit],mount:[-.65,.70,[83+offset,81+32*(+$('plastic').value),20],340*fit]})[k];
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===k)));draw()
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
@@ -167,13 +170,26 @@ $('slide').oninput=e=>{offset=valid[+e.target.value];draw()};
 for(let id of ['showA','showB','plastic'])$(id).oninput=draw;
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.12:.9)};
 let pts=new Map();
-function dist(){let [a,b]=[...pts.values()];return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
-cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;let old=pts.get(e.pointerId),d=dist(),dx=e.clientX-old[0],dy=e.clientY-old[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
- if(pts.size===2){if(d)zoom(d/dist());return}
- if(e.shiftKey){let a=Math.cos(yaw),b=Math.sin(yaw),v=Math.sin(pitch),t=Math.cos(pitch),r=[a,b,0],u=[-b*v,a*v,t];center=center.map((x,i)=>x+(-dx*r[i]+dy*u[i])*span/cv.clientWidth)}
+let panMode=false,mousePan=false;
+function panPixels(dx,dy){
+ let a=Math.cos(yaw),b=Math.sin(yaw),v=Math.sin(pitch),t=Math.cos(pitch),r=[a,b,0],u=[-b*v,a*v,t];
+ center=center.map((x,i)=>x+(-dx*r[i]+dy*u[i])*span/cv.clientWidth);
+}
+function gesture(){
+ let [a,b]=[...pts.values()];
+ return b?{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(a[0]-b[0],a[1]-b[1])}:null
+}
+$('pan').onclick=()=>{panMode=!panMode;$('pan').setAttribute('aria-pressed',String(panMode))};
+document.querySelectorAll('[data-pan]').forEach(b=>b.onclick=()=>{
+ let n=cv.clientWidth*.10;let [dx,dy]=({left:[-n,0],right:[n,0],up:[0,-n],down:[0,n]})[b.dataset.pan];panPixels(dx,dy);draw()
+});
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{e.preventDefault();mousePan=e.pointerType==='mouse'&&(e.button===1||e.button===2);cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;let old=pts.get(e.pointerId),g=gesture(),dx=e.clientX-old[0],dy=e.clientY-old[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){let next=gesture();panPixels(next.x-g.x,next.y-g.y);if(g.d>0&&next.d>0)zoom(g.d/next.d);else draw();return}
+ if(e.shiftKey||panMode||mousePan){panPixels(dx,dy)}
  else{yaw-=dx*.009;pitch=Math.max(-1.57,Math.min(1.57,pitch+dy*.009))}draw()
 };
-cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)mousePan=false};
 new ResizeObserver(draw).observe(cv);view('iso');
 </script></body></html>
