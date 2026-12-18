@@ -15,9 +15,11 @@ dialog{background:var(--card);color:var(--ink);border:0;border-radius:17px;width
 @media(max-width:730px){.hero,#gallery,#list article{grid-template-columns:100%}.panel{padding:16px}.intro{padding:18px 0 14px}.filters{display:grid;grid-template-columns:1fr;gap:7px}#viewmodel{padding-top:13px}.wrap{width:calc(100% - 28px)}#viewmodel b{font-size:11px;top:5px}.bar{padding:8px 11px}.primary{font-size:17px}#inner{padding:14px}.bar.foot{gap:6px}.cell{padding:10px 7px}.heading{font-size:17px}.note{font-size:16px}.meta{font-size:15px}.item{min-width:58px}.caption{font-size:16px}#jump{padding-inline:10px}#sheets .hint{font-size:15px}}
 @media(max-width:490px),(max-height:620px){#paper,#point{border-radius:0;max-width:100%;width:100%;max-height:100vh;max-height:100dvh;height:100vh;height:100dvh}.bar:first-child{padding-top:max(env(safe-area-inset-top),8px)}.reading{font-size:20px}#viewmodel img{min-height:119px}nav button{font-size:15px}}
 @media(max-width:365px){.wrap{width:calc(100% - 20px)}.bar{padding-inline:7px;gap:4px}.bar button{padding-inline:7px;min-width:39px}.brand{font-size:11px;gap:7px}.primary{font-size:16px}.subline h2{font-size:21px}.soft{font-size:13px}.codeid{font-size:30px}.heading small{font-size:13px}#inner{padding:11px}.item{min-width:49px;font-size:21px}.entry .detail{font-size:16px}#check,#jump{font-size:13px}}
+
+#tabs{top:56px;z-index:20}
 </style>
 <body>
-<nav aria-label="Nawigacja przymiaru" style="background:var(--card);border-bottom:1px solid var(--line);padding:10px 0"><div class="wrap"><a href="przymiar-glowny.html" style="display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:650">← Wstecz do przymiaru głównego</a></div></nav>
+<div id="powrot-karty" style="position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--line)"><div class="wrap" style="width:100%"><a href="przymiar-glowny.html" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:2px solid #783000;border-radius:10px;background:#ffb36b;color:#241000;text-decoration:none;font-weight:750">← Wstecz do przymiaru głównego</a></div></div>
 <header><div class="wrap row"><div class="brand"><i></i>ZANDERS ATELIER</div><div class="row"><button id="theme" aria-label="Zmień motyw">◐</button><button id="pdf">PDF ↓</button></div></div></header>
 <main class="wrap">
 <div class="intro"><div class="eyebrow">PRZYMIAR BLUM &nbsp; / &nbsp; PRAWY &nbsp; / &nbsp; V03</div>
