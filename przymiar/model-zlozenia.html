@@ -21,7 +21,7 @@ let prog=gl.createProgram();
 gl.attachShader(prog,shader(gl.VERTEX_SHADER,`
 attribute vec3 pos;attribute vec3 normal;attribute float ink;
 uniform vec3 right,up,depth;uniform vec2 scale;varying vec3 col;
-void main(){vec3 p=pos-vec3(343.,9.,4.);gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,-dot(p,depth)*.0015-ink*.00002,1.);
+void main(){vec3 p=pos-vec3(343.,9.,4.);float z=dot(p,depth);gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,-z*.0007-ink*.00002,1.-z/1000.);
 float l=.43+.28*max(dot(normal,up),0.)+.24*abs(dot(normal,depth))+.15*max(normal.z,0.);
 col=mix(vec3(l*.94,l*.98,l*1.04),vec3(.04,.07,.10),ink);}
 `));
