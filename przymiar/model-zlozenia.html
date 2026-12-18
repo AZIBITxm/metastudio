@@ -21,7 +21,7 @@ let prog=gl.createProgram();
 gl.attachShader(prog,shader(gl.VERTEX_SHADER,`
 attribute vec3 pos;attribute vec3 normal;attribute float ink;
 uniform vec3 right,up,depth;uniform vec2 scale;varying vec3 col;
-void main(){vec3 p=pos-vec3(343.,9.,4.);float z=dot(p,depth);gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,-z*.0007-ink*.00002,1.-z/1000.);
+void main(){vec3 p=pos-vec3(343.,9.,4.);float z=dot(p,depth);gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,-z*.0007-ink*.00002,1.-z/800.);
 float l=.43+.28*max(dot(normal,up),0.)+.24*abs(dot(normal,depth))+.15*max(normal.z,0.);
 col=mix(vec3(l*.94,l*.98,l*1.04),vec3(.04,.07,.10),ink);}
 `));
@@ -31,13 +31,13 @@ let bytes=Uint8Array.from(atob(document.getElementById('mesh').textContent),c=>c
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
 for(let [n,size,off] of [['pos',3,0],['normal',3,12],['ink',1,24]]){let a=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,28,off)}
 gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
-let yaw=.17,pitch=.92,zoom=1;
+let yaw=-.65,pitch=.70,zoom=1;
 function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;
 gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.96,.97,.98,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 let a=Math.cos(yaw),b=Math.sin(yaw),v=Math.sin(pitch),t=Math.cos(pitch);
 for(let [n,val] of Object.entries({right:[a,b,0],up:[-b*v,a*v,t],depth:[b*t,-a*t,v]}))gl.uniform3fv(gl.getUniformLocation(prog,n),val);
 let span=760/zoom;gl.uniform2f(gl.getUniformLocation(prog,'scale'),2/span,2*w/(h*span));gl.drawArrays(gl.TRIANGLES,0,bytes.length/28)}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[yaw,pitch]=({iso:[.17,.92],top:[0,Math.PI/2],bottom:[0,-Math.PI/2]})[b.dataset.view];zoom=1;draw()});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[yaw,pitch]=({iso:[-.65,.70],top:[0,Math.PI/2],bottom:[0,-Math.PI/2]})[b.dataset.view];zoom=1;draw()});
 let pts=new Map();
 const distance=()=>{let [a,b]=[...pts.values()];return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};

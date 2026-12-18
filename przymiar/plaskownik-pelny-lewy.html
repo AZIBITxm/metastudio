@@ -233,14 +233,14 @@ function startModel(){
  function pick(key){
  for(let b of all('[data-angle]')){b.classList.toggle('on',b.dataset.angle===key);b.style.background=b.dataset.angle===key?'var(--ink)':'var(--card)'}
  if(!g){$('alt').src=$(key==='bore'?'detail':'photo').src;return}
- ;[yaw,pitch,c,span]={front:[.17,.92,[180,9,4],395],top:[0,Math.PI/2,[180,9,4],380],end:[.26,.98,[340,9,4],Math.max(85,89*cv.clientWidth/cv.clientHeight)],bore:[2.98,.32,[13,42,4],42]}[key]
+ ;[yaw,pitch,c,span]={front:[-.65,.70,[180,9,4],395],top:[0,Math.PI/2,[180,9,4],380],end:[.26,.98,[340,9,4],Math.max(85,89*cv.clientWidth/cv.clientHeight)],bore:[2.98,.32,[13,42,4],42]}[key]
  draw()
  }
  tap('fit',()=>pick('front'))
  for(let b of all('[data-angle]'))b.onclick=()=>pick(b.dataset.angle)
  try{
  p=g.createProgram()
- shader(g.VERTEX_SHADER,`attribute vec3 x,n;attribute float ink;uniform vec3 c,r,u,d,k;varying vec3 col;void main(){vec3 t=x-c;float z=dot(t,d);gl_Position=vec4(dot(t,r)*k.x,dot(t,u)*k.y,-z*.0007-ink*.00004,1.-z/650.);float l=.41+.28*max(dot(n,u),0.)+.24*abs(dot(n,d))+.15*max(n.z,0.)+.07*max(dot(n,r),0.);col=mix(vec3(l*.94,l*.98,l*1.04),vec3(.04,.07,.10),ink);}`)
+ shader(g.VERTEX_SHADER,`attribute vec3 x,n;attribute float ink;uniform vec3 c,r,u,d,k;varying vec3 col;void main(){vec3 t=x-c;float z=dot(t,d);gl_Position=vec4(dot(t,r)*k.x,dot(t,u)*k.y,-z*.0007-ink*.00004,1.-z/520.);float l=.41+.28*max(dot(n,u),0.)+.24*abs(dot(n,d))+.15*max(n.z,0.)+.07*max(dot(n,r),0.);col=mix(vec3(l*.94,l*.98,l*1.04),vec3(.04,.07,.10),ink);}`)
  shader(g.FRAGMENT_SHADER,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`)
  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p))
  g.useProgram(p);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)
