@@ -56,6 +56,7 @@ void main(){
 gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`
 precision highp float;
 uniform vec3 dir,right,center;uniform float shadow,material;
+uniform vec2 plasticOrigin;uniform sampler2D printMap;
 varying vec3 N,P;varying float I;
 void main(){
  if(shadow>.5){gl_FragColor=vec4(.10,.15,.19,.10);return;}
@@ -80,12 +81,55 @@ void main(){
   col+=vec3(.20,.22,.24)*gloss*max(n.z,0.);
   col=pow(max(col,vec3(.001)),vec3(1./2.2));
  }
- else{col=vec3(.065,.078,.09)*(diffuse+.45)+vec3(.12)*panel;}
+ else{
+  col=vec3(.065,.078,.09)*(diffuse+.45)+vec3(.12)*panel;
+  // Biały nadruk jest przywiązany do górnej powierzchni plastiku.
+  float x=P.y-plasticOrigin.y+22.;
+  float y=81.+plasticOrigin.x-P.x;
+  vec2 uv=vec2(x/276.,(y+19.)/59.02734375);
+  if(n.z>.95 && abs(P.z-23.)<.08 && uv.x>=0. && uv.x<=1. && uv.y>=0. && uv.y<=1.){
+   float ink=texture2D(printMap,uv).a;
+   col=mix(col,vec3(.93,.95,.96),ink);
+  }
+  // Linie przechodzą z góry na boczną krawędź i czoła.
+  if(n.x>.95 && abs(P.x-(81.+plasticOrigin.x))<.08 && P.z>=14. && P.z<=23. && x>=0. && x<=276.){
+   float ink=texture2D(printMap,vec2(uv.x,19./59.02734375)).a;
+   col=mix(col,vec3(.93,.95,.96),ink);
+  }
+  if(abs(n.y)>.95 && (abs(x)<.08 || abs(x-276.)<.08) && y>=0. && y<=40. && P.z>=8. && P.z<=23.){
+   float ink=1.-smoothstep(.20,.35,abs(y-23.));
+   col=mix(col,vec3(.93,.95,.96),ink);
+  }
+ }
  col=mix(col,vec3(.075,.10,.12),I);
  gl_FragColor=vec4(col,1.);
 }`));
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
 const U=n=>gl.getUniformLocation(prog,n),A=n=>gl.getAttribLocation(prog,n);
+const marks={"P_HOLES":[10,21,42,74,106,138,170,202,234,255,266],"P_CODES":[["O15",7.2,26.4,0],["5",11.2,26.4,0],["O28",12.8,19.6,180],["261",7.2,19.6,180],["O16",18.2,26.4,0],["16",23,26.4,0],["O27",23.8,19.6,180],["250",18.2,19.6,180],["O17",38.46,26.4,0],["37",44.58,26.4,0],["O23",45.54,19.6,180],["229",38.46,19.6,180],["O18",70.46,26.4,0],["69",76.58,26.4,0],["O22",77.54,19.6,180],["197",70.46,19.6,180],["O19",102.46,26.4,0],["101",109.54,26.4,0],["O21",109.54,19.6,180],["165",102.46,19.6,180],["O20",134.46,26.4,0],["133",141.54,26.4,0],["O20",141.54,19.6,180],["133",134.46,19.6,180],["O21",166.46,26.4,0],["165",173.54,26.4,0],["O19",173.54,19.6,180],["101",166.46,19.6,180],["O22",198.46,26.4,0],["197",205.54,26.4,0],["O18",205.54,19.6,180],["69",199.42,19.6,180],["O23",230.46,26.4,0],["229",237.54,26.4,0],["O17",237.54,19.6,180],["37",231.42,19.6,180],["O27",252.2,26.4,0],["250",257.8,26.4,0],["O16",257.8,19.6,180],["16",253,19.6,180],["O28",263.2,26.4,0],["261",268.8,26.4,0],["O15",268.8,19.6,180],["5",264.8,19.6,180]],"P_LBL_H":[2,2,2,2,2,2,2,2,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2,2,2,2,2,2,2,2],"TAB_TXT":[["PROWADNIK",26.6,-9.5,90,1.8],["KRZYŻOWY",36.4,-9.5,90,1.8],["O29",31.5,-16.6,0,1.8],["O30",31.5,16.2,0,1.8],["PROWADNIK",249.4,-9.5,270,1.8],["KRZYŻOWY",239.6,-9.5,270,1.8],["O31",244.5,-8.4,180,1.8],["O32",244.5,16.2,180,1.8]],"TAB_HOLES":[[31.5,-12.5],[31.5,19.5],[244.5,-12.5],[244.5,19.5]],"CODE_H":2.4};
+function makePrint(){
+ let c=document.createElement('canvas'),k=2048/276;c.width=2048;c.height=438;
+ let g=c.getContext('2d'),X=x=>x*k,Y=y=>(40-y)*k;
+ g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=.5*k;
+ function line(x,y,X1,Y1){g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(X1),Y(Y1));g.stroke()}
+ line(0,23,276,23);
+ marks.P_HOLES.forEach((x,i)=>{line(x,0,x,23);if(i===0||i===marks.P_HOLES.length-1)line(x,23,x,40)});
+ function label(s,x,y,r,h){g.save();g.translate(X(x),Y(y));g.rotate(-r*Math.PI/180);g.font='bold '+(h*1.38*k)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,0);g.restore()}
+ marks.P_CODES.forEach(([s,x,y,r],i)=>label(s,x,y,r,marks.P_LBL_H[i]));
+ marks.TAB_TXT.forEach(([s,x,y,r,h])=>label(s,x,y,r,h));
+ g.globalCompositeOperation='destination-out';
+ for(let [x,y] of [...marks.P_HOLES.map(x=>[x,23]),...marks.TAB_HOLES]){
+  g.beginPath();g.arc(X(x),Y(y),2*k,0,Math.PI*2);g.fill();
+ }
+ let t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+ gl.uniform1i(U('printMap'),0);
+}
+makePrint();
 function buffer(bytes){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);return {b,count:bytes.byteLength/28}}
 let meshes={L:buffer(decode(assets.L)),P:buffer(decode(assets.P)),A:buffer(decode(assets.A))};
 // Cienka kreska na granicy widocznych powierzchni zakładki.
@@ -176,6 +220,7 @@ let valid=[];for(let d=0;d<=580;d++){
 const $=id=>document.getElementById(id);
 $('slide').max=valid.length-1;
 function draw(){
+ gl.uniform2f(U('plasticOrigin'),offset,+$('plastic').value);
  let ratio=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,cv.clientWidth*ratio);cv.height=Math.max(1,cv.clientHeight*ratio);
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.84,.87,.89,1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
  let a=Math.cos(yaw),b=Math.sin(yaw),v=Math.sin(pitch),t=Math.cos(pitch),right=[a,b,0],up=[-b*v,a*v,t],dir=[b*t,-a*t,v];
