@@ -17,7 +17,7 @@ output{font-variant-numeric:tabular-nums;color:#175575;font-weight:700}.muted{co
 </style></head><body><main>
 <header><a class="back" href="nowy-przyrzad.html">← Wstecz do nowego przyrządu</a><h1>Model 3D złożenia</h1>
 <p>Przymiar główny 1L + 1P, płaskownik dodatkowy i przymiar pomocniczy.</p></header>
-<section><nav><button data-view="iso" aria-pressed="true">Perspektywa</button><button data-view="top">Z góry</button><button data-view="bottom">Od spodu</button><button data-view="joint">Styk 1L / 1P</button><button data-view="mount">Mocowanie plastiku</button><button id="reset">Przywróć widok</button></nav>
+<section><nav><button data-view="iso" aria-pressed="true">Perspektywa</button><button data-view="top">Z góry</button><button data-view="bottom">Od spodu</button><button data-view="joint">Styk 1L / 1P</button><button data-view="mount">Mocowanie plastiku</button><button data-view="guide">Prowadnik krzyżowy</button><button id="reset">Przywróć widok</button></nav>
 <canvas id="scene" aria-label="Interaktywny model 3D złożenia"></canvas>
 <nav><button id="minus" aria-label="Oddal">−</button><button id="plus" aria-label="Przybliż">+</button>
 <button id="pan" aria-pressed="false">Przesuwanie widoku</button>
@@ -83,6 +83,7 @@ void main(){
  }
  else{
   col=vec3(.065,.078,.09)*(diffuse+.45)+vec3(.12)*panel;
+  if(n.z>.95 && abs(P.z-14.)<.08) col*=.32;
   // Biały nadruk jest przywiązany do górnej powierzchni plastiku.
   float x=P.y-plasticOrigin.y+22.;
   float y=81.+plasticOrigin.x-P.x;
@@ -196,8 +197,18 @@ function plasticModel(start){
  }
  let bolts=[13,37,61,91,115,161,185,215,239,263],holes=[10,21,42,74,106,138,170,202,234,255,266];
  row(bolts,0,15,8.5,2.1,6,15);
- row(holes,15,40,23,2,0,15);
- b.box(start+28,y0-9,6,start+42,y0,15);b.box(start+218,y0-9,6,start+232,y0,15);
+ // Otwory prowadników krzyżowych w górnej płycie.
+ row(holes,15,40,23,2,0,6);
+ let upper=[...holes.map(x=>[x,23]),[31.5,19.5],[244.5,19.5]].sort((a,b)=>a[0]-b[0]);
+ upper.forEach(([x,y],i)=>tile(start+(i?(upper[i-1][0]+x)/2:0),
+   start+(i<upper.length-1?(x+upper[i+1][0])/2:276),y0+15,y0+40,start+x,y0+y,2,6,15));
+ for(let x of [24.5,237.5]){
+  let X=x+14,c=x+7,y=y0-19,Y=y0;
+  tile(start+x,start+X,y,Y,start+c,y0-12.5,2,6,15);
+  b.face([start+x,y,6],[start+X,y,6],[start+X,y,15],[start+x,y,15],[0,-1,0]);
+  b.face([start+x,Y,6],[start+x,y,6],[start+x,y,15],[start+x,Y,15],[-1,0,0]);
+  b.face([start+X,y,6],[start+X,Y,6],[start+X,Y,15],[start+X,y,15],[1,0,0]);
+ }
  // Para śrub korzysta z otworów plastiku i obu odcinków szczeliny płaskownika.
  let pairs=[[13,161],[37,185],[91,239],[115,263]];
  let inSlot=x=>[[72,204],[212,319]].some(([lo,hi])=>x-2>=lo&&x+2<=hi);
@@ -243,7 +254,7 @@ function draw(){
 }
 function view(k){
  mode=k;let fit=Math.max(1,(cv.clientWidth/cv.clientHeight)/1.8);
- [yaw,pitch,center,span]=({iso:[-.65,.70,[306,77,-68],950*fit],top:[0,Math.PI/2,[343,125,4],900*fit],bottom:[0,-Math.PI/2,[343,125,4],900*fit],joint:[-.65,.70,[342.5,9,4],95*fit],mount:[-.65,.70,[61+offset,(+$('plastic').value)+116,15],340*fit]})[k];
+ [yaw,pitch,center,span]=({iso:[-.65,.70,[306,77,-68],950*fit],top:[0,Math.PI/2,[343,125,4],900*fit],bottom:[0,-Math.PI/2,[343,125,4],900*fit],joint:[-.65,.70,[342.5,9,4],95*fit],mount:[-.65,.70,[61+offset,(+$('plastic').value)+116,15],340*fit],guide:[Math.PI,Math.PI/2,[90+offset,(+$('plastic').value)+9.5,23],95*fit]})[k];
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===k)));draw()
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
