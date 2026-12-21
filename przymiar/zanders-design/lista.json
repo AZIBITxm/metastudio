@@ -1,5 +1,5 @@
 {
-"zmieniono": "21.12.2026, 21:38",
+"zmieniono": "21.12.2026, 22:06",
 "punkty": [
 {
 "id": "p01",
@@ -8,7 +8,7 @@
 "dzialNr": 1,
 "kol": 1,
 "tekst": "Domyślny widok bez perspektywy, więc to, co z tyłu, nie wygląda na większe.",
-"stan": "done",
+"stan": "ok",
 "notatka": "Zrobione (etap 1). Program otwiera się w widoku bez perspektywy, sprawdzone testem i na zrzutach. Na laptopie: dwuklik program\\otworz.cmd."
 },
 {
@@ -18,7 +18,7 @@
 "dzialNr": 1,
 "kol": 2,
 "tekst": "Płynne obracanie wokół zaznaczonej rzeczy. W telefonie jeden palec obraca, a dwa przesuwają i przybliżają.",
-"stan": "done",
+"stan": "ok",
 "notatka": "Zrobione. Obrót płynny wokół zaznaczonej szafki, środek przechodzi bez skoku. Przyciski Przód, Tył, Lewy, Prawy, Góra, 3D, Całość. W telefonie: 1 palec obraca, 2 przybliżają, podwójne stuknięcie = Całość."
 },
 {
@@ -28,7 +28,7 @@
 "dzialNr": 1,
 "kol": 3,
 "tekst": "Obsługa telefonu dwoma i trzema palcami: jeden palec obraca, dwa przesuwają i przybliżają, trzy przesuwają zaznaczoną szafkę (do sprawdzenia, co najwygodniej).",
-"stan": "done",
+"stan": "ok",
 "notatka": "Zrobione. Trzy palce przesuwają zaznaczoną szafkę po podłodze, a szafka zostaje dokładnie pod palcami (sprawdzone na emulacji telefonu). Bez zaznaczenia trzy palce przesuwają widok."
 },
 {
@@ -160,6 +160,16 @@
 "tekst": "Okna i drzwi: „+ Dodaj szafkę” i „Dosuń” je omijają; gdy się nie da – ostrzeżenie „zasłania okno / brak miejsca”.",
 "stan": "done",
 "notatka": "Zrobione 21.12 (11:20), testy OK."
+},
+{
+"id": "p47",
+"nr": 47,
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.9,
+"tekst": "PILNE – zamknąć system kolizji (szafki, blendy, elementy): (a) szafka odsunięta przed inną nie jedzie w lewo/prawo jednym chwytem – dopiero po puszczeniu i ponownym złapaniu; (b) przy dosuwaniu z boku w ostatniej chwili przeskakuje PRZED drugą szafkę zamiast stanąć obok.",
+"stan": "work",
+"notatka": "Poprawia wątek „prawy przycisk i kolizje”."
 },
 {
 "id": "p08",
