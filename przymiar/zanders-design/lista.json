@@ -1,0 +1,562 @@
+{
+"zmieniono": "21.12.2026, 21:38",
+"punkty": [
+{
+"id": "p01",
+"nr": 1,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 1,
+"tekst": "Domyślny widok bez perspektywy, więc to, co z tyłu, nie wygląda na większe.",
+"stan": "done",
+"notatka": "Zrobione (etap 1). Program otwiera się w widoku bez perspektywy, sprawdzone testem i na zrzutach. Na laptopie: dwuklik program\\otworz.cmd."
+},
+{
+"id": "p02",
+"nr": 2,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 2,
+"tekst": "Płynne obracanie wokół zaznaczonej rzeczy. W telefonie jeden palec obraca, a dwa przesuwają i przybliżają.",
+"stan": "done",
+"notatka": "Zrobione. Obrót płynny wokół zaznaczonej szafki, środek przechodzi bez skoku. Przyciski Przód, Tył, Lewy, Prawy, Góra, 3D, Całość. W telefonie: 1 palec obraca, 2 przybliżają, podwójne stuknięcie = Całość."
+},
+{
+"id": "p31",
+"nr": 31,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 3,
+"tekst": "Obsługa telefonu dwoma i trzema palcami: jeden palec obraca, dwa przesuwają i przybliżają, trzy przesuwają zaznaczoną szafkę (do sprawdzenia, co najwygodniej).",
+"stan": "done",
+"notatka": "Zrobione. Trzy palce przesuwają zaznaczoną szafkę po podłodze, a szafka zostaje dokładnie pod palcami (sprawdzone na emulacji telefonu). Bez zaznaczenia trzy palce przesuwają widok."
+},
+{
+"id": "p05",
+"nr": 5,
+"dzial": "Pomieszczenie",
+"dzialNr": 2,
+"kol": 5,
+"tekst": "Pomieszczenie z wymiarów: ściany, podłoga, okno, drzwi.",
+"stan": "done",
+"notatka": "Gotowe (etap 2). Przycisk „Pokój”: Pan wpisuje szerokość, głębokość i wysokość. Program rysuje podłogę i 4 ściany. Okna i drzwi są wycinane w ścianie na wpisany wymiar (od narożnika, szerokość, wysokość, od podłogi). Ściana, która zasłania widok, chowa się sama. Sprawdzone na komputerze i w telefonie."
+},
+{
+"id": "p06",
+"nr": 6,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 6,
+"tekst": "Szafki z formatek 18 mm z okleiną, według zasad montażu Pana. Korpus ma 720×510, a nóżki 100 mm.",
+"stan": "done",
+"notatka": "Gotowe (etap 3). Szafka dolna z drzwiami jest zbudowana z formatek dokładnie według instrukcji szafek: korpus 720×510, nóżki 100, plecy 715 (wysokość − 5 mm). Lista formatek jest w przycisku „Formatki”. Test porównał ją z plikami do cięcia szafek 400, 600 i 800 i wszystkie się zgadzają."
+},
+{
+"id": "p10",
+"nr": 10,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 10,
+"tekst": "Biblioteka szafek: zapisuje się własne szafki i wstawia je jednym kliknięciem.",
+"stan": "work",
+"notatka": "W toku. W karcie Szafka Pan wybiera rodzaj: dolna z drzwiami, dolna z 3 szufladami, górna wisząca (domyślnie 1400 mm od podłogi, do zmiany), słupek, słupek pod lodówkę i słupek pod piekarnik. „+ Dodaj szafkę” stawia ją na pierwszym wolnym miejscu. Zapisywanie własnych szafek jeszcze nie jest zrobione."
+},
+{
+"id": "p36",
+"nr": 36,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 36,
+"tekst": "Import wszystkich modeli szafek Pana (OBJ) – biblioteka do wstawiania zamiast przykładowych.",
+"stan": "work",
+"notatka": "Znalezione 33 szafki z PRO100. Narzędzie zamienia OBJ na płyty z wymiarami (1743 sprawdzenia OK). Zostało: wczytanie do programu i nadanie ról płytom."
+},
+{
+"id": "p37",
+"nr": 37,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 37,
+"tekst": "Szafka składana z formatek: tworzę formatkę, nadaję grubość, szerokość, wysokość.",
+"stan": "todo",
+"notatka": "Propozycja etapów (płyta, łączenie, zapis, import) gotowa, czeka na decyzję Pana."
+},
+{
+"id": "p37a",
+"nr": "37a",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 37.1,
+"rodzic": "p37",
+"tekst": "Menu płyty z zakładkami, klikanie zamiast pisania; okleina klikiem w brzeg (pamiętana po obrocie); grubość 3/10/12/16/18 + własna; przyciski pion, poziom, obrót 45°/90°; „Złącz w szafkę”; podpowiedzi.",
+"stan": "todo"
+},
+{
+"id": "p07",
+"nr": 7,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 7,
+"tekst": "Zaznaczenie szafki, a potem większa, mniejsza, w lewo, w prawo albo na wpisany wymiar. Formatki przeliczają się same.",
+"stan": "done",
+"notatka": "Gotowe (etap 4). Jedno stuknięcie zaznacza szafkę, dwa zaznaczają formatkę. W „Szafka” Pan wpisuje szerokość (300–1200), np. 600 → 800, a formatki przeliczają się same (od 601 mm są dwoje drzwi). Odległość od lewej lub prawej ściany też się wpisuje. Są przyciski ◀ 10 / 10 ▶ i „Dosuń” do ściany albo do sąsiedniej szafki."
+},
+{
+"id": "p38",
+"nr": 38,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 38,
+"tekst": "Ctrl+klik w element → po prawej wszystkie parametry (grubość, szerokość, wysokość) do wpisania.",
+"stan": "done",
+"notatka": "Działa: Ctrl+klik otwiera panel z wymiarami. Sprawdzone 21.12 (17:31)."
+},
+{
+"id": "p38a",
+"nr": "38a",
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 38.1,
+"rodzic": "p38",
+"tekst": "Menu pod prawym przyciskiem myszy / długim przytrzymaniem palcem: Ukryj, Pokaż wszystkie, Wybierz element, Edytuj bryłę, Kopiuj, Dosuń, Ustawienia, Usuń.",
+"stan": "done",
+"notatka": "Zrobione i w internecie (21.12, 17:31). Dalej: ładniejsze menu z grupami i prostszy panel prawy."
+},
+{
+"id": "p39",
+"nr": 39,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 39,
+"tekst": "Grupowanie elementów i blokowanie wymiarów.",
+"stan": "todo"
+},
+{
+"id": "p40",
+"nr": 40,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 40,
+"tekst": "Przesuwanie szafki myszką (w perspektywie).",
+"stan": "done",
+"notatka": "Przeciąganie za osie (narzędzia z Edytora brył w programie), w internecie od 21.12."
+},
+{
+"id": "p07a",
+"nr": "7a",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.1,
+"tekst": "Szafki nie wchodzą na siebie: przy przeciąganiu, trzech palcach, wpisywaniu położenia i „Dosuń” (Alt = przez jedną szafkę do następnej).",
+"stan": "done",
+"notatka": "Zrobione i w internecie 21.12 (17:31), test kolizji OK."
+},
+{
+"id": "p07b",
+"nr": "7b",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.2,
+"tekst": "Okna i drzwi: „+ Dodaj szafkę” i „Dosuń” je omijają; gdy się nie da – ostrzeżenie „zasłania okno / brak miejsca”.",
+"stan": "done",
+"notatka": "Zrobione 21.12 (11:20), testy OK."
+},
+{
+"id": "p08",
+"nr": 8,
+"dzial": "Bryły, wycinanie i wymiary",
+"dzialNr": 6,
+"kol": 8,
+"tekst": "Bryły: łączenie i wycinanie, czyli otwory, kieszenie, rowki i wpusty. Prosto tego nie umie.",
+"stan": "done",
+"notatka": "Gotowe do sprawdzenia. Dwa stuknięcia w formatkę, potem przycisk Formatki i wybór narzędzia: otwór (np. pod puszkę Ø35), kieszeń, rowek albo wpust. Głębokość albo na wylot. Miejsce wskazuje Pan stuknięciem albo wpisuje w mm od lewej i od dołu. Przed wycięciem widać niebieski podgląd, potem przycisk Wytnij. Cięcia zostają po zmianie szerokości szafki i można je usunąć z listy."
+},
+{
+"id": "p08a",
+"nr": "8a",
+"dzial": "Bryły, wycinanie i wymiary",
+"dzialNr": 6,
+"kol": 8.1,
+"rodzic": "p08",
+"tekst": "Narzędzia Edytora brył w programie na każdym elemencie + „Stwórz własny” (edytor na całym ekranie, element wraca do projektu).",
+"stan": "done",
+"notatka": "Przeniesione 21.12 (15:34), zrzuty obejrzane."
+},
+{
+"id": "p09",
+"nr": 9,
+"dzial": "Bryły, wycinanie i wymiary",
+"dzialNr": 6,
+"kol": 9,
+"tekst": "Wymiary: kliknięcie w otwór pokazuje wymiary od bazy. Jest pomiar między płaszczyznami i przesuwanie na wpisany wymiar.",
+"stan": "done",
+"notatka": "Gotowe do sprawdzenia. Stuknięcie w gotowy otwór pokazuje jego wymiary od bazy (od lewej i od dołu). Nowy przycisk „Miarka” w rogu widoku: Pan stuka w dwie płaszczyzny (formatkę, ścianę, podłogę) i widać odległość w mm, np. listwa–podłoga 820. Przesuwanie na wpisany wymiar: szafka (od lewej / od prawej ściany) i cięcie (od lewej / od dołu)."
+},
+{
+"id": "p44",
+"nr": 44,
+"dzial": "Bryły, wycinanie i wymiary",
+"dzialNr": 6,
+"kol": 44,
+"tekst": "Wycięcia pod instalacje (rury, gniazda, wentylacja) na właściwe wymiary, każde opisane na rysunkach i liście formatek.",
+"stan": "todo"
+},
+{
+"id": "p11",
+"nr": 11,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 11,
+"tekst": "Okucia w oryginale od producentów, nie rysowane samemu: zawiasy, nóżki, szuflady GTV Axis Pro, Blum Legrabox i inne.",
+"stan": "todo"
+},
+{
+"id": "p12",
+"nr": 12,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 12,
+"tekst": "Sprzęty AGD: piekarnik, lodówka, zmywarka, płyta, okap. Ich wymiary do zabudowy bierzemy z danych producenta.",
+"stan": "work",
+"notatka": "W toku. W programie można już wstawić piekarnik i lodówkę do słupka, płytę i zlewozmywak w blat oraz okap pod szafkę górną. Gdy urządzenie się nie mieści, robi się czerwone i program mówi dlaczego, np. „zlewozmywak potrzebuje szafki min. 876 mm”. Wymiary są na razie typowe, nie konkretnego producenta. Zmywarka do wnęki między szafkami jeszcze nie jest zrobiona."
+},
+{
+"id": "p12a",
+"nr": "12a",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 12.1,
+"rodzic": "p12",
+"tekst": "Blat 600 mm z otworami pod płytę i zlew, wnęka na zmywarkę, słupki pod lodówkę i piekarnik.",
+"stan": "done",
+"notatka": "Zrobione 21.12 (11:45), decyzja Pana: blat 600. Testy OK."
+},
+{
+"id": "p13",
+"nr": 13,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 13,
+"tekst": "Materiały od producentów płyt, na przykład dekory i kolory, z prawdziwym wyglądem na modelu.",
+"stan": "todo"
+},
+{
+"id": "p41",
+"nr": 41,
+"dzial": "Wygląd",
+"dzialNr": 8,
+"kol": 41,
+"tekst": "Kolory: korpus biały, fronty szare, czarne kontury, ściany białe, podłoga jasnoszara/grafit, nóżki czarne, zawiasy stalowe.",
+"stan": "done",
+"notatka": "W internecie od 21.12 (14:28)."
+},
+{
+"id": "p41a",
+"nr": "41a",
+"dzial": "Wygląd",
+"dzialNr": 8,
+"kol": 41.1,
+"rodzic": "p41",
+"tekst": "Prawdziwa perspektywa i jasne, nowoczesne kolory (na prośbę Pana 21.12).",
+"stan": "done",
+"notatka": "Zrobione 21.12 (13:28), zrzuty obejrzane."
+},
+{
+"id": "p14",
+"nr": 14,
+"dzial": "Claude w programie",
+"dzialNr": 9,
+"kol": 14,
+"tekst": "Kuchnia ze zdjęcia. Pan albo klient daje zdjęcie kuchni, która się podoba, i wymiary pomieszczenia. Na liście odhacza, co ma być: piekarnik, lodówka, zmywarka i tak dalej.",
+"stan": "todo"
+},
+{
+"id": "p15",
+"nr": 15,
+"dzial": "Claude w programie",
+"dzialNr": 9,
+"kol": 15,
+"tekst": "Program łączy się z Claude na serwerze. Claude układa szafki i sprzęty i sprawdza, czy pasują, na przykład czy lodówka mieści się we wnęce.",
+"stan": "todo"
+},
+{
+"id": "p16",
+"nr": 16,
+"dzial": "Claude w programie",
+"dzialNr": 9,
+"kol": 16,
+"tekst": "Claude poprawia projekt na prośbę słowami, na przykład „przesuń zlew pod okno”.",
+"stan": "todo"
+},
+{
+"id": "p42",
+"nr": 42,
+"dzial": "Claude w programie",
+"dzialNr": 9,
+"kol": 42,
+"tekst": "Konektor aplikacja ↔ Claude: Pan wpisuje w aplikacji wymiary, Claude sam buduje pomieszczenie w projekcie.",
+"stan": "todo"
+},
+{
+"id": "p43",
+"nr": 43,
+"dzial": "Claude w programie",
+"dzialNr": 9,
+"kol": 43,
+"tekst": "Kuchnia ze zdjęcia: Pan wrzuca zdjęcie kuchni, która mu się podoba → Claude układa podobną z naszych elementów; dostęp z aplikacji.",
+"stan": "todo"
+},
+{
+"id": "p17",
+"nr": 17,
+"dzial": "Wizualizacje i animacje",
+"dzialNr": 10,
+"kol": 17,
+"tekst": "Ładne wizualizacje kuchni dla klienta, czyli zdjęcia jak prawdziwe.",
+"stan": "todo"
+},
+{
+"id": "p18",
+"nr": 18,
+"dzial": "Wizualizacje i animacje",
+"dzialNr": 10,
+"kol": 18,
+"tekst": "Animacje, na przykład przelot po kuchni albo składanie szafki.",
+"stan": "todo"
+},
+{
+"id": "p19",
+"nr": 19,
+"dzial": "Wizualizacje i animacje",
+"dzialNr": 10,
+"kol": 19,
+"tekst": "Program wysyła projekt do Blendera sam, a Pan dostaje gotowe zdjęcie lub film.",
+"stan": "todo"
+},
+{
+"id": "p45",
+"nr": 45,
+"dzial": "Wizualizacje i animacje",
+"dzialNr": 10,
+"kol": 45,
+"tekst": "Wizualizacje AI (Google Gemini, „Nano Banana”) z gotowymi promptami; przycisk „Wizualizacja” także dla klienta; obraz wiernie odzwierciedla projekt.",
+"stan": "todo"
+},
+{
+"id": "p20",
+"nr": 20,
+"dzial": "Co wychodzi z projektu",
+"dzialNr": 11,
+"kol": 20,
+"tekst": "Lista formatek z wymiarami i okleiną, gotowa do cięcia i do zamówienia.",
+"stan": "done",
+"notatka": "Gotowe do sprawdzenia. W karcie Formatki jest przycisk „Lista do cięcia – cały projekt (CSV)”. Plik otwiera się w Excelu z polskimi znakami: nazwa, długość, szerokość, grubość, ilość, okleina (D1 D2 S1 S2) i materiał. Takie same formatki są zliczone razem. Wymiary zgadzają się z listami do cięcia z instrukcji szafek."
+},
+{
+"id": "p20a",
+"nr": "20a",
+"dzial": "Co wychodzi z projektu",
+"dzialNr": 11,
+"kol": 20.1,
+"rodzic": "p20",
+"tekst": "Rozkrój formatek na arkusze 2800×2070 do druku (procent odpadu, liczba arkuszy).",
+"stan": "done",
+"notatka": "Zrobione 21.12 (10:40), testy OK."
+},
+{
+"id": "p20b",
+"nr": "20b",
+"dzial": "Co wychodzi z projektu",
+"dzialNr": 11,
+"kol": 20.2,
+"rodzic": "p20",
+"tekst": "Zapis projektu: sam zapisuje się na urządzeniu, plik projektu (zapisz/wczytaj), lista CSV dla hurtowni.",
+"stan": "done",
+"notatka": "Zrobione 21.12 (9:55), 6 testów OK."
+},
+{
+"id": "p21",
+"nr": 21,
+"dzial": "Co wychodzi z projektu",
+"dzialNr": 11,
+"kol": 21,
+"tekst": "Instrukcja składania szafki krok po kroku, jak obecne instrukcje.",
+"stan": "todo"
+},
+{
+"id": "p22",
+"nr": 22,
+"dzial": "Co wychodzi z projektu",
+"dzialNr": 11,
+"kol": 22,
+"tekst": "Wysyłka projektu do firmy Zanders jednym przyciskiem.",
+"stan": "todo"
+},
+{
+"id": "p03",
+"nr": 3,
+"dzial": "Telefon i internet",
+"dzialNr": 12,
+"kol": 3,
+"tekst": "Działa na komputerze i w telefonie, także bez internetu.",
+"stan": "work",
+"notatka": "Na laptopie działa bez internetu (sprawdzone z wyłączoną siecią). W telefonie zadziała po umieszczeniu programu raz w internecie (etap 6, za zgodą Pana)."
+},
+{
+"id": "p03a",
+"nr": "3a",
+"dzial": "Telefon i internet",
+"dzialNr": 12,
+"kol": 3.1,
+"rodzic": "p03",
+"tekst": "Program w internecie: zanders.worldfoundation.eu/design/ (zgoda Pana 21.12).",
+"stan": "done",
+"notatka": "Działa od 21.12 (13:02), każda poprawka jest tam wgrywana."
+},
+{
+"id": "p03b",
+"nr": "3b",
+"dzial": "Telefon i internet",
+"dzialNr": 12,
+"kol": 3.2,
+"rodzic": "p03",
+"tekst": "Telefon = podgląd: obrót, zaznaczenie elementu, wymiary formatek, zawiasy (projektowanie na komputerze).",
+"stan": "work",
+"notatka": "Pierwsza próba Codexa odrzucona (5/10); do zrobienia tryb podglądu w samym programie."
+},
+{
+"id": "p04",
+"nr": 4,
+"dzial": "Telefon i internet",
+"dzialNr": 12,
+"kol": 4,
+"tekst": "Duże pliki 3D upraszczamy do lżejszej wersji, żeby telefon nie zwalniał.",
+"stan": "todo"
+},
+{
+"id": "p23",
+"nr": 23,
+"dzial": "Dla klientów i na sprzedaż (później)",
+"dzialNr": 13,
+"kol": 23,
+"tekst": "Wersja online na stronie Zanders: klient sam projektuje kuchnię, robi wizualizację i wysyła do firmy, a firma ją realizuje.",
+"stan": "todo"
+},
+{
+"id": "p24",
+"nr": 24,
+"dzial": "Dla klientów i na sprzedaż (później)",
+"dzialNr": 13,
+"kol": 24,
+"tekst": "Klient może projektować z Claude, ale tylko w tym jednym programie, bez dostępu do niczego innego.",
+"stan": "todo"
+},
+{
+"id": "p25",
+"nr": 25,
+"dzial": "Dla klientów i na sprzedaż (później)",
+"dzialNr": 13,
+"kol": 25,
+"tekst": "Zamówienie formatek albo gotowych mebli do samodzielnego montażu prosto z projektu.",
+"stan": "todo"
+},
+{
+"id": "p26",
+"nr": 26,
+"dzial": "Dla klientów i na sprzedaż (później)",
+"dzialNr": 13,
+"kol": 26,
+"tekst": "Sprzedaż programu. Program reklamuje firmę Zanders, bo zamówienie u Zanders jest w nim pod ręką.",
+"stan": "todo"
+},
+{
+"id": "p27",
+"nr": 27,
+"dzial": "Dla klientów i na sprzedaż (później)",
+"dzialNr": 13,
+"kol": 27,
+"tekst": "Później wszystko przechodzi przez przymiar Zanders.",
+"stan": "todo"
+},
+{
+"id": "p28",
+"nr": 28,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 28,
+"tekst": "Codex buduje na Lunie, bo zjada mało tokenów. Claude robi trudne rzeczy sam i przejmuje, gdy Luna się myli. Astra tylko do bardzo trudnych rzeczy albo gdy Claude za szybko zużywa swój limit. Pilnować tokenów, żeby starczyło do środy.",
+"stan": "done",
+"notatka": "Zapisane w zasadach pracy i w pamięci Claude."
+},
+{
+"id": "p29",
+"nr": 29,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 29,
+"tekst": "Codex robi, Claude sam testuje myszką i na emulacji telefonu. Pan dostaje tylko to, co sprawdzone.",
+"stan": "done",
+"notatka": "Stała zasada."
+},
+{
+"id": "p30",
+"nr": 30,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 30,
+"tekst": "Bez publikowania w internecie i bez sprzedaży, dopóki Pan nie zgodzi się wprost.",
+"stan": "done",
+"notatka": "Stała zasada."
+},
+{
+"id": "p32",
+"nr": 32,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 32,
+"tekst": "Strona „Zanders Design – plan i pomysły”: lista punktów do odhaczania, komentarze, okienko na nowe pomysły (kolejka). Link w osobnym wątku i w zadaniu w aplikacji Zanders.",
+"stan": "done",
+"notatka": "Ta strona. Proszę sprawdzić odhaczanie, komentarz i dodanie pomysłu."
+},
+{
+"id": "p33",
+"nr": 33,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 33,
+"tekst": "Plik konfiguracyjny KONFIGURACJA.md na wypadek zmiany konta (środa): wszystko, co potrzebne do dalszej pracy. Link w osobnym wątku.",
+"stan": "done",
+"notatka": "Plik KONFIGURACJA.md w folderze programu, link w osobnym wątku."
+},
+{
+"id": "p34",
+"nr": 34,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 34,
+"tekst": "Codziennie o 9:00 przypomnienie w aplikacji Zanders z linkiem do strony i listą tego, co zrobione.",
+"stan": "done",
+"notatka": "Ustawione codzienne zadanie na 9:00."
+},
+{
+"id": "p35",
+"nr": 35,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 35,
+"tekst": "Wzorować się na programie PROSTO (sposób pracy).",
+"stan": "work",
+"notatka": "Stała wskazówka przy każdej nowej funkcji."
+},
+{
+"id": "p46",
+"nr": 46,
+"dzial": "Sposób pracy",
+"dzialNr": 14,
+"kol": 46,
+"tekst": "Lista pomysłów w aplikacji Zanders: działy, punkty z odhaczaniem; Claude sprawdza i odhacza → Pan dostaje powiadomienie → Pan zatwierdza. Jak w wątku przymiaru.",
+"stan": "done",
+"notatka": "Gotowe: 14 działów z podpunktami, przycisk „Zatwierdzam”, zwijane działy. Zadanie w aplikacji Zanders z linkiem. Sprawdzone na komputerze i telefonie."
+}
+]
+}

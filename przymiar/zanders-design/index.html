@@ -1,0 +1,67 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Zanders Design – lista punktów</title>
+<script src="../pin.js"></script>
+<style>:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#f1f2f3);--card:light-dark(#fff,#1f2124);--line:light-dark(#c9cbcf,#383b40);--mut:light-dark(#5b5f66,#a3a7ad);--acc:#1d3557;--todo:light-dark(#5b5f66,#a3a7ad);--work:light-dark(#8a5a00,#e3b04b);--done:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#5fc285);--fix:light-dark(#7a1d0e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif;overflow-x:clip}main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+a{color:inherit}.nav{display:inline-block;margin-bottom:14px;font-size:16px}
+h1{font-size:36px;line-height:1.05;margin:0 0 6px}main>p{margin:0 0 14px;color:var(--mut)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:48px;font-weight:700;line-height:1}.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;display:flex;margin:10px 0 8px}.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px;margin:4px 0 8px}.flow i{font-style:normal;color:var(--mut)}
+.st{flex:none;font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;border:1.5px solid currentColor;white-space:nowrap}
+.s-todo{color:var(--todo)}.s-work{color:var(--work)}.s-done{color:var(--done)}.s-ok{color:var(--ok)}.s-fix{color:var(--fix);background:color-mix(in srgb,var(--fix) 12%,transparent)}
+.card p{margin:6px 0;font-size:16px}.card ol{margin:6px 0;padding-left:22px;font-size:16px}
+.filters{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.filters button{flex:none;font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+details.dz{margin-top:16px}details.dz summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:22px;font-weight:700;padding:6px 0;border-bottom:2px solid var(--ink);min-height:44px}
+details.dz summary::-webkit-details-marker{display:none}details.dz summary::before{content:'▾';color:var(--mut)}details.dz:not([open]) summary::before{content:'▸'}
+details.dz summary .n{flex:1}details.dz summary small{font-size:15px;font-weight:500;color:var(--mut)}
+.pt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:8px}
+.pt.sub{margin-left:28px;border-left:5px solid var(--line)}@media(max-width:600px){.pt.sub{margin-left:12px}}
+.pt .h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}.pt .nr{font-weight:700;color:var(--mut);flex:none;min-width:2.2em}.pt .tx{flex:1 1 9em;font-weight:600}
+.pt .note{margin:6px 0 0;font-size:16px;color:var(--mut)}.pt .note b{color:var(--ink)}
+.pt.done{border-color:var(--done)}.pt.fix{border-color:var(--fix)}
+.mut{color:var(--mut);font-size:15px}.err{color:var(--done)}
+</style></head><body><main>
+<a class="nav" href="../">← Przymiar – wszystkie strony</a>
+<h1>Zanders Design – lista punktów</h1>
+<p>Program do projektowania mebli: wszystkie punkty w działach, z podpunktami. <span id="kiedy"></span></p>
+<div class="top">
+<section class="card"><div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap"><span class="big" id="pct">–</span><span id="sum" class="mut">Wczytywanie…</span></div><div class="bar" id="bar"></div><div class="leg" id="leg"></div></section>
+<section class="card"><div class="flow"><span class="st s-todo">Do zrobienia</span><i>→</i><span class="st s-work">W pracy</span><i>→</i><span class="st s-done">Do sprawdzenia</span><i>→</i><span class="st s-ok">Zatwierdzone</span><i>albo</i><span class="st s-fix">Do poprawy</span></div>
+<ol><li>Claude robi punkt i sam go sprawdza.</li><li>Punkt przechodzi na „Do sprawdzenia”, a Pan dostaje powiadomienie w aplikacji Zanders.</li><li>Pan ogląda i odpowiada w powiadomieniu: „Zatwierdzam” albo „Do poprawy” z uwagą.</li></ol>
+<p><a href="https://zanders.worldfoundation.eu/design/">Otwórz program Zanders Design</a> · <a href="https://claude.ai/artifact/FqNW9kmSwQ7zYkziP33pzs">Strona z komentarzami i pomysłami</a></p></section>
+</div>
+<div class="filters" id="filters" role="toolbar" aria-label="Pokaż"></div>
+<div id="list"><p class="mut">Wczytywanie punktów…</p></div>
+</main>
+<script>(function(){
+var ST={todo:'Do zrobienia',work:'W pracy',done:'Do sprawdzenia',ok:'Zatwierdzone',fix:'Do poprawy'};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var $=function(i){return document.getElementById(i)};var pts=[],filtr='all',zw={};
+function render(){
+  var n=pts.length,c={todo:0,work:0,done:0,ok:0,fix:0};pts.forEach(function(p){c[p.stan]=(c[p.stan]||0)+1});
+  $('pct').textContent=Math.round(c.ok/n*100)+'%';
+  $('sum').textContent='zatwierdzone przez Pana: '+c.ok+' z '+n+' · do sprawdzenia: '+c.done;
+  $('bar').innerHTML=['ok','done','fix','work'].map(function(k){return '<i class="s-'+k+'" style="width:'+(c[k]/n*100)+'%;background:currentColor"></i>'}).join('');
+  $('leg').innerHTML=Object.keys(ST).map(function(k){return '<span class="s-'+k+'"><b style="background:currentColor"></b><span style="color:var(--ink)">'+ST[k]+': '+c[k]+'</span></span>'}).join('');
+  var F=[['all','Wszystkie'],['done','Do sprawdzenia ('+c.done+')'],['fix','Do poprawy ('+c.fix+')'],['work','W pracy ('+c.work+')'],['todo','Do zrobienia ('+c.todo+')'],['ok','Zatwierdzone ('+c.ok+')']];
+  $('filters').innerHTML=F.map(function(f){return '<button type="button" data-f="'+f[0]+'" class="'+(filtr===f[0]?'on':'')+'" aria-pressed="'+(filtr===f[0])+'">'+esc(f[1])+'</button>'}).join('');
+  var widoczne=pts.filter(function(p){return filtr==='all'||p.stan===filtr});
+  if(!widoczne.length){$('list').innerHTML='<p class="mut">Nic w tym widoku.</p>';return}
+  var dz=[];widoczne.forEach(function(p){var g=dz.filter(function(x){return x.n===p.dzial})[0];if(!g)dz.push(g={n:p.dzial,a:[]});g.a.push(p)});
+  $('list').innerHTML=dz.map(function(g){
+    var ids={};g.a.forEach(function(p){ids[p.id]=1});var out=[];
+    g.a.filter(function(p){return !p.rodzic||!ids[p.rodzic]}).forEach(function(p){out.push([p,0]);g.a.filter(function(x){return x.rodzic===p.id}).forEach(function(x){out.push([x,1])})});
+    var wsz=pts.filter(function(p){return p.dzial===g.n}),ok=wsz.filter(function(p){return p.stan==='ok'}).length,dn=wsz.filter(function(p){return p.stan==='done'}).length;
+    return '<details class="dz" data-dz="'+esc(g.n)+'"'+(zw[g.n]?'':' open')+'><summary><span class="n">'+esc(g.n)+'</span><small>'+ok+'/'+wsz.length+' zatwierdzone'+(dn?' · do sprawdzenia: '+dn:'')+'</small></summary>'+
+    out.map(function(o){var p=o[0];return '<article class="pt '+p.stan+(o[1]?' sub':'')+'"><div class="h"><span class="nr">'+esc(p.nr)+'.</span><span class="tx">'+esc(p.tekst)+'</span><span class="st s-'+p.stan+'">'+(ST[p.stan]||p.stan)+'</span></div>'+
+      (p.notatka?'<p class="note"><b>Claude:</b> '+esc(p.notatka)+'</p>':'')+(p.komentarz?'<p class="note"><b>Pan:</b> '+esc(p.komentarz)+'</p>':'')+'</article>'}).join('')+'</details>'}).join('');
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-f]');if(b){filtr=b.dataset.f;render()}});
+document.addEventListener('toggle',function(e){var d=e.target;if(d.classList&&d.classList.contains('dz')){if(d.open)delete zw[d.dataset.dz];else zw[d.dataset.dz]=1}},true);
+fetch('lista.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){pts=d.punkty||[];$('kiedy').textContent='Stan z '+d.zmieniono+'.';render()})
+.catch(function(){$('list').innerHTML='<p class="err">Nie udało się wczytać listy. Proszę odświeżyć stronę.</p>'});
+})();</script></body></html>
