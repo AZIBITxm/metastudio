@@ -1,5 +1,5 @@
 {
-"zmieniono": "21.12.2026, 22:06",
+"zmieniono": "22.12.2026, 15:14",
 "punkty": [
 {
 "id": "p01",
@@ -32,6 +32,202 @@
 "notatka": "Zrobione. Trzy palce przesuwają zaznaczoną szafkę po podłodze, a szafka zostaje dokładnie pod palcami (sprawdzone na emulacji telefonu). Bez zaznaczenia trzy palce przesuwają widok."
 },
 {
+"id": "p51",
+"nr": 51,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 51,
+"tekst": "Cofnij/Ponów: Ctrl+Z, Ctrl+Y dla wszystkich operacji, min. 20 kroków; przyciski Cofnij/Ponów (też na telefonie).",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p60",
+"nr": 60,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60,
+"tekst": "Porządek w oknach (interfejs): panel, pasek informacyjny, dymek, ikonki.",
+"stan": "fix",
+"komentarz": "Quiz: pasek informacyjny i dymek – działa; wygląd panelu i telefon – do poprawy → punkty 62 i 64 (wątek menu)."
+},
+{
+"id": "p60a",
+"nr": "60a",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.01,
+"rodzic": "p60",
+"tekst": "Panel z prawej węższy (teraz zajmuje pół ekranu).",
+"stan": "fix",
+"komentarz": "Quiz: wygląd panelu do poprawy → 62j."
+},
+{
+"id": "p60b",
+"nr": "60b",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.02,
+"rodzic": "p60",
+"tekst": "Panel nie otwiera się sam po kliknięciu; otwiera go „Edytuj” w menu prawego przycisku (telefon: przytrzymanie → menu → Edytuj). Zwykły klik tylko zaznacza.",
+"stan": "fix",
+"komentarz": "Quiz: panel i telefon do poprawy → 62a, 62h."
+},
+{
+"id": "p60c",
+"nr": "60c",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.03,
+"rodzic": "p60",
+"tekst": "Pasek informacyjny u góry: nazwa zaznaczonego, szerokość, wysokość, grubość, położenie X/Y/Z, obrót – na żywo.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p60d",
+"nr": "60d",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.04,
+"rodzic": "p60",
+"tekst": "Dymek zostaje tylko do podpowiedzi.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p60e",
+"nr": "60e",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.05,
+"rodzic": "p60",
+"tekst": "Ikonki przy każdej pozycji menu i przyciskach – jeden spójny zestaw (lokalnie, bez internetu), do instrukcji „kliknij w ten obrazek”.",
+"stan": "fix",
+"komentarz": "Quiz: wygląd menu do poprawy → 62c, 64."
+},
+{
+"id": "p60f",
+"nr": "60f",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 60.06,
+"rodzic": "p60",
+"tekst": "Dymek: „z Alt przechodzisz przez płyty”, ikonka myszy zamiast słowa „klik”; telefon: przytrzymanie = menu prawego przycisku, z podpowiedzią.",
+"stan": "fix",
+"komentarz": "Quiz: telefon do poprawy → 62h."
+},
+{
+"id": "p62",
+"nr": 62,
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62,
+"tekst": "Interfejs po quizie 6: zaznaczanie, panel, menu prawego przycisku, telefon, kolory.",
+"stan": "todo",
+"notatka": "Wątek kolizji."
+},
+{
+"id": "p62a",
+"nr": "62a",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.01,
+"rodzic": "p62",
+"tekst": "Ctrl+klik zaznacza element szafki, dwuklik = Edytuj.",
+"stan": "todo"
+},
+{
+"id": "p62b",
+"nr": "62b",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.02,
+"rodzic": "p62",
+"tekst": "Sekcje panelu zwinięte na starcie.",
+"stan": "todo"
+},
+{
+"id": "p62c",
+"nr": "62c",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.03,
+"rodzic": "p62",
+"tekst": "Menu prawego przycisku jak w Windows: wąski pasek 1–2 słowa, podmenu w prawo po najechaniu, klik przypina; Obróć/Położenie/Wyrównaj jako główne, bez dubli, Dosuń we wszystkich kierunkach.",
+"stan": "todo"
+},
+{
+"id": "p62d",
+"nr": "62d",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.04,
+"rodzic": "p62",
+"tekst": "Usunąć przyciski ±10.",
+"stan": "todo"
+},
+{
+"id": "p62e",
+"nr": "62e",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.05,
+"rodzic": "p62",
+"tekst": "Obrót co 5°.",
+"stan": "todo"
+},
+{
+"id": "p62f",
+"nr": "62f",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.06,
+"rodzic": "p62",
+"tekst": "Shift+klik także w jednej szafce, przesuwanie kilku zaznaczonych razem bez grupowania, Wyrównaj w jednej szafce.",
+"stan": "todo"
+},
+{
+"id": "p62g",
+"nr": "62g",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.07,
+"rodzic": "p62",
+"tekst": "Otwarty panel przesuwa widok w lewo (nie zasłania projektu).",
+"stan": "todo"
+},
+{
+"id": "p62h",
+"nr": "62h",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.08,
+"rodzic": "p62",
+"tekst": "Telefon: menu dwoma palcami, rozwijane w dół, panel jako pasek u góry, zbliżenie na szafkę po Edytuj.",
+"stan": "todo"
+},
+{
+"id": "p62i",
+"nr": "62i",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.09,
+"rodzic": "p62",
+"tekst": "Kolorystyka na stałe: jasny niebieski z logo ZD = podstawa, jaskrawy zielony (jak przymiar) = ważniejsze, pomarańcz = najważniejsze; pomarańczowe linie zostają; menu i panel w tych kolorach.",
+"stan": "todo"
+},
+{
+"id": "p62j",
+"nr": "62j",
+"dzial": "Widok i obsługa",
+"dzialNr": 1,
+"kol": 62.1,
+"rodzic": "p62",
+"tekst": "Panel boczny węższy, chowa się po kliknięciu w wolne pole, „łapka” na brzegu / dojazd myszą do krawędzi go pokazuje.",
+"stan": "todo"
+},
+{
 "id": "p05",
 "nr": 5,
 "dzial": "Pomieszczenie",
@@ -40,6 +236,16 @@
 "tekst": "Pomieszczenie z wymiarów: ściany, podłoga, okno, drzwi.",
 "stan": "done",
 "notatka": "Gotowe (etap 2). Przycisk „Pokój”: Pan wpisuje szerokość, głębokość i wysokość. Program rysuje podłogę i 4 ściany. Okna i drzwi są wycinane w ścianie na wpisany wymiar (od narożnika, szerokość, wysokość, od podłogi). Ściana, która zasłania widok, chowa się sama. Sprawdzone na komputerze i w telefonie."
+},
+{
+"id": "p58",
+"nr": 58,
+"dzial": "Pomieszczenie",
+"dzialNr": 2,
+"kol": 58,
+"tekst": "Okna, drzwi i inne elementy pomieszczenia: zaznaczanie, przesuwanie myszą, zmiana rozmiaru jak każdy element.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
 },
 {
 "id": "p06",
@@ -92,6 +298,210 @@
 "stan": "todo"
 },
 {
+"id": "p49",
+"nr": 49,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49,
+"tekst": "Jeden „Element” zamiast osobno płyta/formatka/półka/cokół: przycisk „+ Dodaj element” (na płasko czy w pionie + wstępny wymiar); wszystkie opcje płyty dotyczą każdego elementu, także w szafce. Nazwy (bok, półka, wieniec) program rozpozna później.",
+"stan": "work"
+},
+{
+"id": "p49a",
+"nr": "49a",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.01,
+"rodzic": "p49",
+"tekst": "Kwadraciki zmiany rozmiaru w narożnikach i na środkach boków; ciągnięcie zmienia wymiar; dosuwanie do szafek przy rozciąganiu (np. blenda wypełnia szczelinę). Okienko z wymiarem na dole zostaje bez zmian.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p49b",
+"nr": "49b",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.02,
+"rodzic": "p49",
+"tekst": "Tryb kształtu: kąty nie są trzymane, można zrobić trapez; zaznaczam, które kąty proste się trzymają; każdy bok można skrócić; czytelny rysunek elementu.",
+"stan": "fix",
+"komentarz": "Quiz: Pan nie znalazł „Kształtu” → punkt 63b."
+},
+{
+"id": "p49c",
+"nr": "49c",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.03,
+"rodzic": "p49",
+"tekst": "Okno elementu jak okno Windows: duże, zakładki u góry, pod spodem całe pole z opcjami danej zakładki (bez rozwijanych sekcji).",
+"stan": "todo"
+},
+{
+"id": "p49d",
+"nr": "49d",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.04,
+"rodzic": "p49",
+"tekst": "Edytuj bryłę: kwadraciki, klik w krawędź – kąt prosty/trzymany/wolny, blokada wymiaru, narożnik na narożnik → trójkąt, przyciąganie 90°/45°/135°. Jedno narzędzie w programie i edytorze.",
+"stan": "fix",
+"komentarz": "Quiz: Pan nie znalazł „Kształtu” → punkt 63b."
+},
+{
+"id": "p49e",
+"nr": "49e",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.05,
+"rodzic": "p49",
+"tekst": "Płyty szafki (boczek itd.) jak zwykły element: kwadraciki i zmiana rozmiaru wprost, bez „Edytuj bryłę”.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p49f",
+"nr": "49f",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.06,
+"rodzic": "p49",
+"tekst": "Kwadraciki zmieniają też GRUBOŚĆ elementu/płyty szafki.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p49g",
+"nr": "49g",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.07,
+"rodzic": "p49",
+"tekst": "Alt przy ROZCIĄGANIU kwadracikiem przenika płyty jak przy przesuwaniu.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p50",
+"nr": 50,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 50,
+"tekst": "(Na później) Wymiary szafki do zmiany: wysokość, szerokość, głębokość – przy głębokości 3 wartości: całkowita z frontem, korpus, plecy.",
+"stan": "todo"
+},
+{
+"id": "p53",
+"nr": 53,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 53,
+"tekst": "Scalanie elementów w szafkę („Złącz w szafkę”) i rozbijanie z powrotem.",
+"stan": "fix",
+"komentarz": "Quiz: Nie działa – Pan nie znalazł → punkt 63e."
+},
+{
+"id": "p61",
+"nr": 61,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 61,
+"tekst": "Rozciąganie całej szafki z wiązaniami: elementy trzymają górę/dół/środek, szczeliny (np. 3 mm) zachowane.",
+"stan": "fix",
+"komentarz": "Quiz: Pan nie znalazł → punkt 63c."
+},
+{
+"id": "p63",
+"nr": 63,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63,
+"tekst": "Elementy po quizie 6: element szafki = zwykły element, Kształt, kwadraciki szafki, Złącz/Rozłącz, fronty i szuflady.",
+"stan": "todo",
+"notatka": "Wątek składania."
+},
+{
+"id": "p63a",
+"nr": "63a",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.01,
+"rodzic": "p63",
+"tekst": "Element szafki = taki sam element jak płyta (te same opcje, inna rola); pytanie o rodzaj frontu.",
+"stan": "todo"
+},
+{
+"id": "p63b",
+"nr": "63b",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.02,
+"rodzic": "p63",
+"tekst": "„Kształt” dla każdego elementu w Edytuj (łatwy do znalezienia).",
+"stan": "todo"
+},
+{
+"id": "p63c",
+"nr": "63c",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.03,
+"rodzic": "p63",
+"tekst": "Kwadraciki na całej szafce (szerokość/wysokość/głębokość).",
+"stan": "todo"
+},
+{
+"id": "p63d",
+"nr": "63d",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.04,
+"rodzic": "p63",
+"tekst": "„Głębokość” boku → „Grubość”.",
+"stan": "todo"
+},
+{
+"id": "p63e",
+"nr": "63e",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.05,
+"rodzic": "p63",
+"tekst": "Złącz/Rozłącz widoczne + podpowiedź krok po kroku; grupowanie hierarchiczne (korpus / szuflady / fronty / całość).",
+"stan": "todo"
+},
+{
+"id": "p63f",
+"nr": "63f",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.06,
+"rodzic": "p63",
+"tekst": "Front otwierany uchwytem do 110°, szuflada wysuwana przeciąganiem.",
+"stan": "todo"
+},
+{
+"id": "p63g",
+"nr": "63g",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 63.07,
+"rodzic": "p63",
+"tekst": "Szuflady: GTV AXIS PRO i Blum TANDEMBOX.",
+"stan": "todo"
+},
+{
+"id": "p64",
+"nr": 64,
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 64,
+"tekst": "(Wstępnie) „Dodaj element” otwiera boczne menu z całą masą elementów (katalog), zamiast wybierania samej szafki; całe menu do przerobienia.",
+"stan": "todo",
+"notatka": "Szczegóły od Pana wkrótce."
+},
+{
 "id": "p07",
 "nr": 7,
 "dzial": "Zaznaczanie i przesuwanie szafek",
@@ -142,6 +552,54 @@
 "notatka": "Przeciąganie za osie (narzędzia z Edytora brył w programie), w internecie od 21.12."
 },
 {
+"id": "p48",
+"nr": 48,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 48,
+"tekst": "Podpowiedzi przy przesuwaniu: wyraźniejsza czcionka chmurki; po najechaniu na płaszczyznę/strzałkę opis prostymi słowami (zielona – po podłodze, fioletowa – góra/dół i lewo/prawo, czerwona – góra/dół i przód/tył); większe płaszczyzny przy osiach.",
+"stan": "todo"
+},
+{
+"id": "p52",
+"nr": 52,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 52,
+"tekst": "Wyrównywanie elementów i szafek: Shift+klik (telefon: „Zaznacz więcej”) → prawy przycisk → Wyrównaj do ostatnio zaznaczonego: lewo/prawo/góra/dół/przód/tył/środek.",
+"stan": "fix",
+"komentarz": "Quiz: nie działa w obrębie jednej szafki → punkt 62f."
+},
+{
+"id": "p54",
+"nr": 54,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 54,
+"tekst": "Przesuwanie wyżej/niżej: wysokość montażu szafek i elementów – wpis wartości i dosuwanie w pionie.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p56",
+"nr": 56,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 56,
+"tekst": "Grupowanie elementów/szafek: zaznacz kilka → grupa, przesuwanie razem, rozgrupuj.",
+"stan": "todo"
+},
+{
+"id": "p57",
+"nr": 57,
+"dzial": "Zaznaczanie i przesuwanie szafek",
+"dzialNr": 4,
+"kol": 57,
+"tekst": "Obracanie szafki wokół pionu o dowolny kąt / co 90°, uchwyt obrotu.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
 "id": "p07a",
 "nr": "7a",
 "dzial": "Kolizje i dosuwanie",
@@ -170,6 +628,49 @@
 "tekst": "PILNE – zamknąć system kolizji (szafki, blendy, elementy): (a) szafka odsunięta przed inną nie jedzie w lewo/prawo jednym chwytem – dopiero po puszczeniu i ponownym złapaniu; (b) przy dosuwaniu z boku w ostatniej chwili przeskakuje PRZED drugą szafkę zamiast stanąć obok.",
 "stan": "work",
 "notatka": "Poprawia wątek „prawy przycisk i kolizje”."
+},
+{
+"id": "p47c",
+"nr": "47c",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.91,
+"rodzic": "p47",
+"tekst": "Element szafki wyjęty i wsuwany z powrotem wchodzi w szafkę – ma kolidować z płytami własnej szafki i wpasować się między front, plecy i wieńce.",
+"stan": "work"
+},
+{
+"id": "p47d",
+"nr": "47d",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.92,
+"rodzic": "p47",
+"tekst": "Alt dla obiektów zgrupowanych: cała przesuwana szafka = jedna bryła, przeszkoda = płyty drugiej szafki; Alt przenika do następnej płyty, kolejny Alt przez nią do następnej.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p47e",
+"nr": "47e",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.93,
+"rodzic": "p47",
+"tekst": "Alt pamięta przepuszczone płyty tylko na jedno wejście (każdy wjazd = nowy Alt); na telefonie przycisk „Przenikaj” + podpowiedź przesuwania palcem.",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
+},
+{
+"id": "p47f",
+"nr": "47f",
+"dzial": "Kolizje i dosuwanie",
+"dzialNr": 5,
+"kol": 7.94,
+"rodzic": "p47",
+"tekst": "Przesuwanie elementu przyciąga się i pokazuje linie wyrównania jak przy zmianie rozmiaru kwadracikiem (góra/dół/bok szafki, krawędzie sąsiadów).",
+"stan": "ok",
+"notatka": "Quiz 22.12: Działa."
 },
 {
 "id": "p08",
@@ -249,6 +750,37 @@
 "kol": 13,
 "tekst": "Materiały od producentów płyt, na przykład dekory i kolory, z prawdziwym wyglądem na modelu.",
 "stan": "todo"
+},
+{
+"id": "p55",
+"nr": 55,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 55,
+"tekst": "Systemy: szuflady (prowadnice, Blum) z wysuwaniem w podglądzie; drzwi z otwieraniem.",
+"stan": "fix",
+"komentarz": "Quiz: front otwierany uchwytem do 110°, szuflada przeciąganiem → punkt 63f."
+},
+{
+"id": "p59",
+"nr": 59,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 59,
+"tekst": "Nóżki: każda osobno do zaznaczenia i zmiany rozmiaru; realistyczne modele 3–4 rodzajów; dowolny element można oznaczyć „to jest nóżka” → program podmienia go na model.",
+"stan": "fix",
+"komentarz": "Quiz: brak „setki” → punkt 59b (w trakcie)."
+},
+{
+"id": "p59b",
+"nr": "59b",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 59.02,
+"rodzic": "p59",
+"tekst": "Nóżka klasyczna czarna „setka”: szeroki spód, wysoki czop, okrągła przykręcana góra, przy boku i pod wieńcem.",
+"stan": "work",
+"notatka": "Wątek nóżek."
 },
 {
 "id": "p41",
