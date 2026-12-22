@@ -1,5 +1,5 @@
 {
-"zmieniono": "22.12.2026, 15:14",
+"zmieniono": "22.12.2026, 15:21",
 "punkty": [
 {
 "id": "p01",
@@ -295,7 +295,8 @@
 "kol": 37.1,
 "rodzic": "p37",
 "tekst": "Menu płyty z zakładkami, klikanie zamiast pisania; okleina klikiem w brzeg (pamiętana po obrocie); grubość 3/10/12/16/18 + własna; przyciski pion, poziom, obrót 45°/90°; „Złącz w szafkę”; podpowiedzi.",
-"stan": "todo"
+"stan": "ok",
+"notatka": "Pan 21.12 (etap A): Działa."
 },
 {
 "id": "p49",
@@ -779,8 +780,8 @@
 "kol": 59.02,
 "rodzic": "p59",
 "tekst": "Nóżka klasyczna czarna „setka”: szeroki spód, wysoki czop, okrągła przykręcana góra, przy boku i pod wieńcem.",
-"stan": "work",
-"notatka": "Wątek nóżek."
+"stan": "done",
+"notatka": "Wdrożone (wątek nóżek) – do sprawdzenia w quizie."
 },
 {
 "id": "p41",
