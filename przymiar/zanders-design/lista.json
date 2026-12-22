@@ -1,5 +1,5 @@
 {
-"zmieniono": "22.12.2026, 15:33",
+"zmieniono": "22.12.2026, 15:45",
 "punkty": [
 {
 "id": "p01",
@@ -214,7 +214,7 @@
 "dzialNr": 1,
 "kol": 62.09,
 "rodzic": "p62",
-"tekst": "Kolorystyka na stałe: jasny niebieski z logo ZD = podstawa, jaskrawy zielony (jak przymiar) = ważniejsze, pomarańcz = najważniejsze; pomarańczowe linie zostają; menu i panel w tych kolorach.",
+"tekst": "Kolorystyka na stałe, tylko: jasny niebieski z logo ZD = podstawa, jaskrawy zielony (jak przymiar) = ważniejsze, pomarańcz = najważniejsze, do tego biały, szary, czarny; bez różów. Pomarańczowe linie zostają; menu i panel w tych kolorach.",
 "stan": "todo"
 },
 {
@@ -393,6 +393,17 @@
 "tekst": "Kształt: na rysunku płyty wartości kątów przy narożnikach, klik w narożnik wybiera kąt, kąt trzymany wyraźnie zaznaczony (np. niebieski łuk + kłódka).",
 "stan": "todo",
 "notatka": "Wątek składania (quiz 7)."
+},
+{
+"id": "p49i",
+"nr": "49i",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.09,
+"rodzic": "p49",
+"tekst": "Kwadraciki zmiany rozmiaru mniejsze i niebieskie.",
+"stan": "todo",
+"notatka": "Quiz 7."
 },
 {
 "id": "p50",
@@ -791,8 +802,9 @@
 "kol": 59.02,
 "rodzic": "p59",
 "tekst": "Nóżka klasyczna czarna „setka”: szeroki spód, wysoki czop, okrągła przykręcana góra, przy boku i pod wieńcem.",
-"stan": "done",
-"notatka": "Wdrożone (wątek nóżek) – do sprawdzenia w quizie."
+"stan": "fix",
+"notatka": "Wdrożone (wątek nóżek) – do sprawdzenia w quizie.",
+"komentarz": "Quiz 7: fajna, ale źle zamocowana pod korpusem – talerz ma być pod bokiem i wieńcem."
 },
 {
 "id": "p41",
@@ -903,8 +915,8 @@
 "dzialNr": 11,
 "kol": 20,
 "tekst": "Lista formatek z wymiarami i okleiną, gotowa do cięcia i do zamówienia.",
-"stan": "done",
-"notatka": "Gotowe do sprawdzenia. W karcie Formatki jest przycisk „Lista do cięcia – cały projekt (CSV)”. Plik otwiera się w Excelu z polskimi znakami: nazwa, długość, szerokość, grubość, ilość, okleina (D1 D2 S1 S2) i materiał. Takie same formatki są zliczone razem. Wymiary zgadzają się z listami do cięcia z instrukcji szafek."
+"stan": "work",
+"notatka": "Poprawione po quizie 7 (grubości na osobnych arkuszach, opis kształtu, lista okuć) – czeka na wdrożenie, potem Do sprawdzenia."
 },
 {
 "id": "p20a",
@@ -914,8 +926,8 @@
 "kol": 20.1,
 "rodzic": "p20",
 "tekst": "Rozkrój formatek na arkusze 2800×2070 do druku (procent odpadu, liczba arkuszy).",
-"stan": "done",
-"notatka": "Zrobione 21.12 (10:40), testy OK."
+"stan": "work",
+"notatka": "Poprawione po quizie 7 (grubości na osobnych arkuszach) – czeka na wdrożenie, potem Do sprawdzenia."
 },
 {
 "id": "p20b",
