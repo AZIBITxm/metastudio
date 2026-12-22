@@ -1,5 +1,5 @@
 {
-"zmieniono": "22.12.2026, 15:45",
+"zmieniono": "22.12.2026, 21:51",
 "punkty": [
 {
 "id": "p01",
@@ -185,7 +185,8 @@
 "kol": 62.06,
 "rodzic": "p62",
 "tekst": "Shift+klik także w jednej szafce, przesuwanie kilku zaznaczonych razem bez grupowania, Wyrównaj w jednej szafce.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p62g",
@@ -391,8 +392,8 @@
 "kol": 49.08,
 "rodzic": "p49",
 "tekst": "Kształt: na rysunku płyty wartości kątów przy narożnikach, klik w narożnik wybiera kąt, kąt trzymany wyraźnie zaznaczony (np. niebieski łuk + kłódka).",
-"stan": "todo",
-"notatka": "Wątek składania (quiz 7)."
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p49i",
@@ -402,8 +403,8 @@
 "kol": 49.09,
 "rodzic": "p49",
 "tekst": "Kwadraciki zmiany rozmiaru mniejsze i niebieskie.",
-"stan": "todo",
-"notatka": "Quiz 7."
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p50",
@@ -472,7 +473,8 @@
 "kol": 63.03,
 "rodzic": "p63",
 "tekst": "Kwadraciki na całej szafce (szerokość/wysokość/głębokość).",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p63d",
@@ -482,7 +484,8 @@
 "kol": 63.04,
 "rodzic": "p63",
 "tekst": "„Głębokość” boku → „Grubość”.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p63e",
@@ -492,7 +495,8 @@
 "kol": 63.05,
 "rodzic": "p63",
 "tekst": "Złącz/Rozłącz widoczne + podpowiedź krok po kroku; grupowanie hierarchiczne (korpus / szuflady / fronty / całość).",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone: „Części szafki” + „Jak złączyć” (zd-63e-v1) – ocena w quizie 8."
 },
 {
 "id": "p63f",
@@ -502,7 +506,8 @@
 "kol": 63.06,
 "rodzic": "p63",
 "tekst": "Front otwierany uchwytem do 110°, szuflada wysuwana przeciąganiem.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p63g",
@@ -512,7 +517,8 @@
 "kol": 63.07,
 "rodzic": "p63",
 "tekst": "Szuflady: GTV AXIS PRO i Blum TANDEMBOX.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Wdrożone (zd-63g-v1) – ocena w quizie 8."
 },
 {
 "id": "p64",
@@ -660,7 +666,8 @@
 "kol": 7.91,
 "rodzic": "p47",
 "tekst": "Element szafki wyjęty i wsuwany z powrotem wchodzi w szafkę – ma kolidować z płytami własnej szafki i wpasować się między front, plecy i wieńce.",
-"stan": "work"
+"stan": "done",
+"notatka": "Wdrożone (poprawka pola Przesunięcie) – ocena w quizie 8."
 },
 {
 "id": "p47d",
@@ -807,6 +814,17 @@
 "komentarz": "Quiz 7: fajna, ale źle zamocowana pod korpusem – talerz ma być pod bokiem i wieńcem."
 },
 {
+"id": "p59c",
+"nr": "59c",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 59.03,
+"rodzic": "p59",
+"tekst": "Setka – mocowanie: talerz pod bokiem i wieńcem jednocześnie (wkręty w bok i wieniec).",
+"stan": "done",
+"notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
+},
+{
 "id": "p41",
 "nr": 41,
 "dzial": "Wygląd",
@@ -915,8 +933,8 @@
 "dzialNr": 11,
 "kol": 20,
 "tekst": "Lista formatek z wymiarami i okleiną, gotowa do cięcia i do zamówienia.",
-"stan": "work",
-"notatka": "Poprawione po quizie 7 (grubości na osobnych arkuszach, opis kształtu, lista okuć) – czeka na wdrożenie, potem Do sprawdzenia."
+"stan": "done",
+"notatka": "Poprawione i wdrożone (paczka 88): grubości na osobnych arkuszach, opis kształtu, lista okuć – ocena w quizie 8."
 },
 {
 "id": "p20a",
@@ -926,8 +944,8 @@
 "kol": 20.1,
 "rodzic": "p20",
 "tekst": "Rozkrój formatek na arkusze 2800×2070 do druku (procent odpadu, liczba arkuszy).",
-"stan": "work",
-"notatka": "Poprawione po quizie 7 (grubości na osobnych arkuszach) – czeka na wdrożenie, potem Do sprawdzenia."
+"stan": "done",
+"notatka": "Poprawione i wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
 "id": "p20b",
