@@ -1,5 +1,5 @@
 {
-"zmieniono": "22.12.2026, 15:21",
+"zmieniono": "22.12.2026, 15:33",
 "punkty": [
 {
 "id": "p01",
@@ -327,7 +327,7 @@
 "rodzic": "p49",
 "tekst": "Tryb kształtu: kąty nie są trzymane, można zrobić trapez; zaznaczam, które kąty proste się trzymają; każdy bok można skrócić; czytelny rysunek elementu.",
 "stan": "fix",
-"komentarz": "Quiz: Pan nie znalazł „Kształtu” → punkt 63b."
+"komentarz": "Quiz 7: działa, ale na rysunku brak widocznych kątów i zaznaczenia kąta trzymanego → punkt 49h."
 },
 {
 "id": "p49c",
@@ -348,7 +348,7 @@
 "rodzic": "p49",
 "tekst": "Edytuj bryłę: kwadraciki, klik w krawędź – kąt prosty/trzymany/wolny, blokada wymiaru, narożnik na narożnik → trójkąt, przyciąganie 90°/45°/135°. Jedno narzędzie w programie i edytorze.",
 "stan": "fix",
-"komentarz": "Quiz: Pan nie znalazł „Kształtu” → punkt 63b."
+"komentarz": "Quiz 7: działa, ale na rysunku brak widocznych kątów i zaznaczenia kąta trzymanego → punkt 49h."
 },
 {
 "id": "p49e",
@@ -384,6 +384,17 @@
 "notatka": "Quiz 22.12: Działa."
 },
 {
+"id": "p49h",
+"nr": "49h",
+"dzial": "Szafki i formatki",
+"dzialNr": 3,
+"kol": 49.08,
+"rodzic": "p49",
+"tekst": "Kształt: na rysunku płyty wartości kątów przy narożnikach, klik w narożnik wybiera kąt, kąt trzymany wyraźnie zaznaczony (np. niebieski łuk + kłódka).",
+"stan": "todo",
+"notatka": "Wątek składania (quiz 7)."
+},
+{
 "id": "p50",
 "nr": 50,
 "dzial": "Szafki i formatki",
@@ -399,8 +410,8 @@
 "dzialNr": 3,
 "kol": 53,
 "tekst": "Scalanie elementów w szafkę („Złącz w szafkę”) i rozbijanie z powrotem.",
-"stan": "fix",
-"komentarz": "Quiz: Nie działa – Pan nie znalazł → punkt 63e."
+"stan": "ok",
+"notatka": "Quiz 7: Działa."
 },
 {
 "id": "p61",
