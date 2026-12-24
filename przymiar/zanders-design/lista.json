@@ -1,6 +1,16 @@
 {
-"zmieniono": "24.12.2026, 03:46",
+"zmieniono": "24.12.2026, 04:07",
 "punkty": [
+{
+"id": "p69",
+"nr": 69,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 0.5,
+"tekst": "Drzwi przesuwne: Bimac (Pan używa najczęściej), Sevroll, Rejs i inne firmy, także systemy z ukrytymi prowadnicami. Wstawianie drzwi do szafy; program sam liczy wysokość i szerokość skrzydeł oraz płytę według katalogu każdego systemu.",
+"stan": "work",
+"notatka": "W robocie: osobny moduł, zaczęty 24.12 o 3:22. Kto robi: drugie konto (adamzanders.az)."
+},
 {
 "id": "p68",
 "nr": 68,
@@ -76,16 +86,6 @@
 "tekst": "Szafka górna z klapą – Pan: TAK, dodać.",
 "stan": "work",
 "notatka": "Napisane, czeka na testy i wgranie. Kto robi: wątek kolizji."
-},
-{
-"id": "p69",
-"nr": 69,
-"dzial": "TERAZ: 23–24 grudnia",
-"dzialNr": 0,
-"kol": 2,
-"tekst": "Drzwi przesuwne: Bimac (Pan używa najczęściej), Sevroll, Rejs i inne firmy, także systemy z ukrytymi prowadnicami. Wstawianie drzwi do szafy; program sam liczy wysokość i szerokość skrzydeł oraz płytę według katalogu każdego systemu.",
-"stan": "work",
-"notatka": "W robocie: osobny moduł, zaczęty 24.12 o 3:22. Kto robi: drugie konto (adamzanders.az)."
 },
 {
 "id": "p70",
