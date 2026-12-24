@@ -5,7 +5,7 @@ Strona: https://zandersatelier.com/przymiar/aplikacja/ · przebieg pilota od raz
 ## Pliki
 - `index.html`, `app.css`, `js/app.js` – ekrany, duże guziki, odtwarzacz (Dalej / Wstecz / Powtórz).
 - `js/silnik.js` – jeden silnik 3D dla wszystkich scenariuszy. Krok = zmiana STANU (listwa: stół / bok I / bok II, od spodu albo z bolcem; płaskowniki: odczyt na podziałce; piny; bolec; przymiar) + EFEKTY (podświetlenie, migające otwory O / miejsca U z kodem, odczyt, punktak, ślady na boku).
-- `js/modele.js` – **wygenerowane** z `../zlozenie.html` skryptem `wyciagnij_modele.py` (kątownik L/P, płaskownik, przymiar, stopka). Po zmianie przyrządu (np. nowy przymiar 222): przegenerować `zlozenie.html`, potem `python przymiar/aplikacja/wyciagnij_modele.py` i podbić `WERSJA` w `sw.js`.
+- `js/modele.js` – **wygenerowane** z kart i modelu v21 (`../nowy`) skryptem `zbuduj_v21.py` (kod brył: `modele-v21.szablon.js`; dane, z których liczą jeszcze stare kreatory: `modele-stare-dane.json`). Sprawdzenie otworów: `test/v21-otwory.py`, oglądanie ruchów: `test/v21-pokaz.py`, miniatury: `obrazki-v21.py`. `wyciagnij_modele.py` (stary przyrząd) jest zablokowany.
 - `js/szuflady.js` – kreator szuflad: odpowiedzi → obliczenia (osie, piny 60 / 346 / 632, odczyty, bolec gdy śruba trafia w przerwę szczeliny) → lista kroków.
 - `dane/szuflady.json` – producenci → systemy → długości (NL) → otwory od przodu (z `DANE - szuflady wszystkich producentów.md`, tylko systemy ✅); otwory spoza 37 + 32n przez przymiar (kreska 0 na …); pola `"spr": false` to założenia.
 - `js/fronty.js`, `js/fronty-silnik.js`, `dane/fronty.json` – kreator frontów (zawiasy Blum CLIP top, mocowanie frontu AVENTOS HK-S / HK top / HK-XS / HL / HS / HF; kątownik pojedynczy albo listwa 686). Własny silnik sceny frontu, te same modele z `js/modele.js`. Podgląd od razu: `?front=zawiasy`, `?front=listwa`, `?front=listwa-jednym`, `?front=hks`, `?front=hktop`, `?front=hkxs`, `?front=hl`, `?front=hs`, `?front=hf` (`&listwa` – listwa przy AVENTOS, `&wynik` – samo podsumowanie). Scenariusz z innym silnikiem podaje `scen.silnik`; `app.js` udostępnia `window.APLIKACJA` (pytanie, wynik, animacja).
@@ -13,6 +13,15 @@ Strona: https://zandersatelier.com/przymiar/aplikacja/ · przebieg pilota od raz
 
 ## Nowy scenariusz (dla kolejnych wątków)
 Napisać funkcję, która zwraca `{korpus, plaskowniki, kroki}`; krok: `{tekst, stan, podswietl, otwory, odczyt, punktuj, widok, uwaga}` – przykład w `js/szuflady.js`. Silnika nie zmieniać bez uzgodnienia.
+
+## Przymiar v21
+Układ (`window.PRZYMIAR_V21` = `V`): x 0…686 wzdłuż listwy (0 = koniec 1L, 1P zaczyna się na 325), y 0 = krawędź listwy z liniałem = krawędź boku (listwa ma y −55…0), z 0 = lico boku.
+- Otwory listwy: `V.otwor("L:O1")`, `"P:UB3"` …; nakładki: `V.otworNak(h, rzad, {s, setv, obr, baza})`, h = 5, 16, 37 … 261, rzad = −16 | 0 | 16; `V.wolny(…)` – czy punktak przejdzie na wylot; `V.zakres(baza)` – nastawy od–do.
+- Stan szuflad: `plk[j] = {on, s, setv, obr, nak}` (s – odczyt przez romb, setv – nastawa nakładki, obr 1 – obrócona o 180°, nak 0 – bez nakładki), `ub: {"L:UB4": 1}` – bolec włożony; scenariusz z `bezListwy: 1` – zestaw bez listwy (górny liniał).
+- Stan frontów: `kat` (`tryb: "plk"` – listwa na boku, `"kat"` – listwa na froncie, oparta o bolce UB), `plk`, `prz = {on, setv, obr}`, `ub`.
+- Otwory w kroku (`otwory`, `punktuj`): `{v21: "L:O1"}` albo `{plk: 0, nak: [37, 16]}` (we frontach `plk: "plk" | "plk2"`).
+- Odczyty: `odczyt: {plk, s}` (obwódka rombu, kamera sama patrzy na wprost), `odczytNak: {plk}`. Podświetlenia: `listwa`, `L`, `P`, `plk0`, `nak0`, `uchwyt0`, `ub:L:UB4`.
+- Przykład wszystkich ruchów: `test/v21-pokaz.js`.
 
 ## Capacitor (Android / iOS)
 `npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios`, `npx cap init "Przymiar" pl.zandersatelier.przymiar --web-dir przymiar/aplikacja`, `npx cap add android` / `ios`. Konta w sklepach zakłada Pan Adam.

@@ -89,14 +89,14 @@ h1{font-size:26px;margin:4px 0 14px;line-height:1.2}
 .ikona.dom small{font-size:14px;font-weight:700}
 .duzy.zobr{flex-direction:row;align-items:center;gap:14px}
 .duzy .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-svg.mini{flex:none;width:76px;height:auto}
+:is(svg,img).mini{flex:none;width:76px;height:auto}
 svg.mini.logo{width:86px}
-.duzy[disabled] svg.mini{opacity:.45}
+.duzy[disabled] :is(svg,img).mini{opacity:.45}
 .duzy.dalej{margin-top:16px;max-width:900px;width:100%;align-items:center}
 .duzy.dalej[disabled]{background:#eee;border-color:#ccc;color:#999}
 .wpisz label svg.mini{width:42px;margin-right:6px}
 .wpisz label span{flex:1}
-#p-opis svg.mini{width:110px;float:left;margin:0 14px 6px 0}
+#p-opis :is(svg,img).mini{width:110px;float:left;margin:0 14px 6px 0}
 #p-opis::after{content:"";display:block;clear:both}
 .guziki.gora{margin-bottom:14px}
 .duzy.wyl{border-color:#ddd;color:#999;cursor:default;background:#faf8f6}
@@ -163,7 +163,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 #p-guziki:has(.kafel){display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duzy.kafel{flex-direction:column;align-items:center;text-align:center;padding:12px 8px 16px}
 .duzy.kafel .txt{align-items:center}
-.duzy.kafel svg.mini{width:100%;max-width:150px}
+.duzy.kafel :is(svg,img).mini{width:100%;max-width:150px}
 .duzy.kafel b{font-size:22px}
 .duzy.kafel small{font-size:14px}
 .sz-front{display:block;overflow:hidden;margin-bottom:12px}

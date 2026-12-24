@@ -57,17 +57,8 @@
     return svg(100, 92, b);
   }
 
-  // uproszczony przyrząd: listwa pionowa + 3 płaskowniki; hl = "piny" | "podzialka"
-  function przyrzad(hl) {
-    let b = r(66, 4, 12, 88, "#e9eaec", CZ, 1.5);
-    for (let y = 8; y < 90; y += 4) b += l(66, y, y % 20 === 0 ? 72 : 70, y, hl === "podzialka" ? OR : SZ, hl === "podzialka" ? 1.4 : 0.8);
-    [78, 48, 18].forEach((y, i) => {
-      b += r(10, y - 4, 56, 8, "#f1f2f4", CZ, 1.3, 1);
-      if (i !== 1) b += r(14, y + 4, 40, 6, "#2b2b2b", CZ, 1);                 // elementy uzupełniające na dole i u góry
-      b += `<circle cx="72" cy="${y}" r="${hl === "piny" ? 4.2 : 2.4}" fill="${hl === "piny" ? OR : "#fff"}" stroke="${hl === "piny" ? OR : CZ}" stroke-width="1.4"/>`;
-    });
-    return svg(100, 96, b);
-  }
+  // miniatura przyrządu v21 – render z modelu 3D (obrazki-v21.py); hl = "piny" (cały zestaw) | "podzialka" (odczyt przez romb)
+  const przyrzad = hl => `<img class="mini" src="ikony/v21-${hl === "podzialka" ? "odczyt" : "pelny"}.webp" alt="">`;
 
   // logo producenta – na razie znak słowny (prawdziwe logo po zgodzie)
   function logo(nazwa) {
