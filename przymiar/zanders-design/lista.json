@@ -1,6 +1,152 @@
 {
-"zmieniono": "22.12.2026, 21:51",
+"zmieniono": "24.12.2026, 03:46",
 "punkty": [
+{
+"id": "p68",
+"nr": 68,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1,
+"tekst": "Uwagi Pana z quizu 10 (23.12 wieczór): modele 1:1, firmy, uchwyty, narożne, klapa.",
+"stan": "work",
+"notatka": "Zasada Pana: modele 1 do 1, bez uproszczeń; okucia firm oryginalne, z zaślepkami; dokładność przed szybkością."
+},
+{
+"id": "p68a",
+"nr": "68a",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.01,
+"rodzic": "p68",
+"tekst": "Zawiasy: po kliknięciu od razu firmy (Blum, Hettich, GTV, Häfele), firma otwiera okno z jej zawiasami.",
+"stan": "work",
+"notatka": "Na stronie: Blum, Hettich, GTV. W robocie: Häfele. Kto robi: wątek kolizji; Häfele – wątek zawiasy."
+},
+{
+"id": "p68b",
+"nr": "68b",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.02,
+"rodzic": "p68",
+"tekst": "Nerka, LeMans, Magic Corner, cargo, ociekarki: oryginalne modele 1:1, więcej firm; szafka dostaje parametry zalecane przez producenta.",
+"stan": "work",
+"notatka": "W robocie. Kto robi: drugie konto (adamzanders.az)."
+},
+{
+"id": "p68c",
+"nr": "68c",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.03,
+"rodzic": "p68",
+"tekst": "Szafki narożne L (dolna 850, wisząca 600) dokładnie jak w modelach OBJ Pana.",
+"stan": "work",
+"notatka": "Napisane (266 sprawdzeń zgodnych z OBJ), trwa test przed wgraniem. Kto robi: wątek kolizji."
+},
+{
+"id": "p68d",
+"nr": "68d",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.04,
+"rodzic": "p68",
+"tekst": "Otwieranie i wysuw widoczne w oknie szafki (model 1:1); w pomieszczeniu ukryte okucia mogą być uproszczone.",
+"stan": "work",
+"notatka": "Na stronie: otwieranie. Czeka na wgranie: dokładne szuflady. W robocie: cargo i kosze 1:1. Kto robi: wątek kolizji, drugie konto."
+},
+{
+"id": "p68e",
+"nr": "68e",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.05,
+"rodzic": "p68",
+"tekst": "Uchwyty: wyśrodkowanie lewo–prawo i góra–dół; krawędziowe na górze frontu, z metra na całą długość (Zobal: nakładane i wpuszczane); frezowane przy lakierowanych i niektórych akrylowych.",
+"stan": "work",
+"notatka": "Na stronie: wyśrodkowanie i uchwyt krawędziowy na górze frontu. Czeka na wgranie: Zobal z metra, frezowane. Kto robi: wątek uchwyty → kolizje."
+},
+{
+"id": "p68f",
+"nr": "68f",
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 1.06,
+"rodzic": "p68",
+"tekst": "Szafka górna z klapą – Pan: TAK, dodać.",
+"stan": "work",
+"notatka": "Napisane, czeka na testy i wgranie. Kto robi: wątek kolizji."
+},
+{
+"id": "p69",
+"nr": 69,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 2,
+"tekst": "Drzwi przesuwne: Bimac (Pan używa najczęściej), Sevroll, Rejs i inne firmy, także systemy z ukrytymi prowadnicami. Wstawianie drzwi do szafy; program sam liczy wysokość i szerokość skrzydeł oraz płytę według katalogu każdego systemu.",
+"stan": "work",
+"notatka": "W robocie: osobny moduł, zaczęty 24.12 o 3:22. Kto robi: drugie konto (adamzanders.az)."
+},
+{
+"id": "p70",
+"nr": 70,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 3,
+"tekst": "Firmy do akcesoriów: Peka (premium), Amix (popularna, niedroga), Rejs.",
+"stan": "work",
+"notatka": "W robocie. Kto robi: drugie konto (adamzanders.az)."
+},
+{
+"id": "p71",
+"nr": 71,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 4,
+"tekst": "Telefon: podwójne stuknięcie w szafkę otwiera okno edycji, jak dwuklik na komputerze. Przytrzymanie → menu zostaje.",
+"stan": "work",
+"notatka": "Napisane, czeka na testy i wgranie. Kto robi: wątek kolizji."
+},
+{
+"id": "p72",
+"nr": 72,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 5,
+"tekst": "Oryginalne podnośniki z zaślepkami, z plików producentów.",
+"stan": "work",
+"notatka": "W robocie: Blum – lista plików, pierwszy plik pobrany; Hettich, Häfele, GTV – szukanie. Kto robi: drugie konto, wątek zawiasy."
+},
+{
+"id": "p73",
+"nr": 73,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 6,
+"tekst": "Wczytywanie oryginalnych plików CAD do programu.",
+"stan": "work",
+"notatka": "W robocie. Kto robi: drugie konto (adamzanders.az)."
+},
+{
+"id": "p74",
+"nr": 74,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 7,
+"tekst": "Oryginalne uchwyty zamiast 22 poglądowych.",
+"stan": "work",
+"notatka": "W robocie. Kto robi: wątek uchwyty."
+},
+{
+"id": "p75",
+"nr": 75,
+"dzial": "TERAZ: 23–24 grudnia",
+"dzialNr": 0,
+"kol": 8,
+"tekst": "Testy i przeglądarki na serwerze Oracle zamiast na laptopie, bez spowalniania aplikacji Zanders.",
+"stan": "todo",
+"notatka": "Na liście, nie zaczęte. Kto robi: wątek główny."
+},
 {
 "id": "p01",
 "nr": 1,
@@ -135,7 +281,8 @@
 "kol": 62.01,
 "rodzic": "p62",
 "tekst": "Ctrl+klik zaznacza element szafki, dwuklik = Edytuj.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – jest. Czeka na ocenę Pana."
 },
 {
 "id": "p62b",
@@ -145,7 +292,8 @@
 "kol": 62.02,
 "rodzic": "p62",
 "tekst": "Sekcje panelu zwinięte na starcie.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – jest. Czeka na ocenę Pana."
 },
 {
 "id": "p62c",
@@ -155,7 +303,8 @@
 "kol": 62.03,
 "rodzic": "p62",
 "tekst": "Menu prawego przycisku jak w Windows: wąski pasek 1–2 słowa, podmenu w prawo po najechaniu, klik przypina; Obróć/Położenie/Wyrównaj jako główne, bez dubli, Dosuń we wszystkich kierunkach.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – jest (nowe menu). Czeka na ocenę Pana."
 },
 {
 "id": "p62d",
@@ -165,7 +314,8 @@
 "kol": 62.04,
 "rodzic": "p62",
 "tekst": "Usunąć przyciski ±10.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – jest. Czeka na ocenę Pana."
 },
 {
 "id": "p62e",
@@ -175,7 +325,8 @@
 "kol": 62.05,
 "rodzic": "p62",
 "tekst": "Obrót co 5°.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – obrót co 5° (Shift – dowolnie). Czeka na ocenę Pana."
 },
 {
 "id": "p62f",
@@ -196,7 +347,8 @@
 "kol": 62.07,
 "rodzic": "p62",
 "tekst": "Otwarty panel przesuwa widok w lewo (nie zasłania projektu).",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – jest. Czeka na ocenę Pana."
 },
 {
 "id": "p62h",
@@ -206,7 +358,8 @@
 "kol": 62.08,
 "rodzic": "p62",
 "tekst": "Telefon: menu dwoma palcami, rozwijane w dół, panel jako pasek u góry, zbliżenie na szafkę po Edytuj.",
-"stan": "todo"
+"stan": "todo",
+"notatka": "Sprawdzone 24.12: w kodzie na stronie brak menu otwieranego dwoma palcami, panelu jako paska u góry i zbliżenia po Edytuj. Telefon ma być głównie do przeglądania (pkt 67); podwójne stuknięcie – pkt 71."
 },
 {
 "id": "p62i",
@@ -216,7 +369,8 @@
 "kol": 62.09,
 "rodzic": "p62",
 "tekst": "Kolorystyka na stałe, tylko: jasny niebieski z logo ZD = podstawa, jaskrawy zielony (jak przymiar) = ważniejsze, pomarańcz = najważniejsze, do tego biały, szary, czarny; bez różów. Pomarańczowe linie zostają; menu i panel w tych kolorach.",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – kolory w oknie edycji. Czeka na ocenę Pana."
 },
 {
 "id": "p62j",
@@ -226,7 +380,8 @@
 "kol": 62.1,
 "rodzic": "p62",
 "tekst": "Panel boczny węższy, chowa się po kliknięciu w wolne pole, „łapka” na brzegu / dojazd myszą do krawędzi go pokazuje.",
-"stan": "todo"
+"stan": "todo",
+"notatka": "Sprawdzone 24.12: w kodzie na stronie brak chowania panelu po kliknięciu w wolne pole i „łapki” na brzegu."
 },
 {
 "id": "p05",
@@ -453,7 +608,8 @@
 "kol": 63.01,
 "rodzic": "p63",
 "tekst": "Element szafki = taki sam element jak płyta (te same opcje, inna rola); pytanie o rodzaj frontu.",
-"stan": "todo"
+"stan": "todo",
+"notatka": "Sprawdzone 24.12: w kodzie na stronie brak pytania o rodzaj frontu przy elemencie szafki."
 },
 {
 "id": "p63b",
@@ -463,7 +619,8 @@
 "kol": 63.02,
 "rodzic": "p63",
 "tekst": "„Kształt” dla każdego elementu w Edytuj (łatwy do znalezienia).",
-"stan": "todo"
+"stan": "done",
+"notatka": "Sprawdzone 24.12 w kodzie na stronie – Kształt z kątami (49h). Czeka na ocenę Pana."
 },
 {
 "id": "p63c",
@@ -825,6 +982,114 @@
 "notatka": "Wdrożone (paczka 88) – ocena w quizie 8."
 },
 {
+"id": "p65",
+"nr": 65,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65,
+"tekst": "Zakładka Akcesoria: u góry pasek rodzajów zależnie od szafki, wybór okuć pasujących do szafki, liczba i montaż liczone same.",
+"stan": "fix",
+"komentarz": "Quiz 10 (pasek rodzajów, częściowo): „jak naklikam zawiasy u góry, to powinna mi się firma pojawić, a nie wybierz zawias. Powinno być Blum, Hettich, GTV czy Häfele. I jak wybiorę firmę, to otwiera się to okno co teraz z Bluma, tylko dla każdej z firm.” → 68a"
+},
+{
+"id": "p65a",
+"nr": "65a",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.01,
+"rodzic": "p65",
+"tekst": "Zawiasy (155 z uskokiem, szerokokątne, zwykłe z hamulcem, TIP-ON), modele 3D i prawdziwy ruch drzwi.",
+"stan": "done",
+"notatka": "Na stronie (zd-zawiasy-v1, zd-firmy-v1)."
+},
+{
+"id": "p65b",
+"nr": "65b",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.02,
+"rodzic": "p65",
+"tekst": "Uchwyty: rodzaj, pion/poziom, odsunięcia.",
+"stan": "fix",
+"komentarz": "Quiz 10 (częściowo): „brakuje możliwości wyśrodkować uchwytu na froncie, prawo-lewo i góra-dół. Uchwyt krawędziowy zamiast na górze frontu zamontował się na boku. Z Zobala są uchwyty krawędziowe wpuszczane i nakładane, i one są z metra (…). No i uchwyt frezowany we froncie (…). To muszą być modele 1 do 1 najwyższej jakości.” → 68e, 74"
+},
+{
+"id": "p65c",
+"nr": "65c",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.03,
+"rodzic": "p65",
+"tekst": "Podnośniki do szafek górnych.",
+"stan": "work",
+"notatka": "Czeka na szafkę z klapą (68f) i oryginalne pliki (72)."
+},
+{
+"id": "p65d",
+"nr": "65d",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.04,
+"rodzic": "p65",
+"tekst": "Systemy szuflad: Blum (antaro i nowsze), GTV AXIS PRO, Rejs i inne; niskie/średnie/wysokie, modele, wysuw.",
+"stan": "done",
+"notatka": "Na stronie: Blum i GTV. Rejs – strona producenta blokuje pobieranie (70)."
+},
+{
+"id": "p65e",
+"nr": "65e",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.05,
+"rodzic": "p65",
+"tekst": "Pole „Przeznaczenie” szafki (kuchenna, garderobiana…) – od niego zależą rodzaje akcesoriów.",
+"stan": "ok",
+"notatka": "Quiz 10: Działa."
+},
+{
+"id": "p65f",
+"nr": "65f",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.06,
+"rodzic": "p65",
+"tekst": "Szafka narożna z nerką i LeMans (wyposażenie narożne).",
+"stan": "fix",
+"komentarz": "Quiz 10 (częściowo): „Doceniam, że to wyjeżdża, ale to nie wygląda w żaden sposób jak nerka. Poza tym pod daną nerkę muszą być odpowiednie parametry szafki. (…) Te meble muszą być dokładnie takie, jak zaleca producent. (…) To nie program do zabawy, tylko profesjonalny program do produkcji mebli.” → 68b, 68c"
+},
+{
+"id": "p65g",
+"nr": "65g",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.07,
+"rodzic": "p65",
+"tekst": "Cargo w szafce.",
+"stan": "fix",
+"komentarz": "Quiz 10 (częściowo): „działa, ale to samo, to cargo nie wygląda. Dodatkowo wysuwanie powinno działać w oknie z szafką. Tam powinno być to widać w stu procentach, ten produkt. A w pomieszczeniu może być uproszczony. No i więcej tych firm i cargo.” → 68b, 68d"
+},
+{
+"id": "p65h",
+"nr": "65h",
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 65.08,
+"rodzic": "p65",
+"tekst": "Szafka górna z ociekarką.",
+"stan": "fix",
+"komentarz": "Quiz 10 (bez oceny, z uwagą): „tak, ale totalnie nie wygląda. To samo: model ściągnij z neta oryginalny.” → 68b"
+},
+{
+"id": "p66",
+"nr": 66,
+"dzial": "Okucia, AGD i materiały",
+"dzialNr": 7,
+"kol": 66,
+"tekst": "Materiały: dekory płyt (Egger, Pfleiderer, Kronospan, Swiss Krono…), fronty (akryl, lakier, drewno…), blaty; prawdziwy wygląd na szafce.",
+"stan": "done",
+"notatka": "Na stronie (zd-material-v1). Brak oceny Pana."
+},
+{
 "id": "p41",
 "nr": 41,
 "dzial": "Wygląd",
@@ -1015,6 +1280,15 @@
 "dzialNr": 12,
 "kol": 4,
 "tekst": "Duże pliki 3D upraszczamy do lżejszej wersji, żeby telefon nie zwalniał.",
+"stan": "todo"
+},
+{
+"id": "p67",
+"nr": 67,
+"dzial": "Telefon i internet",
+"dzialNr": 12,
+"kol": 67,
+"tekst": "Telefon = PRZEGLĄDANIE projektu, nie projektowanie. Okno szafki da się otworzyć, edycja jest dodatkiem. a) oznaczanie, które szafki są zrobione; b) instrukcja montażu z przymiarem – wizja na później, nie budować bez polecenia Pana; c) okno edycji na telefon – Pan poda wskazówki w wątku menu.",
 "stan": "todo"
 },
 {
