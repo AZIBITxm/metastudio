@@ -73,7 +73,7 @@
   // Odświeżenie: bieżąca ścieżka kreatora (nazwy kroków) i odpowiedzi w sessionStorage, po przeładowaniu ten sam ekran.
   // Kreatory zgłaszają się przez APLIKACJA.kreator(nazwa, {P, odp(), ustaw(o), wczytaj()}).
   const KREATORY = {};
-  const KLUCZ = "przymiar-stan";
+  const KLUCZ = "przymiar-stan-v21";      // inny niż w wersji na stary przyrząd: stare odpowiedzi nie wchodzą do nowej
   function nazwaKroku(k) {
     if (k === gracz) return ["", "gracz"];
     if (k === okucia) return ["", "okucia"];
@@ -245,31 +245,35 @@
     // 17.12 (pkt 7): jak w zawiasach – jedna liczba ±mm (domyślnie 3), przyciski − / + i pole, przybliżenie krawędzi i wymiar na żywo
     szczelina() {
       const f1 = odp.n > 1 ? "dolnego frontu" : "frontu", co = odp.n > 1 ? "dolny front" : "front", min = wew() ? 0 : -100, max = 200;
-      let v = sDol();
-      const zapisz = () => { if (sDol() !== v) delete odp.fronty; odp.szczelinaDol = v; };
+      let v = sDol(), wn = WIEN();
+      const zapisz = () => { if (sDol() !== v || WIEN() !== wn) delete odp.fronty; odp.szczelinaDol = v; odp.wieniec = wn; };
       pyt({ tytul: wew() ? "Szczelina na dole – między frontem a wieńcem dolnym" : `Położenie ${f1} względem dolnej krawędzi szafki`,
         opis: wew() ? `Front szuflady znajduje się między wieńcami. Określić szczelinę między dolną krawędzią ${f1} a wieńcem dolnym.`
           : `Określić położenie dolnej krawędzi ${f1} względem dolnej krawędzi boku szafki. 0 oznacza krawędzie na równi; wartość dodatnia oznacza front położony wyżej, a ujemna – niżej.`,
-        guziki: [], natychmiast: false, polozenie: { min, max, ustaw: x => { v = x; } }, dalej: () => { zapisz(); idz(P.fronty); } });
+        guziki: [], natychmiast: false, polozenie: { min, max, ustaw: x => { v = x; }, wieniec: x => { wn = x; } }, dalej: () => { zapisz(); idz(P.fronty); } });
       const g = $("p-guziki"), bt = "width:64px;min-height:56px;flex:none;justify-content:center;display:flex;align-items:center";
       g.innerHTML = `<div style="text-align:center;grid-column:1/-1"><div id="pr-obr" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center"></div>
         <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px">
           <button type="button" class="duzy" id="pr-minus" style="${bt}" aria-label="minus 1 mm"><b style="font-size:1.7em">−</b></button>
           <label style="display:flex;align-items:center;gap:6px;font-weight:700"><input id="pr-v" type="text" inputmode="text" aria-label="położenie w milimetrach" style="width:86px;font-size:1.3em;text-align:center"> mm</label>
           <button type="button" class="duzy" id="pr-plus" style="${bt}" aria-label="plus 1 mm"><b style="font-size:1.7em">+</b></button></div>
-        <p id="pr-tx" class="opis" style="margin-top:8px;font-weight:600"></p><div id="pr-ost" class="ostrz" hidden></div></div>`;
-      const inp = $("pr-v"), dal = $("p-dalej");
+        <p id="pr-tx" class="opis" style="margin-top:8px;font-weight:600"></p><div id="pr-ost" class="ostrz" hidden></div>
+        <label style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-weight:700">Grubość wieńca dolnego <span style="display:flex;align-items:center;gap:6px"><input id="pr-w" type="text" inputmode="numeric" style="width:72px;font-size:1.15em;text-align:center"> mm</span></label>
+        <p class="opis" style="margin-top:4px">Od wieńca liczy się położenie pierwszej szuflady. Wieniec górny przyjęty tak samo gruby.</p></div>`;
+      const inp = $("pr-v"), dal = $("p-dalej"), inW = $("pr-w"); inW.value = fmt(wn);
       const odsw = wpis => {
         if (wpis !== false) inp.value = (v > 0 && min < 0 ? "+" : "") + fmt(v);
         $("pr-tx").textContent = wew() ? `szczelina na dole ${mm(v)}` : `${co} ${txPol(v)}`;
         // obrazek całej szafki: przesunięcie powiększone, żeby było widoczne
         $("pr-obr").innerHTML = OS.polozenie(v, { wew: wew(), co }) + obrS(Array(odp.n).fill(1), { hl: 0, sd0: v, sd: v === 0 ? 0 : Math.sign(v) * Math.min(70, 12 + Math.abs(v) * 1.5) }).replace(/<svg /, '<svg style="width:100px;height:86px" ');
         // 17.12 (plan, pkt 2): położenie liczy się już przy prowadnicach – ostrzeżenie, gdy przy nim prowadnica nie wychodzi; widać je też na rysunku
-        const os = ostrzPolozenia(v);
+        const os = ostrzPolozenia(v, wn);
         $("pr-ost").hidden = !os; $("pr-ost").textContent = os ? (/nie wychodzi/.test(os) ? `⚠ ${os}` : `⚠ Przy tym położeniu prowadnica nie wychodzi: ${os}`) : "";
         $("pr-obr").style.outline = os ? "3px solid #c0392b" : ""; $("pr-obr").style.borderRadius = "8px";
-        dal.disabled = false;
+        dal.disabled = !wOk();
       };
+      const wOk = () => /^\s*\d+\s*$/.test(inW.value) && +inW.value >= 10 && +inW.value <= 40;
+      inW.oninput = () => { if (wOk()) { wn = +inW.value; odsw(false); } else { dal.disabled = true; $("pr-tx").textContent = "Dopuszczalna grubość wieńca: od 10 do 40 mm."; } };
       $("pr-minus").onclick = () => { v = Math.max(min, v - 1); odsw(); };
       $("pr-plus").onclick = () => { v = Math.min(max, v + 1); odsw(); };
       inp.oninput = () => { const x = parseFloat(inp.value.trim().replace(/^\+/, "").replace(/[−–]/, "-").replace(",", "."));
@@ -284,7 +288,7 @@
       const dost = dostFrontow();
       pyt({ tytul: "Jakie wysokości frontów?", opis: `Fronty liczy się od dołu, szczeliny między nimi ${txSzcz()}. Wymiar: ${wym}.`,
         wybrany: zgodne ? zgodne.f : undefined,
-        guziki: opcje.map(o => ({ t: o.t, s: o.f.map(mm).join(" + "), img: obrS(o.f), v: o.f, polecany: o.pol || "", ust: () => { odp.fronty = o.f.slice(); odp.frontyReczne = false; } })),
+        guziki: opcje.map(o => ({ o, powod: powodUkladu(o.f) })).map(({ o, powod }) => ({ t: o.t, s: o.f.map(mm).join(" + "), img: obrS(o.f), v: o.f, wyl: !!powod, powod, polecany: powod ? "" : o.pol || "", ust: () => { odp.fronty = o.f.slice(); odp.frontyReczne = false; } })),
         pola: { naglowek: "Inne wysokości frontów:", etykiety: Array.from({ length: n }, (_, i) => `Front ${i + 1}${n === 1 ? "" : i === 0 ? " (dolny)" : i === n - 1 ? " (górny)" : " (środkowy)"} (mm):`),
           img: i => obrS(zgodne ? zgodne.f : odp.fronty && odp.fronty.length === n ? odp.fronty : Array(n).fill(1), { hl: i }), min: 60, max: 1500, wartosci: () => odp.fronty && odp.fronty.length === n ? odp.fronty : null,
           zapisz: v => { odp.fronty = v.map(x => Math.round(x)); odp.frontyReczne = !opcje.some(o => JSON.stringify(o.f) === JSON.stringify(odp.fronty)); },
@@ -318,8 +322,8 @@
       pyt({ tytul: "Jaka jest długość prowadnicy?", opis: `${OS.prowadnica()}<span>Długość prowadnicy jest podana na prowadnicy i na opakowaniu.</span>`, wybrany: odp.nl,
         guziki: sys.prowadnice.map(p => ({ t: /mm/.test(p.nl) ? p.nl : `${p.nl} mm`, v: p.nl, s: "otwory: " + p.otwory.map(x => mm(x.d)).join(" · "), ust: () => { odp.nl = p.nl; } })),
         dalej: () => {
-          // listwa z pinami jako pierwsza odpowiedź; gdy piny nie pasują – najszybszy możliwy sposób (zmiana małym linkiem na wyniku)
-          const m = metody().filter(x => x.ok), w = m.find(x => x.id === "piny") || m[0];
+          // listwa jako pierwsza odpowiedź; gdy nie obejmie szuflad – bez listwy (zmiana małym linkiem na wyniku)
+          const m = metody().filter(x => x.ok), w = m[0];
           if (!w) { idz(P.metoda); return; }
           odp.metoda = w.id; Object.assign(odp, w.odp); idz(P.wynik);
         } });
@@ -330,7 +334,7 @@
       const kroki = x => { try { const o = Object.assign({}, opcjeScen(), x.odp);
         return (x.odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, o).kroki.length; } catch (e) { return 1e9; } };
       const naj = m.filter(x => x.ok).map(x => ({ x, k: kroki(x) })).sort((a, b) => a.k - b.k)[0];
-      const obr = { piny: O.przyrzad("piny"), wymiary: O.przyrzad("podzialka"), przymiar: window.KREATOR_PLASKOWNIK ? window.KREATOR_PLASKOWNIK.obrazek() : "" };
+      const obr = { wymiary: O.przyrzad("pelny"), przymiar: window.KREATOR_PLASKOWNIK ? window.KREATOR_PLASKOWNIK.obrazek() : "" };
       pyt({ tytul: "Jak ustawić przyrząd?", opis: m.some(x => x.ok) ? "Sposoby są sprawdzone dla podanych wymiarów. Najszybszy jest zaznaczony." : "Przy tych wymiarach przyrząd nie ma ustawienia. Zmienić wysokości frontów.",
         guziki: m.map(x => ({ t: x.t, s: x.s, img: obr[x.id], v: x.id, wyl: !x.ok, powod: x.powod, polecany: naj && x === naj.x ? "Najszybciej" : "", ust: () => { odp.metoda = x.id; Object.assign(odp, x.odp); } })),
         dalej: () => idz(P.wynik) });
@@ -341,25 +345,26 @@
       scen = (odp.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).scenariusz(DANE, opcjeScen());
       scen.korpus.mebel = mebel();      // 17.12 (pkt 8): animacja na wybranej szafce
       const w = scen.wynik, prod = DANE.producenci.find(p => p.id === odp.prod), sys = w.sys;
-      const opisU = u => u.opis ? u.opis : !u.odn ? "brak ustawienia" : u.pin ? `pin w otworze ${u.pin}` : (u.odn === "dol" ? "" : `bolec, `) + `odczyt ${mm(u.s)}`;
       const rodzajTxt = odp.rodzaj === "zew" ? "szuflady zewnętrzne" : odp.rodzaj === "dwa" ? `szuflady za drzwiami, otwory cofnięte o ${mm(odp.cofniecie)}` : `szuflady wewnętrzne, otwory cofnięte o ${mm(odp.cofniecie)}`;
-      const tryb = { piny: "Listwa z pinami", wymiary: "Listwa z podziałką", przymiar: "Przymiar bez listwy" }[odp.metoda] || "Listwa z podziałką";
-      let h = `<div class="rys">${w.rysunek || O.wynik(w, odp.H, !!w.komplet)}<p class="podpis">${w.podpis ? w.podpis : w.komplet ? "Dolny i górny płaskownik mają element uzupełniający, kreska 0 na 0 mm. Dolny element opiera się na wieńcu dolnym. Przy lewym boku przyrząd jest obrócony – górny płaskownik jest na dole." : "Pomarańczowe kółko – pin w otworze listwy. Wymiary od spodu korpusu do osi prowadnicy."}</p></div>`;
+      const tryb = w.plaskownik ? "Bez listwy" : "Listwa z podziałką";
+      let h = `<div class="rys">${O.wynik(w, odp.H)}<p class="podpis">Wymiary od spodu szafki do otworów prowadnicy. Pomarańczowy pasek – rząd nakładki, przez który zaznacza się otwory.</p></div>`;
       h += `<p class="sz-inny"><a href="#" id="sz-inny">Inny sposób ustawienia</a> · <a href="#" id="sz-wymiar">Inny wymiar</a></p>`;
       h += `<div class="karta sz-mebel">${obrM("prowadnica")}<b>${prod.nazwa} ${sys.nazwa}</b> · ${rodzajTxt} · ${(odp.szafka || {}).typ === "slup" ? "słupek" : "korpus"} ${mm(odp.H)} · prowadnice ${/mm/.test(odp.nl) ? odp.nl : odp.nl + " mm"}<br>Zaznaczyć 2 otwory od przedniej krawędzi boku: <b>${scen.dwa.map(x => mm(x.d + (wew() ? odp.cofniecie : 0))).join(" i ")}</b> – pierwszy i mniej więcej w połowie prowadnicy. Pozostałe wkręty przykręcić bez zaznaczania.</div>`;
       w.ostrz.forEach(o => h += `<div class="ostrz">⚠ ${o}</div>`);
+      if (w.wystaje) h += `<div class="ostrz">ℹ Przy lewym boku listwa wystaje <b>${mm(w.wystaje)} pod spód szafki</b>. Szafkę stojącą na podłodze trzeba na ten czas położyć albo podnieść.</div>`;
       const szf = odp.szafka || { typ: "klas" }, gorna = w.szuflady[w.szuflady.length - 1];
       if (wystawanie() > 0) h += `<div class="ostrz">ℹ Górny front wystaje ${mm(wystawanie())} poza korpus ${mm(odp.H)}.</div>`;
       if (gorna && szf.typ !== "slup") {
-        const wolne = Math.round(odp.H - DANE.wspolne.gruboscWienca.mm - gorna.h);
-        h += `<div class="ostrz">ℹ Nad osią szuflady ${gorna.k + 1} do wieńca górnego zostaje ${mm(wolne)} – ${wolne < 100 ? "zmieści się tylko niska szuflada" : "zmieści się wyższa szuflada"}.</div>`;
+        const wolne = Math.round(odp.H - WIEN() - gorna.h);
+        h += `<div class="ostrz">ℹ Nad otworami szuflady ${gorna.k + 1} do wieńca górnego zostaje ${mm(wolne)} – ${wolne < 100 ? "zmieści się tylko niska szuflada" : "zmieści się wyższa szuflada"}.</div>`;
       }
-      h += `<details class="sz-szczegoly"><summary>Szczegóły</summary><div class="karta">${tryb}${w.plaskownik ? " – płaskownik z elementem uzupełniającym, bez listwy" : ""}. Fronty: ${(odp.fronty || []).map(mm).join(" + ")}${odp.n > 1 ? `, szczeliny ${txSzcz()}` : ""}, ${odp.n > 1 ? "dolny front" : "front"} ${wew() ? `${mm(sDol())} nad wieńcem dolnym` : txPol(sDol())}.</div>`;
+      h += `<details class="sz-szczegoly"><summary>Szczegóły</summary><div class="karta">${tryb}. Wieniec ${mm(WIEN())}. Fronty: ${(odp.fronty || []).map(mm).join(" + ")}${odp.n > 1 ? `, szczeliny ${txSzcz()}` : ""}, ${odp.n > 1 ? "dolny front" : "front"} ${wew() ? `${mm(sDol())} nad wieńcem dolnym` : txPol(sDol())}.</div>`;
       w.info.forEach(o => h += `<div class="ostrz">ℹ ${o}</div>`);
-      w.szuflady.slice().reverse().forEach(sz => {
-        h += `<div class="karta"><h2>Szuflada ${sz.k + 1}</h2>${sz.front ? `Front ${mm(sz.front)}, o` : "O"}ś prowadnicy ${mm(sz.h)} od spodu korpusu.
-          <div class="bok"><b>Prawy bok:</b> <span>${opisU(w.boki[1][sz.k])}</span></div>
-          <div class="bok"><b>Lewy bok:</b> <span>${opisU(w.boki[2][sz.k])}</span></div></div>`;
+      w.szuflady.forEach(sz => {      // od dołu (Pan Adam 25.12)
+        const op = b => w.boki[b][sz.k] ? w.boki[b][sz.k].opis : "brak ustawienia";
+        h += `<div class="karta"><h2>Szuflada ${sz.k + 1}${odp.n > 1 && !sz.k ? " (dolna)" : ""}</h2>${sz.front ? `Front ${mm(sz.front)}, o` : "O"}twory ${mm(sz.h)} od spodu szafki.
+          <div class="bok"><b>Prawy bok:</b> <span>${op(1)}</span></div>
+          <div class="bok"><b>Lewy bok:</b> <span>${op(2)}</span></div></div>`;
       });
       h += `</details>`;
       $("w-tresc").innerHTML = h;
@@ -402,7 +407,7 @@
     },
     frontWynik() {
       if (!odp.pomiar || odp.pomiar.length < (odp.fronty || []).length) { const d0 = daneFrontu(), w0 = d0 && d0.warianty[odp.war || 0]; if (w0 && w0.rozstaw) { idz(P.frontPomiar); return; } }
-      const d = daneFrontu(), prod = DANE.producenci.find(p => p.id === odp.prod), sys = sysAkt(), W0 = 596;
+      const d = daneFrontu(), prod = DANE.producenci.find(p => p.id === odp.prod), sys = sysAkt(), W0 = odp.szerFrontu || 596;      // szerokość frontu nie zmienia nastaw, służy tylko do rysunku w filmie
       const fr = frontyDol(), naz = k => odp.n === 1 ? "" : `${k + 1}${k === 0 ? " (dolny)" : k === odp.n - 1 ? " (górny)" : ""}`;
       let h = `<span class="sz-front">${obrM("front")}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(mm).join(" + ")}${odp.n > 1 ? `, szczeliny ${txSzcz()}` : ""}, ${odp.n > 1 ? "dolny front" : "front"} ${wew() ? `${mm(sDol())} nad wieńcem dolnym` : txPol(sDol())}.</span>`;
       const scenariusze = [];
@@ -425,10 +430,10 @@
           const skad = kol && k > 0 ? `pomiar ${mm(p)} od górnej krawędzi frontu ${k}, szczelina ${mm(szK(k - 1))}` : `pomiar ${mm(p)} od dołu szafki, dolna krawędź frontu ${txOdDolu(f.dol)}`, skadD = skad[0].toUpperCase() + skad.slice(1);
           if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""}: dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`} (${skad}). Sprawdzić pomiar i położenie frontu.</div>`; return; }
           if (Math.max(...hs) > f.h - 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} ma ${mm(f.h)}, a górny otwór wypada ${mm(Math.max(...hs))} od jego dolnej krawędzi (${skad}). Sprawdzić pomiar albo wybrać niższy bok szuflady.</div>`; return; }
-          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.<br><small>${skadD}.</small></div>`;
+          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.${c != null && window.KREATOR_FRONTU_SZUFLADY ? `<br>${window.KREATOR_FRONTU_SZUFLADY.opis(hs, c)}` : ""}<br><small>${skadD}.</small></div>`;
         });
         const fr0 = fr.find(f => f.hs && !f.zaWysoko);
-        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null)}</span>`;
+        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null, null, c != null && window.KREATOR_FRONTU_SZUFLADY && !window.KREATOR_FRONTU_SZUFLADY.ustawienia(fr0.hs, c).powod)}</span>`;
         if (d.uwaga && d.spr !== false) h += `<div class="ostrz">ℹ ${czysc(d.uwaga)}</div>`;
         if (c != null && ok && window.KREATOR_FRONTU_SZUFLADY) {
           const grupy = [];
@@ -464,7 +469,7 @@
   // miejsce na fronty: klasyczna i wyższa – korpus minus szczelina pod dolnym frontem i nad górnym; z pochwytem – fronty razem
   // minus szczeliny między nimi (bez szczelin: razem − (n − 1) × 3); słupek – nie dotyczy (nad szufladami drzwi)
   // 15.12 (nadzór): szuflada wewnętrzna i za drzwiami – front między wieńcami: światło = korpus − 2 × wieniec
-  const WIEN = () => DANE.wspolne.gruboscWienca.mm;
+  const WIEN = () => odp.wieniec != null ? odp.wieniec : DANE.wspolne.gruboscWienca.mm;      // 24.12: pole „Grubość wieńca dolnego”, wpisane 18
   const swiatlo = () => odp.H - 2 * WIEN();
   const dolFrontu1 = () => (wew() ? WIEN() : 0) + sDol();          // dół dolnego frontu od spodu korpusu
   function dostFrontow() {
@@ -472,61 +477,39 @@
     if (wew()) return swiatlo() - sDol() - SZ0() - sumaSz();
     return sz.typ === "poch" ? sz.razem - sumaSz() : odp.H - sDol() - SZ0() - sumaSz();
   }
-  // dolne fronty pod piny 60 / 346 / 632 (oś = dół frontu + 57, przy szczelinie 3 mm 283 + 283); górny – reszta
-  function frontyNaPinach() {
-    const s = SZC(), b = DANE.wspolne.bazy.lista.map(x => x.s), off = DANE.wspolne.osNadDolemFrontu.mm, sd = sDol();
-    const dol = odp.n === 2 ? [b[2] - off - s - sd] : [b[1] - off - s - sd, b[2] - b[1] - s];
-    if ((odp.szafka || {}).typ === "slup") { const f = [b[1] - off - s - dolFrontu1()]; while (f.length < odp.n) f.push(b[1] - b[0] - s); return f; }
+  // v21: dolne fronty równe (283), żeby na lewym boku niczego nie przestawiać; górny – reszta
+  const DUZY = 283;
+  function frontyDuze() {
+    if ((odp.szafka || {}).typ === "slup") return Array(odp.n).fill(DUZY);
+    const dol = odp.n === 2 ? [2 * DUZY + SZC()] : [DUZY, DUZY];
     return dol.concat([dostFrontow() - dol.reduce((a, c) => a + c, 0)]);
   }
   function podzial(wagi) {
     const dost = dostFrontow(), suma = wagi.reduce((a, b) => a + b, 0);
     const f = wagi.map(w => Math.floor(dost * w / suma)); f[f.length - 1] += dost - f.reduce((a, b) => a + b, 0); return f;
   }
-  // układy frontów (S3): „Dwa duże i mały u góry” = dolne pod piny; „Duży na dole i dwa mniejsze”; równe; słupek – rozmieszczenie automatyczne
-  const PIN_ETYK_ = () => ({ 1: "pasuje do pinu U9 listwy", 2: "pasuje do pinów U9 i U11 listwy", 3: "pasuje do pinów U9, U10 i U11 listwy" })[odp.n] || "";
+  // układy frontów (S3): „Dwa duże i mały u góry”, „Duży na dole i dwa mniejsze”, równe; słupek – rozmieszczenie automatyczne
   function opcjeFrontow() {
-    const PIN_ETYK = PIN_ETYK_(), n = odp.n, sz = odp.szafka || { typ: "klas" };
-    if (sz.typ === "slup") return [{ t: "Rozmieść automatycznie", f: frontyNaPinach(), pol: n <= 3 && !wew() ? PIN_ETYK : "" }];
-    const pin = (n === 2 || n === 3) && !wew() ? frontyNaPinach() : null;     // piny tylko przy szufladach zewnętrznych
+    const n = odp.n, sz = odp.szafka || { typ: "klas" }, ETYK = n === 3 ? "bez przestawiania uchwytów" : "";
+    if (sz.typ === "slup") return [{ t: "Rozmieść automatycznie", f: frontyDuze(), pol: ETYK }];
+    const pin = (n === 2 || n === 3) && !wew() ? frontyDuze() : null;
     let o = n === 1 ? [{ t: "Jeden front na całą wysokość", f: podzial([1]) }]
-      : n === 2 ? [pin ? { t: "Duży na dole, mały u góry", f: pin, pol: PIN_ETYK } : { t: "Duży na dole, mały u góry", f: podzial([2, 1]) }, { t: "Dwa równe fronty", f: podzial([1, 1]) }]
-      : n === 3 ? [pin ? { t: "Dwa duże i mały u góry", f: pin, pol: PIN_ETYK } : { t: "Dwa duże i mały u góry", f: podzial([2, 2, 1]) }, { t: "Trzy równe fronty", f: podzial([1, 1, 1]) }, { t: "Duży na dole i dwa mniejsze", f: podzial([5, 2, 2]) }]
+      : n === 2 ? [pin ? { t: "Duży na dole, mały u góry", f: pin, pol: ETYK } : { t: "Duży na dole, mały u góry", f: podzial([2, 1]) }, { t: "Dwa równe fronty", f: podzial([1, 1]) }]
+      : n === 3 ? [pin ? { t: "Dwa duże i mały u góry", f: pin, pol: ETYK } : { t: "Dwa duże i mały u góry", f: podzial([2, 2, 1]) }, { t: "Trzy równe fronty", f: podzial([1, 1, 1]) }, { t: "Duży na dole i dwa mniejsze", f: podzial([5, 2, 2]) }]
       : [{ t: "Cztery równe fronty", f: podzial([1, 1, 1, 1]) }, { t: "Duży na dole i trzy mniejsze", f: podzial([2, 1, 1, 1]) }];
     o = o.filter(x => x.f && x.f.every(v => v >= 80));
     return o.filter((x, i) => o.findIndex(y => JSON.stringify(y.f) === JSON.stringify(x.f)) === i);
   }
   // odpowiedzi dla obliczeń prowadnic (js/szuflady.js, js/szuflady-plaskownik.js)
-  const opcjeScen = () => Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj, szczelinaDol: sDol(), szczelina: SZC(), szczeliny: odp.szczeliny });
+  const opcjeScen = () => Object.assign({}, odp, { rodzaj: odp.rodzaj === "dwa" ? "wew" : odp.rodzaj, szczelinaDol: sDol(), szczelina: SZC(), szczeliny: odp.szczeliny, wieniec: WIEN() });
   // które sposoby ustawienia są możliwe przy tych wymiarach (liczone tym samym kodem co animacja)
   function metody() {
     const o2 = opcjeScen();
-    const JOIN = window.PRZYMIAR_D.JOIN, pol = window.PRZYMIAR_D.SZ.W / 2;
-    const sprawdz = (kreator, o) => {
-      try {
-        const w = kreator.policz(DANE, o);
-        if (w.ostrz.length) return w.ostrz[0];
-        const poza = [1, 2].some(b => (w.boki[b] || []).some(u => u.s != null && (u.s - pol < 0 || u.s + pol > JOIN)));
-        if (poza) return `Przy korpusie ${mm(odp.H)} płaskownik nie mieści się na listwie.`;
-        if (w.komplet && w.szuflady[w.szuflady.length - 1].h + pol > JOIN) return `Górny płaskownik wypada poza listwą.`;
-        return null;
-      } catch (e) { return "Ten wariant nie ma ustawienia dla tych wymiarów."; }
-    };
-    const blumGtv = odp.prod === "blum" || odp.prod === "gtv", zew = odp.rodzaj === "zew";
-    const oPiny = Object.assign({}, o2, { tryb: "piny" }), oWym = Object.assign({}, o2, { tryb: "producent" });
-    let pPiny = !blumGtv ? "Tylko szuflady Blum i GTV." : !zew ? "Tylko szuflady zewnętrzne." : odp.n > 3 ? "Listwa ma piny U9, U10 i U11 – najwyżej dla 3 szuflad." : sprawdz(window.KREATOR_SZUFLAD, oPiny);
-    if (pPiny && blumGtv && zew && odp.n <= 3) pPiny = `Nie pasuje do pinów listwy. ${pPiny}`;
-    let pWym = sprawdz(window.KREATOR_SZUFLAD, oWym);
-    if (pWym && !/śruby płaskownika nie trafiają/.test(pWym)) pWym = `Przy ${(odp.szafka || {}).typ === "slup" ? "słupku" : "szafce"} ${mm(odp.H)} listwa nie obejmie wszystkich szuflad.`;
-    let pPrz = null;     // przymiar możliwy zawsze (Pan Adam 09.12)
-    let trybPrz = "piny";
-    // gdy wysokość od wieńca nie pasuje do katalogu systemu – wysokości z katalogu, zaznaczane kreską ołówkiem
-    const licz = tryb => { const w = window.KREATOR_PLASKOWNIK.policz(DANE, Object.assign({}, o2, { tryb, sposob: "plaskownik" })); return w.ostrz.length ? w.ostrz[0] : null; };
-    try { pPrz = licz("piny"); if (pPrz && !licz("producent")) { pPrz = null; trybPrz = "producent"; } } catch (e) { pPrz = "Ten wariant nie ma ustawienia dla tych wymiarów."; }
+    const sprawdz = kreator => { try { const w = kreator.policz(DANE, o2); return w.ostrz.length ? w.ostrz[0] : null; } catch (e) { return "Ten wariant nie ma ustawienia dla tych wymiarów."; } };
+    const pWym = sprawdz(window.KREATOR_SZUFLAD), pPrz = sprawdz(window.KREATOR_PLASKOWNIK);
     return [
-      { id: "piny", t: "Listwa z pinami", s: "Płaskowniki ustalone pinami, bez mierzenia. Jedno ustawienie na oba boki.", ok: !pPiny, powod: pPiny, odp: { tryb: "piny", sposob: "listwa" } },
-      { id: "wymiary", t: "Listwa z podziałką", s: "Płaskowniki ustawiane na podziałce listwy – każda szuflada osobno.", ok: !pWym, powod: pWym, odp: { tryb: "producent", sposob: "listwa" } },
-      { id: "przymiar", t: "Przymiar bez listwy", s: "Płaskownik z elementem uzupełniającym, stopką C albo kreską ołówkiem – szuflada po szufladzie.", ok: !pPrz, powod: pPrz, odp: { tryb: trybPrz, sposob: "plaskownik" } }];
+      { id: "wymiary", t: "Listwa z podziałką", s: "Trzy uchwyty ustawiane raz na podziałce listwy. Dolna nakładka opiera się na wieńcu.", ok: !pWym, powod: pWym, odp: { sposob: "listwa" } },
+      { id: "przymiar", t: "Bez listwy", s: "Pierwsza szuflada z nakładką na wieńcu, kolejne na kreskę ołówkiem.", ok: !pPrz, powod: pPrz, odp: { sposob: "plaskownik" } }];
   }
   // ---------- front szuflady: dane i położenie każdego frontu względem jego szuflady ----------
   function daneFrontu() { if (!MOC_FRONTU) return null; let d = MOC_FRONTU.systemy[odp.sys]; if (d && d.jak) d = MOC_FRONTU.systemy[d.jak]; return d || null; }
@@ -537,11 +520,17 @@
   function pomiarSzac() { const d = daneFrontu(), w = d && d.warianty[odp.war || 0]; if (!w) return null; const fi = frontyInfo(), kol = odp.pomTryb === "kolejno";
     return frontyDol().map((f, k) => Math.round((w.dol != null ? w.dol : 50) + fi[k].przes + (kol && k > 0 ? szK(k - 1) : f.dol))); }
   // ostrzeżenie przy położeniu dolnego frontu v (fronty jak w pierwszym układzie) – gdy żaden sposób ustawienia prowadnic nie wychodzi
-  function ostrzPolozenia(v) {
-    const sd = odp.szczelinaDol, f = odp.fronty; let t = null;
-    try { odp.szczelinaDol = v; odp.fronty = (opcjeFrontow()[0] || {}).f; if (odp.fronty) { const m = metody(); if (!m.some(x => x.ok)) t = ["przymiar", "wymiary", "piny"].map(id => (m.find(x => x.id === id) || {}).powod).find(Boolean) || "brak ustawienia przy tych wymiarach."; } }
+  // układ frontów z kafelka: powód, gdy prowadnic nie da się przy nim zaznaczyć żadnym sposobem (np. dolny front bardzo nisko)
+  function powodUkladu(l) {
+    const f = odp.fronty; let t = null;
+    try { odp.fronty = l; const m = metody(); if (!m.some(x => x.ok)) t = (m[m.length - 1] || {}).powod; } catch (e) { t = "Przy tym układzie nie ma ustawienia przyrządu."; }
+    if (f) odp.fronty = f; else delete odp.fronty; return t;
+  }
+  function ostrzPolozenia(v, wn) {
+    const sd = odp.szczelinaDol, f = odp.fronty, w0 = odp.wieniec; let t = null;
+    try { odp.szczelinaDol = v; if (wn != null) odp.wieniec = wn; odp.fronty = (opcjeFrontow()[0] || {}).f; if (odp.fronty) { const m = metody(); if (!m.some(x => x.ok)) t = ["przymiar", "wymiary"].map(id => (m.find(x => x.id === id) || {}).powod).find(Boolean) || "brak ustawienia przy tych wymiarach."; } }
     catch (e) { t = "brak ustawienia przy tych wymiarach."; }
-    odp.szczelinaDol = sd; if (f) odp.fronty = f; else delete odp.fronty; return t;
+    odp.szczelinaDol = sd; if (w0 != null) odp.wieniec = w0; else delete odp.wieniec; if (f) odp.fronty = f; else delete odp.fronty; return t;
   }
   // fronty: szczelina między frontami albo łączna wysokość (od dołu dolnego do góry górnego frontu) – aplikacja liczy szczeliny
   function dodajSzczeline() {
@@ -566,10 +555,9 @@
   const otworyWar = w => w.rozstaw.reduce((a, r) => (a.push(a[a.length - 1] + r), a), [w.dol]).map(x => Math.round(x));
   const czysc = t => String(t || "").replace(/\bFST \+ ([\d,]+)/g, "$1 mm nad poziomem podanym w katalogu Grass").replace(/\s*\((?:[^()]*FA[^()]*)\)/g, "").replace(/\b(FAS?|NF)\b/g, "nałożenie frontu").replace(/(\d+),(\d)/g, (m, a, b) => String(Math.round(parseFloat(a + "." + b))));
   // S4: oś szuflady k z ustawienia prowadnic (sposób domyślny); położenie standardowe frontu: dół = oś − (oś szuflady 1 − 3 mm)
-  // 17.12 (nadzór, Pan Adam „Tak, obniżyć”): front jedzie z szufladą – otwory liczone od osi, które daje wybrany sposób ustawienia (piny / podziałka / przymiar), osobno dla każdej szuflady
-  const NAZWY_MET = { piny: "Listwa z pinami", wymiary: "Listwa z podziałką", przymiar: "Przymiar bez listwy" };
-  function osieSposobu(x) {     // x – odp sposobu ({tryb, sposob}); null = katalog (listwa z podziałką)
-    const o = Object.assign(opcjeScen(), { nl: odp.nl || ((sysAkt() || {}).prowadnice || [{}])[0].nl }, x || { tryb: "producent", sposob: "listwa" });
+  // 17.12 (nadzór, Pan Adam „Tak, obniżyć”): front jedzie z szufladą – otwory liczone od osi, które daje wybrany sposób ustawienia (listwa / bez listwy), osobno dla każdej szuflady
+  function osieSposobu(x) {     // x – odp sposobu ({tryb, sposob}); null = wysokości z katalogu producenta
+    const o = Object.assign(opcjeScen(), { nl: odp.nl || ((sysAkt() || {}).prowadnice || [{}])[0].nl }, x || { sposob: "listwa", katalog: 1 });
     try { return (o.sposob === "plaskownik" ? window.KREATOR_PLASKOWNIK : window.KREATOR_SZUFLAD).policz(DANE, o).szuflady.map(d => d.h); } catch (e) { return null; }
   }
   // sposób ustawienia prowadnic dla ścieżki „Front”: wybrany wcześniej (i możliwy przy tych wymiarach), inaczej nieznany
@@ -662,7 +650,7 @@
 
   document.querySelector('[data-grupa="szuflady"]').onclick = () => { historia = [okucia]; idzDo(P.producent); };
   KREATORY.szuflady = { P, odp: () => odp, ustaw: o => { odp = o; } };
-  window.KREATOR_SZUFLAD_UI = { P, pomiarSzac: () => pomiarSzac(), ostrzPolozenia: v => ostrzPolozenia(v), odp: () => odp, ustaw: o => { odp = o; }, scen: () => scen, dane: () => DANE,
+  window.KREATOR_SZUFLAD_UI = { P, pomiarSzac: () => pomiarSzac(), ostrzPolozenia: (v, w) => ostrzPolozenia(v, w), odp: () => odp, ustaw: o => { odp = o; }, scen: () => scen, dane: () => DANE,
     wczytajFronty: () => MOC_FRONTU ? Promise.resolve(MOC_FRONTU) : fetch("dane/szuflady-fronty.json", { cache: "no-cache" }).then(r => r.json()).then(d => (MOC_FRONTU = d)) };
 
   // ---------- wspólne ekrany dla innych kreatorów (js/fronty.js) ----------
@@ -704,7 +692,7 @@
   // 17.12: linki testowe do każdego ekranu, wyniku i kroku (jak &ekran= i &krok= w zawiasach) –
   // ?szuflady&ekran=fronty | &wynik | &krok=N  + wybory: &prod=gtv&sys=axispro&rodzaj=zew|wew|dwa&szafka=klas|uch|poch|slup&H=720&razem=755
   // &n=3&sd=3&uklad=1 (kolejny kafelek układu) albo &fronty=283,283,142&cof=18&moc=prowadnica|front&dl=2 (kolejna długość prowadnicy)
-  // &metoda=piny|wymiary|przymiar&bok=1 (kolejny bok szuflady)&nal=16&instr=1 (kolejna instrukcja frontu)
+  // &wieniec=18&metoda=wymiary|przymiar&bok=1 (kolejny bok szuflady)&nal=16&szer=596 (szerokość frontu na rysunku)&instr=1 (kolejna instrukcja frontu)
   const EKRANY = { wysokosc: () => ({ uch: "szafkaUch", poch: "szafkaPoch", slup: "szafkaSlup" })[odp.szafka.typ] || "szafka", polozenie: "szczelina", dlugosc: "nl", sposob: "metoda", "bok-szuflady": "frontBok", nalozenie: "frontNal" };
   function zLinku() {
     const q = new URLSearchParams(location.search); if (!q.has("szuflady")) return false;
@@ -712,14 +700,14 @@
     const szT = t("szafka", "klas"), H = l("H", { klas: 720, uch: 780, poch: 720, slup: 2000 }[szT] || 720);
     window.SZAFKA.ustaw(szT === "poch" ? { typ: szT, H, razem: l("razem", 755) } : { typ: szT, H });
     const st = window.SZAFKA.stan(), rodzaj = t("rodzaj", "zew");
-    odp = { prod: t("prod", "gtv"), sys: t("sys"), rodzaj, szafka: st, H: st.H, frontyDla: `${st.typ}|${st.H}|${st.razem || ""}`, n: l("n", 3), szczelinaDol: l("sd", 3), moc: t("moc", "prowadnica") };
+    odp = { prod: t("prod", "gtv"), sys: t("sys"), rodzaj, szafka: st, H: st.H, frontyDla: `${st.typ}|${st.H}|${st.razem || ""}`, n: l("n", 3), szczelinaDol: l("sd", 3), wieniec: l("wieniec", 18), moc: t("moc", "prowadnica") };
     if (!odp.sys) odp.sys = DANE.producenci.find(p => p.id === odp.prod).systemy[0].id;
     if (rodzaj !== "zew") odp.cofniecie = l("cof", rodzaj === "dwa" ? DANE.wspolne.cofnieciePodwojne.mm : DANE.wspolne.gruboscFrontu);
     if (q.has("szc")) odp.szczMiedzy = l("szc", 3);
     const op = opcjeFrontow(); odp.fronty = q.has("fronty") ? t("fronty").split(",").map(Number) : (op[l("uklad", 1) - 1] || op[0]).f.slice(); odp.frontyReczne = q.has("fronty");
     const pr = sysAkt().prowadnice; odp.nl = (pr[l("dl", 0) - 1] || pr[pr.length - 1]).nl;
     if (q.has("lacz") && odp.n > 1) { const L = l("lacz", 0), r = (L - odp.fronty.reduce((a, c) => a + c, 0)) / (odp.n - 1); if (L > 0 && r >= 0) ustawLacznie(L); }      // jak na ekranie: fronty wyższe niż łącznie – lacz pominięty
-    odp.war = l("bok", 1) - 1; odp.nal = l("nal", rodzaj === "zew" ? 16 : 2);
+    odp.war = l("bok", 1) - 1; odp.nal = l("nal", rodzaj === "zew" ? 16 : 2); if (q.has("szer")) odp.szerFrontu = l("szer", 596);
     odp.pomTryb = q.get("pomt") === "k" ? "kolejno" : "dol"; if (q.has("pom")) odp.pomiar = t("pom").split(",").map(Number);
     const m = metody(), w = m.find(x => x.id === q.get("metoda")) || m.find(x => x.ok) || m[0]; odp.metoda = w.id; Object.assign(odp, w.odp);
     const ek = q.get("ekran"), e2 = EKRANY[ek], nazwa = (typeof e2 === "function" ? e2() : e2) || ek, krokN = l("krok", 0);
@@ -732,14 +720,14 @@
 
   // ?demo – od razu przebieg pilota: GTV, 3 szuflady zewnętrzne, równe fronty
   // ?demo – od razu animacja pilota: GTV AXIS PRO, 3 szuflady zewnętrzne, równe fronty, według producenta
-  // ?demo=piny – to samo na pinach 60 / 346 / 632; ?demo=legrabox – Blum LEGRABOX na pinach (otwory przez przymiar)
+  // ?demo=plaskownik – bez listwy; ?demo=legrabox – Blum LEGRABOX
   function zDemo() {
     const m = /[?&]demo(?:=(\w+))?/.exec(location.search); if (!m) return /[?&](?:front=|opis(?:[=&]|$))/.test(location.search);
     const s = DANE.wspolne.szczelina.mm, H = DANE.wspolne.wysokoscKorpusu, f = Math.floor((H - 4 * s) / 3);
     const typ = m[1] || "";
-    odp = typ === "legrabox" ? { prod: "blum", sys: "legrabox750", rodzaj: "zew", tryb: "piny", n: 3, H, fronty: [0, 0, 0], nl: "400–500" }
-        : typ === "plaskownik" ? { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: "przymiar", sposob: "plaskownik", tryb: "producent", n: 3, H, fronty: [283, 283, 142], nl: "450–550" }
-        : { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: typ === "piny" ? "piny" : "wymiary", sposob: "listwa", tryb: typ === "piny" ? "piny" : "producent", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
+    odp = { prod: "gtv", sys: "axispro", rodzaj: "zew", metoda: "wymiary", sposob: "listwa", n: 3, H, fronty: [f, f, H - 4 * s - 2 * f], nl: "450–550" };
+    if (typ === "legrabox") Object.assign(odp, { prod: "blum", sys: "legrabox750", nl: "400–500" });
+    if (typ === "plaskownik") Object.assign(odp, { metoda: "przymiar", sposob: "plaskownik", fronty: [283, 283, 142] });
     historia = []; idzDo(P.wynik); if (!/[?&]wynik/.test(location.search)) idzDo(gracz);
     return true;
   }

@@ -1,0 +1,206 @@
+:root{--or:#e8761b;--or-ciemny:#c25e0e;--or-jasny:#fff1e4;--ciemny:#1a1a1a;--tlo:#fffaf5;--szary:#6b6560}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--tlo);color:var(--ciemny);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;overflow:hidden}
+/* nagłówek strony – jak nav w styles.css strony głównej (tło #1A1A1A, złota linia #edd2ad, napis na środku, hamburger z prawej) */
+#strona{flex:none;position:relative;z-index:20;display:flex;align-items:center;justify-content:flex-end;height:calc(80px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 2rem 0;background:#1A1A1A;border-bottom:2px solid #edd2ad}
+#strona .napis{position:absolute;left:50%;top:calc(50% + env(safe-area-inset-top) / 2);transform:translate(-50%,-50%);width:240px;max-width:calc(100% - 140px);line-height:0}
+#strona .napis img{width:100%;height:auto}
+.menu-container{position:relative;flex-shrink:0}
+.menu-icon{width:30px;height:25px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:1001}
+.menu-icon span{width:100%;height:2px;background:#edd2ad;transition:transform .3s ease,opacity .3s ease}
+.menu-icon.active span:nth-child(1){transform:translateY(11.5px) rotate(45deg)}
+.menu-icon.active span:nth-child(2){opacity:0;transform:translateX(-10px)}
+.menu-icon.active span:nth-child(3){transform:translateY(-11.5px) rotate(-45deg)}
+.menu-dropdown{position:fixed;top:calc(80px + env(safe-area-inset-top));right:-250px;min-width:200px;height:calc(100vh - 80px);background:rgba(26,26,26,.95);border-left:2px solid #edd2ad;transition:all .3s cubic-bezier(.4,0,.2,1);opacity:0;visibility:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:1000}
+.menu-dropdown.active{right:0;opacity:1;visibility:visible}
+.menu-dropdown a{display:block;padding:15px 25px;color:#edd2ad;text-decoration:none;font-size:1.2rem;white-space:nowrap;border-bottom:1px solid rgba(237,210,173,.1);transform:translateX(50px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1)}
+.menu-dropdown.active a{transform:translateX(0);opacity:1}
+.menu-dropdown a:hover{background:rgba(237,210,173,.1)}
+@media (max-width:767px){#strona{padding-left:1rem;padding-right:1rem}#strona .napis{width:165px}}
+/* niski ekran (telefon poziomo) – węższy nagłówek strony, żeby scena 3D miała miejsce */
+@media (max-height:500px){#strona{height:calc(48px + env(safe-area-inset-top))}#strona .napis{width:130px}.menu-dropdown{top:calc(48px + env(safe-area-inset-top));height:calc(100vh - 48px)}}
+/* pasek aplikacji */
+header{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ciemny);color:#fff;border-bottom:4px solid var(--or)}
+header .tytul{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
+header .tytul b{font-size:clamp(14px,3.9vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .tytul span{font-size:14px;color:#ffd2ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .tytul span:empty{display:none}
+html,body{overscroll-behavior-y:none}
+#licznik{font-size:16px;color:#ffd2ac;white-space:nowrap}
+.ikona{background:none;border:2px solid #555;color:#fff;font-size:24px;width:48px;height:44px;border-radius:10px;cursor:pointer}
+.ikona[disabled]{visibility:hidden}
+main{flex:1;position:relative;min-height:0}
+.ekran{position:absolute;inset:0;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.ekran[hidden]{display:none !important}
+h1{font-size:26px;margin:4px 0 14px;line-height:1.2}
+.opis{font-size:18px;color:var(--szary);margin:-4px 0 16px;line-height:1.4}
+.guziki{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:900px}
+.duzy{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:84px;padding:14px 18px;border:3px solid var(--or);border-radius:16px;background:#fff;color:var(--ciemny);font:inherit;font-size:22px;text-align:left;text-decoration:none;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.duzy b{font-size:23px}
+.duzy small{font-size:16px;color:var(--szary);font-weight:400}
+.duzy:active{transform:translateY(1px)}
+.duzy:hover:not([disabled]){background:var(--or-jasny)}
+.duzy[disabled]{border-color:#ddd;color:#aaa;cursor:default;background:#faf8f6}
+.duzy[disabled] small{color:#bbb}
+.duzy.glowny{background:var(--or);color:#fff;border-color:var(--or-ciemny)}
+.duzy.glowny small{color:#ffe6d2}
+.duzy.glowny:hover{background:var(--or-ciemny)}
+.duzy.wybrany{background:var(--or-jasny);box-shadow:inset 0 0 0 2px var(--or)}
+.stopka{margin-top:26px;font-size:16px;color:var(--szary)}
+.stopka a,.opis a{color:var(--or-ciemny)}
+.wpisz{max-width:520px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.wpisz label{font-size:19px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wpisz input{width:130px;font-size:24px;padding:10px;border:3px solid var(--or);border-radius:12px;text-align:right}
+.wpisz .blad{color:#b3261e;font-size:17px}
+/* podsumowanie */
+.karta{background:#fff;border:2px solid #eadfd4;border-radius:14px;padding:14px 16px;margin-bottom:12px;max-width:900px;font-size:18px;line-height:1.45}
+.karta h2{margin:0 0 6px;font-size:21px;color:var(--or-ciemny)}
+.karta .bok{display:flex;gap:8px}
+.karta .bok b{min-width:120px}
+.ostrz{background:#fff4d6;border:2px solid #e8b400;border-radius:12px;padding:10px 14px;margin:0 0 12px;max-width:900px;font-size:17px;line-height:1.4}
+#w-start{max-width:900px;width:100%;margin-top:6px}
+/* gracz */
+#ekr-gracz{padding:0;display:flex;flex-direction:column;overflow:hidden}
+#scena{position:relative;flex:1;min-height:0;background:linear-gradient(#f6efe7,#e9e3dc)}
+#c3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#etykiety{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;pointer-events:none}
+.lbl.kod{margin:-44px 0 0 10px;background:var(--or);color:#fff;font-size:17px;padding:3px 9px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl.odczyt{margin:-58px 0 0 -40px;background:#fff;color:var(--ciemny);border:3px solid var(--or);font-size:18px;padding:4px 10px;border-radius:10px}
+.lbl.odczyt b{font-size:24px;color:var(--or-ciemny)}
+/* v117 (zawiasy): dymek nad przymiarem – położenie liczy silnik */
+.lbl.odczyt.nad{margin:0;white-space:normal;width:max-content}
+.lbl.odczyt.nad b{white-space:nowrap}
+@media (max-width:600px){.lbl.odczyt.nad{font-size:15px;padding:3px 8px}.lbl.odczyt.nad b{font-size:19px}}
+.lbl.napis{margin:-14px 0 0 -30px;background:rgba(26,26,26,.82);color:#fff;font-size:15px;padding:3px 8px;border-radius:6px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;text-wrap:balance}
+#panel{flex:none;background:#fff;border-top:4px solid var(--or);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+#g-tekst{margin:0 0 10px;font-size:21px;line-height:1.35;font-weight:600;min-height:2.7em}
+#g-uwaga{margin:-4px 0 10px;font-size:15px;line-height:1.35;background:#fff4d6;border:2px solid #e8b400;border-radius:10px;padding:6px 10px}
+.sterowanie{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
+.ster{min-height:60px;font:inherit;font-size:20px;font-weight:700;border-radius:14px;border:3px solid var(--or);background:#fff;color:var(--ciemny);cursor:pointer}
+.ster.glowny{background:var(--or);color:#fff;border-color:var(--or-ciemny)}
+.ster[disabled]{opacity:.35}
+#blad{position:fixed;left:16px;right:16px;top:40%;background:#fff;border:3px solid #b3261e;padding:16px;border-radius:12px;font-size:18px;text-align:center}
+@media (min-width:900px){#ekr-gracz{flex-direction:row}#panel{width:380px;border-top:none;border-left:4px solid var(--or);display:flex;flex-direction:column;justify-content:flex-end}#g-tekst{font-size:23px}.sterowanie{grid-template-columns:1fr 1fr}.sterowanie .glowny{grid-column:1 / span 2}}
+@media (max-width:420px){.ster{font-size:17px;min-height:56px}#g-tekst{font-size:19px}h1{font-size:23px}}
+/* obrazki i wybór (09.12) */
+.ikona.dom{width:auto;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:22px}
+.ikona.dom small{font-size:14px;font-weight:700}
+.duzy.zobr{flex-direction:row;align-items:center;gap:14px}
+.duzy .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+svg.mini{flex:none;width:76px;height:auto}
+svg.mini.logo{width:86px}
+.duzy[disabled] svg.mini{opacity:.45}
+.duzy.dalej{margin-top:16px;max-width:900px;width:100%;align-items:center}
+.duzy.dalej[disabled]{background:#eee;border-color:#ccc;color:#999}
+.wpisz label svg.mini{width:42px;margin-right:6px}
+.wpisz label span{flex:1}
+#p-opis svg.mini{width:110px;float:left;margin:0 14px 6px 0}
+#p-opis::after{content:"";display:block;clear:both}
+.guziki.gora{margin-bottom:14px}
+.duzy.wyl{border-color:#ddd;color:#999;cursor:default;background:#faf8f6}
+.rys{background:#fff;border:2px solid #eadfd4;border-radius:14px;padding:10px;margin-bottom:12px;max-width:900px}
+svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.rys .podpis{font-size:16px;color:var(--szary);margin:6px 4px 0;line-height:1.4}
+/* sposób ustawienia na końcu, powrót po animacji (09.12) */
+.duzy.polecany{border-width:4px;box-shadow:0 0 0 4px #ffd9b8}
+.duzy .znaczek{align-self:flex-start;font-style:normal;font-size:14px;font-weight:800;background:var(--or);color:#fff;border-radius:12px;padding:2px 10px}
+.duzy .powod{color:#9a5b1e !important;font-weight:600}
+.gotowe{background:#e9f6e5;border:2px solid #5aa548;border-radius:12px;padding:10px 14px;margin:0 0 12px;max-width:900px;font-size:18px;line-height:1.4}
+#p-dalej[hidden],#w-start[hidden],#w-film[hidden]{display:none !important}
+@media (max-width:480px){header .tytul b{white-space:normal;font-size:14px;line-height:1.15}header .tytul span{font-size:12.5px}}
+@media (max-height:500px) and (orientation:landscape){#ekr-gracz{flex-direction:row}#panel{width:min(46%,380px);border-top:none;border-left:4px solid var(--or);overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px}#g-tekst{font-size:16px;min-height:0}.sterowanie{grid-template-columns:1fr 1fr}.sterowanie .glowny{grid-column:1 / span 2}.ster{min-height:44px;font-size:17px}header{padding:4px 12px}header .ikona{height:36px}}
+.wpisz label span{display:flex;flex-direction:column}
+.wpisz small.auto{font-size:14px;color:var(--szary);font-weight:400}
+.wpisz input.auto{background:#f1ece7;border-color:#cfc6bd;color:#555}
+
+/* ---------- szkielet 13.12 (Pan Adam): bez paska z przyciskami u góry, nawigacja na dole, kafelki w aksonometrii ---------- */
+#etykieta{flex:none;margin:0;padding:10px 16px 0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--or-ciemny);min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etykieta #licznik{margin-left:8px;color:var(--szary);font-size:13px}
+#etykieta #licznik:empty{display:none}
+.ekran{padding-top:6px;padding-bottom:56px}
+#dol{flex:none;position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:4px 10px calc(12px + env(safe-area-inset-bottom));background:var(--tlo)}
+#dol::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:48px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,250,245,0),var(--tlo))}
+#dol .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border:3px solid var(--or);border-radius:14px;background:#fff;color:var(--ciemny);font:inherit;font-size:16px;font-weight:700;line-height:1.1;cursor:pointer;padding:4px}
+#dol .nav span{font-size:20px;line-height:1}
+#dol .nav i{font-style:normal}
+#dol .nav.glowny{background:var(--or);color:#fff;border-color:var(--or-ciemny)}
+#dol .nav[disabled]{border-color:#ddd;background:#f6f3f0;color:#bbb;cursor:default}
+#dol .nav:active:not([disabled]){transform:translateY(1px)}
+#ekr-gracz #panel{padding-bottom:10px}
+/* v115 (Pan Adam 16.12): animacja – wszystkie przyciski w jednym rzędzie na dole */
+#dol .nav[hidden],#dol:not(.gracz) .tylko-gracz,#panel .sterowanie[hidden]{display:none}
+#dol.gracz{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#dol.gracz::before{display:none}
+#ekr-gracz #g-tekst{margin-bottom:0}
+#ekr-gracz #g-uwaga{margin:8px 0 0}
+@media (max-width:480px){#dol.gracz{gap:5px;padding-left:8px;padding-right:8px}#dol.gracz .nav{font-size:13px;padding:4px 1px}}
+@media (max-width:350px){#dol.gracz .nav{font-size:12px;border-width:2px}}
+#panel .sterowanie{grid-template-columns:1fr}
+#panel .ster[hidden]{display:none}
+#scena{position:relative}.g-otwory{position:absolute;top:10px;right:10px;z-index:5;font:inherit;font-size:15px;font-weight:700;padding:8px 12px;border-radius:12px;border:2px solid var(--or);background:rgba(255,255,255,.92);color:var(--ciemny);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}.g-otwory[hidden]{display:none}
+#p-dalej{display:none !important}          /* „Dalej” jest w dolnej nawigacji */
+.duzy .znaczek.szary,.kw .znaczek.szary{background:#a39c96}
+.siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px}
+.kw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:3px solid var(--or);border-radius:16px;background:#fff;color:var(--ciemny);font:inherit;padding:8px 6px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.kw svg{display:block;width:100%;height:auto;aspect-ratio:80/68;flex:1 1 auto}
+.kw b{display:block;width:100%;font-size:17px;line-height:1.2;text-align:center}
+.kw small{font-size:13px;color:var(--szary)}
+.kw .znaczek{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:999px;padding:1px 9px;margin:2px 0}
+.kw:hover:not([disabled]){background:var(--or-jasny)}
+.kw:active:not([disabled]){transform:translateY(1px)}
+.kw[disabled]{border-color:#ddd;background:#f6f3f0;cursor:default}
+.kw[disabled] b,.kw[disabled] small{color:#a39c96}
+.kw[disabled] svg{opacity:.45}
+@media (max-height:500px) and (orientation:landscape){#dol .nav{min-height:42px;flex-direction:row;gap:6px;font-size:15px}#dol::before{height:24px}#etykieta{padding-top:4px;min-height:20px}}
+
+/* ---------- dział Szuflady (karta 01a) ---------- */
+#p-guziki .duzy.zobr:has(svg.ax){justify-content:flex-start}
+.duzy svg.mini.ax{width:92px}
+.duzy svg.mini.sz3d{width:118px}   /* 15.12: układy frontów szuflad – większy obrazek */
+#p-opis svg.mini.ax{width:120px}
+#p-guziki:has(.kafel){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duzy.kafel{flex-direction:column;align-items:center;text-align:center;padding:12px 8px 16px}
+.duzy.kafel .txt{align-items:center}
+.duzy.kafel svg.mini{width:100%;max-width:150px}
+.duzy.kafel b{font-size:22px}
+.duzy.kafel small{font-size:14px}
+.sz-front{display:block;overflow:hidden;margin-bottom:12px}
+.sz-blok{display:block;clear:both}
+.sz-lista{clear:both;margin:12px 0 0;padding-left:22px;font-size:18px;line-height:1.6}
+.sz-inny{margin:4px 0 14px;font-size:16px}
+.sz-inny a{color:var(--szary)}
+.sz-rys{margin:8px 0 12px}
+.sz-rys svg.rysunek{max-width:360px}
+.karta.sz-blok{margin-top:10px}
+.sz-male{font-size:15px;color:var(--szary);margin:8px 0;line-height:1.4}
+.sz-szczegoly{margin:10px 0}
+.sz-szczegoly summary{cursor:pointer;color:var(--szary);font-size:16px;padding:8px 0}
+
+/* ---------- dział Zawiasy (karta 01b, poprawki 14.12 rano) ---------- */
+#p-guziki .duzy.zobr:has(svg.zaw){justify-content:flex-start}
+/* v84 (Pan Adam): kreator zawiasów na tablecie i komputerze tak jak na telefonie – jedna kolumna kafelków (pola wpisu pod kafelkiem, napisy w obrysie) */
+#p-guziki:has(svg.zaw){grid-template-columns:1fr;max-width:640px}
+#p-guziki:has(svg.zaw) .duzy .txt{overflow-wrap:anywhere}
+#p-guziki .sekcja{margin:14px 2px 0;padding-top:12px;border-top:2px dashed #d9c9b6;font-size:17px;font-weight:800;color:var(--ciemny)}
+#p-guziki .sekcja:first-child{margin-top:0;padding-top:0;border-top:0}
+#p-guziki .sekcja{grid-column:1/-1}
+@media (min-width:768px){#p-guziki.etapy{grid-template-columns:repeat(2,1fr)}}
+#p-guziki.odmiany{grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));max-width:1080px}
+
+/* 14.12 rano L1–L4: opis przyrządu w „Pełny przyrząd” – części w 3D, piny i otwory */
+.op-wejscie{width:100%;max-width:900px;margin:0 0 14px}
+.op-czesci{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.op-czesci button{font:inherit;text-align:left;padding:6px 9px;border:2px solid #eadfd4;border-radius:12px;background:#fff;cursor:pointer;line-height:1.2}
+.op-czesci button b{display:block;font-size:14px}.op-czesci button small{color:#8a837c;font-size:12px}
+.op-czesci button.wyb,.op-kody button.wyb{border-color:var(--or,#e8761b);background:#fff1e4}
+.op-3d{position:relative;height:300px;border:2px solid #eadfd4;border-radius:14px;background:radial-gradient(#fffaf4,#f1e8dc);overflow:hidden}
+.op-kody{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.op-kody button{font:700 15px system-ui,Segoe UI,Arial;padding:7px 11px;border:2px solid #eadfd4;border-radius:20px;background:#fff;cursor:pointer}
+.op-opis p{margin:6px 0}.op-opis .op-pod{color:#8a837c;font-size:15px}
+/* v108 (zawiasy, pkt 4): przełącznik strony zawiasów nad przyciskami Mocowania */
+#p-guziki .przel-strony{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px}
+#p-guziki .przel-strony span{flex:1 1 100%}
+#p-guziki .przel-strony button{flex:1 1 0;min-height:52px;font:inherit;font-size:18px;font-weight:800;border-radius:12px;border:3px solid var(--or);background:#fff;color:var(--ciemny);cursor:pointer}
+#p-guziki .przel-strony button.wyb{background:var(--or);color:#fff;border-color:var(--or-ciemny)}

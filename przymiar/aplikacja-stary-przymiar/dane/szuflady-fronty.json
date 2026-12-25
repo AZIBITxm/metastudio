@@ -1,0 +1,363 @@
+{
+ "opis": "Mocowanie frontu szuflady – otwory we froncie (karta 01a). Źródło: TERAZ W PRACY/DANE - szuflady wszystkich producentów.md, rozdział 8 (wątek 06, 13.12.2026), tylko oficjalne źródła producentów. dol – od dolnej krawędzi frontu do osi dolnego otworu (min. = front równo z dołem szuflady; gdy front schodzi niżej, wszystkie otwory idą w górę o tyle samo). rozstaw – kolejne odstępy w górę. bok – odległość osi otworów w poziomie. spr: false = do potwierdzenia. bokMm – liczba z pola bok (odległość od wewnętrznej strony boku korpusu, bez nałożenia frontu); wariant może mieć własne bokMm.",
+ "skroty": {
+  "FA": "nałożenie frontu na bok korpusu",
+  "NF": "nałożenie frontu na bok korpusu",
+  "FAS": "nałożenie frontu na bok korpusu",
+  "FST": "wymiar podany w katalogu Grass (położenie frontu względem szuflady)"
+ },
+ "systemy": {
+  "legrabox750": {
+   "mocowanie": "EXPANDO / EXPANDO T (albo wkręty)",
+   "otwor": "Ø10, głębokość min. 12 (EXPANDO T min. 6)",
+   "bok": "14 + FA",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Bok szuflady N (niski)",
+     "dol": 45.5,
+     "rozstaw": [
+      16
+     ]
+    },
+    {
+     "nazwa": "Bok szuflady M i K",
+     "dol": 51,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok szuflady C (wysoki)",
+     "dol": 51,
+     "rozstaw": [
+      32,
+      96
+     ]
+    }
+   ],
+   "uwaga": "Gdy profil korpusowy jest montowany przed złożeniem korpusu: wszystkie otwory o 1 mm wyżej.",
+   "skad": "katalog Blum 2024/2025, s. 201, 203, 207, 211",
+   "spr": true,
+   "bokMm": 14
+  },
+  "legrabox753": {
+   "jak": "legrabox750"
+  },
+  "tandembox578": {
+   "mocowanie": "INSERTA albo wbijane (albo wkręty)",
+   "otwor": "Ø10, głębokość 12",
+   "bok": "15,5 + FA",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Bok szuflady N (niski)",
+     "dol": 32.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok szuflady M",
+     "dol": 47.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok szuflady K",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok szuflady C (galeria)",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      96
+     ]
+    }
+   ],
+   "skad": "katalog Blum 2024/2025, s. 295, 297, 301, 305",
+   "spr": true,
+   "bokMm": 15.5
+  },
+  "metabox320": {
+   "mocowanie": "wbijane",
+   "otwor": "Ø10, głębokość 12",
+   "bok": "8,5 + FA",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Bok szuflady N (niski)",
+     "dol": 13.5,
+     "rozstaw": [
+      32
+     ]
+    }
+   ],
+   "uwaga": "Z BLUMOTION otwory o 2 mm wyżej, szuflada wewnętrzna z BLUMOTION – o 3 mm. Boki M, K i H – wymiary według instrukcji producenta.",
+   "skad": "katalog Blum 2024/2025, s. 343",
+   "spr": true,
+   "bokMm": 8.5
+  },
+  "axispro": {
+   "mocowanie": "wkręty",
+   "otwor": "Ø2 (nawiercenie pod wkręt), głębokość 12",
+   "bok": "15,5 + NF",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Szuflada niska i średnia (H86, H120)",
+     "dol": 47.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Szuflada wysoka i bardzo wysoka (H168, H200)",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      64,
+      32
+     ]
+    }
+   ],
+   "skad": "karta techniczna GTV AXIS PRO, s. 6–7",
+   "spr": true,
+   "bokMm": 15.5
+  },
+  "arcitech": {
+   "mocowanie": "wkręt z kołkiem rozporowym",
+   "otwor": "Ø10, głębokość 12,5",
+   "bok": null,
+   "warianty": [
+    {
+     "nazwa": "Szuflada niska i średnia",
+     "dol": 41,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Szuflada wysoka H186",
+     "dol": 41,
+     "rozstaw": [
+      32,
+      96
+     ]
+    },
+    {
+     "nazwa": "Szuflada wysoka H218",
+     "dol": 41,
+     "rozstaw": [
+      32,
+      128
+     ]
+    },
+    {
+     "nazwa": "Szuflada wysoka H250",
+     "dol": 41,
+     "rozstaw": [
+      32,
+      160
+     ]
+    },
+    {
+     "nazwa": "Szuflada wysoka H282",
+     "dol": 41,
+     "rozstaw": [
+      32,
+      192
+     ]
+    }
+   ],
+   "uwaga": "Wymiar 41 odczytany z rysunku Hettich (przekrój) – na rysunku jest liczony od spodu szuflady, nie od krawędzi frontu; do potwierdzenia. Front szerszy niż 600 mm: dodatkowy stabilizator (Ø10, głębokość 8, co 32).",
+   "skad": "instrukcja Hettich ArciTech (MTA), s. 5",
+   "spr": false
+  },
+  "atira25": {
+   "mocowanie": "łącznik frontu z kołkiem rozporowym",
+   "otwor": "Ø10, głębokość 12,5",
+   "bok": "23",
+   "bokOd": "od wewnętrznej strony boku korpusu (wymiar A; bok korpusu 16)",
+   "warianty": [
+    {
+     "nazwa": "Szuflada wysokość 70",
+     "dol": 38.5,
+     "rozstaw": [
+      32
+     ]
+    }
+   ],
+   "skad": "katalog Hettich InnoTech Atira, s. 118 (rysunek)",
+   "spr": true,
+   "bokMm": 23
+  },
+  "atirav6": {
+   "mocowanie": "łącznik frontu z kołkiem rozporowym",
+   "otwor": "Ø10, głębokość 12,5",
+   "bok": "23",
+   "bokOd": "od wewnętrznej strony boku korpusu (wymiar A; bok korpusu 16)",
+   "warianty": [
+    {
+     "nazwa": "Szuflada wysokość 70",
+     "dol": 41.5,
+     "rozstaw": [
+      32
+     ]
+    }
+   ],
+   "skad": "katalog Hettich InnoTech Atira, s. 118 (rysunek)",
+   "spr": true,
+   "bokMm": 23
+  },
+  "atirav6p": {
+   "mocowanie": "łącznik frontu z kołkiem rozporowym",
+   "otwor": "Ø10, głębokość 12,5",
+   "bok": "23",
+   "bokOd": "od wewnętrznej strony boku korpusu (wymiar A; bok korpusu 16)",
+   "warianty": [
+    {
+     "nazwa": "Szuflada wysokość 70",
+     "dol": 46.5,
+     "rozstaw": [
+      32
+     ]
+    }
+   ],
+   "skad": "katalog Hettich InnoTech Atira, s. 118 (rysunek)",
+   "spr": true,
+   "bokMm": 23
+  },
+  "novaproscala": {
+   "mocowanie": "wkręt Ø3,5 × 15 i kołek Ø10 × 12",
+   "otwor": "Ø10, głębokość 12",
+   "bok": "A + FAS (A = 21,5 przy bokach 16 i 19 mm, 22,5 przy 18 mm)",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Wszystkie wysokości",
+     "dolTekst": "FST + 22,5",
+     "rozstaw": [
+      20
+     ]
+    }
+   ],
+   "skad": "katalog Grass 2026/27, s. 29",
+   "spr": true
+  },
+  "vionaro": {
+   "mocowanie": "V8: 2 kołki Ø5 × 13 · V13: 2 wkręty Ø3,5 × 20",
+   "otwor": "V8: Ø5, głębokość 13",
+   "bok": "V8: 12 + FA · V13: 14,5 + FAS",
+   "bokOd": "od wewnętrznej strony boku korpusu",
+   "warianty": [
+    {
+     "nazwa": "Vionaro V8",
+     "dol": 51,
+     "rozstaw": [
+      32
+     ],
+     "bokMm": 12
+    },
+    {
+     "nazwa": "Vionaro V13",
+     "dolTekst": "FST + 23,5",
+     "rozstaw": [
+      20
+     ]
+    }
+   ],
+   "skad": "katalog Grass 2026/27, s. 227 (V8, rysunek), s. 339 (V13)",
+   "spr": true
+  },
+  "comfortboxplus": {
+   "mocowanie": "wkręty i kołek",
+   "otwor": "2 × Ø2 i Ø10, głębokość 12",
+   "bok": null,
+   "warianty": [
+    {
+     "nazwa": "Bok H69",
+     "dol": 32.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok H84",
+     "dol": 47.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok H135",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      64
+     ]
+    },
+    {
+     "nazwa": "Bok H199",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      64,
+      64
+     ]
+    }
+   ],
+   "uwaga": "Odległość od boku (15,5 według rysunku) i rozstaw dla H199 – do potwierdzenia na rysunku katalogu.",
+   "skad": "katalog Rejs 2025, s. 128",
+   "spr": false
+  },
+  "ultrabox": {
+   "mocowanie": "wkręty",
+   "otwor": "średnica nie podana w katalogu",
+   "bok": null,
+   "warianty": [
+    {
+     "nazwa": "Bok H86",
+     "dol": 47.5,
+     "rozstaw": [
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok H118",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok H167",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      64,
+      32
+     ]
+    },
+    {
+     "nazwa": "Bok H199",
+     "dol": 47.5,
+     "rozstaw": [
+      32,
+      64,
+      32
+     ]
+    }
+   ],
+   "skad": "katalog Rejs 2025, s. 125",
+   "spr": true
+  }
+ }
+}

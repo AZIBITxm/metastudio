@@ -11,6 +11,9 @@ i animacje same pokażą nowy model.
 """
 import json
 import os
+import sys
+
+sys.exit("Stary przyrząd. Od v21 js/modele.js buduje zbuduj_v21.py – ten skrypt nadpisałby nowy model.")
 
 TU = os.path.dirname(os.path.abspath(__file__))
 ZR = os.path.join(TU, "..", "zlozenie.html")

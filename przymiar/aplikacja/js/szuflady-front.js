@@ -1,84 +1,74 @@
-// Dział „Szuflady” – instrukcja interaktywna montażu FRONTU szuflady (S2, 15.12; decyzje: TERAZ W PRACY\DECYZJE - szuflady S1-S5…).
-// Silnik frontów (js/fronty-silnik.js), ułożenie „plk”: front leży licem do dołu; listwy kątowe skręcone w jedną listwę leżą
-// grubym ramieniem przy bocznej krawędzi frontu, bolec przy końcu listwy opiera się o DOLNĄ krawędź frontu (u = 0 – dolna krawędź).
-//  – płaskownik na podziałce listwy wyznacza wysokość otworu od dołu frontu (rząd elementu uzupełniającego leży 25 mm pod osią płaskownika);
-//  – element uzupełniający odsunięty na podziałce płaskownika: skrajny otwór O16 (16 mm od kreski 0) albo O15 (5 mm) wypada
-//    w odległości otworów od bocznej krawędzi frontu;
-//  – najpierw prawa krawędź (bolec U12 albo U13 przy końcu L), potem listwa obrócona do lewej krawędzi (bolec U14 albo U15 przy końcu P).
+// Dział „Szuflady” – instrukcja interaktywna montażu FRONTU szuflady na przymiarze v21 (decyzja Pana Adama z 25.12, po rysunku).
+// Silnik frontów (js/fronty-silnik.js), ułożenie „spod”: front leży licem do dołu, dolna krawędź bliżej patrzącego.
+// Listwa z uchwytami leży wzdłuż DOLNEJ krawędzi frontu, poza frontem, krawędzią z podziałką do niej; płaskowniki idą w górę frontu.
+//  – bolec bez łba w U12 (koniec 1L) opiera się o lewą krawędź frontu, potem w U14 (koniec 1P) o prawą. Przyrządu się nie obraca;
+//  – krawędź frontu jest 10 mm od końca listwy, więc otwór c mm od boku, w rzędzie bliższym tej krawędzi, daje odczyt c + 26 (lewa) i 660 − c (prawa);
+//  – wysokość: nastawa nakładki na L1 + numer otworu nakładki. Rozstaw 16 i 20 nie pasuje do otworów nakładki – wtedy druga nastawa;
+//  – trzeci uchwyt nie pracuje i stoi w środku. Szerokość frontu nie zmienia żadnej nastawy.
 // Wszystkie liczby w pełnych mm.
 (function () {
   "use strict";
-  const fmt = v => String(Math.round(v));
-  const OFF = 25;                         // rząd O15–O28 elementu uzupełniającego od osi płaskownika (SILNIK.PRZ_OFF)
-  const BOLCE = { 1: [{ kod: "U12", x: 7.5 }, { kod: "U13", x: 47.5 }], 2: [{ kod: "U14", x: 678.5 }, { kod: "U15", x: 638.5 }] };
-  const duza = t => t[0].toUpperCase() + t.slice(1);
-  const KS = () => window.KREATOR_SZUFLAD;
-  // odczyt płaskownika dla wysokości h (od dołu frontu) i bolca b: strona 1 – u = x − (xb + 2,5); strona 2 (obrót) – u = (xb − 2,5) − x
-  const x0 = (strona, b) => strona === 1 ? b.x + 2.5 : b.x - 2.5;
-  const odczyt = (strona, b, h) => strona === 1 ? h + OFF + x0(1, b) : x0(2, b) + OFF - h;
-  // jedna nastawa bolca na całą stronę, jeśli się da; inaczej osobno dla wysokości (pierwszy pasujący otwór)
-  function strona(nr, hs) {
-    const ok = (b, h) => KS().okS(odczyt(nr, b, h));
-    const caly = BOLCE[nr].find(b => hs.every(h => ok(b, h)));
-    return hs.map(h => { const b = caly || BOLCE[nr].find(x => ok(x, h)); return b ? { h, b, s: odczyt(nr, b, h) } : null; });
-  }
-  // element uzupełniający: otwór O16 (16) albo O15 (5) na odległość c od bocznej krawędzi
-  function element(c) {
-    const vmax = KS().vmaxPrzymiaru();
-    const o = [{ kod: "O16", p: 16 }, { kod: "O15", p: 5 }].find(x => c - x.p >= 0 && c - x.p <= vmax);
-    return o ? Object.assign({ setv: c - o.p }, o) : null;
-  }
-  // hs – wysokości otworów od dołu frontu (pełne mm), c – od bocznej krawędzi, hf – wysokość frontu
+  const V = window.PRZYMIAR_V21, KS = window.KREATOR_SZUFLAD, JOIN = V.JOIN, fmt = v => String(Math.round(v) || 0), duza = t => t[0].toUpperCase() + t.slice(1);
+  const KON = V.GN.x + V.GN.r;                 // 10 – od końca listwy do krawędzi frontu opartej o bolec
+  const STR = { 1: { rzad: 16, nap: "+16", kr: "lewej", stro: "Lewa", nak: "lewej", gn: "U12", li: "1L", plk: "plk", n: "nak", prz: "prz", bol: "bolecPlk", od: "odczyt" },
+    2: { rzad: -16, nap: "−16", kr: "prawej", stro: "Prawa", nak: "prawej", gn: "U14", li: "1P", plk: "plk2", n: "nak2", prz: "prz2", bol: "bolec2", od: "odczyt2" } };
+  const otwory = u => `${u.otw.length > 1 ? "otwory" : "otwór"} ${KS.lista(u.otw.map(z => z.p))}`;
+  const wRzedzie = s => `w rzędzie ${s.nap}, tym bliżej ${s.kr} krawędzi frontu`;
+  // hs – wysokości otworów od dołu frontu, c – od bocznej krawędzi → {x: [lewy, środkowy, prawy odczyt], ust: [{v, otw: [{t, p}]}], poza: [wysokości na miarkę]}
   function ustawienia(hs, c) {
-    const el = element(c), s1 = strona(1, hs), s2 = strona(2, hs);
-    const powod = !el ? `Odległość ${fmt(c)} mm od bocznej krawędzi jest poza zasięgiem elementu uzupełniającego.`
-      : s1.concat(s2).some(x => !x) ? "Ta wysokość otworu wypada w przerwie szczeliny listwy." : null;
-    return { el, s1, s2, powod };
+    const x = [c + KON + 16, JOIN / 2, JOIN - KON - 16 - c], pk = KS.pokrycie(hs.slice().sort((a, b) => a - b));
+    pk.ust.forEach(u => u.otw.sort((a, b) => a.t - b.t)); pk.ust.sort((a, b) => a.otw[0].t - b.otw[0].t);
+    const powod = x[0] < KS.AMIN || x[1] - x[0] < KS.ODST ? `Odległość ${fmt(c)} mm od bocznej krawędzi jest poza zasięgiem przyrządu.` : !pk.ust.length ? "Ta wysokość otworów jest poza zasięgiem nakładki." : null;
+    return { x, ust: pk.ust, poza: pk.poza, powod };
+  }
+  // opis na ekran wyniku: nastawy, rzędy i otwory nakładki
+  function opis(hs, c) {
+    const U = ustawienia(hs, c); if (U.powod) return "";
+    return `Uchwyty na podziałce listwy: <b>${fmt(U.x[0])}</b> (lewy) i <b>${fmt(U.x[2])}</b> (prawy).<br>`
+      + U.ust.map((u, i) => `${i ? "Potem nakładki" : "Nakładki"} na <b>${fmt(u.v)}</b> na podziałce L1: ${otwory(u)} (${KS.lista(u.otw.map(z => fmt(z.t)))} mm od dolnej krawędzi).<br>`).join("")
+      + `Po lewej stronie punktować w rzędzie <b>+16</b>, po prawej w rzędzie <b>−16</b>. To zawsze rząd bliżej bocznej krawędzi frontu.`
+      + (U.poza.length ? `<br>Miarką: ${KS.lista(U.poza.map(fmt))} mm od dolnej krawędzi, poza zasięgiem nakładki.` : "");
   }
 
   function scenariusz({ hf, W, hs, c, nazwa, inne }) {      // nazwa: „front 1”; inne: „froncie 2” (ten sam układ otworów)
-    const FS = window.FRONTY_SILNIK, U = ustawienia(hs, c);
-    if (U.powod) return null;
-    const el = U.el, K = [], k = o => K.push(o);
-    const kat = (nr, b, on) => ({ czesc: "listwa", tryb: "plk", hak: nr === 2 ? 1 : 0, x0: x0(nr, b), u0: 0, on: on ? 1 : 0, obok: on ? 0 : 1 });
-    const pkt = (s, h) => ({ kf3: FS.otworRzedu(el.kod, s, el.setv), kod: el.kod });
-    const wid = (nr, h) => ({ u: h, v: nr === 1 ? c + 40 : W - c - 40, odl: 520 });
-    const pierwszy = U.s1[0];
-    k({ tekst: `${duza(nazwa || "front")} położyć licem do dołu. Listwę lewą i prawą połączyć w jedną listwę kątową.${inne ? ` Te same punkty zaznaczyć potem na ${inne}.` : ""}`,
-      stan: { kat: kat(1, pierwszy.b, 0) }, podswietl: ["L", "P"], widok: { u: hf / 2, v: W / 2, odl: 1700 } });
-    k({ tekst: `Bolec włożyć w otwór ${pierwszy.b.kod} przy końcu L listwy, od wewnętrznej strony kąta.`, stan: { bolecPlk: { on: 1, x: pierwszy.b.x } }, podswietl: ["bolecPlk"], widok: { kf: [pierwszy.b.x, 0], odl: 380 } });
-    k({ tekst: `Płaskownik przykręcić do listwy i ustawić tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(pierwszy.s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`,
-      stan: { plk: { on: 1, s: pierwszy.s } }, podswietl: ["plk"], odczyt: fmt(pierwszy.s), widok: { kf: [pierwszy.s, 20], odl: 420 } });
-    k({ tekst: `Kreskę 0 elementu uzupełniającego ustawić na ${fmt(el.setv)} mm na podziałce płaskownika i dokręcić śruby. Otwór ${el.kod} wypadnie ${fmt(c)} mm od bocznej krawędzi frontu.`,
-      stan: { prz: { on: 1, setv: el.setv } }, podswietl: ["plk"], widok: { kf: [pierwszy.s, 40], odl: 380 } });
-    let bol = pierwszy.b, naFr = false;
-    [1, 2].forEach(nr => {
-      const L = nr === 1 ? U.s1 : U.s2, kr = nr === 1 ? "prawej" : "lewej";
-      L.forEach((x, i) => {
-        if (nr === 2 && i === 0) {
-          k({ tekst: `Listwę zdjąć z frontu i obrócić. Bolec przełożyć do otworu ${x.b.kod} przy końcu P listwy.`, stan: { kat: kat(2, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1700 }, czas: 2200 });
-          bol = x.b; naFr = false;
-        } else if (x.b !== bol) {
-          k({ tekst: `Listwę zdjąć z frontu. Bolec przełożyć do otworu ${x.b.kod}.`, stan: { kat: kat(nr, x.b, 0), bolecPlk: { x: x.b.x } }, podswietl: ["bolecPlk"], widok: { u: hf / 2, v: W / 2, odl: 1700 } });
-          bol = x.b; naFr = false;
-        }
-        if (i > 0 || nr === 2)
-          k({ tekst: `Płaskownik przesunąć tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(x.s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`,
-            stan: { plk: { s: x.s } }, podswietl: ["plk"], odczyt: fmt(x.s), widok: naFr ? wid(nr, x.h) : { kf: [x.s, 20], odl: 420 } });
-        if (!naFr) {
-          k({ tekst: `Grube ramię listwy przyłożyć do ${kr} bocznej krawędzi frontu. Bolec oprzeć o dolną krawędź frontu.`,
-            stan: { kat: kat(nr, x.b, 1) }, podswietl: ["L", "P"], widok: wid(nr, x.h + 60), czas: 2000,
-            napisy: [{ t: "bolec", u: -6, v: nr === 1 ? 8 : W - 8, w: 12 }] });
-          naFr = true;
-        }
-        k({ tekst: `Punktakiem zaznaczyć otwór ${el.kod}: ${fmt(x.h)} mm od dolnej krawędzi frontu, ${fmt(c)} mm od ${kr} krawędzi.`,
-          punktuj: [pkt(x.s, x.h)], widok: wid(nr, x.h) });
+    const U = ustawienia(hs, c); if (U.powod) return null;
+    const K = [], k = o => K.push(o), v0 = U.ust[0].v, start = v0 < 30 ? v0 + 40 : v0 - 30;
+    const kat = (nr, on) => ({ czesc: "listwa", tryb: "spod", hak: 0, x0: nr === 2 ? JOIN - KON : KON, v0: nr === 2 ? W : 0, on: on ? 1 : 0, obok: on ? 0 : 1 });
+    const naL = (x, odl) => ({ kf: [x, 30], odl: odl || 520, bok: 0 });
+    // cała listwa i cały front w kadrze; nr – przy której krawędzi, ob – listwa odsunięta od frontu
+    const vMax = Math.max(start, ...U.ust.map(u => u.v)), caly = (nr, ob) => { const l = nr === 1 ? KON : JOIN - KON - W; return { cala: [Math.min(0, l) - 12, Math.max(JOIN, l + W) + 12, Math.max(vMax + V.DL_NAK, (ob ? 140 : 0) + hf) + 12], bok: 0 }; };
+    const stan = (j, x) => ({ [["plk", "plk3", "plk2"][j]]: Object.assign({ on: 1, s: j === 2 ? JOIN - x : x, wsun: 1 }, j === 1 ? { setv: start } : {}) });
+    // dymek z nastawą nakładki obok płaskownika, żeby nie zasłaniał podziałki
+    const nakN = (nr, v) => [{ t: `nakładka <b>${fmt(v)}</b>`, kf: [U.x[nr === 1 ? 0 : 2] + (v < 100 ? (nr === 1 ? 62 : -98) : nr === 1 ? 46 : -102), 0], cls: "odczyt" }];
+    const wid = (nr, u) => ({ u: hf - (u.v + 128), v: nr === 1 ? c + 15 : W - c - 15, odl: 570, bok: 0 });
+    const calyF = { u: hf / 2, v: W / 2, odl: Math.max(W, hf * 1.3) * 1.7 + 250, bok: 0 };
+    k({ tekst: `${duza(nazwa || "front")} położyć licem do dołu, dolną krawędzią do siebie. ${KS.TX_LISTWA}${inne ? ` Te same punkty zaznaczyć potem na ${inne}.` : ""}`,
+      stan: { kat: kat(1, 0), plk: { on: 0, s: -70 }, plk2: { on: 0, s: -70 }, plk3: { on: 0, s: JOIN + 70 }, prz: { on: 1, setv: start }, prz2: { on: 1, setv: start } }, podswietl: ["listwa"],
+      widok: caly(1, 1), napisy: [{ t: "dolna krawędź frontu", u: hf, v: W / 2, w: 2 }] });
+    [0, 1, 2].forEach(j => { const x = U.x[j], s = STR[j === 2 ? 2 : 1];
+      if (j === 1) k({ tekst: `Drugi uchwyt nasunąć na listwę i zostawić w środku. Ten uchwyt nie pracuje. ${KS.TX_POKR}`, stan: stan(j, x), podswietl: ["plk3"], widok: caly(1, 1) });
+      else k({ tekst: `Uchwyt z płaskownikiem do ${s.kr} krawędzi frontu nasunąć na listwę tak, aby wierzchołek rombu wskazywał ${fmt(x)} na podziałce listwy ${KS.liX(x)}. ${KS.TX_POKR}`, stan: stan(j, x), podswietl: [s.plk], [s.od]: fmt(x), widok: naL(x) }); });
+    k({ tekst: `Nakładki na obu skrajnych płaskownikach przesunąć na ${fmt(v0)} na podziałce L1, czyli tej z zerem przy krawędzi listwy. Dokręcić po 4 pokrętła na każdej.`,
+      stan: { prz: { on: 1, setv: v0 }, prz2: { on: 1, setv: v0 } }, podswietl: ["nak", "nak2"], napisy: nakN(1, v0), widok: naL(U.x[0], 420) });
+    [1, 2].forEach(nr => { const s = STR[nr], p = STR[1], x = U.x[nr === 1 ? 0 : 2];
+      k({ tekst: nr === 1 ? `Bolec bez łba włożyć w gniazdo ${s.gn} na końcu listwy ${s.li}, w krawędzi z podziałką.` : `Listwę odsunąć od frontu, ale nie obracać. Bolec przełożyć z gniazda ${p.gn} na końcu listwy ${p.li} do gniazda ${s.gn} na końcu listwy ${s.li}. Uchwyty zostają bez zmian.`,
+        stan: { kat: kat(1, 0), bolecPlk: { on: nr === 1 ? 1 : 0 }, bolec2: { on: nr === 1 ? 0 : 1 } }, podswietl: [s.bol], zblizenie: { kf: [nr === 1 ? 7 : JOIN - 7, 10], odl: 300, bok: nr === 1 ? -0.35 : 0.35, przod: -0.9, gora: 0.9 }, widok: caly(1, 1) });
+      k({ tekst: `Listwę położyć${nr === 2 ? ", przesuniętą w prawo," : ""} wzdłuż dolnej krawędzi frontu i docisnąć do niej krawędzią z podziałką. ${nr === 1 ? "Koniec 1L jest po lewej, płaskowniki leżą na froncie. " : ""}Bolec oprzeć o ${nr === 1 ? "lewą" : "prawą"} krawędź frontu.`,
+        stan: { kat: kat(nr, 1) }, podswietl: ["listwa", s.bol], widok: { u: hf - 40, v: nr === 1 ? 130 : W - 130, odl: 760, bok: 0 }, czas: 2000, napisy: [{ t: "bolec", u: hf - 62, v: nr === 1 ? -26 : W + 34, w: 2 }] });
+      U.ust.forEach((u, i) => {
+        if (i) k({ tekst: `Listwa zostaje przy froncie. Nakładkę przy ${s.kr} krawędzi przesunąć z ${fmt(U.ust[i - 1].v)} na ${fmt(u.v)} na podziałce L1. Dokręcić 4 pokrętła.`,
+          stan: { [s.prz]: { on: 1, setv: u.v } }, podswietl: [s.n], napisy: nakN(nr, u.v), widok: naL(x, 460) });
+        const w = u.otw.length > 1;
+        k({ tekst: `${s.stro} strona frontu: punktakiem zaznaczyć ${otwory(u)} ${wRzedzie(s)}. ${w ? "Punkty wypadają" : "Punkt wypada"} ${KS.lista(u.otw.map(z => fmt(z.t)))} mm od dolnej krawędzi i ${fmt(c)} mm od ${s.kr} krawędzi.`,
+          rzedy: [{ plk: s.plk, r: s.rzad }], punktuj: u.otw.map(z => ({ plk: s.plk, nak: [z.p, s.rzad], kod: String(z.p), strona: nr === 1 ? -1 : 1 })), napisy: [{ t: `rząd ${s.nap}`, u: hf - (u.v + V.DL_NAK + (u.otw.some(z => z.p > 220) ? 36 : 12)), v: nr === 1 ? c : W - c, w: 20 }], widok: wid(nr, u) });
       });
     });
-    k({ tekst: `Przyrząd zdjąć. Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`, stan: { kat: { on: 0, obok: 1 }, bolecPlk: { on: 0 } }, widok: { u: hf / 2, v: W / 2, odl: 1700 } });
-    const punkty = [].concat(...hs.map(h => [{ u: h, v: c }, { u: h, v: W - c }]));
-    return { silnik: "FRONTY_SILNIK", front: { H: hf, W }, bolce: [], plaskownik: true, kroki: K, wynik: { punkty, uDol: 0 },
+    k({ tekst: `Przyrząd zdjąć.${U.poza.length ? "" : ` Punkty mocowania frontu są zaznaczone: po ${hs.length} z każdej strony.`}`, stan: { kat: { on: 0, obok: 3.5 }, bolec2: { on: 0 } }, widok: calyF });
+    if (U.poza.length) k({ tekst: `Z obu stron według miarki punktakiem zaznaczyć ${U.poza.length > 1 ? "otwory" : "otwór"} ${KS.lista(U.poza.map(fmt))} mm od dolnej krawędzi i ${fmt(c)} mm od bocznej krawędzi, bo nakładka tam nie sięga.`,
+      punktuj: [].concat(...U.poza.map(h => [{ uv: [hf - h, c], kod: fmt(h) }, { uv: [hf - h, W - c], kod: fmt(h) }])), widok: calyF });
+    const punkty = [].concat(...hs.map(h => [{ u: hf - h, v: c }, { u: hf - h, v: W - c }]));
+    return { silnik: "FRONTY_SILNIK", front: { H: hf, W }, bolce: [], plaskownik: true, plk2: true, plk3: true, kroki: K, wynik: { punkty, uDol: hf, ustawienia: U },
       koniec: "Punkty mocowania frontu są zaznaczone. Nawiercić otwory i przykręcić mocowanie frontu według instrukcji producenta." };
   }
-  window.KREATOR_FRONTU_SZUFLADY = { ustawienia, scenariusz, element };
+  window.KREATOR_FRONTU_SZUFLADY = { ustawienia, scenariusz, opis };
 })();

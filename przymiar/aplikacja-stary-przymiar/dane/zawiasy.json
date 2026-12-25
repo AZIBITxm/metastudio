@@ -1,0 +1,215 @@
+{
+ "opis": "Dział Zawiasy (wydzielony z fronty.json 13.12): Blum CLIP top na froncie i płytka montażowa w boku. Wymiary z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 i karty instrukcji przyrządu (12.12). spr: false = do potwierdzenia przez Pana Adama.",
+ "wspolne": {
+  "nalozenie": {
+   "mm": 16,
+   "spr": true,
+   "skad": "założenie projektu: płyta 18, nałożenie frontu 16 (FAo = SFA = 16)"
+  },
+  "frontDrzwi": {
+   "H": 713,
+   "W": 446
+  }
+ },
+ "zawiasy": {
+  "nazwa": "Blum CLIP top",
+  "puszka": {
+   "fi": 35,
+   "glebMin": 10.5,
+   "glebMax": 13,
+   "odKrawedzi": 22.5,
+   "TB": 5,
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 4: puszka Ø35, głębokość od 10,5 do 13; TB 5 → środek puszki 22,5 od krawędzi frontu"
+  },
+  "wkrety": {
+   "rozstaw": 45,
+   "odPuszki": 9.5,
+   "opis": "wkręty Blum 3,5 × 17",
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 4: rozstaw 45, 9,5 za środkiem puszki, wkręty 3,5 × 17"
+  },
+  "wiertloWkrety": {
+   "opis": "średnica wiertła pod wkręty 3,5 × 17",
+   "spr": false
+  },
+  "nalozenieTB5": {
+   "spr": true,
+   "skad": "Blum MD-029/3 s. 3: TB 5 i prowadnik 0 mm → nałożenie 16 mm"
+  },
+  "katy": [
+   {
+    "kat": "std",
+    "t": "Zawias z puszką Ø35 mm",
+    "s": "Standardowa puszka o średnicy 35 mm. Pasuje do większości zawiasów, między innymi Blum, GTV i Häfele.",
+    "img": 110,
+    "spr": true,
+    "skad": "decyzja Pana Adama 14.12: jeden prowadnik i to samo wiercenie dla wszystkich kątów („to jest na jednym pikusiu robione”)"
+   },
+   {
+    "kat": "mini",
+    "t": "Zawias z puszką Ø26 mm",
+    "s": "Mniejsza puszka o średnicy 26 mm, stosowana w cienkich frontach i małych szafkach.",
+    "img": 110,
+    "mini": true,
+    "spr": true,
+    "skad": "plan zawiasów v5 (Pan Adam 14.12): mini Ø26 jest już w listwie kątowej – kołki U3 U4, front +12, otwór O2, wkręty W3 W4 (karty listewek prawa/lewa); prowadnik jak w CLIP"
+   },
+   {
+    "kat": "155",
+    "t": "Zawias Blum 155°",
+    "s": "szafka narożnikowa – pierwszy front",
+    "img": 155,
+    "osobno": true,
+    "spr": true,
+    "uwaga": "Zawias Blum 155°: najpierw zamontować pierwszy front do boku szafki, a w etapie 2 połączyć z nim drugi front. Prowadnik krzyżowy zamontować tak jak przy zwykłym zawiasie, z dodatkowym wkrętem pośrodku prowadnika (wkręt o długości co najmniej 20 mm). Głębokość otworu pod puszkę: od 12 do 13 mm.",
+    "skad": "DANE - zawiasy równoległy, uzupełniający, 155-175 (wątek 06, katalog Blum 2024/2025 s. 85 i 152)"
+   },
+   {
+    "kat": "uzup",
+    "t": "Zawias uzupełniający Blum 79T8500",
+    "s": "szafka narożnikowa – drugi front, prowadnik na pierwszym froncie",
+    "img": 60,
+    "osobno": true,
+    "spr": true,
+    "uwaga": "Zawias uzupełniający Blum 79T8500: prowadnik krzyżowy przykręcić do pierwszego frontu, w osi zawiasu, bez przesunięcia o 3 mm (fronty są wtedy w jednej linii). Między frontami pozostawić luz 1 mm.",
+    "skad": "plan zawiasów v5 (Pan Adam 14.12) i DANE wątku 06 (Blum corner bi-fold hinge, GTV uzupełniający A = 37)"
+   },
+   {
+    "kat": "rown",
+    "t": "Zawias równoległy",
+    "s": "GTV albo Blum – każdy z własnym położeniem prowadnika",
+    "img": 95,
+    "osobno": true,
+    "spr": true,
+    "skad": "DANE - zawiasy równoległy (GTV HCKT A = 20, Blum do ślepego narożnika 37/32 + dystans wg blendy)"
+   }
+  ],
+  "uwagaKat": "Wiercenie frontu takie samo dla zawiasów Blum 100°–175°: puszka Ø35, wkręty 45 / 9,5, TB 3–8 (155° i 170° – ten sam schemat, katalog Blum 2024/2025).",
+  "odleglosci": [
+   {
+    "mm": 100,
+    "kod": "U6",
+    "t": "100 mm",
+    "s": "najczęściej – drzwi szafek kuchennych"
+   },
+   {
+    "mm": 142,
+    "kod": "U7",
+    "t": "142 mm",
+    "s": "gdy front jest wyższy od korpusu (np. front 755 na korpusie 713)"
+   },
+   {
+    "mm": 200,
+    "kod": "U8",
+    "t": "200 mm",
+    "s": "zawias dalej od rogu frontu"
+   }
+  ],
+  "liczbaZawiasow": {
+   "tabela": [
+    {
+     "doH": 800,
+     "kg": "4–6",
+     "n": 2
+    },
+    {
+     "doH": 1500,
+     "kg": "6–12",
+     "n": 3
+    },
+    {
+     "doH": 2100,
+     "kg": "12–17",
+     "n": 4
+    },
+    {
+     "doH": 2500,
+     "kg": "17–22",
+     "n": 5
+    }
+   ],
+   "szerokosc": 600,
+   "szerokoscPlus": 650,
+   "spr": true,
+   "skad": "Blum, katalog i podręcznik techniczny 2024–2025, s. 722 „Number of hinges” (wykres: wysokość frontu FH do 750 / 1500 / 2100 / 2500 mm, waga frontu FG 4–6 / 6–12 / 12–17 / 17–22 kg, szerokość frontu FB 600 mm) oraz ea.blum.com „Number of hinges” (szerokość do 650 mm – jeden zawias więcej; wagę liczyć z uchwytem)",
+   "uwaga": "Liczba zawiasów według tabeli Blum dla frontu szerokości do 600 mm (2 zawiasy do 800 mm – decyzja Pana Adama). Ciężki front (lustro, szkło, lity materiał) albo szerszy do 650 mm – jeden zawias więcej. Wagę liczyć razem z uchwytem.",
+   "uwagaSrodek": "Środkowe zawiasy – równo między górnym a dolnym. Ustawienie środkowych zawiasów na pinach jest w przygotowaniu.",
+   "decyzja": "Pan Adam 13.12: fronty 755 i 773 – 2 zawiasy, nie 3. Próg 2 zawiasów przesunięty z 750 (wykres Blum) na 800 mm.",
+   "podpowiedz": [
+    {
+     "doH": 900,
+     "n": 2
+    },
+    {
+     "doH": 1600,
+     "n": 3
+    },
+    {
+     "doH": 2000,
+     "n": 4
+    },
+    {
+     "doH": 2400,
+     "n": 5
+    }
+   ],
+   "skadPodpowiedz": "plan zawiasów v5, quiz Pana Adama 14.12: podpowiedź według tabeli Bluma – do 900 → 2, do 1600 → 3, do 2000 → 4, do 2400 → 5; zawsze można zmienić"
+  },
+  "film": {
+   "url": "",
+   "spr": false
+  },
+  "plytka": {
+   "opis": "Płytka montażowa (prowadnik krzyżowy) w boku szafki: dwa otwory 32 mm jeden nad drugim, punktowane naraz przez ząb elementu uzupełniającego (O29 nad wolnym dolnym kanalikiem płaskownika, O30 32 mm wyżej).",
+   "bok": {
+    "H": 720,
+    "G": 560
+   },
+   "ustawienia": [
+    {
+     "mm": 100,
+     "os": 103,
+     "romb": 108.5,
+     "odczytL": 118.5,
+     "odczytP": 567.5
+    },
+    {
+     "mm": 142,
+     "os": 145,
+     "romb": 150.5,
+     "odczytL": 160.5,
+     "odczytP": 525.5
+    },
+    {
+     "mm": 200,
+     "os": 203,
+     "romb": 208.5,
+     "odczytL": 218.5,
+     "odczytP": 467.5
+    }
+   ],
+   "przymiar": {
+    "nakladany": {
+     "t": "Front nakładany",
+     "s": "Front zakrywa przednią krawędź boku szafki.",
+     "kreska": 10,
+     "odPrzodu": 37,
+     "spr": true
+    },
+    "wpuszczany": {
+     "t": "Front wpuszczany",
+     "s": "Front mieści się między bokami szafki i nie zakrywa ich przednich krawędzi.",
+     "kreska": 30,
+     "odPrzodu": 56,
+     "spr": true
+    }
+   },
+   "spr": true,
+   "skad": "karta instrukcji przyrządu (12.12, zaakceptowane przez Pana Adama): oś płytki w boku 3 mm niżej niż zawias na froncie (103 / 145 / 203), otwór pomiarowy 5,5 mm obok osi, przymiar na 10 mm albo 30 mm (front wpuszczany 18), punktowanie O29 + O30",
+   "uwagaWpuszczany": "Front wpuszczany: prowadnik 37 + grubość frontu + 1 mm od przedniej krawędzi boku (18 mm → 56, element uzupełniający na 30 mm). Zawias do frontu wpuszczanego (Blum CLIP top, nałożenie 0).",
+   "skadSzafka": "szkic 01b „Zawiasy – rodzaje szafek” zaakceptowany przez Pana Adama 13.12: płytka górna = odległość zawiasu − wystawanie frontu ponad korpus (klasyczna i wyższa: front 3 mm pod górą korpusu), płytka dolna = odległość zawiasu + dół frontu nad spodem boku, przyrząd obrócony; różnica do 1 mm – istniejące ustawienie („to jest milimetr, 103 może zostać”)",
+   "skadV5": "plan zawiasów v5 (Pan Adam 14.12): wpuszczany 37 + grubość + 1 (GTV), prosty Blum 20/32 na osi (katalog s. 150), kreska elementu uzupełniającego = odległość otworu od krawędzi − 26,5 (37 → 10,5; 0 = 26,5); v68: podawana wartość bez połówek – nakładany 10 mm, wpuszczany grubość + 12 (przymiar przeprojektowany)"
+  }
+ }
+}

@@ -1,7 +1,7 @@
 {
   "name": "Przymiar – ustawienia (Zanders Atelier)",
   "short_name": "Przymiar",
-  "description": "Animacja 3D krok po kroku: jak ustawić Przymiar Zanders Atelier pod szuflady, zawiasy i podnośniki.",
+  "description": "Animacja 3D krok po kroku: jak ustawić Przymiar Zanders Atelier pod szuflady i zawiasy.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

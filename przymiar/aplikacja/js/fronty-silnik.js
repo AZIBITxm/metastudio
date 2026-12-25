@@ -1,24 +1,26 @@
 // Silnik 3D – FRONTY (zawiasy CLIP top, mocowanie frontu AVENTOS).
 // Osobny od js/silnik.js (szuflady w korpusie), ale ten sam styl i te same modele przyrządu z js/modele.js
-// (makePiece – listwa kątowa L / P, makeDrawerRuler – płaskownik). Nic nie jest rysowane od nowa poza frontem i narzędziami.
+// (window.PRZYMIAR_V21 – przymiar aktualny v21: listwa 1L + 1P, uchwyt, płaskownik T, nakładka, bolce POM).
 //
 // Układy:
 //  FF – układ frontu (świat three.js): X = v (szerokość frontu, 0 = krawędź po stronie zawiasów), Y = w (w górę, lico frontu w = 0),
 //       Z = u (od górnej krawędzi frontu w dół). Front leży płasko licem wewnętrznym do góry.
 //  KF – układ listwy (jak w zlozenie.html): X wzdłuż (0 = koniec L, 686 = koniec P), płyta ramienia 4 w y −4…0,
 //       otwory ramienia 4 w z = −(odległość od ściany ramienia 10), ramię 10 w z 0…10.
+//  v21: listwa jest płaska – w ułożeniu „kat” leży na licu frontu (krawędź frontu 44 mm od liniału, przy bolcach UB), w „plk” przed krawędzią boku.
 //  Ułożenie „kat” (zawiasy, HK): ramię 4 leży na licu frontu, ramię 10 przy bocznej krawędzi, bolec w otworze U oparty o krawędź frontu.
 //  Ułożenie „plk” (HL / HS / HF): jak w korpusie – ramię 4 przy bocznej krawędzi, płaskownik na licu, bolec o górną krawędź.
 (function () {
   "use strict";
-  const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN;
+  const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN, V = window.PRZYMIAR_V21;
   const ORANGE = 0xf07a1a;
   const E = {};
-  let WR, STOI = false, ODW = false, korpus3d = null, plk2 = null, bolec2 = null, G2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
+  let WR, LI, ub = {}, STOI = false, ODW = false, korpus3d = null, plk2 = null, plk3 = null, bolec2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
+  let V21B = false;       // v21: scena przy boku – otwory i puszki znikają razem z płytą
   let puszkiStale = []; let plytyDod = null;
   let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupki (S3): znaki punktaka znikają razem z płytą; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
@@ -55,44 +57,27 @@
   const Q_HAK0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
   const Q_HAK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
   const Q_PLK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1));
+  // tryb "spod" (25.12, front szuflady): listwa wzdłuż dolnej krawędzi frontu (u = H), krawędzią z podziałką do niej, x rośnie w prawo;
+  //  punkt x0 listwy trafia w v = v0, nigdy nie jest obracana (napisy na nakładce mają stałe położenie)
+  const Q_SPOD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   const Q_PLK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI).multiply(Q_PLK);
   function poseOf(k) {
     let q, p0, t;
     // 15.12 (szuflady, front): „plk” z hak 1 – listwa obrócona o 180° w płaszczyźnie frontu, ramię przy krawędzi v = W, x maleje w dół (u = u0 − (x − x0))
     if (k.tryb === "plk") { q = k.hak ? Q_PLK1 : Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
+    else if (k.tryb === "spod") { q = Q_SPOD; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.v0 || 0, 0, F.H); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
-    if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na trzpieniach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
+    if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na bolcach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
     if (k.bok) pos.x -= BOKX;                       // ułożenie na boku szafki (obok frontu)
     if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
-    if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
+    if (k.obok) { if (k.tryb === "spod") pos.z += 140 * k.obok; else pos.x += k.hak ? 140 : -140; }        // odłożony obok frontu
     return { q, pos };
   }
   // kat.dol = 1 – przyrząd obrócony: lustro u → HM − u (bolec o spód boku), 14.12 poprawka Z8
   function kfToFf(k, p, jakJest) { const o = poseOf(jakJest ? k : Object.assign({}, k, { on: 1, obok: 0 })); const w = p.clone().applyQuaternion(o.q).add(o.pos); if (k.dol) w.z = HM - w.z; return w; }
 
   // ---------- modele kupne i narzędzia ----------
-  function mBolecU() {     // bolec w otworze U listwy kątowej (ułożenie „kat”): łeb nad płytą, trzpień w dół przez płytę
-    const g = new THREE.Group();
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 8, 24), BOLEC_M); h.position.y = 4; g.add(h);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 22, 20), BOLEC_M); s.position.y = -11; g.add(s);
-    return g;
-  }
-  function mBolecPlk() {   // bolec – stalowa podpórka Ø5 z kołnierzykiem (jak w js/silnik.js)
-    const g = new THREE.Group();
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 16, 24), STEEL); c.position.y = 2; g.add(c);
-    const k = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 1.2, 24), STEEL); k.position.y = -6; g.add(k);
-    return g;
-  }
-  function mScrew() {      // śruba M4 z motylkiem (jak w js/silnik.js)
-    const g = new THREE.Group(), zt = -D.FACE + SZ.T;
-    const cz = (geo, z) => { const m = new THREE.Mesh(geo, STEEL); m.rotation.x = Math.PI / 2; m.position.z = z; g.add(m); };
-    cz(new THREE.CylinderGeometry(3.95, 2, 2.2, 32), zt - 1.05);
-    cz(new THREE.CylinderGeometry(1.95, 1.95, 27.8, 20), zt - 2.2 - 13.9);
-    cz(new THREE.CylinderGeometry(4.5, 4.5, 0.8, 28), -0.4);
-    cz(new THREE.CylinderGeometry(3.4, 4.0, 5.5, 24), -0.8 - 2.75);
-    g.position.y = D.END + 14; return g;
-  }
   function mPunch() {      // punktak, czubek w y = 0, oś pionowa
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 100, 24), new THREE.MeshStandardMaterial({ color: 0x5c6168, metalness: 0.6, roughness: 0.35 }));
@@ -146,7 +131,7 @@
     ed.position.copy(m.position); g.add(ed);
     front = g; WR.add(g);
     if (ground) WR.remove(ground);
-    ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
+    ground = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); WR.add(ground);
   }
 
@@ -249,49 +234,33 @@
   }
 
   // ---------- płaskownik (ułożenie „plk”), tak samo jak js/silnik.js ----------
-  // v72 (Pan Adam, romb): grawer na czarnym elemencie uzupełniającym – przesunięcie wierzchołek rombu → oś prowadnika (środek O29/O30).
-  // Oś leży 5,5 mm od rombu w kierunku +y płaskownika (romb y 17, oś y 22,5); strzałka w grawerze wskazuje stronę osi.
-  function grawerRomb(DR) {
-    let PRZ = null;
-    DR.W.traverse(o => { if (!PRZ && o.isGroup && o !== DR.W && Math.abs(o.position.y - SZ.EDGE_A) < 1e-6) PRZ = o; });
-    if (!PRZ) return;
-    const bb = new THREE.Box3(), m0 = PRZ.matrix.clone();
-    PRZ.matrix.identity(); PRZ.updateMatrixWorld(true);
-    const inv = new THREE.Matrix4().copy(PRZ.matrixWorld).invert();
-    PRZ.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))); } });
-    PRZ.matrix.copy(m0); PRZ.updateMatrixWorld(true);
-    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128; const c = cv.getContext("2d");
-    c.fillStyle = "#e9e3d8"; c.font = "bold 58px Arial"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText("▲ 5,5", 128, 64);
-    const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4;
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(22, 11), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
-    pl.position.set(bb.min.x + 10, (bb.min.y + bb.max.y) / 2, bb.max.z + 0.05); pl.renderOrder = 3; PRZ.add(pl);
-  }
-  function mkPlk() {
-    const DR = makeDrawerRuler(SZ, R), g = new THREE.Group(), inner = new THREE.Group();
-    inner.matrixAutoUpdate = false;
-    inner.matrix.set(0, -1, 0, SZ.W / 2, 1, 0, 0, D.END, 0, 0, 1, -D.FACE, 0, 0, 0, 1);
-    inner.add(DR.W); g.add(inner);
-    [-11, 11].forEach(dx => { const s = mScrew(); s.position.x = dx; g.add(s); });
-    DR.place("A", 0, false);
-    grawerRomb(DR);
-    // 14.12 poprawka Z10 / P3: trzpienie Ø5 z główką (U17, U18) – przymiar bez listwy kątowej dosunięty do przedniej krawędzi
-    const kolki = new THREE.Group();
-    // v70 (Pan Adam): trzpienie siedzą w otworach U17 / U18 (płaskownik x 41,5, y 6 / 28), oś prostopadła do płyty,
-    // trzpień przechodzi przez płaskownik i wystaje 18 mm poniżej – opiera się o czoło boku; główka nad płaskownikiem
-    SZ.KOLKI.forEach(([kx, ky]) => { const gx = SZ.W / 2 - ky, gy = kx + D.END, z0 = -D.FACE;
-      const k = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, SZ.T + 20, 16), BOLEC_M); k.rotation.x = Math.PI / 2; k.position.set(gx, gy, z0 + (SZ.T + 2 - 18) / 2); kolki.add(k);
-      const kol = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 4, 24), BOLEC_M); kol.rotation.x = Math.PI / 2; kol.position.set(gx, gy, z0 + SZ.T + 2 + 2); kolki.add(kol); });
-    kolki.visible = false; g.add(kolki);
-    return { g, DR, kolki };
+  function mkPlk() { const g = new THREE.Group(), DR = V.zestaw(); DR.g.position.z = -D.FACE; g.add(DR.g); return { g, DR }; }
+  // bez listwy (kat.czesc „brak”) zestaw opiera się o krawędź boku czołem uchwytu – baza 54, górny liniał płaskownika
+  const bazaPlk = (st, p) => (p && p.baza) || (st.kat.czesc === "brak" ? 54 : 66);
+  // listwa względem układu KF: „plk” – wierzchem równo z licem boku, „kat” – leży na licu frontu (lico w y = −4)
+  const LI_PLK = { q: new THREE.Quaternion(), p: new THREE.Vector3(0, 0, -D.FACE) };
+  const LI_KAT = { q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), p: new THREE.Vector3(0, 6, -44) };
+  const liPose = k => k.tryb === "plk" || k.tryb === "spod" ? LI_PLK : LI_KAT;
+  // otwór v21 w układzie KF: {v21: "L:O1"} – listwa; {plk: "plk" | "plk2", nak: [h, rzad]} – nakładka
+  function otwKF(st, h) {
+    if (h.v21) { const o = V.otwor(h.v21), P = liPose(st.kat); return new THREE.Vector3(o.x, o.y, o.z).applyQuaternion(P.q).add(P.p); }
+    const dr = h.plk === "plk2", p = st[dr ? "plk2" : "plk"], z = st[dr ? "prz2" : "prz"] || {};
+    const o = V.otworNak(h.nak[0], h.nak[1], { s: dr ? JOIN - p.s : p.s, setv: z.setv, obr: z.obr, baza: bazaPlk(st, p) });
+    return new THREE.Vector3(o.x, o.y, o.z - D.FACE);
   }
 
-  // v117 (GTV 20 mm): śruby elementu o jeden otwór dalej (13 → 37, 161 → 185) – place() w modelu bierze otwory z BOLTS_PRI
-  const SRUBY = SZ.BOLTS_PRI, SRUBY_GTV = [37, 185];
-  function ustawPrz(DR, sv, on, gtv) { SZ.BOLTS_PRI = gtv ? SRUBY_GTV : SRUBY; DR.place("A", sv, on); SZ.BOLTS_PRI = SRUBY; }
   // ---------- stan ----------
   function emptyState(nb) {
-    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, plk2: { on: 0, s: 60 }, prz2: { on: 0, setv: 0 }, bolec2: { on: 0 }, korpus: { on: 1 }, zawiasy: [] };
+    return { kat: { on: 0, obok: 1, czesc: "L", tryb: "kat", hak: 0, x0: 140, u0: 0 }, bolce: Array.from({ length: nb }, () => ({ on: 0 })), plk: { on: 0, s: 60 }, prz: { on: 0, setv: 0 }, bolecPlk: { on: 0 }, plk2: { on: 0, s: 60 }, prz2: { on: 0, setv: 0 }, bolec2: { on: 0 }, ub: {}, korpus: { on: 1 }, zawiasy: [] };
+  }
+  function ustawBolce(a, b, t) {      // bolce POM w otworach listwy: stan.ub = {"L:UB4": 1, …}
+    a = a || {}; b = b || {};
+    new Set(Object.keys(a).concat(Object.keys(b), Object.keys(ub))).forEach(id => {
+      const o = V.otwor(id); if (!o) return;
+      if (!ub[id]) { ub[id] = V.bolec(); LI.add(ub[id]); }
+      const l = lerp(a[id] ? 0 : 1, b[id] ? 0 : 1, t);
+      ub[id].visible = l < 0.999; ub[id].position.set(o.x, o.y, l * 70);
+    });
   }
   function applyState(a, b, t) {
     const pa = poseOf(a.kat), pb = poseOf(b.kat);
@@ -302,34 +271,43 @@
     if (a.kat.dol !== b.kat.dol) LG.position.y += Math.sin(Math.PI * t) * 260;      // obrót przyrządu – w górę i z powrotem
     LGW.scale.z = mir ? -1 : 1; LGW.position.z = mir ? HM : 0;
     const cz = t < 0.5 ? a.kat.czesc : b.kat.czesc;
-    gL.visible = cz !== "P" && cz !== "brak"; gP.visible = cz !== "L" && cz !== "brak";
+    gL.visible = cz !== "P" && cz !== "brak"; gP.visible = cz !== "L" && cz !== "brak"; gP.userData.sruby.visible = gL.visible;
+    const la0 = liPose(a.kat), lb0 = liPose(b.kat); LI.quaternion.copy(la0.q).slerp(lb0.q, t); LI.position.lerpVectors(la0.p, lb0.p, t);
+    ustawBolce(a.ub, b.ub, t);
+    Object.keys(ub).forEach(id => { if (!(id[0] === "L" ? gL : gP).visible) ub[id].visible = false; });
     bolce.forEach((o, j) => {
       const ia = a.bolce[j] || {}, ib = b.bolce[j] || {}, l = lerp(1 - (ia.on || 0), 1 - (ib.on || 0), t);
-      o.g.visible = l < 0.999; o.g.position.set(o.x, l * 70, -o.y);
+      o.g.visible = l < 0.999; o.g.position.set(o.x, o.y - 44, l * 70);
     });
+    // bolec bez łba w gnieździe na końcu listwy (U12 / U14); x podane – dawny otwór 48 mm od końca, w v21 go nie ma
+    [[bolecPlk, a.bolecPlk, b.bolecPlk, V.GN.x], [bolec2, a.bolec2, b.bolec2, JOIN - V.GN.x]].forEach(([o, p, r, x]) => { if (!o) return;
+      p = p || {}; r = r || {}; const l = lerp(1 - (p.on || 0), 1 - (r.on || 0), t), kz = t < 0.5 ? p : r;
+      o.visible = l < 0.999 && cz !== "brak" && !(kz.x > 10); o.position.set(x, l * 60, V.GN.z - D.FACE); });
     if (plk) {
       const la = 1 - a.plk.on, lb = 1 - b.plk.on, l = lerp(la, lb, t);
       plk.g.visible = l < 0.999;
       const s = a.plk.on && b.plk.on ? lerp(a.plk.s, b.plk.s, ease(t)) : b.plk.on ? b.plk.s : a.plk.s;
-      plk.g.position.set(s, 0, l * 140);
+      if (a.plk.on !== b.plk.on && b.plk.wsun) plk.g.position.set(lerp(a.plk.s, b.plk.s, ease(t)), 0, 0);      // v21: uchwyt wsuwany na listwę od końca
+      else plk.g.position.set(s, 0, l * 140);
       const pa = a.prz || {}, pb = b.prz || {}, sv = pa.on && pb.on ? lerp(pa.setv, pb.setv, ease(t)) : pb.on ? pb.setv : (pa.setv || 0);
-      ustawPrz(plk.DR, sv, !!(t < 0.5 ? pa.on : pb.on), (t < 0.5 ? pa : pb).gtv);
-      plk.kolki.visible = !!(t < 0.5 ? a.plk.kolki : b.plk.kolki);
-      const bl = lerp(1 - a.bolecPlk.on, 1 - b.bolecPlk.on, t);
-      bolecPlk.visible = bl < 0.999; bolecPlk.position.set(((t < 0.5 ? a : b).bolecPlk.x) || 7.5, -4 - bl * 60, -D.FACE - 13);     // 15.12: bolec w U12 / U13 / U14 / U15 (x z kroku)
+      plk.DR.ustaw({ setv: sv, obr: lerp(pa.obr || 0, pb.obr || 0, ease(t)), baza: t < 0.5 ? bazaPlk(a, a.plk) : bazaPlk(b, b.plk), nak: !!(t < 0.5 ? pa.on : pb.on) });
     }
     if (plk2) {         // v67: drugi przymiar i drugi bolec w grupie G2 (lustro wzdłuż listwy)
       const A2 = a.plk2 || {}, B2 = b.plk2 || {}, l = lerp(1 - (A2.on || 0), 1 - (B2.on || 0), t);
       plk2.g.visible = l < 0.999;
       const s2 = A2.on && B2.on ? lerp(A2.s, B2.s, ease(t)) : B2.on ? B2.s : A2.s;
-      plk2.g.position.set(s2, 0, l * 140);
+      if (A2.on !== B2.on && B2.wsun) plk2.g.position.set(JOIN - lerp(A2.s, B2.s, ease(t)), 0, 0); else
+      plk2.g.position.set(JOIN - s2, 0, l * 140);      // v21: zestaw jest symetryczny – stoi wprost na JOIN − s, grawer nieodbity
       const pa2 = a.prz2 || {}, pb2 = b.prz2 || {}, sv2 = pa2.on && pb2.on ? lerp(pa2.setv, pb2.setv, ease(t)) : pb2.on ? pb2.setv : (pa2.setv || 0);
-      ustawPrz(plk2.DR, sv2, !!(t < 0.5 ? pa2.on : pb2.on), (t < 0.5 ? pa2 : pb2).gtv);
-      const bl2 = lerp(1 - ((a.bolec2 || {}).on || 0), 1 - ((b.bolec2 || {}).on || 0), t);
-      bolec2.visible = bl2 < 0.999; bolec2.position.set(7.5, -4 - bl2 * 60, -D.FACE - 13);
+      plk2.DR.ustaw({ setv: sv2, obr: lerp(pa2.obr || 0, pb2.obr || 0, ease(t)), baza: t < 0.5 ? bazaPlk(a, a.plk2) : bazaPlk(b, b.plk2), nak: !!(t < 0.5 ? pa2.on : pb2.on) });
+    }
+    if (plk3) {         // v21: trzeci, środkowy uchwyt – tylko stoi na listwie; s – odczyt wprost
+      const A3 = a.plk3 || {}, B3 = b.plk3 || {}, l = lerp(1 - (A3.on || 0), 1 - (B3.on || 0), t), ws = A3.on !== B3.on && B3.wsun;
+      plk3.g.visible = l < 0.999 && cz !== "brak"; plk3.g.position.set(ws || (A3.on && B3.on) ? lerp(A3.s, B3.s, ease(t)) : B3.on ? B3.s : A3.s || 0, 0, ws ? 0 : l * 140);
+      plk3.DR.ustaw({ setv: lerp(A3.setv || 0, B3.setv || 0, ease(t)), nak: true });
     }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI || V21B);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -342,7 +320,7 @@
   const hlCache = new Map();
   function hlMat(m) {
     if (!m || !m.isMeshStandardMaterial) return m;
-    if (!hlCache.has(m.uuid)) { const c = m.clone(); c.emissive = new THREE.Color(ORANGE); c.emissiveIntensity = 0.4; hlCache.set(m.uuid, c); }
+    if (!hlCache.has(m.uuid)) { const c = m.clone(); c.emissive = new THREE.Color(ORANGE); c.emissiveIntensity = 0.4; c.userData.hl = m === V.MAT.pom ? 0.4 : 1; hlCache.set(m.uuid, c); }
     return hlCache.get(m.uuid);
   }
   function setHL(obj, on) {
@@ -354,8 +332,10 @@
   }
   function objById(id) {
     if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
-    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "bolec2") return bolec2;
-    const m = /^bolec(\d+)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
+    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "plk3") return plk3 && plk3.g; if (id === "bolec2") return bolec2;
+    let m = /^bolec(\d+)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
+    m = /^(nak|uchwyt)(2?)$/.exec(id); if (m) { const o = m[2] ? plk2 : plk; return o && (m[1] === "nak" ? o.DR.nak : o.DR.uch); }
+    m = /^ub:(.+)$/.exec(id); if (m) return ub[m[1]] || null;
     return null;
   }
   function setHighlights(ids) {
@@ -365,9 +345,20 @@
 
   // ---------- etykiety i pierścienie ----------
   function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; otwEkr = []; }
-  function addRingKF(x, y, big) {        // pierścień na otworze listwy kątowej (w układzie listwy, na wierzchu płyty)
+  function addRingKF(x, y, big) {        // pierścień na otworze listwy (w układzie listwy, na wierzchu płyty)
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
-    r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); otwEkr.push(Object.assign(() => worldKF(x, y), { r: big ? 18 : 9 })); return r;
+    r.rotation.x = Math.PI / 2; r.position.set(x, 6.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); otwEkr.push(Object.assign(() => worldKF(x, y), { r: big ? 18 : 9 })); return r;
+  }
+  function addRomb(s, baza) {      // obwódka rombu 12 × 8 płaskownika T – wierzchołki wskazują odczyt na liniale listwy
+    const k = a => [[0, 6 + a], [4 + a, 2 + a / 2], [4 + a, -2 - a / 2], [0, -6 - a], [-4 - a, -2 - a / 2], [-4 - a, 2 + a / 2]].map(q => new THREE.Vector2(q[0], q[1]));
+    const sh = new THREE.Shape(k(1.6)); sh.holes.push(new THREE.Path(k(0.3)));
+    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(s, 60 - (baza || 66), -D.FACE + V.Z.plk + 0.3); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
+  }
+  // rząd nakładki, przez który idą otwory w tym kroku: k.rzedy = [{plk: "plk" | "plk2", r}] (jak w js/silnik.js)
+  function addRzad(st, q) {
+    const p = otwKF(st, { plk: q.plk, nak: [5, q.r] }), z = otwKF(st, { plk: q.plk, nak: [261, q.r] }), a = 5.2, y0 = Math.min(p.y, z.y) - 9, y1 = Math.max(p.y, z.y) + 4;
+    const k = c => [[-c, y0 + a - c], [c, y0 + a - c], [c, y1 - a + c], [-c, y1 - a + c]].map(t => new THREE.Vector2(t[0], t[1])), sh = new THREE.Shape(k(a)); sh.holes.push(new THREE.Path(k(a - 1.5)));
+    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(p.x, 0, p.z + 0.4); r.renderOrder = 9; LG.add(r); rings.push(r);
   }
   function addRingFF(u, v, rad, w) {
     const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
@@ -403,13 +394,18 @@
         else { tx = X(l.poz > 0 ? x + 10 : x - lw - 10); ty = clamp(y - lh / 2, 62, h - lh - 6); }
         zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx + 30}px, ${ty + 14}px)`; return;
       }
+      if (l.strona) {      // 25.12 (front szuflady): numer otworu obok nakładki, na wysokości swojego otworu
+        const lw = l.el.offsetWidth; x = l.strona < 0 ? x - lw - 14 : x + 14; l.el.style.transform = `translate(${clamp(x, 4, Math.max(4, w - lw - 4)) - 10}px, ${y - l.el.offsetHeight / 2 + 44}px)`; return;
+      }
       if (KADR && x > 0 && x < w && y > 0 && y < h && l.el.classList.contains("kod")) {      // v120 (B4, B5, B9): oznaczenia nie zachodzą na siebie ani na otwory
         const lw = l.el.offsetWidth, lh = l.el.offsetHeight, bt = [gx, 0, w, 56];
         const K = [[10, -44], [-lw - 10, -44], [20, -lh / 2], [-lw - 20, -lh / 2], [10, 18], [-lw - 10, 18], [10, -48 - lh], [-lw - 10, -48 - lh], [10, 22 + lh], [-lw - 10, 22 + lh]];
         let naj = null;
         K.forEach(([dx, dy], i) => { if (naj && naj.k === 0) return; const a = [x + dx, y + dy, x + dx + lw, y + dy + lh];
           const poza = Math.max(0, 4 - a[0]) + Math.max(0, a[2] - w + 4) + Math.max(0, 4 - a[1]) + Math.max(0, a[3] - h + 4);
-          const k = poza * 60 + wsp(a, bt) + zaj.reduce((s, b) => s + 4 * wsp(a, b), 0) + otw.reduce((s, o) => s + 3 * wsp(a, [o[0] - o[2], o[1] - o[2], o[0] + o[2], o[1] + o[2]]), 0);
+          let k = poza * 60 + wsp(a, bt) + zaj.reduce((s, b) => s + 4 * wsp(a, b), 0) + otw.reduce((s, o) => s + 3 * wsp(a, [o[0] - o[2], o[1] - o[2], o[0] + o[2], o[1] + o[2]]), 0);
+          const od = o => Math.hypot(Math.max(a[0] - o[0], 0, o[0] - a[2]), Math.max(a[1] - o[1], 0, o[1] - a[3])), sw = Math.hypot(Math.max(a[0] - x, 0, x - a[2]), Math.max(a[1] - y, 0, y - a[3]));
+          if (otw.some(o => Math.hypot(o[0] - x, o[1] - y) > 6 && od(o) < sw)) k += 900;      // v21: podpis bliżej cudzego otworu niż swojego – myli
           if (!naj || k < naj.k) naj = { a, k: k < 1 ? 0 : k + i }; });
         const tx = clamp(naj.a[0], 4, Math.max(4, w - lw - 4)), ty = clamp(naj.a[1], 4, Math.max(4, h - lh - 4));
         zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx - 10}px, ${ty + 44}px)`; return;
@@ -419,7 +415,7 @@
       l.el.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
-  const worldKF = (x, y, z) => LG.localToWorld(new THREE.Vector3(x, z === undefined ? 1 : z, -y));
+  const worldKF = (x, y, z) => LG.localToWorld(new THREE.Vector3(x, z === undefined ? 7 : z, -y));
 
   // ---------- ślady na froncie: punktak, frez, wiertło ----------
   function addMark(u, v) {
@@ -428,11 +424,14 @@
     const r = new THREE.Mesh(new THREE.RingGeometry(4, 5.5, 32), MARK_R); r.rotation.x = -Math.PI / 2; g.add(r);
     g.position.set(v, 0.15, u); toolsG.add(g);
   }
-  function addCup(u, v) {               // otwór puszki Ø35 (lico frontu jest pełne, więc rysujemy ciemniejszy krążek z obwódką)
+  // v21: r – promień puszki (Ø26: 13); krążek ucięty na bocznej krawędzi frontu (79T8500: oś 12,5 mm od krawędzi)
+  function addCup(u, v, r) {               // otwór puszki Ø35 (lico frontu jest pełne, więc rysujemy ciemniejszy krążek z obwódką)
     const g = new THREE.Group();
     const lid = new THREE.Mesh(new THREE.CircleGeometry(17.5, 48), new THREE.MeshStandardMaterial({ color: 0x9c8664, roughness: 1 })); lid.rotation.x = -Math.PI / 2; lid.position.y = 0.12; g.add(lid);
     const inner = new THREE.Mesh(new THREE.CircleGeometry(12, 40), new THREE.MeshStandardMaterial({ color: 0x8a7452, roughness: 1 })); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.14; g.add(inner);
     const rim = new THREE.Mesh(new THREE.RingGeometry(17.5, 18.6, 48), DARK); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.2; g.add(rim);
+    const s = (r || 17.5) / 17.5;
+    [lid, inner, rim].forEach(m => { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) * s; if (v >= 0 && v <= F.W) x = clamp(x, -v, F.W - v); p.setXY(i, x, p.getY(i) * s); } p.needsUpdate = true; });
     g.position.set(v, 0, u); toolsG.add(g);
   }
   function addPilot(u, v) {
@@ -441,6 +440,7 @@
   function holesOfStep(st, k) {          // otwory do punktowania – z układu listwy na front
     return (k.punktuj || []).map(h => {
       if (h.uv) return { u: h.uv[0], v: h.uv[1], kod: h.kod, ff: true };     // punkt wprost na boku / froncie (u, v)
+      if (h.v21 || h.nak) { const p = kfToFf(st.kat, otwKF(st, h)); return { u: p.z, v: p.x, w: p.y, kod: h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), ff: true, strona: h.strona }; }
       const p = kfToFf(st.kat, h.kf3 ? new THREE.Vector3(h.kf3[0], h.kf3[1], h.kf3[2]) : new THREE.Vector3(h.x, -4, -h.y));
       if (h.kf3) return { u: p.z, v: p.x, w: p.y, kod: h.kod, ff: true };     // v69: w – wysokość otworu przymiaru nad bokiem (pierścień na otworze, nie pod nim)
       return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
@@ -452,7 +452,7 @@
     for (let i = upto < steps.length && odPlyty[upto] || 0; i < upto; i++) {      // słupki: ślady tylko z tej samej płyty
       const k = steps[i];
       holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
-      (k.frez || []).forEach(p => addCup(p.u, p.v));
+      (k.frez || []).forEach(p => addCup(p.u, p.v, p.r));
       (k.wiertlo || []).forEach(p => addPilot(p.u, p.v));
       (k.linie || []).forEach(addLinia);
     }
@@ -475,6 +475,7 @@
     else if (w.kf) { tgt = kfToFf(st.kat, new THREE.Vector3(w.kf[0], -4, -(w.kf[1] || 20)), true); dist = w.odl || 420; }
     else { tgt = new THREE.Vector3(F.W / 2, 0, F.H / 2); dist = w.odl || Math.max(F.H, F.W) * 1.9 + 300; }
     dist *= Math.max(1, 1.15 / (cam.aspect || 1));
+    if (STOI && NAR && w.kier && (w.odl || 380) <= 400) dist = Math.min(dist, 540);      // v21: narożna, zbliżenie na wąskim telefonie – dalej kamera wychodzi za drugie ramię szafki i ścianka zasłania przyrząd
     let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
     if (PLASKO) { if (w.kierP) dir.set(w.kierP[0], w.kierP[1], w.kierP[2]).normalize(); else dir.x *= 0.4; dir.z = Math.abs(dir.z) * (OBR ? -1 : 1); }
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu
@@ -484,13 +485,13 @@
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
-  // v117 (pkt 5, Pan Adam): krok z ustawianiem wymiaru – kamera z tego samego kierunku, ale listwa kątowa przy boku ekranu (lewy bok – lewy brzeg,
+  // v117 (pkt 5, Pan Adam): krok z ustawianiem wymiaru – kamera z tego samego kierunku, ale listwa przy boku ekranu (lewy bok – lewy brzeg,
   // prawy bok w lustrze – prawy), cały przymiar w kadrze, nad nim miejsce na dymek. Punkty: prz – płaskownik z elementem, lis – listwa przy nim.
   function punktyKadru(st, k) {
     const dr = !!(k.odczyt2 && plk2), p = dr ? st.plk2 : st.plk, z = (dr ? st.prz2 : st.prz) || {}, bezL = st.kat.czesc === "brak";
-    const dl = bezL ? 150 : Math.max(SZ.L, SZ.B + (z.setv || 0) - SZ.KL + SZ.PL), g0 = SZ.W / 2 - SZ.EDGE_A - SZ.PW, g1 = SZ.W / 2, X = x => dr ? JOIN - x : x;
+    const baza = bazaPlk(st, p), dl = bezL ? 150 : Math.max(341 - baza, (z.setv || 0) + V.DL_NAK), g0 = -V.POL_NAK, g1 = V.POL_NAK, X = x => dr ? JOIN - x : x;
     const box = (x0, x1, y0, y1, z0, z1) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => WR.localToWorld(kfToFf(st.kat, new THREE.Vector3(X(i & 1 ? x1 : x0), i & 2 ? y1 : y0, i & 4 ? z1 : z0), true)));
-    return { prz: box(p.s + g0, p.s + g1, D.END, D.END + dl, -D.FACE, -D.FACE + SZ.T + SZ.PT + 8), lis: bezL ? [] : box(p.s - 90, p.s + 90, -48, 0, -44, 10) };
+    return { prz: box(p.s + g0, p.s + g1, -baza - 18, dl, -D.FACE - 22, -D.FACE + 26), lis: bezL ? [] : box(p.s - 90, p.s + 90, -55, 0, -2, 8) };
   }
   const obrys = (pkt, c, w, h) => { let a = [1e9, 1e9, -1e9, -1e9]; const v = new THREE.Vector3(); pkt.forEach(p => { v.copy(p).project(c); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); return a; };
   function kadruj(st, k, v) {
@@ -509,7 +510,20 @@
     }
     return { tgt, pos: tgt.clone().add(dir) };
   }
-  const widokKroku = (st, k) => { const ust = KADR && !!(k.odczyt || k.odczyt2), v = viewFor(st, k.widok, ust); return ust ? kadruj(st, k, v) : v; };
+  // v21 (część 2): cała listwa z uchwytami w kadrze, na komputerze i telefonie; cala – [x od, x do, y do] w układzie listwy
+  function kadrCaly(st, k, v) {
+    const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return v;
+    const [x0, x1, y1] = k.widok.cala, P = [0, 1, 2, 3, 4, 5, 6, 7].map(i => WR.localToWorld(kfToFf(st.kat, new THREE.Vector3(i & 1 ? x1 : x0, i & 2 ? y1 : y1 ? -84 : -56, i & 4 ? 26 - D.FACE : -22 - D.FACE), true)));
+    const c = cam.clone(), tgt = v.tgt.clone(), dir = v.pos.clone().sub(v.tgt), gora = 52; c.aspect = w / h; c.updateProjectionMatrix();
+    for (let i = 0; i < 12; i++) {
+      c.position.copy(tgt).add(dir); c.lookAt(tgt); c.updateMatrixWorld(true);
+      const a = obrys(P, c, w, h), d0 = dir.length(), px = d0 * 2 * Math.tan(cam.fov * Math.PI / 360) / h;
+      dir.setLength(d0 * clamp(Math.max((a[2] - a[0]) / (w - 24), (a[3] - a[1]) / (h - gora - 14)), 0.7, 1.5));
+      tgt.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(c.quaternion), ((a[0] + a[2]) / 2 - w / 2) * px).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(c.quaternion), -((a[1] + a[3]) / 2 - (gora + h - 14) / 2) * px);
+    }
+    return { tgt, pos: tgt.clone().add(dir) };
+  }
+  const widokKroku = (st, k) => { if (k.widok && k.widok.cala) return kadrCaly(st, k, viewFor(st, k.widok)); const ust = KADR && !!(k.odczyt || k.odczyt2), v = viewFor(st, k.widok, ust); return ust ? kadruj(st, k, v) : v; };
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
   // ---------- odtwarzanie ----------
@@ -533,21 +547,23 @@
         const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 })); ed.position.copy(m.position); plytyDod.add(ed); });
       WR.add(plytyDod);
     }
-    puszkiStale = (scen.puszki || []).slice();
+    puszkiStale = (scen.puszki || []).slice(); V21B = !!scen.v21;
   }
   E.zaladuj = function (scen) {
     pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
     plytyKroku = []; odPlyty = [];
     { let p = scen, od = 0; scen.kroki.forEach((k, i) => { if (k.scena) { p = Object.assign({}, scen, k.scena); od = i; } plytyKroku.push(p); odPlyty.push(od); }); }
     ulozPlyty(scen);
-    bolce.forEach(o => LG.remove(o.g)); bolce = [];
-    (scen.bolce || []).forEach(b => { const g = mBolecU(); LG.add(g); bolce.push({ g, x: b.x, y: b.y }); });
+    bolce.forEach(o => LI.remove(o.g)); bolce = []; Object.keys(ub).forEach(id => LI.remove(ub[id])); ub = {};
+    (scen.bolce || []).forEach(b => { const g = V.bolec(); LI.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];
-    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
+    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.r) g.children.slice(0, 3).forEach((m, i) => { const f = z.r / 17.5; if (i === 1) m.scale.set(f, f, 1); else m.scale.set(f, 1, f); }); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
     if (plk) { LG.remove(plk.g); plk = null; }
     if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
-    if (G2) { LG.remove(G2); G2 = plk2 = bolec2 = null; }
-    if (scen.plk2) { G2 = new THREE.Group(); G2.scale.x = -1; G2.position.x = JOIN; plk2 = mkPlk(); bolec2 = mBolecPlk(); bolec2.visible = false; G2.add(plk2.g); G2.add(bolec2); LG.add(G2); }
+    if (plk2) { LG.remove(plk2.g); LG.remove(bolec2); plk2 = bolec2 = null; }
+    if (scen.plk2) { plk2 = mkPlk(); LG.add(plk2.g); bolec2 = V.bolecBez(); bolec2.visible = false; LG.add(bolec2); }
+    if (plk3) { LG.remove(plk3.g); plk3 = null; }
+    if (scen.plk3) { plk3 = mkPlk(); LG.add(plk3.g); }
     steps = scen.kroki; states = [];
     let st = emptyState((scen.bolce || []).length);
     const st0 = clone(st);
@@ -565,11 +581,11 @@
     applyState(a, a, 1);
     const tools = [];
     holesOfStep(b, k).forEach(h => tools.push({ typ: "punch", u: h.u, v: h.v, h }));
-    (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v }));
+    (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v, r: p.r }));
     (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
-    // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
-    if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: viewFor(b, k.widok) }; }
+    // v97 (Pan Adam): krok z bolcem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
+    if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: widokKroku(b, k) }; }
     else flyTo(widokKroku(b, k), 1300);
     kadrAkt = KADR && (k.odczyt || k.odczyt2) ? { b, k } : null;
     return i;
@@ -579,13 +595,16 @@
 
   function startEffects(an) {
     const { b, k } = an;
-    setHighlights(k.podswietl);
+    setHighlights(k.podswietl); (k.rzedy || []).forEach(q => addRzad(b, q));
+    (k.omijaj || []).forEach(p => otwEkr.push(Object.assign(() => WR.localToWorld(new THREE.Vector3(p.v, 0.5, p.u)), { r: 10 })));      // v21: miejsca (np. kreska ołówkiem), których podpisy nie zakrywają
     (k.otwory || []).forEach(h => {
+      if (h.v21 || h.nak) { const p = kfToFf(b.kat, otwKF(b, h)); addRingFF(p.z, p.x, h.duzy ? 7 : 4.8, p.y + 0.6); addLabel(h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), () => WR.localToWorld(p.clone()), "kod"); return; }
       if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => WR.localToWorld(new THREE.Vector3(h.v, 1, h.u)), "kod"); return; }
       addRingKF(h.x, h.y, h.duzy); if (h.kod) addLabel(h.kod, () => worldKF(h.x, h.y), "kod");
     });
-    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod"); });
+    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod").strona = t.h.strona; });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
+    [[k.odczyt && plk, b.plk.s], [k.odczyt2 && plk2, JOIN - ((b.plk2 || {}).s || 0)]].forEach(([on, s]) => { if (on) addRomb(s, bazaPlk(b, b.plk)); });
     const lab = v => typeof v === "object" ? v.html : "odczyt <b>" + v + "</b>";     // v73: dymek może pokazać obie nastawy (płaskownik + element)
     if (k.odczyt2 && plk2) addLabel(lab(k.odczyt2), () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel(lab(k.odczyt), () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
@@ -610,10 +629,11 @@
     const deep = tl.typ === "punch" ? 0 : tl.typ === "frez" ? -13 : -10;
     const y = u < 0.4 ? lerp(140, 0, ease(u / 0.4)) : u < 0.6 ? lerp(0, deep, (u - 0.4) / 0.2) : lerp(deep, 140, ease((u - 0.6) / 0.4));
     obj.position.set(tl.v, y, tl.u);
+    if (tl.typ === "frez") { const f = (tl.r || 17.5) / 17.5; obj.children[0].scale.set(f, 1, f); }
     if (tl.typ !== "punch") obj.rotation.y = now / 40;
     if (u >= 0.5 && !tl.hit) {
       tl.hit = true;
-      if (tl.typ === "punch") addMark(tl.u, tl.v); else if (tl.typ === "frez") addCup(tl.u, tl.v); else addPilot(tl.u, tl.v);
+      if (tl.typ === "punch") addMark(tl.u, tl.v); else if (tl.typ === "frez") addCup(tl.u, tl.v, tl.r); else addPilot(tl.u, tl.v);
     }
     if (u >= 1) { an.idx++; an.t1 = now; }
   }
@@ -635,11 +655,8 @@
     const sun2 = new THREE.DirectionalLight(0xffffff, 0.3); sun2.position.set(600, 300, -500); S.add(sun2);
     WR = new THREE.Group(); S.add(WR);
     LGW = new THREE.Group(); WR.add(LGW); LG = new THREE.Group(); LGW.add(LG);
-    const mat = new THREE.MeshStandardMaterial({ color: 0xd4d8dd, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
-    const edge = new THREE.LineBasicMaterial({ color: 0x30343a });
-    gL = makePiece(D.L, R, mat, edge); gP = makePiece(D.P, R, mat, edge.clone());
-    gP.position.x = D.SHIFT; LG.add(gL); LG.add(gP);
-    bolecPlk = mBolecPlk(); bolecPlk.visible = false; LG.add(bolecPlk);
+    LI = new THREE.Group(); LG.add(LI); gL = V.listwa("L"); gP = V.listwa("P"); gP.position.x = V.OD.P; LI.add(gL); LI.add(gP);
+    bolecPlk = V.bolecBez(); bolecPlk.visible = false; LG.add(bolecPlk);
     toolsG = new THREE.Group(); WR.add(toolsG); fxG = new THREE.Group(); WR.add(fxG);
     punch = mPunch(); frez = mFrez(); wiertlo = mWiertlo();
     [punch, frez, wiertlo].forEach(o => { o.visible = false; WR.add(o); });
@@ -660,23 +677,24 @@
       }
       stepAnim(now);
       const pulse = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin((now - clock0) / 180));
-      hlCache.forEach(m => m.emissiveIntensity = pulse);
+      hlCache.forEach(m => m.emissiveIntensity = pulse * m.userData.hl);
       RING_M.opacity = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((now - clock0) / 140));
       ctl.update(); R.render(S, cam); placeLabels();
     })(performance.now());
   };
   E.pokaz = pokazCanvas;
-  E.debug = () => ({ labels, obrys, plk, plk2, R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
+  E.V21 = V;
+  E.debug = () => ({ ub, LI, labels, obrys, plk, plk2, R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
   // v78: audyt (test/audyt-zawiasy.js) – dla każdego kroku pozycje w układzie FF (u, v): punktowanie, frez, wiertło, kreski,
-  // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan trzpieni; plus strona sceny i zawiasy
+  // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan bolców; plus strona sceny i zawiasy
   E.audyt = function () {
     const ff = (kat, x, y, z) => { const p = kfToFf(kat, new THREE.Vector3(x, y, z), true); return { u: p.z, v: p.x }; };
     const bolceFF = st => {      // widoczne bolce (listwa przy froncie: otwory U; przymiar: bolec na końcu listwy) w FF
       const out = [];
       if (!st.kat || !st.kat.on || st.kat.obok || st.kat.czesc === "brak") return out;
       bolce.forEach((b, i) => { if (st.bolce[i] && st.bolce[i].on) out.push(ff(st.kat, b.x, 0, -b.y)); });
-      if (st.bolecPlk && st.bolecPlk.on) out.push(ff(st.kat, st.bolecPlk.x || 7.5, -4, -D.FACE - 13));
-      if (st.bolec2 && st.bolec2.on) out.push(ff(st.kat, JOIN - 7.5, -4, -D.FACE - 13));
+      if (st.bolecPlk && st.bolecPlk.on) out.push(Object.assign(ff(st.kat, st.bolecPlk.x || V.GN.x, 5, -D.FACE - 4), st.bolecPlk.x ? {} : { r: V.GN.r, id: "U12" }));
+      if (st.bolec2 && st.bolec2.on) out.push(Object.assign(ff(st.kat, JOIN - V.GN.x, 5, -D.FACE - 4), { r: V.GN.r, id: "U14" }));
       return out;
     };
     const plyty = st => {
@@ -686,7 +704,9 @@
         const X = x => lu ? JOIN - x : x, otw = {};
         ["O29", "O30"].forEach(kd => { const h = E.otworPrzymiara(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
         ["O15", "O16", "O17", "O18"].forEach(kd => { const h = E.otworRzedu(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
-        out.push({ nazwa: pk, s: p.s, setv: z.setv, kolki: !!p.kolki, romb: ff(st.kat, X(p.s), 0, 0), otw });
+        const nak = {}; V.NR.slice(0, 4).forEach(h => V.RZEDY.forEach(r => { const w = kfToFf(st.kat, otwKF(st, { plk: pk, nak: [h, r] }), true); nak[h + "/" + r] = { u: w.z, v: w.x, wolny: V.wolny(h, r, { s: 0, setv: z.setv, baza: bazaPlk(st, p) }) }; }));
+        out.push({ x: X(p.s), baza: bazaPlk(st, p), nak,
+          nazwa: pk, s: p.s, setv: z.setv, kolki: !!p.kolki, romb: ff(st.kat, X(p.s), 0, 0), otw });
       });
       return out;
     };
@@ -694,10 +714,13 @@
       kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat, plyta: { H: (plytyKroku[i].front || F).H, Hb: plytyKroku[i].bok ? plytyKroku[i].bok.H : null, od: odPlyty[i] },
         punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
         frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
-        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]) })) };
+        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), plk3: plk3 && states[i].plk3 && states[i].plk3.on ? { x: states[i].plk3.s, u: ff(states[i].kat, states[i].plk3.s, 0, 0).u } : null, bolce: bolceFF(states[i]), bezListwy: states[i].kat.czesc === "brak", odczyt: k.odczyt ? "plk" : k.odczyt2 ? "plk2" : "", rzedy: k.rzedy || [], nak: (k.punktuj || []).filter(h => h.nak).map(h => ({ plk: h.plk, nak: h.nak })),
+        // v21: bolce wkładane przez stan.ub (UB1 / UB2) na froncie oraz oznaczenia otworów listwy z tego kroku (x, y – układ listwy, y od krawędzi frontu)
+        ub: states[i].kat.on && !states[i].kat.obok && states[i].kat.czesc !== "brak" ? Object.keys(states[i].ub || {}).filter(id => states[i].ub[id]).map(id => { const p = kfToFf(states[i].kat, otwKF(states[i], { v21: id }), true); return { id, u: p.z, v: p.x }; }) : [],
+        znaki: (k.otwory || []).concat(k.punktuj || []).filter(h => h.x !== undefined && !h.kf3).map(h => ({ x: h.x, y: h.y, kod: h.kod || "" })), podswietl: k.podswietl || [] })) };
   };
 
-  // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
+  // ---------- pozycje otworów listwy z modelu (w układzie listwy) ----------
   // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.
   const LH = D.L.holes;
   const byName = n => LH.filter(h => h.n === n).sort((a, b) => a.x - b.x);
@@ -705,7 +728,7 @@
     A: byName("A")[0], B: byName("B"),
     U6: byName("K100")[0], U7: byName("K142")[0], U8: byName("K200")[0], U5: byName("T-HK")[0], U2: byName("PL")[0],
     HK: byName("HK"), XS: byName("XS"),
-    O2: byName("AM")[0], W34: byName("M"), U12: byName("PL"), U34: byName("PM"),     // v82: zawias Ø26 (O2, W3 W4, trzpienie U3 U4) i 79T8500 (trzpienie U1 U2)
+    UB1: byName("UB").slice(-1)[0], UB2: byName("UB")[2], UB3: byName("UB")[1], UB4: byName("UB")[0], O2: byName("AM")[0], W34: byName("M"), U12: byName("PL"), U34: byName("PM"),     // v82: zawias Ø26 (O2, W3 W4, bolce U3 U4) i 79T8500 (bolce U1 U2)
   };
   E.otwor = function (nazwa, czesc) {      // → [{x, y, r}] w układzie listwy dla końca L albo P
     const src = L[nazwa]; if (!src) return [];
@@ -713,7 +736,7 @@
     return arr.map(h => ({ x: czesc === "P" ? JOIN - h.x : h.x, y: h.y, r: h.r }));
   };
   E.JOIN = JOIN; E.BOKX = BOKX;
-  // 12.12: otwór elementu uzupełniającego (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
+  // 12.12: otwór nakładki (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
   E.otworPrzymiara = function (kod, s, setv) {
     const i = SZ.TAB_TXT.findIndex(t => t[0] === kod); if (i < 0) return null;
     const h = SZ.TAB_HOLES[{ O29: 0, O30: 1, O31: 2, O32: 3 }[kod]];

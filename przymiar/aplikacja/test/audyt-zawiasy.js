@@ -19,7 +19,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
   const blad = (typ, opis, sciezka) => { typy[typ] = (typy[typ] || 0) + 1; if (bledy.length < 400) bledy.push({ typ, opis, sciezka: sciezka.join(" › ") }); };
   const blisko = (a, b) => Math.abs(a.u - b.u) <= TOL && Math.abs(a.v - b.v) <= TOL;
   const fmt = v => String(Math.round(v));
-  const ROZ = [], BOLEC_R = opcje.bolecR != null ? opcje.bolecR : 2.5;     // promień bolca – bolec przy krawędzi: środek o R od krawędzi
+  const zaokr = {}, ROZ = [], BOLEC_R = opcje.bolecR != null ? opcje.bolecR : 2.5;     // promień bolca – bolec przy krawędzi: środek o R od krawędzi
 
   // ---------- wymiary: kafelki na zmianę + wartości własne ----------
   const WLASNE = {
@@ -84,8 +84,71 @@ window.AUDYT_ZAWIASY = async function (opcje) {
     }
   }
 
+  // v21: kroki puszek – numery, bolce, nazwy; H – front z tego kroku (słupek: kilka frontów w jednym filmie)
+  function krokiPuszek(a, w, odp, kolki, sciezka) {
+      // v21 (24.12): numery z graweru, bolce POM przy bocznej krawędzi, żaden bolec nad licem frontu (wystaje 8 mm pod listwę), stare nazwy
+      const VO = window.PRZYMIAR_V21.otwory, krawV = v => (odp.strona === "lewe" ? a.W - v : v);
+      const STARE = /kątow|ramieniem|(?:grub|cienk)\S* rami|trzpie|motylk|przymiar|element uzupełniający|W[1-4]\b|listw\S* (lewą|prawą|L|P)\b/i, bezTagow = h => String(h || "").replace(/<[^>]+>/g, " ");
+      a.kroki.forEach((k, i) => { const m = STARE.exec(k.tekst); if (m) blad("v21: stara nazwa w kroku puszek", `krok ${i + 1}: „${m[0]}”`, sciezka); });
+      { const m = STARE.exec(bezTagow(w.html)); if (m) blad("v21: stara nazwa w wyniku puszek", `„${m[0]}”`, sciezka); }
+      const wText = t => { const o = new Set(); (String(t).match(/\b(UB|U|O)\d+\b/g) || []).forEach(x => o.add(x)); return o; };
+      a.kroki.forEach((k, i) => {
+        const T = wText(k.tekst), Z = new Set(), H = k.plyta.H;
+        k.znaki.forEach(z => { const id = Object.keys(VO).find(q => Math.abs(VO[q].x - z.x) < 0.1 && Math.abs(VO[q].y + 44 - z.y) < 0.1), n = id && id.slice(2);
+          if (!id) return blad("v21: oznaczenie poza otworem listwy", `krok ${i + 1}: ${z.kod} ${z.x}/${z.y}`, sciezka);
+          if (z.kod !== n) blad("v21: numer przy otworze ≠ grawer listwy", `krok ${i + 1}: „${z.kod}”, grawer ${n}`, sciezka);
+          Z.add(n); if (!T.has(n)) blad("v21: podświetlony otwór nie wymieniony w tekście", `krok ${i + 1}: ${n}; ${k.tekst.slice(0, 80)}`, sciezka);
+          const l = [...new Set(k.tekst.match(/\b1[LP]\b/g) || [])];
+          if (l.length === 1 && /Punktakiem|włożyć/.test(k.tekst) && l[0] !== "1" + id[0]) blad("v21: listwa w tekście ≠ listwa w 3D", `krok ${i + 1}: ${l[0]}, otwór ${id}`, sciezka); });
+        if (k.punch.length) T.forEach(n => { if (!Z.has(n)) blad("v21: otwór z tekstu nie jest zaznaczany w 3D", `krok ${i + 1}: ${n}`, sciezka); });
+        const naFroncie = k.kat.on && !k.kat.obok && k.kat.czesc !== "brak"; if (!naFroncie) return;
+        const wsz = k.bolce.concat(k.ub), kr = wsz.filter(b => Math.abs(krawV(b.v) + BOLEC_R) <= 0.1 && b.u >= 0 && b.u <= H);
+        if (kr.length < 2) blad("v21: mniej niż 2 bolce przy bocznej krawędzi", `krok ${i + 1}: ${kr.length}`, sciezka);
+        wsz.forEach(b => { if (b.u > -BOLEC_R + 0.2 && b.u < H + BOLEC_R - 0.2 && krawV(b.v) > -BOLEC_R + 0.2) blad("v21: bolec wchodzi w płytę frontu", `krok ${i + 1}: u ${fmt(b.u)} v ${fmt(krawV(b.v))}`, sciezka); });
+        if (kolki && k.ub.length) blad("v21: bolce UB przy Ø26 / 79T8500", `krok ${i + 1}`, sciezka);
+        const lby = wsz.map(b => b); lby.forEach((b, x) => lby.slice(x + 1).forEach(c => { if (Math.hypot(b.u - c.u, b.v - c.v) < 20) blad("v21: łby bolców zachodzą na siebie", `krok ${i + 1}`, sciezka); }));
+        k.punch.forEach(p => wsz.forEach(b => { if (Math.hypot(b.u - p.u, b.v - p.v) < 15) blad("v21: łeb bolca zasłania punktowany otwór (punktak Ø10)", `krok ${i + 1} ${p.kod}`, sciezka); }));
+      });
+  }
+  // v21: kroki przy boku (blendzie, pierwszym froncie) – liczby w tekście = 3D = ekran wyniku, uchwyty, bolec, nakładka; Hb – element z tego kroku
+  function krokiBoku(a, w, x, B) {
+      const { odw, WI } = x, bezT = h => String(h || "").replace(/<[^>]+>/g, " "), kr = p => `krok ${p + 1}`;
+      a.kroki.forEach((k, i) => {
+        const T = k.tekst, Hb = k.plyta.Hb, na = k.kat.on && !k.kat.obok, zest = k.plyty.filter(p => p.nazwa === "plk" || p.nazwa === "plk2");
+        const xs = k.bezListwy ? [] : zest.map(p => p.x).concat(k.plk3 ? [k.plk3.x] : []).filter(x => x > 0 && x < 686);
+        xs.forEach((x, n) => { if (x < 25.9 || x > 660.1) B("uchwyt poza listwą", `${kr(i)}: ${x}`); xs.slice(n + 1).forEach(y => { if (Math.abs(x - y) < 51.9) B("uchwyty zachodzą na siebie", `${kr(i)}: ${x} i ${y}`); }); });
+        // liczby w tekście = położenie w 3D
+        const mR = /wskazywał (\d+) na podziałce listwy (1[LP])/.exec(T); if (mR) { const p = k.plyty.find(q => q.nazwa === k.odczyt); if (!p || Math.abs(p.x - mR[1]) > 0.05 || (p.x < 325 ? "1L" : "1P") !== mR[2]) B("odczyt rombu w tekście ≠ 3D", `${kr(i)}: ${mR[0]}, 3D ${p && p.x}`); if (bezT(w.html).indexOf(mR[1] + " na podziałce listwy " + mR[2]) < 0 && bezT(w.html).replace(/\s+/g, " ").indexOf(`${mR[1]} na podziałce listwy ${mR[2]}`) < 0) B("odczyt z filmu ≠ ekran wyniku", mR[0]); }
+        const mN = /na (\d+) na podziałce (L[12])/.exec(T); if (mN) { zest.forEach(p => { if (Math.abs(p.setv - mN[1]) > 0.05 || p.baza !== (mN[2] === "L1" ? 66 : 54)) B("nastawa nakładki w tekście ≠ 3D", `${kr(i)}: ${mN[0]}, 3D ${p.setv} / ${p.baza}`); }); if (!bezT(w.html).replace(/\s+/g, " ").includes(mN[0])) B("nastawa z filmu ≠ ekran wyniku", mN[0]); }
+        // bolec bez łba: gniazdo z tekstu, przy boku oparty o właściwą krawędź; bolców z łbem brak
+        const mB = /(?:w gniazdo|do gniazda) (U1[24]) na końcu listwy (1[LP])/.exec(T); if (mB && ((mB[1] === "U12") !== (mB[2] === "1L") || !k.podswietl.includes(mB[1] === "U12" ? "bolecPlk" : "bolec2"))) B("gniazdo w tekście ≠ 3D", `${kr(i)}: ${mB[0]}`);
+        if (k.ub.length || k.bolce.some(b => !b.id)) B("bolec z łbem przy boku", kr(i));
+        if (na && !k.bezListwy) {
+          if (k.bolce.length !== 1) B("listwa przy boku bez jednego bolca", `${kr(i)}: ${k.bolce.length}`);
+          else { const b = k.bolce[0], g0 = Math.abs(b.u + b.r) < 0.05, d0 = Math.abs(b.u - Hb - b.r) < 0.05; if (!g0 && !d0) B("bolec nie dotyka krawędzi boku", `${kr(i)}: u ${b.u}`);
+            if (/oprzeć o górną/.test(T) && !(odw ? d0 : g0) || /oprzeć o spód/.test(T) && !(odw ? g0 : d0)) B("bolec przy innej krawędzi niż w tekście", kr(i)); }
+          // niski bok: listwa (676 od bolca do końca) wystaje poza bok – film i wynik mają to powiedzieć
+          if (x.wyst && /^Bolec oprzeć/.test(T) && Hb < 666) { const m = /wystaje (\d+) mm (poniżej|powyżej) (?:boku|blendy)/.exec(T), g = /oprzeć o górną/.test(T);
+            if (!m || +m[1] !== Math.round(676 - Hb) || (m[2] === "poniżej") !== g) B("brak zdania o wystającej listwie", `${kr(i)}: bok ${Hb}`);
+            if (!bezT(w.html).replace(/\s+/g, " ").includes(`${g ? "Pod" : "Nad"} ${x.podCzym || "szafką"} zostawić ${Math.round(676 - Hb)} mm`)) B("brak zdania o wystającej listwie w wyniku", `bok ${Hb}`); }
+          // uchwyty (52 szer.) nie wchodzą w wieńce ani poza bok (nakładka 26 od osi)
+          zest.concat(k.plk3 ? [{ romb: { u: k.plk3.u }, nazwa: "środkowy" }] : []).forEach(p => { const u = p.romb.u; if (u < 0 || u > Hb) return B("uchwyt poza bokiem", `${kr(i)} ${p.nazwa}: u ${fmt(u)}, bok ${Hb}`); if (u - 26 < WI[0] - 0.05 || u + 26 > Hb - WI[1] + 0.05) B("nakładka wchodzi w wieniec", `${kr(i)} ${p.nazwa}: u ${fmt(u)}, bok ${Hb}`); });
+        }
+        // punktowanie: otwór nakładki widocznego uchwytu, przechodzi na wylot, numer zgodny z tekstem
+        if (k.punch.length) {
+          if (!na) B("punktowanie bez przyłożonego przyrządu", kr(i));
+          if (k.nak.length !== k.punch.length) B("punkt nie przez nakładkę", kr(i));
+          k.nak.forEach((h, n) => { const p = zest.find(q => q.nazwa === h.plk), o = p && p.nak[h.nak.join("/")]; if (!o || !blisko(o, k.punch[n])) return B("punkt nie w otworze widocznej nakładki", kr(i)); if (!o.wolny) B("otwór nakładki zasłonięty płaskownikiem", `${kr(i)}: ${h.nak}`);
+            const t = h.nak[1] ? `w kolumnie ${h.nak[0]}, w rzędach −16 i +16` : "w rzędzie 0: 5 i 37"; if (!T.includes(t)) B("numery otworów w tekście ≠ 3D", `${kr(i)}: ${h.nak}`); if (!bezT(w.html).replace(/\s+/g, " ").includes(t)) B("numery otworów z filmu ≠ ekran wyniku", t); });
+          if (!x.kto(T, k.punch.reduce((s, p) => s + p.u, 0) / k.punch.length, k)) B("górny / dolny zawias w tekście ≠ 3D", kr(i));
+        }
+        k.linie.forEach(l => { const od = odw ? l.u : Hb - l.u, n = a.kroki[i + 1], p = n && n.plyty.find(q => q.nazwa === "plk"); if (!T.includes(`kreskę ${Math.round(od)} mm`) || Math.abs(od - Math.round(od)) > 0.05) B("liczba kreski w tekście ≠ 3D", `${kr(i)}: ${od}`);
+          if (!p || !n.bezListwy || Math.abs(p.romb.u - l.u) > 0.05) B("romb nie na kresce", kr(i + 1)); else if (p.setv < 12) B("nakładka zasłania romb", kr(i + 1)); });
+      });
+  }
   // ---------- sprawdzanie jednej kombinacji ----------
   function sprawdz(w, sciezka) {
+    if (window.WYNIK_FILM) window.WYNIK_FILM(w).forEach(e => blad(`rysunek wyniku ≠ film: ${e.typ}`, e.opis, sciezka));
     const odp = KZ.odp(), ob = KZ.oblicz(), scen = w.scen;
     kombinacje.push(sciezka.join(" › "));
     sprawdzZakaz("wynik", w.html, sciezka);
@@ -134,10 +197,11 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       const bk = a.stoi ? k.bolce : k.bolce.filter(b => Math.abs(b.v + BOLEC_R) > TOL && Math.abs(b.v - a.W - BOLEC_R) > TOL);   // trzpienie Ø5 (o boczną krawędź) – osobny test
       const d = bk.map(b => Math.min(Math.abs(b.u - P.u0), Math.abs(b.u - P.u1)));
       ROZ.push(...d.map(x => Math.round(x * 10) / 10));
-      if (!bk.length) { if (!/kresce|kreska/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
+      if (!bk.length) { if (!/kresce|kreska|kreskę/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
       else if (!d.some(x => Math.abs(x - BOLEC_R) <= TOL)) blad("przyrząd: bolec nie opiera się o krawędź płyty", `krok ${i + 1}: odległość bolca od krawędzi ${d.map(fmt).join(",")}`, sciezka);
     });
     if (!a.stoi) {      // ---------- front: otwory pod puszkę ----------
+      krokiPuszek(a, w, odp, ob.kolki, sciezka);
       const zl = odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, a.H - odp.odlG];
       const ocz = zl.map(z => ({ u: a.H - z })).sort((x, y) => x.u - y.u);
       const frez = [].concat(...a.kroki.map(k => k.frez)), wier = [].concat(...a.kroki.map(k => k.wiertlo));
@@ -163,9 +227,29 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       });
       return;
     }
+    // ---------- v21 (25.12): prowadniki na boku, blendzie, pierwszym froncie ----------
+    function prowV21() {
+      const Hb = a.Hb, pf = ob.pf, sz = ob.sz, odw = odp.strona !== "lewe", vB = x => -a.BOKX + x, bezT = h => String(h || "").replace(/<[^>]+>/g, " "), kr = p => `krok ${p + 1}`;
+      const B = (typ, opis) => blad("v21 bok: " + typ, opis, sciezka);
+      const STARE = /kątow|(?:grub|cienk)\S* rami|trzpie|motylk|element\S* uzupełniaj|otw\S* pomiarow|O\d+\b|U(?:9|1[01356789])\b|listw\S* (?:lewą|prawą|[LP])\b|końc\S* [LP]\b/i;
+      a.kroki.forEach((k, i) => { const m = STARE.exec(k.tekst); if (m) B("stara nazwa w kroku", `${kr(i)}: ${m[0]}`); }); { const m = STARE.exec(bezT(w.html)); if (m) B("stara nazwa w wyniku", m[0]); }
+      if (!/zsunięte przy puszkach/.test(a.kroki.map(k => k.tekst).join(" ")) && a.kroki.some(k => k.kat.on && !k.bezListwy)) B("brak zdania o wsunięciu uchwytów po puszkach", "");
+      // suma na boku: prowadnik na wysokości puszki, pełne mm. Jedyny wyjątek (Pan Adam 25.12): luz 4 mm u góry liczy się jak 3 mm – górny prowadnik 1 mm wyżej.
+      // Znane odstępstwo krzyżowego i GTV (gotowe ustawienia ±1 mm, także przy luzie 2 mm) liczone osobno w „zaokr”, nie jako błąd
+      const os = [], gora = r1(odp.odlG - sz.gora), dol = r1(odp.odlD + sz.dol), luz4 = sz.gora === -4 && [100, 142, 200].includes(odp.odlG), ef = o => { const u = ob.ustaw(o, pf.prosty); return Math.round(pf.prosty ? u.wyl : u.os); };
+      const skr = (o, wyj) => { const d = Math.round(o) - (wyj ? 1 : 0), e = pf.prosty ? d : ef(o); if (e !== d) zaokr[`${pf.prosty ? "prosty" : "krzyżowy"} ${Math.round(o)} → ${e}`] = (zaokr[`${pf.prosty ? "prosty" : "krzyżowy"} ${Math.round(o)} → ${e}`] || 0) + 1; return e; };
+      const oG = Hb - skr(gora, luz4), oD = skr(dol, false); os.push([oG, oG], [oD, oD]); (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []).forEach(z => os.push([Math.round(z + sz.dol), Math.round(z + sz.dol)]));
+      let zuzyte = 0;
+      os.forEach(([d1, d2]) => { const ok = [d1, d2].some(d => { const u = odw ? d : Hb - d; const cel = pf.prosty ? [[u, pf.A], [u, pf.A + 32]] : [[u - 16, pf.gtv ? pf.A : pf.M], [u + 16, pf.gtv ? pf.A : pf.M]]; return cel.every(([x, v]) => pkt.some(p => Math.abs(p.u - x) <= TOL + 0.01 && Math.abs(p.v - vB(v)) <= 0.05)); }); if (ok) zuzyte++; else B("brak otworów prowadnika na osi z wyniku", `oś ${fmt(d1)} od spodu; punkty ${pkt.map(p => fmt(p.u) + "/" + fmt(p.v)).join(" ")}`); });
+      (scen.plyty || []).forEach(p => { const x1 = p.x0 + p.W; if (x1 > -a.BOKX - 85) B("przyrząd wchodzi we front obok blendy", `krawędź frontu ${fmt(-a.BOKX - x1)} mm od blendy, potrzeba 85`); });
+      if (pkt.length !== 2 * os.length) B("liczba punktów ≠ 2 × zawiasy", `${pkt.length} ≠ ${2 * os.length}`);
+      const plyta = scen.bok.plyta, wi = plyta ? [0, 0] : scen.bok.wien || [18, 18], WI = odw ? [wi[1], wi[0]] : wi;
+      krokiBoku(a, w, { odw, WI, wyst: !(odp.odmiana === "narozna" && odp.etap === 2), kto: (T, sr) => { if (!/górnego|dolnego/.test(T)) return true; const wys = odw ? sr : Hb - sr; return /górnego/.test(T) === Math.abs(wys - (Hb - gora)) < Math.abs(wys - dol); } }, B);
+    }
     // ---------- korpus: prowadniki ----------
     const Hb = a.Hb, pf = ob.pf, sz = ob.sz, md = ob.md, odw = odp.strona !== "lewe";
     if (a.odw !== odw) blad("korpus: bok w animacji niezgodny ze stroną zawiasów", `strona ${odp.strona}, scena ${a.odw ? "prawy" : "lewy"} bok`, sciezka);
+    if (scen.v21) return prowV21();
     // osie w układzie sceny (u od góry geometrii; przy prawych zawiasach scena obrócona): ustawienie płaskownika jak w aplikacji
     // (oś dopasowana do tabeli listwy do 1 mm; prosty – rząd O15–O28 19,5 mm od środka płaskownika)
     const ef = (os, pr) => { const u = ob.ustaw(os, pr); return pr ? u.os - 19.5 : u.os; };
@@ -205,7 +289,94 @@ window.AUDYT_ZAWIASY = async function (opcje) {
 
   KZ.ustaw({ co: "zawiasy" }); spec = null; wynik = null; KZ.P.szafka();
   dfs([], KZ.P.szafka);
+  // v21: przegląd wysokości boku (także niskie, których nie ma na kafelkach) – prowadniki; w każdym ziarnie co trzecia kombinacja
+  { let nr = 0;
+    const jeden = (bok, strona, pr, H, zaw) => { const wpu = pr === "wp";
+      KZ.ustaw({ co: "zawiasy", kat: pr === "gtv" ? "rown" : "std", prod: pr === "gtv" ? "gtv" : undefined, odmiana: pr === "gtv" ? "wneka" : "zwykla", szafka: bok === 900 ? "gorna" : "dolna", el: "korpus", strona, bok, H, od: 3, odG: wpu ? 3 : 4, odlG: H - zaw[zaw.length - 1], odlD: zaw[0], zaw, n: zaw.length, frontTyp: wpu ? "wpuszczany" : "nakladany", gr: 18, pol: wpu ? "wp" : "rowno", moc: "prowadnik", prow: pr === "prosty" ? "prosty" : "krzyz" });
+      wynik = null; KZ.P.wynik(); if (wynik) { const w = wynik; wynik = null; sprawdz(w, [`przegląd: bok ${bok}, ${strona}, ${pr}, zawiasy ${zaw.join("/")}`]); } };
+    for (const bok of [300, 360, 450, 540, 580, 610, 640, 665, 666, 700, 720, 780, 900, 1400, 2100]) for (const strona of ["lewe", "prawe"]) for (const pr of ["krzyz", "prosty", "gtv", "wp"]) for (const od of [100, 142, 200]) for (const n of [2, 3, 4]) {
+      if (nr++ % 3 !== opcje.seed % 3) continue;
+      const wpu = pr === "wp", H = wpu ? bok - 42 : bok - 7; if (n > 2 && (H - 2 * od) / (n - 1) < 90) continue; if (H - 2 * od < 60) continue;
+      const zaw = Array.from({ length: n }, (_, i) => Math.round(od + i * (H - 2 * od) / (n - 1)));
+      jeden(bok, strona, pr, H, zaw); }
+    // niski bok, zawiasy bliżej niż dwa uchwyty (52 mm): na listwie zostaje jeden uchwyt
+    for (const bok of [300, 360, 450, 540, 600]) for (const strona of ["lewe", "prawe"]) for (const pr of ["krzyz", "prosty", "gtv", "wp"]) for (const gdzie of [0, 1, 2]) {
+      if (nr++ % 3 !== opcje.seed % 3) continue;
+      const H = pr === "wp" ? bok - 42 : bok - 7, z = [80, Math.round(H / 2 - 20), H - 120][gdzie]; jeden(bok, strona, pr, H, [z, z + 40]); } }
+  // ---------- słupki (część 3, 25.12): oba filmy (puszki i prowadniki) tego samego słupka; suma na boku – prowadnik na wysokości puszki ----------
+  const slupki = { razem: 0, pominiete: 0, frontow: 0, jedenMm: 0, trzy: 0, dwa: 0, jeden: 0, zawiasy: 0, kreski: 0 };
+  function slupek(o, opis) {
+    const sc = [opis], B = (t, x) => blad("słupek: " + t, x || "", sc), e2s = o.odmiana === "narozna" ? [false, true] : [false], rown = o.odmiana === "wneka", odw = o.strona !== "lewe";
+    const nowe = m => { KZ.ustaw(JSON.parse(JSON.stringify(Object.assign({}, o, m)))); wynik = null; KZ.P.wynik(); const w = wynik; wynik = null; if (window.WYNIK_FILM) window.WYNIK_FILM(w).forEach(e => blad(`rysunek wyniku ≠ film: ${e.typ}`, e.opis, sc.concat(JSON.stringify(m)))); return w; };
+    KZ.ustaw(JSON.parse(JSON.stringify(o))); if (KZ.slupek.dane().bledy.length || KZ.slupek.dane().fronty.some(q => [q.z, q.z2 || []].some(l => l.some((x, j) => j && x - l[j - 1] < 50)))) { slupki.pominiete++; return; }      // wymiary, które aplikacja sama odrzuca ostrzeżeniem
+    slupki.razem++; kombinacje.push(opis);
+    e2s.forEach(e2 => {
+      const elMoc = e2 || rown ? "front" : "korpus";
+      // 1) puszki z filmu: wysokość środka od dołu frontu
+      const wz = nowe({ moc: "zawias", elMoc }), F = KZ.slupek.dane().fronty; E.zaladuj(wz.scen); const az = E.audyt(), seg = {};
+      const ko = o.kat === "mini" || e2; krokiPuszek(az, { html: wz.html.replace(/sam przymiar bez listwy/g, "") }, KZ.odp(), ko, sc);
+      const lw = !odw, cv = ko ? (e2 ? 12.5 : 17.5) : 22.5, mie = v => Math.abs((lw ? az.W - v : v) - cv) <= TOL;
+      az.kroki.forEach((k, i) => k.punch.filter(p => mie(p.v)).forEach(p => { const g = seg[k.plyta.od] = seg[k.plyta.od] || { H: k.plyta.H, z: [], t: "" }; g.z.push(k.plyta.H - p.u); }));
+      az.kroki.forEach(k => { if (seg[k.plyta.od]) seg[k.plyta.od].t += " " + k.tekst; });
+      // bolce przy bocznej krawędzi: między frontami zostają, wkładane raz
+      if (az.kroki.filter(k => /^Bolce POM włożyć w otwory (UB|U[1-4]\b)/.test(k.tekst)).length !== 1) B("bolce przy krawędzi wkładane więcej niż raz");
+      const pusz = F.map(q => { const H = e2 ? q.H2 : q.H, z = (e2 ? q.z2 : q.z), S = Object.values(seg).filter(g => Math.abs(g.H - H) < 0.05 && (F.length < 2 || new RegExp(`front\\S*(?: przy fron\\S*)? (?:\\d+(?:, | i ))*${q.i + 1}\\b`).test(g.t)));
+        if (S.length !== 1) { B("front bez swoich puszek w filmie", `front ${q.i + 1}, etap ${e2 ? 2 : 1}: ${S.length}`); return []; }
+        const zz = S[0].z.slice().sort((x, y) => x - y); if (zz.length !== q.nz || zz.some((x, i) => Math.abs(x - z[i]) > TOL)) B("puszki w filmie ≠ rozpiska", `front ${q.i + 1}: ${zz.map(fmt)} / ${z.map(fmt)}`); return zz; });
+      // 2) prowadniki z filmu
+      const w = nowe({ moc: "prowadnik", elMoc }), D = KZ.slupek.dane(), pf = D.plansze.pf; E.zaladuj(w.scen); const a = E.audyt(), bezT = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), kr = i => `krok ${i + 1}`;
+      const Bb = (t, x) => blad("v21 bok: " + t, x, sc), STARE = /kątow|(?:grub|cienk)\S* rami|trzpie|motylk|element\S* uzupełniaj|otw\S* pomiarow|O\d+\b|U(?:9|1[01356789])\b|listw\S* (?:lewą|prawą|[LP])\b|końc\S* [LP]\b|szczelin\S* na śrub/i;
+      a.kroki.concat({ tekst: "wynik " + bezT(w.html).replace(/otworu O[12]|szczelina/g, "") }).forEach((k, i) => { const m = STARE.exec(k.tekst); if (m) B("stara nazwa", `${kr(i)}: ${m[0]}`); if (elMoc === "front" && /\bbok(?:u|iem|i)?\b/.test(k.tekst.replace(/boku słupka|bokiem słupka/g, ""))) B("„bok” w tekście blendy / pierwszego frontu", `${kr(i)}: ${k.tekst.slice(0, 90)}`); });
+      a.kroki.forEach((k, i) => { if (/\d,\d/.test(k.tekst)) B("liczba z przecinkiem", `${kr(i)}: ${k.tekst.slice(0, 80)}`); sprawdzZakaz(kr(i), k.tekst, sc); });
+      const el = {};      // elementy z filmu: wysokość środków par otworów od spodu elementu, z podpisem z tekstu
+      const cel = pf.prosty ? [pf.A, pf.A + 32] : [pf.gtv ? pf.A : pf.M];
+      a.kroki.forEach((k, i) => { if (!k.punch.length) return; const Hb = k.plyta.Hb, u = k.punch.reduce((x, p) => x + p.u, 0) / k.punch.length, v = k.punch.map(p => p.v + a.BOKX), g = el[k.plyta.od] = el[k.plyta.od] || { Hb, y: [] };
+        if (k.punch.length !== 2 || (pf.prosty ? cel.some((x, n) => Math.abs(v.slice().sort((p, q) => p - q)[n] - x) > 0.05) || Math.abs(k.punch[0].u - k.punch[1].u) > 0.05 : v.some(x => Math.abs(x - cel[0]) > 0.05) || Math.abs(Math.abs(k.punch[0].u - k.punch[1].u) - 32) > 0.05)) B("para otworów w złym miejscu", `${kr(i)}: ${JSON.stringify(k.punch)}`);
+        let t = (/\(((?:front \d+, )?zawias \d+)\)/.exec(k.tekst) || [])[1]; for (let j = i; k.bezListwy && !t && j >= 0; j--) t = (/kreskę \d+ mm[^(]*\(((?:front \d+, )?zawias \d+)\)/.exec(a.kroki[j].tekst) || [])[1]; if (!t) t = "?";
+        g.y.push({ y: odw ? u : Hb - u, t, kreska: k.bezListwy, i }); });
+      const els = Object.values(el), uzyte = new Set();
+      F.forEach(q => { const oB = e2 ? q.od : q.oB, H = e2 ? q.H : q.hB, stare = els.filter(g => Math.abs(g.Hb - H) < 0.05 && (els.length < 2 || g.y.length === q.nz)), dol = e2 ? q.od2 : r1(q.od - oB), HF = e2 ? q.H2 : q.H, luz = r1(H - dol - HF);
+        const probuj = g => pusz[q.i].map((z, j) => { const cy = dol + z, gorny = j === q.nz - 1 && luz === 4 && [100, 142, 200].includes(e2 ? q.odlG2 : q.odlG);
+          return g.y.find(p => { const d = p.y - cy, okT = p.t === "?" || !p.t || els.length > 1 || [`front ${q.i + 1}, zawias ${j + 1}`, `zawias ${j + 1}`].includes(p.t); return okT && (Math.abs(d) <= TOL || (gorny && !p.kreska && Math.abs(d - 1) <= 0.1)); }); });
+        const traf = stare.map(probuj).find(t => t.every(Boolean) && t.length);
+        if (!traf) return B("prowadnik nie na wysokości puszki", `front ${q.i + 1} etap ${e2 ? 2 : 1}: puszki ${pusz[q.i].map(z => fmt(dol + z))}; prowadniki ${stare.map(g => g.y.map(p => fmt(p.y) + " " + p.t).join(", ")).join(" | ")}`);
+        traf.forEach((p, j) => { uzyte.add(p); slupki.zawiasy++; if (p.kreska) slupki.kreski++; if (Math.abs(p.y - dol - pusz[q.i][j]) > TOL) slupki.jedenMm++; }); });
+      els.forEach(g => { g.y.forEach(p => { if (!uzyte.has(p)) B("punkt bez zawiasu", `${fmt(p.y)}`); });
+        const li = g.y.filter(p => !p.kreska).map(p => p.y), ks = g.y.filter(p => p.kreska).map(p => p.y); [li, ks].forEach(x => { if (x.some((v, n) => n && v < x[n - 1])) B("kolejność nie od dołu", x.map(fmt).join(", ")); }); });
+      if ((bezT(w.html).match(/wsunąć z powrotem na listwę/g) || []).length !== a.kroki.filter(k => /uchwyt wsunąć z powrotem|^Uchwyt wsunąć z powrotem/.test(k.tekst)).length) B("powrót uchwytu na listwę: film ≠ ekran wyniku");
+      slupki.frontow += F.length;
+      // 3) kroki: 3D = tekst = ekran wyniku
+      const plyta = elMoc === "front", wi = plyta ? [0, 0] : o.frontTyp === "wpuszczany" ? [o.wienG != null ? o.wienG : 18, o.wienD != null ? o.wienD : 18] : [18, 18];
+      krokiBoku(a, w, { odw, WI: odw ? [wi[1], wi[0]] : wi, wyst: !e2, podCzym: o.blendy > 1 ? "blendą" : "szafką", kto: () => true }, Bb);
+      // odsunięcie uchwytów: liczba w tekście = ruch w 3D, pracujący uchwyt stoi, po ruchu miejsce na nastawę; film = ekran wyniku
+      a.kroki.forEach((k, i) => { if (!/odsunąć, żeby nie przeszkadza/.test(k.tekst)) return; const p = a.kroki[i - 1], X = q => q.plyty.map(z => z.x).concat(q.plk3 ? [q.plk3.x] : []), A1 = X(p), B1 = X(k), rusz = B1.filter((x, j) => Math.abs(x - A1[j]) > 0.05).length, t = /Dwa pozostałe/.test(k.tekst) ? 2 : 1;
+        if (rusz !== t || (/Drugi/.test(k.tekst) && B1.length !== 2)) B("odsunięte uchwyty: tekst ≠ film", `${kr(i)}: ${k.tekst} ruszone ${rusz} z ${B1.length}`); slupki.odsuniete = (slupki.odsuniete || 0) + 1; if (!/wierzchołek rombu wskazywał/.test((a.kroki[i + 1] || {}).tekst)) slupki.odsunietePo = (slupki.odsunietePo || 0) + 1; });
+      if (a.kroki.filter(k => /odsunąć, żeby nie przeszkadza/.test(k.tekst)).length !== (bezT(w.html).match(/odsunąć, żeby nie przeszkadza/g) || []).length) B("odsunięcie uchwytów: film ≠ ekran wyniku");
+      const ust = {}; let nak = null, bol = null, ile = 0;      // co pracownik naprawdę ustawił: uchwyt, nakładka i bolec przed użyciem opisane w kroku
+      a.kroki.forEach((k, i) => { const T = k.tekst, mR = /wskazywał (\d+) na podziałce/.exec(T), mN = /na (\d+) na podziałce (L[12])/.exec(T), mB = /(?:w gniazdo|do gniazda) (U1[24])/.exec(T);
+        if (/^Uchwyty z płaskownikami/.test(T)) { ile = k.plyty.length + (k.plk3 ? 1 : 0); const t = /wszystkie trzy/.test(T) ? 3 : /tylko dwa/.test(T) ? 2 : 1; if (t !== ile) B("liczba uchwytów w tekście ≠ 3D", `${kr(i)}: ${t} / ${ile}`); slupki[{ 3: "trzy", 2: "dwa", 1: "jeden" }[ile]]++; }
+        if (/zsunąć/.test(T)) { delete ust.plk; delete ust.plk2; bol = null; Object.keys(ust).forEach(x => delete ust[x]); a.kroki.slice(0, i).reverse().some(x => { x.plyty.forEach(p => { if (p.nazwa === "plk2") ust.plk2 = p.x; }); return true; }); }
+        if (mR) ust[k.odczyt] = +mR[1]; if (mN) nak = mN[1] + mN[2]; if (mB) bol = mB[1];
+        if (k.punch.length && !k.bezListwy) { k.nak.forEach(h => { const p = k.plyty.find(q => q.nazwa === h.plk); if (!p || ust[h.plk] !== p.x) B("uchwyt pracuje bez nastawy z tekstu", `${kr(i)}: ${h.plk} ${p && p.x}, ustawiony ${ust[h.plk]}`); });
+          if (!k.bolce[0] || k.bolce[0].id !== bol) B("bolec w innym gnieździe niż w tekście", kr(i)); if (!/L1$/.test(nak || "")) B("nakładka nie na L1 przy listwie", kr(i)); }
+        if (k.punch.length && k.bezListwy && !/L2$/.test(nak || "")) B("nakładka nie na L2 przy samym przymiarze", kr(i));
+        if (ile && !k.bezListwy && k.kat.on && k.plyty.length > 1 && k.plk3) { const x = k.plyty.map(p => p.x); if (!(k.plk3.x > Math.min(...x) && k.plk3.x < Math.max(...x))) B("środkowy uchwyt nie między skrajnymi", kr(i)); }
+        const Hx = k.plyta.Hb; [].concat(k.punch).forEach(p => { if (p.u < -TOL || p.u > Hx + TOL) B("punkt poza elementem", kr(i)); }); });
+    });
+  }
+  { let los = 7919 * (opcje.seed + 1); const r = n => { los = (los * 1103515245 + 12345) % 2147483648; return Math.floor(los / 65536) % n; }, z = l => l[r(l.length)];
+    for (let i = 0; i < (opcje.slupki || 700); i++) {
+      const odmiana = z(["zwykla", "zwykla", "zwykla", "narozna", "wneka"]), rown = odmiana === "wneka", wpu = !rown && r(4) === 0, bok = z([600, 640, 666, 700, 760, 1000, 1400, 1990, 2000, 2000, 2100, 2200, 2400]);
+      let nF = bok < 1000 ? 1 + r(2) : 1 + r(4); const blendy = rown && r(2) ? nF : 1, blendaH = rown && blendy === 1 ? z([bok, bok - 100]) : null, n = z([null, null, 3]);
+      const baza = blendaH || bok, dziura = bok >= 1990 && nF > 1 && !r(3) ? 1 + r(nF - 1) : 0, sr = (baza - (dziura ? 600 : 0)) / nF;
+      const fr = Array.from({ length: nF }, (_, j) => ({ H: j === nF - 1 && !dziura ? null : z([null, null, 713, 296, 355, Math.round(sr * 0.7), Math.round(sr) - 20, Math.round(sr) - 40]), ref: "front", v: j ? (j === dziura ? 600 : 3) : bok >= 1990 && nF === 1 && !r(3) ? 1200 : !rown && !wpu && !r(6) ? -50 : null, n: z([n, null]), odlG: z([null, 100, 142, 200]), odlD: z([null, 100, 142, 200]), sr: null, H2: null, od2: 0 }));
+      if (odmiana === "narozna") fr.forEach(f => { if (!r(4)) { f.od2 = z([-10, 12]); } });
+      const prod = rown ? z(["gtv", "blum"]) : undefined, prow = prod === "gtv" ? "krzyz" : z(["krzyz", "prosty"]);
+      const o = { co: "zawiasy", szafka: "slupek", odmiana, strona: z(["lewe", "prawe"]), bok, nF, frontow: nF > 1 ? "kilka" : "jeden", blendy, blendaH, blendaB: bok, fr, prow, prod, kat: odmiana === "narozna" ? "155" : rown ? "rown" : z(["std", "std", "mini"]), etap: odmiana === "narozna" ? 1 : undefined, el: rown ? "front" : "korpus", pol: rown ? "obok" : undefined, frontTyp: wpu ? "wpuszczany" : "nakladany", gr: 18 };
+      if (wpu && r(2)) Object.assign(o, { wienG: 28, wienD: 16, szcz: 2 });
+      try { slupek(o, `słupek ${opcje.seed}/${i}: ${JSON.stringify(Object.assign({}, o, { fr: fr.map(f => [f.H, f.v, f.n, f.odlG, f.odlD, f.od2].join("/")) }))}`); } catch (e) { blad("słupek: wyjątek", String(e.stack).slice(0, 300), [`${opcje.seed}/${i} ${JSON.stringify(o)}`]); }
+    } }
   window.APLIKACJA = A0;
   const hist = {}; ROZ.forEach(x => hist[x] = (hist[x] || 0) + 1);
-  return { hist, kombinacje: kombinacje.length, bledy: bledy.length ? bledy : [], typy, przyklad: kombinacje.slice(0, 3) };
+  return { slupki, zaokr, hist, kombinacje: kombinacje.length, bledy: bledy.length ? bledy : [], typy, przyklad: kombinacje.slice(0, 3) };
 };

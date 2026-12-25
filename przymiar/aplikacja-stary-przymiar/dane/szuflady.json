@@ -1,0 +1,3318 @@
+{
+ "opis": "Dane kreatora szuflad. Otwory od przodu i wysokości z pliku TERAZ W PRACY/DANE - szuflady wszystkich producentów.md (09.12) – tylko systemy z pełnymi danymi (✅). typ: sys – otwór systemowy, b – otwór biały (wkręt do płyty), opc – opcjonalny (* / ** w katalogu). Pola \"spr\": false to założenia do potwierdzenia.",
+ "wspolne": {
+  "szczelina": {
+   "mm": 3,
+   "spr": true,
+   "skad": "Ustalenie z 04.12: szczeliny między frontami 3 mm, pod pierwszym frontem 3 mm."
+  },
+  "bazy": {
+   "lista": [
+    {
+     "s": 60,
+     "kod": "U9"
+    },
+    {
+     "s": 346,
+     "kod": "U10"
+    },
+    {
+     "s": 632,
+     "kod": "U11"
+    }
+   ],
+   "spr": true,
+   "skad": "Bazy pinów 60 / 346 / 632 od spodu korpusu (decyzja Pana Adama 13.12, wcześniej 343 / 626). Na drugim boku listwa stoi 6 mm wyżej (60 + 632 = 686 + 6), przymiar opiera się o wieniec – osie 60 / 346 / 632 na obu bokach."
+  },
+  "osNadDolemFrontu": {
+   "mm": 57,
+   "spr": true,
+   "skad": "Ustalenie 12.12 (koordynacja z Panem Adamem): oś prowadnicy = dolna krawędź frontu + 57. Zgodne z pinami 60 / 346 / 632: szczelina 3 pod pierwszym frontem, 3 + 57 = 60; fronty 283 → 289 + 57 = 346, 575 + 57 = 632."
+  },
+  "tolerancjaBazy": {
+   "mm": 4,
+   "spr": false,
+   "skad": "Jeśli policzona oś różni się od bazy pinu najwyżej o 4 mm, używa się pinu (ustalenie sprzed 13.12; od 13.12 bazy 346 / 632 trafiają dokładnie w fronty 283 + 283). Do potwierdzenia przez Pana Adama."
+  },
+  "pierwszyOtwor": {
+   "mm": 37,
+   "kod": "O7",
+   "spr": true,
+   "skad": "Pierwszy otwór prowadnicy 37 mm od przedniej krawędzi boku (Blum i GTV)."
+  },
+  "wysokoscKorpusu": 720,
+  "glebokoscBoku": 510,
+  "gruboscFrontu": 18,
+  "gruboscWienca": {
+   "mm": 18,
+   "spr": false,
+   "skad": "Przyjęta grubość wieńca dolnego 18 mm – producenci podają wysokość od górnej powierzchni wieńca."
+  },
+  "zrodloDanych": "TERAZ W PRACY/DANE - szuflady wszystkich producentów.md (09.12)",
+  "dwaOtwory": {
+   "spr": true,
+   "skad": "Pan Adam 09.12: punktuje się tylko 2 otwory na prowadnicę – pierwszy 37 i jeden mniej więcej w połowie długości (otwór z tabeli producenta najbliżej NL/2). Resztę wkrętów montażysta przykręca sam."
+  },
+  "cofnieciePodwojne": {
+   "mm": 5,
+   "spr": false,
+   "skad": "Pan Adam 09.12: szuflada wewnętrzna za dodatkowym frontem – otwory cofnięte ok. 5 mm w głąb; do potwierdzenia."
+  }
+ },
+ "producenci": [
+  {
+   "id": "gtv",
+   "nazwa": "GTV",
+   "film": {
+    "url": "https://www.youtube.com/results?search_query=GTV+AXIS+PRO+monta%C5%BC",
+    "spr": false,
+    "opis": "Placeholder – link do filmu montażowego do podania przez Pana Adama."
+   },
+   "systemy": [
+    {
+     "id": "axispro",
+     "nazwa": "AXIS PRO",
+     "opis": "system szuflad",
+     "prowadnice": [
+      {
+       "nl": "250–300",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 32,
+      "min": false
+     },
+     "skad": "GTV Axis_Pro_karta_techniczna.pdf s. 6–7",
+     "uwaga": "Karta podaje dwa rzędy otworów: 32 i 44 mm od wieńca. Drugiego rzędu nie wykonuje się (decyzja Pana Adama 09.12)."
+    },
+    {
+     "id": "modernbox",
+     "nazwa": "Modern Box",
+     "opis": "system szuflad, 40 kg",
+     "prowadnice": [
+      {
+       "nl": "250",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": true
+     },
+     "skad": "Katalog GTV s. 196, 207 (plik DANE – szuflady, rozdz. 2.6)",
+     "uwaga": "Wysokość: minimum 33 mm od wieńca. Pozycja otworów dla szuflady wewnętrznej – brak w katalogu."
+    },
+    {
+     "id": "modernboxsq",
+     "nazwa": "Modern Box Square",
+     "opis": "system szuflad, 40 kg",
+     "prowadnice": [
+      {
+       "nl": "250",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": true
+     },
+     "skad": "Katalog GTV s. 214–215 (rozdz. 2.7)"
+    },
+    {
+     "id": "modernboxpro",
+     "nazwa": "Modern Box PRO",
+     "opis": "system szuflad, 40 kg",
+     "prowadnice": [
+      {
+       "nl": "300–400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": false
+     },
+     "skad": "Katalog GTV s. 184–190 (rozdz. 2.8)",
+     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie wykonuje się). Szuflada wewnętrzna: wkręt w drugi otwór – 46 mm od krawędzi (37 + 9)."
+    }
+   ],
+   "wPrzygotowaniu": [
+    "Modern Slide PRO",
+    "Modern Slide 3D",
+    "Modern Slide GCHX",
+    "prowadnice kulkowe H45",
+    "Metalbox (brak wysokości)"
+   ]
+  },
+  {
+   "id": "blum",
+   "nazwa": "Blum",
+   "film": {
+    "url": "https://www.youtube.com/@BlumWorld",
+    "spr": false,
+    "opis": "Placeholder – link do filmu montażowego do podania przez Pana Adama."
+   },
+   "systemy": [
+    {
+     "id": "legrabox750",
+     "nazwa": "LEGRABOX",
+     "opis": "profil 750, 40 kg",
+     "prowadnice": [
+      {
+       "nl": "270",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400–500",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550–600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": true
+     },
+     "skad": "Blum katalog 2024-2025 s. 248, 201, 592"
+    },
+    {
+     "id": "legrabox753",
+     "nazwa": "LEGRABOX",
+     "opis": "profil 753, 70 kg",
+     "prowadnice": [
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        },
+        {
+         "d": 453,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": true
+     },
+     "skad": "Blum katalog 2024-2025 s. 248",
+     "uwaga": "Dodatkowy otwór opcjonalny (**) bez wymiaru w katalogu – pominięty."
+    },
+    {
+     "id": "movento760",
+     "nazwa": "MOVENTO",
+     "opis": "prowadnica 760H, 40 kg",
+     "prowadnice": [
+      {
+       "nl": "250–270",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–320",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "380–480",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500 / 520",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550 / 600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 428, 429, 592",
+     "uwaga": "Przy montażu przed złożeniem korpusu wysokość 39. NL 550 / 600: otwór opcjonalny (**) bez wymiaru – pominięty."
+    },
+    {
+     "id": "movento766",
+     "nazwa": "MOVENTO",
+     "opis": "prowadnica 766H, 60 / 70 kg",
+     "prowadnice": [
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650–750",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 28.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        },
+        {
+         "d": 453,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 428",
+     "uwaga": "Otwór opcjonalny (**) bez wymiaru – pominięty."
+    },
+    {
+     "id": "tandem560",
+     "nazwa": "TANDEM",
+     "opis": "560H, 30 kg, pełny wysuw",
+     "prowadnice": [
+      {
+       "nl": "250–270",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–380",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400–420",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–480",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–550",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        }
+       ]
+      },
+      {
+       "nl": "600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 37,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 460, 592"
+    },
+    {
+     "id": "tandem561",
+     "nazwa": "TANDEM",
+     "opis": "561H, pełny wysuw",
+     "prowadnice": [
+      {
+       "nl": "260",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "285",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "310–335",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "360–385",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "410",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "435–485",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "510–535",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 243.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        }
+       ]
+      },
+      {
+       "nl": "560",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "b"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 37,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 460, 592"
+    },
+    {
+     "id": "tandem550",
+     "nazwa": "TANDEM",
+     "opis": "550H, częściowy wysuw",
+     "prowadnice": [
+      {
+       "nl": "270",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–450",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 147.0,
+         "typ": "b"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–550",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        }
+       ]
+      },
+      {
+       "nl": "600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 37,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 460, 592"
+    },
+    {
+     "id": "tandem551",
+     "nazwa": "TANDEM",
+     "opis": "551H, częściowy wysuw",
+     "prowadnice": [
+      {
+       "nl": "260–285",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "310–435",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 147.0,
+         "typ": "b"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "460–485",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "510–535",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        }
+       ]
+      },
+      {
+       "nl": "560",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 284.0,
+         "typ": "b"
+        },
+        {
+         "d": 325.0,
+         "typ": "b"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 37,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 460, 592"
+    },
+    {
+     "id": "tandembox578",
+     "nazwa": "TANDEMBOX antaro",
+     "opis": "profil 578, 30 kg",
+     "prowadnice": [
+      {
+       "nl": "270",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 115.0,
+         "typ": "b"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133.0,
+         "typ": "b"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133.0,
+         "typ": "b"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165.0,
+         "typ": "b"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–600",
+       "otwory": [
+        {
+         "d": 19.0,
+         "typ": "opc"
+        },
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293.0,
+         "typ": "b"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 36,
+      "min": false
+     },
+     "skad": "Blum katalog 2024-2025 s. 334, 592"
+    },
+    {
+     "id": "metabox320",
+     "nazwa": "METABOX",
+     "opis": "profil 320, 25 kg",
+     "prowadnice": [
+      {
+       "nl": "270",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 453,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 517,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 54,
+      "min": true
+     },
+     "skad": "Blum katalog 2024-2025 s. 361, 343",
+     "uwaga": "Z BLUMOTION wysokość +2 mm."
+    }
+   ],
+   "wPrzygotowaniu": [
+    "TANDEMBOX antaro 576 (65 kg)",
+    "TANDEMBOX intivo"
+   ]
+  },
+  {
+   "id": "hettich",
+   "nazwa": "Hettich",
+   "film": {
+    "url": "https://www.youtube.com/@HettichGroup",
+    "spr": false,
+    "opis": "Placeholder – link do filmu montażowego do podania przez Pana Adama."
+   },
+   "systemy": [
+    {
+     "id": "actro5d",
+     "nazwa": "Actro 5D",
+     "opis": "XS / L, 10–40 kg (też Actro YOU)",
+     "prowadnice": [
+      {
+       "nl": "250, 270, 300",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "320–420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "480",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650–750",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": false
+     },
+     "skad": "Hettich „Technik für Möbel” s. 355"
+    },
+    {
+     "id": "actro5dxl",
+     "nazwa": "Actro 5D XL",
+     "opis": "70 kg",
+     "prowadnice": [
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650–750",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 453,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": false
+     },
+     "skad": "Hettich „Technik für Möbel” s. 355"
+    },
+    {
+     "id": "arcitech",
+     "nazwa": "ArciTech",
+     "opis": "system szuflad",
+     "prowadnice": [
+      {
+       "nl": "270",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350 / 400 / 450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": false
+     },
+     "skad": "Hettich MTA 9 349 626 00 (15.01.2024) s. 1",
+     "uwaga": "Wersja XL: dodatkowy wkręt na wysokości 52,5 – nie ujęty."
+    },
+    {
+     "id": "quadrov6p",
+     "nazwa": "Quadro V6+",
+     "opis": "prowadnica, pełny wysuw",
+     "prowadnice": [
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "380",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400–420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–480",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "580–600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": null,
+     "skad": "Hettich MTA 929782400 QV6plus (rozdz. 3.3)",
+     "uwaga": "Wysokość: 42 mm od spodu prowadnicy – instrukcja nie podaje odległości od wieńca (w katalogu Atira 42 od wieńca)."
+    },
+    {
+     "id": "quadro4dv6",
+     "nazwa": "Quadro 4D V6",
+     "opis": "prowadnica, pełny wysuw",
+     "prowadnice": [
+      {
+       "nl": "250",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 147,
+         "typ": "sys"
+        },
+        {
+         "d": 179,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "280",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "380–420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–480",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "opc"
+        }
+       ]
+      },
+      {
+       "nl": "580–600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": null,
+     "skad": "Hettich MTA 918608201 QV64D (rozdz. 3.4)",
+     "uwaga": "Wysokość: 38 mm od spodu prowadnicy – bez wymiaru od wieńca."
+    },
+    {
+     "id": "quadro25",
+     "nazwa": "Quadro 25",
+     "opis": "prowadnica, częściowy wysuw",
+     "prowadnice": [
+      {
+       "nl": "250–300",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "320–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "380–420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–480",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–520",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 34,
+      "min": false
+     },
+     "skad": "Hettich MTA 929755700 Quadro 25 EB20 (rozdz. 3.5)",
+     "uwaga": "29 mm od spodu prowadnicy + 5 mm nad wieńcem = 34 mm."
+    },
+    {
+     "id": "atira25",
+     "nazwa": "InnoTech Atira – Quadro 25",
+     "opis": "system szuflad, 25 kg",
+     "prowadnice": [
+      {
+       "nl": "260",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "420–520",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 34,
+      "min": false
+     },
+     "skad": "Hettich katalog InnoTech Atira 2016 s. 108–109 (rozdz. 3.6)",
+     "uwaga": "Szuflada wewnętrzna: wkręt dalej 37 mm od krawędzi, prowadnica cofnięta o 9."
+    },
+    {
+     "id": "atirav6",
+     "nazwa": "InnoTech Atira – Quadro V6",
+     "opis": "system szuflad, 30 kg",
+     "prowadnice": [
+      {
+       "nl": "260–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "470–520",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 37,
+      "min": false
+     },
+     "skad": "Hettich katalog InnoTech Atira 2016 s. 110–111 (rozdz. 3.6)",
+     "uwaga": "Szuflada wewnętrzna: wkręt dalej 37 mm od krawędzi, prowadnica cofnięta o 9."
+    },
+    {
+     "id": "atirav6p",
+     "nazwa": "InnoTech Atira – Quadro V6+",
+     "opis": "system szuflad, 50 kg",
+     "prowadnice": [
+      {
+       "nl": "350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "420",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "470–520",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 42,
+      "min": false
+     },
+     "skad": "Hettich katalog InnoTech Atira 2016 s. 112–113 (rozdz. 3.6)",
+     "uwaga": "Szuflada wewnętrzna: wkręt dalej 37 mm od krawędzi, prowadnica cofnięta o 9."
+    }
+   ],
+   "wPrzygotowaniu": []
+  },
+  {
+   "id": "grass",
+   "nazwa": "Grass",
+   "film": {
+    "url": "https://www.youtube.com/@GrassGmbH",
+    "spr": false,
+    "opis": "Placeholder – link do filmu montażowego do podania przez Pana Adama."
+   },
+   "systemy": [
+    {
+     "id": "dynapro40",
+     "nazwa": "Dynapro",
+     "opis": "pełny wysuw 40 kg",
+     "prowadnice": [
+      {
+       "nl": "250–320",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350–450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "480–520",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "600",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        },
+        {
+         "d": 421,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": true
+     },
+     "skad": "Grass katalog Dynapro (EN) s. 13",
+     "uwaga": "Na rysunku jest też pozycja 28 od krawędzi (KV) – dodatkowa, nie ujęta."
+    },
+    {
+     "id": "novaproscala",
+     "nazwa": "Nova Pro Scala",
+     "opis": "system szuflad, 40 / 70 kg",
+     "prowadnice": [
+      {
+       "nl": "270 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–400 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–600 (40 / 70 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        },
+        {
+         "d": 357,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "650 (70 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        },
+        {
+         "d": 421,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 52,
+      "min": false
+     },
+     "skad": "Grass katalog s. 26, 45, 47, 59 (rozdz. 4.2)",
+     "uwaga": "Przypis katalogu: zalecane / minimum 49,5 mm, Tipmatic Soft-close 58 mm."
+    },
+    {
+     "id": "vionaro",
+     "nazwa": "Vionaro V8 / V13",
+     "opis": "system szuflad, 40 / 70 kg",
+     "prowadnice": [
+      {
+       "nl": "270–300 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 197,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "350–450 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "550 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 325,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "600 (40 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        },
+        {
+         "d": 421,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550 (70 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        },
+        {
+         "d": 10,
+         "typ": "opc"
+        },
+        {
+         "d": 28,
+         "typ": "opc"
+        },
+        {
+         "d": 284,
+         "typ": "opc"
+        },
+        {
+         "d": 380,
+         "typ": "opc"
+        }
+       ]
+      },
+      {
+       "nl": "600–650 (70 kg)",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 69,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 421,
+         "typ": "sys"
+        },
+        {
+         "d": 10,
+         "typ": "opc"
+        },
+        {
+         "d": 28,
+         "typ": "opc"
+        },
+        {
+         "d": 284,
+         "typ": "opc"
+        },
+        {
+         "d": 412,
+         "typ": "opc"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 38,
+      "min": true
+     },
+     "skad": "Grass katalog s. 239 (V8), s. 351 (V13) (rozdz. 4.3)",
+     "uwaga": "70 kg: dodatkowo otwory 10 i 28 z przodu oraz dolny rząd 284 / 380 / 412 – nie punktuje się ich (2 otwory na prowadnicę)."
+    }
+   ],
+   "wPrzygotowaniu": [
+    "Dynapro 50 kg"
+   ]
+  },
+  {
+   "id": "rejs",
+   "nazwa": "Rejs",
+   "film": {
+    "url": "",
+    "spr": false,
+    "opis": "Placeholder – link do filmu montażowego do podania przez Pana Adama."
+   },
+   "systemy": [
+    {
+     "id": "comfortboxplus",
+     "nazwa": "Comfort Box Plus",
+     "opis": "system szuflad",
+     "prowadnice": [
+      {
+       "nl": "250–270",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 133,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "300–350",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 165,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "500–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 389,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": true
+     },
+     "skad": "Rejs katalog s. 128 (rozdz. 6.2)",
+     "uwaga": "Szuflada wewnętrzna: otwór dalej 37 mm."
+    },
+    {
+     "id": "ultrabox",
+     "nazwa": "Ultra Box",
+     "opis": "system szuflad",
+     "prowadnice": [
+      {
+       "nl": "300–400",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 229,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        }
+       ]
+      },
+      {
+       "nl": "450–550",
+       "otwory": [
+        {
+         "d": 37,
+         "typ": "sys"
+        },
+        {
+         "d": 261,
+         "typ": "sys"
+        },
+        {
+         "d": 293,
+         "typ": "sys"
+        }
+       ]
+      }
+     ],
+     "wysokosc": {
+      "mm": 33,
+      "min": false
+     },
+     "skad": "Rejs katalog s. 125 (rozdz. 6.3)",
+     "uwaga": "Dwa rzędy: 33 i 49 mm od wieńca (drugiego rzędu nie wykonuje się). Szuflada wewnętrzna: 37 albo 46 mm – rysunki w katalogu niezgodne, do sprawdzenia."
+    }
+   ],
+   "wPrzygotowaniu": [
+    "Comfort Box (wysokość do sprawdzenia)",
+    "Metal Box",
+    "Comfort Slide Plus 3D"
+   ]
+  }
+ ],
+ "kodyPlaskownika": {
+  "37": "O7",
+  "69": "O8",
+  "101": "O9",
+  "133": "O10",
+  "165": "O11",
+  "197": "O12",
+  "229": "O13",
+  "261": "O14"
+ },
+ "kodyPrzymiaru": {"5": "O15", "16": "O16", "37": "O17", "69": "O18", "101": "O19", "133": "O20", "165": "O21", "197": "O22", "229": "O23", "250": "O27", "261": "O28"},
+ "bolec": [
+  {
+   "kod": "U12",
+   "x": 7.5,
+   "koniec": "L"
+  },
+  {
+   "kod": "U13",
+   "x": 47.5,
+   "koniec": "L"
+  },
+  {
+   "kod": "U14",
+   "x": 678.5,
+   "koniec": "P"
+  },
+  {
+   "kod": "U15",
+   "x": 638.5,
+   "koniec": "P"
+  }
+ ],
+ "wPrzygotowaniu": [
+  "Häfele",
+  "Amix"
+ ]
+}

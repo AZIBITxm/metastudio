@@ -1,0 +1,267 @@
+{
+ "opis": "Dział Systemy podnośników: mocowanie frontu i podnośnika (bok korpusu) AVENTOS (zawiasy od 13.12 w zawiasy.json). Wymiary wyłącznie z TABELI USTAWIEŃ (08.12.2026), instrukcji Blum MD-029 (CLIP top), MD-005 (HK-S), MD-007 (HK-XS), MD-039 (HK top) i katalogu Blum 2024. Pozycje otworów i kołków przyrządu liczone z modelu listwy kątowej (js/modele.js). spr: false = do potwierdzenia przez Pana Adama.",
+ "wspolne": {
+  "nalozenie": {
+   "mm": 16,
+   "spr": true,
+   "skad": "założenie projektu: płyta 18, nałożenie frontu 16 (FAo = SFA = 16)"
+  },
+  "szczelina": {
+   "mm": 2,
+   "spr": true,
+   "skad": "HK-S: 78 − F, przy szczelinie F = 2 mm wychodzi 76"
+  },
+  "frontKlapa": {
+   "H": 360,
+   "W": 596
+  }
+ },
+ "aventos": [
+  {
+   "id": "hks",
+   "nazwa": "AVENTOS HK-S",
+   "s": "mała klapa uchylna do góry",
+   "typ": "kat",
+   "kolki": "U6",
+   "punkty": "HK",
+   "odBoku": 28.5,
+   "spr": true,
+   "skad": "Blum MD-005 (HK-S, rozwiązania standardowe s. 6): 2 wkręty w rozstawie 32, 78 − F od góry frontu, SFA + 12,5 od boku",
+   "bok": {
+    "rzedy": [
+     {
+      "odGory": 74,
+      "ustal": "trzpień stopki C w otworze 74"
+     }
+    ],
+    "odPrzodu": [
+     37,
+     101
+    ],
+    "spr": true,
+    "skad": "Blum MD-005 (HK-S)"
+   }
+  },
+  {
+   "id": "hktop",
+   "nazwa": "AVENTOS HK top",
+   "s": "klapa uchylna do góry",
+   "typ": "kat",
+   "kolki": "U5",
+   "punkty": "HK",
+   "odBoku": 28.5,
+   "spr": true,
+   "skad": "Blum MD-039: 62 + FAo od góry frontu, rozstaw 32, SFA + 12,5 od boku",
+   "uwaga": "Katalog Blum pokazuje 62,5 zamiast 62 – do potwierdzenia przez Pana Adama.",
+   "bok": {
+    "rzedy": [
+     {
+      "odGory": 36,
+      "ustal": "trzpień stopki C w otworze 36"
+     }
+    ],
+    "odPrzodu": [
+     37,
+     69,
+     133,
+     165
+    ],
+    "spr": false,
+    "skad": "Blum katalog 2024 s. 48",
+    "uwaga": "Wymiar 36 – do potwierdzenia: czy liczony od górnej krawędzi boku, czy od spodu wieńca górnego."
+   }
+  },
+  {
+   "id": "hkxs",
+   "nazwa": "AVENTOS HK-XS",
+   "s": "mała klapa uchylna na zawiasach",
+   "wyjasnienie": "To są otwory pod podnośnik AVENTOS HK-XS, czyli mechanizm małej klapy, która otwiera się do góry na zawiasach. To nie jest wiercenie zawiasu do drzwi. Zawiasy drzwiowe – w wyborze „Zawiasy Blum CLIP top”.",
+   "typ": "kat",
+   "kolki": "U2",
+   "punkty": "XS",
+   "odBoku": 31.5,
+   "spr": false,
+   "skad": "Blum MD-007: 125,5 + D + K + FAo od góry frontu, rozstaw 32, SFA + 15,5 od boku",
+   "uwaga": "Na listwie kątowej wychodzi 141,5 i 173,5 od góry frontu, czyli wzór Blum przy D + K = 0. Wartości D i K zależą od zawiasu i frontu – do potwierdzenia przed wierceniem.",
+   "bok": {
+    "pion": true,
+    "odWienca": true,
+    "rzedy": [
+     {
+      "odGory": 137,
+      "ustal": null
+     },
+     {
+      "odGory": 169,
+      "ustal": null
+     }
+    ],
+    "odPrzodu": [
+     37
+    ],
+    "spr": false,
+    "skad": "Blum MD-007 (HK-XS)",
+    "uwaga": "Dwa otwory jeden nad drugim, 37 mm od przedniej krawędzi: górny 137 + D + K pod wieńcem, drugi 32 mm niżej. D i K zależą od zawiasu i frontu. Przyrządu na ten podnośnik jeszcze nie ma – do decyzji."
+   }
+  },
+  {
+   "id": "hl",
+   "nazwa": "AVENTOS HL top",
+   "s": "klapa podnoszona do góry",
+   "typ": "plk",
+   "warianty": [
+    {
+     "id": "3200",
+     "t": "Ramię 22L3200",
+     "wymiar": 129,
+     "bolec": 1,
+     "odczyt": 139
+    },
+    {
+     "id": "3500",
+     "t": "Ramię 22L3500",
+     "wymiar": 169,
+     "bolec": 1,
+     "odczyt": 179
+    },
+    {
+     "id": "3800",
+     "t": "Ramię 22L3800",
+     "wymiar": 219,
+     "bolec": 1,
+     "odczyt": 229
+    },
+    {
+     "id": "3900",
+     "t": "Ramię 22L3900",
+     "wymiar": 272,
+     "bolec": 1,
+     "odczyt": 282
+    }
+   ],
+   "pytanie": "Które ramię podnośnika HL?",
+   "spr": true,
+   "skad": "Blum katalog 2024 s. 42: 113 / 153 / 203 / 256 + FAo od góry frontu",
+   "bok": {
+    "rzedy": [
+     {
+      "odGory": 63,
+      "ustal": "trzpień stopki C w otworze 63"
+     },
+     {
+      "odGory": 127,
+      "ustal": "trzpień stopki C w otworze 127 albo nowy pin listwy kątowej 137 / 549 – czeka na decyzję"
+     }
+    ],
+    "odPrzodu": [
+     101,
+     229
+    ],
+    "spr": true,
+    "skad": "Blum katalog 2024 s. 42"
+   }
+  },
+  {
+   "id": "hs",
+   "nazwa": "AVENTOS HS top",
+   "s": "klapa uchylno-podnoszona",
+   "typ": "plk",
+   "warianty": [
+    {
+     "id": "hs",
+     "t": "HS top",
+     "wymiar": 211,
+     "bolec": 1,
+     "odczyt": 221
+    }
+   ],
+   "spr": true,
+   "skad": "Blum katalog 2024 s. 36: 195 + FAo od góry frontu",
+   "bok": {
+    "rzedy": [
+     {
+      "odGory": 63,
+      "ustal": "trzpień stopki C w otworze 63"
+     },
+     {
+      "odGory": 127,
+      "ustal": "trzpień stopki C w otworze 127 albo nowy pin listwy kątowej 137 / 549 – czeka na decyzję"
+     }
+    ],
+    "odPrzodu": [
+     101,
+     229
+    ],
+    "spr": true,
+    "skad": "Blum katalog 2024 s. 36"
+   }
+  },
+  {
+   "id": "hf",
+   "nazwa": "AVENTOS HF top",
+   "s": "klapa składana na pół",
+   "typ": "plk",
+   "warianty": [
+    {
+     "id": "520",
+     "t": "Korpus 520–1200 mm",
+     "wymiar": 189,
+     "bolec": 1,
+     "odczyt": 199,
+     "bok": {
+      "rzedy": [
+       {
+        "odGory": 116,
+        "ustal": "trzpień stopki C w otworze 116"
+       },
+       {
+        "odGory": 180,
+        "ustal": "nowy pin listwy kątowej 190 / 456 – czeka na decyzję"
+       }
+      ],
+      "odPrzodu": [
+       101,
+       229
+      ],
+      "spr": true,
+      "skad": "Blum katalog 2024 s. 24"
+     }
+    },
+    {
+     "id": "480",
+     "t": "Korpus 480–519 mm",
+     "wymiar": 170,
+     "bolec": 1,
+     "odczyt": 180,
+     "bok": {
+      "rzedy": [
+       {
+        "odGory": 93.5,
+        "ustal": "podziałka – dla tego korpusu nie ma pinu"
+       },
+       {
+        "odGory": 157.5,
+        "ustal": "podziałka – dla tego korpusu nie ma pinu"
+       }
+      ],
+      "odPrzodu": [
+       101,
+       229
+      ],
+      "spr": true,
+      "skad": "Blum katalog 2024 s. 24"
+     }
+    }
+   ],
+   "pytanie": "Jaka wysokość korpusu?",
+   "spr": true,
+   "skad": "Blum katalog 2024 s. 24: od górnej krawędzi dolnego frontu"
+  }
+ ],
+ "uwagaPlk": "Wysokość otworów od górnej krawędzi frontu jest sprawdzona w katalogu Blum. Odległość otworów od bocznej krawędzi frontu i ich rozstaw dla HL, HS i HF nie są jeszcze odczytane z katalogu – do potwierdzenia. Dlatego aplikacja ustawia przyrząd, ale nie pokazuje jeszcze, które otwory punktować.",
+ "film": {
+  "url": "",
+  "spr": false
+ },
+ "uwagaBok": "Wymiary otworów w boku są z katalogu Blum. Przyrząd na bok korpusu jest w przygotowaniu: stopka C v2 i nowe piny listwy kątowej czekają na akceptację Pana Adama. Dlatego nie ma jeszcze instrukcji interaktywnej."
+}
