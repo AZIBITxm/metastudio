@@ -68,7 +68,7 @@
     else if (k.tryb === "spod") { q = Q_SPOD; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.v0 || 0, 0, F.H); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
-    if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na trzpieniach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
+    if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na bolcach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
     if (k.bok) pos.x -= BOKX;                       // ułożenie na boku szafki (obok frontu)
     if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
     if (k.obok) { if (k.tryb === "spod") pos.z += 140 * k.obok; else pos.x += k.hak ? 140 : -140; }        // odłożony obok frontu
@@ -345,7 +345,7 @@
 
   // ---------- etykiety i pierścienie ----------
   function clearFx() { rings.forEach(r => r.parent && r.parent.remove(r)); rings = []; labels.forEach(l => l.el.remove()); labels = []; otwEkr = []; }
-  function addRingKF(x, y, big) {        // pierścień na otworze listwy kątowej (w układzie listwy, na wierzchu płyty)
+  function addRingKF(x, y, big) {        // pierścień na otworze listwy (w układzie listwy, na wierzchu płyty)
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
     r.rotation.x = Math.PI / 2; r.position.set(x, 6.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); otwEkr.push(Object.assign(() => worldKF(x, y), { r: big ? 18 : 9 })); return r;
   }
@@ -485,7 +485,7 @@
     const pos = tgt.clone().addScaledVector(dir, dist);
     return { tgt: WR.localToWorld(tgt), pos: WR.localToWorld(pos) };
   }
-  // v117 (pkt 5, Pan Adam): krok z ustawianiem wymiaru – kamera z tego samego kierunku, ale listwa kątowa przy boku ekranu (lewy bok – lewy brzeg,
+  // v117 (pkt 5, Pan Adam): krok z ustawianiem wymiaru – kamera z tego samego kierunku, ale listwa przy boku ekranu (lewy bok – lewy brzeg,
   // prawy bok w lustrze – prawy), cały przymiar w kadrze, nad nim miejsce na dymek. Punkty: prz – płaskownik z elementem, lis – listwa przy nim.
   function punktyKadru(st, k) {
     const dr = !!(k.odczyt2 && plk2), p = dr ? st.plk2 : st.plk, z = (dr ? st.prz2 : st.prz) || {}, bezL = st.kat.czesc === "brak";
@@ -584,7 +584,7 @@
     (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v, r: p.r }));
     (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
-    // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
+    // v97 (Pan Adam): krok z bolcem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
     if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: widokKroku(b, k) }; }
     else flyTo(widokKroku(b, k), 1300);
     kadrAkt = KADR && (k.odczyt || k.odczyt2) ? { b, k } : null;
@@ -686,7 +686,7 @@
   E.V21 = V;
   E.debug = () => ({ ub, LI, labels, obrys, plk, plk2, R, S, cam, ctl, LG, gL, gP, states, steps, F, zawiasy });
   // v78: audyt (test/audyt-zawiasy.js) – dla każdego kroku pozycje w układzie FF (u, v): punktowanie, frez, wiertło, kreski,
-  // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan trzpieni; plus strona sceny i zawiasy
+  // płaskowniki (romb, otwory przymiaru z modelu przy aktualnym stanie), stan bolców; plus strona sceny i zawiasy
   E.audyt = function () {
     const ff = (kat, x, y, z) => { const p = kfToFf(kat, new THREE.Vector3(x, y, z), true); return { u: p.z, v: p.x }; };
     const bolceFF = st => {      // widoczne bolce (listwa przy froncie: otwory U; przymiar: bolec na końcu listwy) w FF
@@ -720,7 +720,7 @@
         znaki: (k.otwory || []).concat(k.punktuj || []).filter(h => h.x !== undefined && !h.kf3).map(h => ({ x: h.x, y: h.y, kod: h.kod || "" })), podswietl: k.podswietl || [] })) };
   };
 
-  // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
+  // ---------- pozycje otworów listwy z modelu (w układzie listwy) ----------
   // Na L: nazwy otworów z modelu. P jest lustrem L względem środka listwy: x_P = JOIN − x_L.
   const LH = D.L.holes;
   const byName = n => LH.filter(h => h.n === n).sort((a, b) => a.x - b.x);
@@ -728,7 +728,7 @@
     A: byName("A")[0], B: byName("B"),
     U6: byName("K100")[0], U7: byName("K142")[0], U8: byName("K200")[0], U5: byName("T-HK")[0], U2: byName("PL")[0],
     HK: byName("HK"), XS: byName("XS"),
-    UB1: byName("UB").slice(-1)[0], UB2: byName("UB")[2], UB3: byName("UB")[1], UB4: byName("UB")[0], O2: byName("AM")[0], W34: byName("M"), U12: byName("PL"), U34: byName("PM"),     // v82: zawias Ø26 (O2, W3 W4, trzpienie U3 U4) i 79T8500 (trzpienie U1 U2)
+    UB1: byName("UB").slice(-1)[0], UB2: byName("UB")[2], UB3: byName("UB")[1], UB4: byName("UB")[0], O2: byName("AM")[0], W34: byName("M"), U12: byName("PL"), U34: byName("PM"),     // v82: zawias Ø26 (O2, W3 W4, bolce U3 U4) i 79T8500 (bolce U1 U2)
   };
   E.otwor = function (nazwa, czesc) {      // → [{x, y, r}] w układzie listwy dla końca L albo P
     const src = L[nazwa]; if (!src) return [];
@@ -736,7 +736,7 @@
     return arr.map(h => ({ x: czesc === "P" ? JOIN - h.x : h.x, y: h.y, r: h.r }));
   };
   E.JOIN = JOIN; E.BOKX = BOKX;
-  // 12.12: otwór elementu uzupełniającego (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
+  // 12.12: otwór nakładki (ząb prowadnika krzyżowego) w układzie listwy, gdy romb płaskownika stoi na s, a przymiar (wariant A) na kresce setv
   E.otworPrzymiara = function (kod, s, setv) {
     const i = SZ.TAB_TXT.findIndex(t => t[0] === kod); if (i < 0) return null;
     const h = SZ.TAB_HOLES[{ O29: 0, O30: 1, O31: 2, O32: 3 }[kod]];

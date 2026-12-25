@@ -336,7 +336,7 @@ window.SLUPKI = function (c) {
     const e2 = etap2(), G = grupyFrontow(e2), policz = () => G.map(g => dlaFrontu(g.q[0], e2, c.scenZawias)); let S = policz();
     if (S.some(s => /UB2/.test(s.wynik.geo.boczne))) S = zOdp({ ub2: true }, policz);      // jeden krótki front – te same bolce przy krawędzi we wszystkich, bez przekładania
     S.forEach((s, gi) => { s.grupa = G[gi]; });
-    // trzpienie i bolce na obu końcach listwy: zbliżenie na jeden koniec, potem cała listwa – podpisy obu końców w kadrze
+    // bolce i bolce na obu końcach listwy: zbliżenie na jeden koniec, potem cała listwa – podpisy obu końców w kadrze
     S.forEach(s => s.kroki.forEach(k => {
       const o = (k.otwory || []).filter(h => h.duzy && h.kod); if (o.length < 2 || !k.zblizenie || !k.widok.kf) return;
       k.widok = { kf: [(o[0].x + o[o.length - 1].x) / 2, (o[0].y + o[o.length - 1].y) / 2], odl: 1000 };

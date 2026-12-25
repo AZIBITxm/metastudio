@@ -2,7 +2,7 @@
 // Ścieżka (karta 01b, szkic v2 zaakceptowany 13.12): rodzaj zawiasu → rodzaj frontu → strona zawiasów → wysokość boku
 // → wysokość frontu → odległość frontu od dolnej krawędzi szafki → górny zawias → dolny zawias → „Mocowanie”: Prowadnik / Zawias
 // → wynik: Przyrząd 1 (od góry) i Przyrząd 2 (od dołu) – tylko nastawy + „Instrukcja interaktywna”.
-// Pełny przyrząd = zawsze dwie listwy kątowe skręcone razem (686) – pytanie „Czym pracujemy?” odpadło.
+// Pełny przyrząd = zawsze listwa główna 1L + 1P (686) – pytanie „Czym pracujemy?” odpadło.
 // Dane: dane/zawiasy.json. Silnik 3D: js/fronty-silnik.js (wspólny z podnośnikami). Ekrany i odtwarzacz: js/app.js.
 (function () {
   "use strict";
@@ -174,14 +174,14 @@
       return svg("0 0 82 70", b);
     },
 
-    // ---------- wynik: rysunki z pinami ----------
+    // ---------- wynik: rysunki ----------
     // front od wewnątrz, listwa przy krawędzi zawiasów, bolce (czarne) oparte o krawędź, otwory (pomarańczowe)
     wynikFront(w) {
       const PX = Math.min(0.42, 330 / w.H), Wd = Math.round(446 * PX), H = w.H * PX, y0 = 34;
       const lewa = !w.hak, x0 = lewa ? 130 : 400 - 130 - Wd;            // od wewnątrz: zawiasy „po prawej” leżą po lewej
       const kr = lewa ? x0 : x0 + Wd, sg = lewa ? 1 : -1;            // krawędź frontu po stronie zawiasów; sg – w głąb frontu
       const k = PX * 1.15, LW = 55 * k, LL = Math.min(686 * PX, H + 10);                  // listwa v21: 55 mm, 11 mm wystaje poza boczną krawędź frontu
-      const G = w.geo || { cup: 22.5, wkrY: 32, wkrX: 22.5, fi: 35, trz: [], dv: 0, bolD: 24 }, dvR = G.dv + 11;      // v82: Ø26 / 79T8500 – listwa przesunięta na trzpieniach
+      const G = w.geo || { cup: 22.5, wkrY: 32, wkrX: 22.5, fi: 35, trz: [], dv: 0, bolD: 24 }, dvR = G.dv + 11;      // v82: Ø26 / 79T8500 – listwa przesunięta na bolcach
       const lx = (lewa ? kr : kr - LW) - sg * dvR * k, bx = kr + sg * G.bolD * k;
       let b = r(x0, y0, Wd, H, DREWNO, CZ, 1.6, 2) + t(x0 + Wd / 2, y0 + H + 38, `front od wewnątrz · ${fmt(w.H)} mm`, { fs: 11, c: SZ, fw: 500 });
       if (!w.jednym) b += at(r(lx, y0 + H + 5 - LL, LW, LL, "none", "#8f969e", 1.2, 2), `stroke-dasharray="5 3"`);
@@ -197,7 +197,7 @@
         b += c(x, y, G.fi / 2 * k, ORJ, OR, 2.2) + c(x + sg * dw * k, y - G.wkrX * k, 2, OR, OR) + c(x + sg * dw * k, y + G.wkrX * k, 2, OR, OR);
         b += t(x + sg * 26 * k + sg * 6, y + 5, w.otw || "O1", { fs: 13, fw: 800, c: OR, a: lewa ? "start" : "end" });
       });
-      (w.srodek || []).forEach(zd => {                     // środkowe zawiasy – przerywaną linią (bez pinów), wymiar od dołu frontu
+      (w.srodek || []).forEach(zd => {                     // środkowe zawiasy – przerywaną linią (bez bolców), wymiar od dołu frontu
         const u = w.H - zd, y = y0 + u * PX, x = kr + sg * G.cup * k, dx = lewa ? x0 + Wd + 22 : x0 - 22;
         b += c(x, y, G.fi / 2 * k, ORJ, OR, 2, "4 3") + l(x, y, dx, y, SZ, 0.8, "3 2");
         b += t(dx + (lewa ? 7 : -7), y + 5, `${fmt(zd)} mm od dołu`, { fs: 12, fw: 700, c: OR, a: lewa ? "start" : "end" });
@@ -209,8 +209,6 @@
       const sz = (w.srodek || []).length ? 50 : 0;      // v21: miejsce na wymiar środkowego zawiasu (był ucięty)
       return svg(`${lewa ? 0 : -sz} 0 ${400 + sz} ${Math.round(H + 78)}`, b, "rysunek");
     },
-    // bok szafki od wewnątrz (przód po lewej): listwa kątowa przy przedniej krawędzi, bolec o górę boku,
-    // płaskownik z elementem uzupełniającym, otwory płytki O29 i O30 (pomarańczowe)
     // v21: narożnik boku od wewnątrz – listwa przed krawędzią, uchwyt na nastawie, nakładka i dwa zaznaczane otwory
     wynikProwadnik21(p) {
       const k = Math.min(1.1, 200 / (p.os + 42)), x0 = 158, BW = 250, BH = Math.max(150, (p.os + 56) * k), W = 420, y0 = 42, H = y0 + BH + 16;
@@ -268,7 +266,7 @@
   // środkowe zawiasy (3+): od dolnej krawędzi frontu, z ekranu „Zawiasy – od dołu frontu”
   const srodkowe = () => (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []);
 
-  // ułożenie listwy kątowej na krawędzi frontu dla otworu bolca (koniec L albo P listwy)
+  // ułożenie listwy na froncie dla otworu bolca (koniec L albo P listwy)
   // gora: true – bolec o górną krawędź; hak: 0 – krawędź v = 0 (zawiasy po prawej, patrząc z przodu), 1 – krawędź v = W
   function ulozenie(czesc, kod, H, gora, hak) {
     const k = S().otwor(kod, czesc)[0], plus = gora === !hak, e = plus ? k.x + k.r : k.x - k.r;
@@ -310,7 +308,7 @@
     const kodG = kodOdl(dG) || "U6", kodD = kodOdl(dD) || "U6", kod = kodG;   // front (Zawias) – tylko odległości z otworem bolca w listwie
     const gor = ulozenie(koniecDla(true, hak), kodG, H, true, hak), dol = ulozenie(koniecDla(false, hak), kodD, H, false, hak);
     const cz = { g: koniecDla(true, hak), d: koniecDla(false, hak) };
-    // v82: Ø26 – otwory O2 + W3 W4, listwa na trzpieniach U3 U4 (12 mm od krawędzi); 79T8500 – O1 + W1 W2 na trzpieniach U1 U2 (10 mm)
+    // v82: Ø26 – otwory O2 + W3 W4, listwa na bolcach U3 U4 (12 mm od krawędzi); 79T8500 – O1 + W1 W2 na bolcach U1 U2 (10 mm)
     const KO = kolki(), oP = mini() ? ["O2", "W34"] : ["A", "B"], oN = mini() ? "O2" : "O1", dv = KO ? KO.s : 0;
     const otw = cze => [S().otwor(oP[0], cze)[0]].concat(S().otwor(oP[1], cze)).map((h, i) => ({ x: h.x, y: h.y, kod: kodV(h) }));     // v21: O1 + O7 O8 albo O2 + O9 O10
     if (dv) { gor.kat.dv = dv; dol.kat.dv = dv; }
@@ -331,12 +329,12 @@
       film: { url: q.Z.film.url, spr: q.Z.film.spr, opis: "film Blum – w przygotowaniu" } }, extra);
   }
 
-  // ---------- scenariusz: Zawias (otwory we froncie) – 2 listwy kątowe skręcone razem (14.12 rano: Z6, Z9, Z10) ----------
+  // ---------- scenariusz: Zawias (otwory we froncie) – listwa główna 1L + 1P (14.12 rano: Z6, Z9, Z10) ----------
   // Górny i dolny zawias: oba bolce od razu (tyle na górę, tyle na dół), najpierw góra, potem dół. Środkowe zawiasy
   // i odległości bez otworu bolca – kreski ołówkiem na krawędzi frontu, listwa bez bolców, środek O1 na kresce.
   function scenZawias() {
     const q = policz(), { Z, hak, H, W, gor, dol, pG, pD, vOf, cupG, cupD, jednym, KO, oN, dv } = q;
-    // v82: Ø26 i 79T8500 – trzpienie Ø5 na obu końcach listwy (U3 U4 / U1 U2), oparte o boczną krawędź frontu
+    // v82: Ø26 i 79T8500 – bolce Ø5 na obu końcach listwy (U3 U4 / U1 U2), oparte o boczną krawędź frontu
     const trzH = KO ? [q.cz.g, q.cz.d].map(c => S().otwor(mini() ? "U34" : "U12", c)).reduce((a, b) => a.concat(b), []) : [];
     q.trz = trzH.map(h => ({ x: h.x, y: h.y }));
     const tOn = v => [null, null].concat(trzH.map(() => ({ on: v })));
@@ -346,10 +344,10 @@
     const zl = (odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, r1(H - odp.odlG)]).slice();        // od dołu frontu
     const kreski = zl.map((z, i) => ({ z, u: r1(H - z), bolec: (i === zl.length - 1 && kG) || (i === 0 && kD) ? true : false })).filter(x => !x.bolec);
     const wn = odp.odmiana === "wneka", kroki = [], K = o => kroki.push(o), cel = wn ? { u: H / 2, v: vOf(30), odl: Math.max(1700, H * 2.3) } : { u: H / 2, v: W / 2 - 110, odl: Math.max(1900, H * 2.5) };     // v90: wnękowa – kamera na przymiarze
-    // v95 (nadzór): listwa odłożona obok frontu – kamera na listwie, etykiety bolców i trzpieni w kadrze przy 375 px
-    // v97 (Pan Adam): przy wkładaniu bolca / trzpienia – zbliżenie na otwór listwy, potem widok ogólny
+    // v95 (nadzór): listwa odłożona obok frontu – kamera na listwie, etykiety bolców w kadrze przy 375 px
+    // v97 (Pan Adam): przy wkładaniu bolca / bolcówa – zbliżenie na otwór listwy, potem widok ogólny
     const zbl = h => ({ kf: [h.x, h.y], odl: 240 });
-    const zblT = i => ({ kf: [(q.trz[i].x + q.trz[i + 1].x) / 2, q.trz[i].y], odl: 230 });     // v120 (B9, B14): trzpienie – zbliżenie na jeden, potem na drugi koniec listwy
+    const zblT = i => ({ kf: [(q.trz[i].x + q.trz[i + 1].x) / 2, q.trz[i].y], odl: 230 });     // v120 (B9, B14): bolce – zbliżenie na jeden, potem na drugi koniec listwy
     const celO = KO ? { u: H / 2, v: vOf(22) + (hak ? 140 : -140), odl: cel.odl } : cel;
     if (odp.odmiana === "narozna" && odp.etap === 2) K({ tekst: "Etap 2, część 3 – puszki w drugim froncie. Prowadniki na pierwszym froncie są już zaznaczone. Drugi front (front łamany) położyć płasko, stroną wewnętrzną do góry. Otwory pod puszki zaznaczyć przy krawędzi, którą drugi front łączy się z pierwszym.",
       stan: { kat: Object.assign({ czesc: "listwa", on: 0, obok: 1 }, gor.kat) }, widok: cel });
@@ -415,7 +413,7 @@
     K({ tekst: gtvZaw() ? "Otwory pod wkręty przygotować w zaznaczonych punktach, według instrukcji producenta zawiasów." : `Otwory pod wkręty przygotować w zaznaczonych punktach. Do zawiasów Blum użyć wkrętów ${Z.wkrety.opis.replace("wkręty Blum ", "")} mm. Jeśli potrzebne są otwory pilotujące, wiercić je wiertłem Ø2,5 mm.`,
       wiertlo: [].concat(...katyMarks.map(([k, p]) => wkr(k, p))), widok: { u: cups[0].u, v: cups[0].v, odl: 420 } });
     K({ tekst: "Puszkę zawiasu włożyć do otworu. Ramię zawiasu ustawić prostopadle do bocznej krawędzi frontu i przykręcić zawias.", stan: { zawiasy: cups.map((_, i) => i) }, widok: cel });
-    // v82: rysunek wyniku – puszka, wkręty i trzpienie z modelu listwy (odległość od krawędzi frontu: y − dv)
+    // v82: rysunek wyniku – puszka, wkręty i bolce z modelu listwy (odległość od krawędzi frontu: y − dv)
     const katT = [gor.kat, dol.kat], uT = trzH.map((h, i) => uFF(katT[i < trzH.length / 2 ? 0 : 1], h.x));
     const geo = { cup: pG[0].y - dv, wkrY: pG[1].y - dv, wkrX: Math.abs(pG[1].x - pG[0].x), fi, dv, bolD: gor.bolec.y - dv, boczne, WK,
       trz: KO ? trzH.map((h, i) => ({ u: uT[i], d: h.y - dv, t: i % 2 ? "" : KO.U.replace(" i ", "/") }))
@@ -429,9 +427,9 @@
   const modelAnim = () => odp.szafka === "slupek" ? undefined : odp.odmiana === "narozna" ? (odp.szafka === "gorna" ? "szafka wisząca narożna korpus" : "szafka narożnikowa") : odp.szafka === "gorna" ? "szafka wisząca pojedyńcza korpus" : undefined;
 
   // ---------- scenariusz: Prowadnik w skręconym korpusie (14.12 rano: Z7, Z8, Z9, Z10, Z11) ----------
-  // Szafka skręcona leży na boku z zawiasami. 2 listwy kątowe skręcone razem; przyrząd 1 od góry, przyrząd 2 obrócony – od spodu.
-  // GTV 20/32 (v117, Pan Adam – wariant A): śruby elementu o jeden otwór dalej, kreska otworu O17 na 30 – O29 i O30 od razu 20 mm od krawędzi, bez linii i mierzenia.
-  // Środkowe prowadniki (3+ zawiasy): sam przymiar z kołkami U17 U18 na kreskach ołówkiem.
+  // Szafka skręcona leży na boku z zawiasami. Listwa główna 1L + 1P stoi przed krawędzią boku.
+  // GTV 20/32 (v117, Pan Adam – wariant A): oba otwory od razu 20 mm od krawędzi, bez linii i mierzenia.
+  // Środkowe prowadniki (3+ zawiasy): sam przymiar, bez listwy, na kreskach ołówkiem.
   // ---------- v21: przyrząd przy boku szafki (część 2, 25.12) ----------
   // Listwa leży PRZED przednią krawędzią boku i dotyka jej krawędzią z podziałką; bolce z łbem wyjęte, bolec bez łba w gnieździe na końcu
   // (U12 na 1L, U14 na 1P; krawędź bolca 10 mm od końca). Odczyt romba od końca 1L = oś + 10, od końca 1P = 676 − oś.
@@ -1158,7 +1156,7 @@
         { t: "Prosty", s: "dwa otwory w jednej linii, 20 i 52 mm od krawędzi", img: IMG.prowadnikTyp("prosty"), v: "prosty", ust: () => { odp.prow = "prosty"; } }],
         dalej: () => A().idzDo(P.wynik) });
     },
-    // --- wynik: tylko nastawy (listwa kątowa, element uzupełniający, które otwory) + „Instrukcja interaktywna”, gdy jest scenariusz 3D ---
+    // --- wynik: tylko nastawy (listwa główna, uchwyty, nakładka, które otwory) + „Instrukcja interaktywna”, gdy jest scenariusz 3D ---
     wynik() {
       if (slup()) return SL.wynik();
       if (odp.odmiana === "narozna" && odp.etap !== 2) odp.nar1Gotowy = true;
@@ -1210,7 +1208,7 @@
           h += `<div class="karta"><h2>Dolny zawias ${fmt(odp.odlD)} mm</h2>Listwę zdjąć, a bolec przełożyć do otworu <b>${w.kodD}</b> na listwie 1${w.cz.d}. Bolce w otworach <b>${b}</b> oprzeć o tę samą boczną krawędź frontu, a bolec w otworze <b>${w.kodD}</b> – o dolną krawędź. ${pkt} na listwie 1${w.cz.d}.</div>`;
         }
         if (sr.length) h += `<div class="karta"><h2>${sr.length > 1 ? "Środkowe zawiasy" : "Środkowy zawias"}</h2>Na bocznej krawędzi frontu zaznaczyć ołówkiem ${sr.length > 1 ? "kreski" : "kreskę"} <b>${listaMm(sr)}</b> od dolnej krawędzi. Bolec z otworu <b>${w.kodD}</b> wyjąć. Bolce w otworach <b>${b}</b> oprzeć o boczną krawędź frontu, a środek otworu <b>${oN}</b> na listwie 1${w.cz.g} naprowadzić na kreskę. ${pkt}.</div>`;
-        h += wiercenie(mini() ? 26 : 35, odp.kat === "155" ? 12 : Z.puszka.glebMin) + (ko ? "" : uwagi()) + kartaIlosc;   // P1: karta trzpieni już opisuje zawias uzupełniający / mini
+        h += wiercenie(mini() ? 26 : 35, odp.kat === "155" ? 12 : Z.puszka.glebMin) + (ko ? "" : uwagi()) + kartaIlosc;   // P1: karta bolców już opisuje zawias uzupełniający / mini
       }
       A().pokazWynik({ naglowek: NAG, html: h, scen, nastepny: mocNastepna(), dalejZawsze: true });
       if (!scen) { const f = document.getElementById("w-film"); if (f) f.hidden = true; }     // v81: bez filmu Blum (Ø26, 79T8500 – bez animacji)
@@ -1231,9 +1229,9 @@
     "blendy": { k: "krawędzi blendy od strony frontu", na: "Na blendzie" },
     "sąsiedniego frontu": { k: "krawędzi sąsiedniego frontu od strony zawiasu", na: "Na sąsiednim froncie" },
   };
-  // kołki boczne: mini Ø26 – U3 U4 (front +12, puszka O2, wkręty W3 W4); uzupełniający – U1 U2 (front +10, O1, W1 W2)
+  // bolce boczne: mini Ø26 – U3 U4 (front +12, puszka O2, wkręty W3 W4); uzupełniający – U1 U2 (front +10, O1, W1 W2)
   function kolki() {
-    if (mini()) return { t: "Zawias z puszką Ø26 mm", U: "U3 i U4", s: 12, os: 17.5, O: "O2", W: "O9 i O10" };      // v81: „+12” – przesunięcie osi puszki przez trzpienie U3 U4 (nie odsunięcie frontu)
+    if (mini()) return { t: "Zawias z puszką Ø26 mm", U: "U3 i U4", s: 12, os: 17.5, O: "O2", W: "O9 i O10" };      // v81: „+12” – przesunięcie osi puszki przez bolce U3 U4 (nie odsunięcie frontu)
     if (odp.kat === "uzup") return { t: "Zawias uzupełniający Blum 79T8500 – drugi front", U: "U1 i U2", s: 10, os: 12.5, O: "O1", W: "O7 i O8",
       wst: "Drugi front łączy się z pierwszym za pomocą zawiasu uzupełniającego. Jego prowadnik przykręcić do pierwszego frontu, a nie do korpusu. Otworów U1 i U2 używa się tylko przy wierceniu drugiego frontu." };
     return null;

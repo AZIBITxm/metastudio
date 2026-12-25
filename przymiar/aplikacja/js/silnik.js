@@ -1,6 +1,6 @@
 // Silnik 3D aplikacji „Przymiar – ustawienia”.
 // Jeden silnik dla wszystkich scenariuszy: scenariusz to lista kroków (dane), każdy krok zmienia STAN
-// (pozycja listwy, płaskowniki, piny, bolec, przymiar) i ma EFEKTY (podświetlenie, migające otwory, punktak).
+// (pozycja listwy, płaskowniki, bolec, nakładki) i ma EFEKTY (podświetlenie, migające otwory, punktak).
 // Przyrząd: przymiar aktualny v21 z js/modele.js (window.PRZYMIAR_V21, zbuduj_v21.py – z kart produkcyjnych). Ściąga: README.md, „Przymiar v21”.
 //
 // Układy współrzędnych:

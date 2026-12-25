@@ -1,5 +1,5 @@
 // Miniatury i rysunki techniczne aplikacji (SVG). Proste linie, kolor Zanders – podświetlenie pomarańczowe.
-// Wymiary przyrządu (pozycje pinów, odsunięcie przymiaru) brane z modelu (js/modele.js) i z danych kreatora.
+// Wymiary przyrządu (pozycje otworów, nastawa nakładki) brane z modelu (js/modele.js) i z danych kreatora.
 (function () {
   "use strict";
   const OR = "#e8761b", ORJ = "#fff1e4", CZ = "#1a1a1a", SZ = "#8a837c", DREWNO = "#f3e3cc";
@@ -81,7 +81,7 @@
       if (d.m === "kreska") b += l(sx - 6, os, sx + 10, os, OR, 2.4);
       b += l(sx - 62 + k * 12, y, sx - 14, y, SZ, 0.8, "3 2") + strz(sx - 62 + k * 12, y, yOf(0), OR);
       b += t(sx + 128, y - 1, `Szuflada ${k + 1}: ${fmt(d.h)} mm`, { a: "start", fs: 12, fw: 800, c: OR });
-      if (b1[k]) b += t(sx + 128, y + 12, b1[k].odn === "gora" ? `uchwyt na ${fmt(b1[k].a)}, od góry boku` : b1[k].opis.replace(/^uchwyt przesunąć z \d+ na/, "potem uchwyt na").replace(" mm od spodu", " mm"), { a: "start", fs: 10.5, fw: 500 });
+      if (b1[k]) b += t(sx + 128, y + 12, b1[k].odn === "gora" ? `uchwyt na ${fmt(b1[k].a)}, od góry boku` : b1[k].opis.replace(/^uchwyt przesunąć z \d+ na/, "potem uchwyt na").replace(" mm od spodu", " mm").replace("nakładka na wieńcu dolnym", "nakładka na wieńcu"), { a: "start", fs: 10.5, fw: 500 });
     });
     b += t(sx - 34, yOf(0) + 16, "od spodu szafki", { fs: 10, c: SZ, fw: 500 });
     return svg(424, H * PX + 50, b, "rysunek");

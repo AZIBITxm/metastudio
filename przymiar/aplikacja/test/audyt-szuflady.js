@@ -152,6 +152,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
 
   // ---------- sprawdzanie jednej kombinacji ----------
   function sprawdz(w, sciezka) {
+    if (window.WYNIK_FILM) window.WYNIK_FILM(w).forEach(e => blad(`rysunek wyniku ≠ film: ${e.typ}`, e.opis, sciezka));
     const odp = UI.odp();
     if (w.losowy) losowych++; else kombinacje.push(sciezka.join(" › "));
     nowyWien(); sprawdzZakaz("wynik", w.html, sciezka); sprawdzStare("wynik", w.typ === "front" ? w.html.replace(/bolec U1[24]\b/g, "") : w.html, sciezka);

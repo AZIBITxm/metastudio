@@ -148,6 +148,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
   }
   // ---------- sprawdzanie jednej kombinacji ----------
   function sprawdz(w, sciezka) {
+    if (window.WYNIK_FILM) window.WYNIK_FILM(w).forEach(e => blad(`rysunek wyniku ≠ film: ${e.typ}`, e.opis, sciezka));
     const odp = KZ.odp(), ob = KZ.oblicz(), scen = w.scen;
     kombinacje.push(sciezka.join(" › "));
     sprawdzZakaz("wynik", w.html, sciezka);
@@ -306,7 +307,7 @@ window.AUDYT_ZAWIASY = async function (opcje) {
   const slupki = { razem: 0, pominiete: 0, frontow: 0, jedenMm: 0, trzy: 0, dwa: 0, jeden: 0, zawiasy: 0, kreski: 0 };
   function slupek(o, opis) {
     const sc = [opis], B = (t, x) => blad("słupek: " + t, x || "", sc), e2s = o.odmiana === "narozna" ? [false, true] : [false], rown = o.odmiana === "wneka", odw = o.strona !== "lewe";
-    const nowe = m => { KZ.ustaw(JSON.parse(JSON.stringify(Object.assign({}, o, m)))); wynik = null; KZ.P.wynik(); const w = wynik; wynik = null; return w; };
+    const nowe = m => { KZ.ustaw(JSON.parse(JSON.stringify(Object.assign({}, o, m)))); wynik = null; KZ.P.wynik(); const w = wynik; wynik = null; if (window.WYNIK_FILM) window.WYNIK_FILM(w).forEach(e => blad(`rysunek wyniku ≠ film: ${e.typ}`, e.opis, sc.concat(JSON.stringify(m)))); return w; };
     KZ.ustaw(JSON.parse(JSON.stringify(o))); if (KZ.slupek.dane().bledy.length || KZ.slupek.dane().fronty.some(q => [q.z, q.z2 || []].some(l => l.some((x, j) => j && x - l[j - 1] < 50)))) { slupki.pominiete++; return; }      // wymiary, które aplikacja sama odrzuca ostrzeżeniem
     slupki.razem++; kombinacje.push(opis);
     e2s.forEach(e2 => {

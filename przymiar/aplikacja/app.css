@@ -189,7 +189,7 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 @media (min-width:768px){#p-guziki.etapy{grid-template-columns:repeat(2,1fr)}}
 #p-guziki.odmiany{grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));max-width:1080px}
 
-/* 14.12 rano L1–L4: opis przyrządu w „Pełny przyrząd” – części w 3D, piny i otwory */
+/* 14.12 rano L1–L4: opis przyrządu w „Pełny przyrząd” – części w 3D, bolce i otwory */
 .op-wejscie{width:100%;max-width:900px;margin:0 0 14px}
 .op-czesci{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .op-czesci button{font:inherit;text-align:left;padding:6px 9px;border:2px solid #eadfd4;border-radius:12px;background:#fff;cursor:pointer;line-height:1.2}
@@ -198,6 +198,8 @@ svg.rysunek{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .op-3d{position:relative;height:300px;border:2px solid #eadfd4;border-radius:14px;background:radial-gradient(#fffaf4,#f1e8dc);overflow:hidden}
 .op-kody{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .op-kody button{font:700 15px system-ui,Segoe UI,Arial;padding:7px 11px;border:2px solid #eadfd4;border-radius:20px;background:#fff;cursor:pointer}
+.op-wykaz{list-style:none;margin:6px 0 16px;padding:0}.op-wykaz li{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #eadfd4}
+.op-wykaz img{flex:none;width:78px;height:auto;aspect-ratio:104/74}.op-wykaz span{flex:1;min-width:0;line-height:1.3}.op-wykaz b{display:block;font-size:16px}.op-wykaz small{color:#6f6962;font-size:14px}.op-wykaz em{flex:none;font:800 17px system-ui,Segoe UI,Arial;color:var(--or-ciemny)}
 .op-opis p{margin:6px 0}.op-opis .op-pod{color:#8a837c;font-size:15px}
 /* v108 (zawiasy, pkt 4): przełącznik strony zawiasów nad przyciskami Mocowania */
 #p-guziki .przel-strony{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px}
