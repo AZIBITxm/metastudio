@@ -350,6 +350,12 @@
     const sh = new THREE.Shape(k(1.6)); sh.holes.push(new THREE.Path(k(0.3)));
     const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(s, 60 - (baza || 66), -D.FACE + V.Z.plk + 0.3); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
   }
+  // rząd nakładki, przez który idą otwory w tym kroku: k.rzedy = [{plk: "plk" | "plk2", r}] (jak w js/silnik.js)
+  function addRzad(st, q) {
+    const p = otwKF(st, { plk: q.plk, nak: [5, q.r] }), z = otwKF(st, { plk: q.plk, nak: [261, q.r] }), a = 5.2, y0 = Math.min(p.y, z.y) - 9, y1 = Math.max(p.y, z.y) + 4;
+    const k = c => [[-c, y0 + a - c], [c, y0 + a - c], [c, y1 - a + c], [-c, y1 - a + c]].map(t => new THREE.Vector2(t[0], t[1])), sh = new THREE.Shape(k(a)); sh.holes.push(new THREE.Path(k(a - 1.5)));
+    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(p.x, 0, p.z + 0.4); r.renderOrder = 9; LG.add(r); rings.push(r);
+  }
   function addRingFF(u, v, rad, w) {
     const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
     r.rotation.x = Math.PI / 2; r.position.set(v, w || 0.8, u); r.renderOrder = 10; fxG.add(r); rings.push(r); otwEkr.push(() => WR.localToWorld(new THREE.Vector3(v, w || 0.8, u))); return r;
@@ -582,7 +588,7 @@
 
   function startEffects(an) {
     const { b, k } = an;
-    setHighlights(k.podswietl);
+    setHighlights(k.podswietl); (k.rzedy || []).forEach(q => addRzad(b, q));
     (k.omijaj || []).forEach(p => otwEkr.push(Object.assign(() => WR.localToWorld(new THREE.Vector3(p.v, 0.5, p.u)), { r: 10 })));      // v21: miejsca (np. kreska ołówkiem), których podpisy nie zakrywają
     (k.otwory || []).forEach(h => {
       if (h.v21 || h.nak) { const p = kfToFf(b.kat, otwKF(b, h)); addRingFF(p.z, p.x, h.duzy ? 7 : 4.8, p.y + 0.6); addLabel(h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), () => WR.localToWorld(p.clone()), "kod"); return; }
@@ -701,7 +707,7 @@
       kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat, plyta: { H: (plytyKroku[i].front || F).H, Hb: plytyKroku[i].bok ? plytyKroku[i].bok.H : null, od: odPlyty[i] },
         punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
         frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
-        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), plk3: plk3 && states[i].plk3 && states[i].plk3.on ? { x: states[i].plk3.s, u: ff(states[i].kat, states[i].plk3.s, 0, 0).u } : null, bolce: bolceFF(states[i]), bezListwy: states[i].kat.czesc === "brak", odczyt: k.odczyt ? "plk" : k.odczyt2 ? "plk2" : "", nak: (k.punktuj || []).filter(h => h.nak).map(h => ({ plk: h.plk, nak: h.nak })),
+        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), plk3: plk3 && states[i].plk3 && states[i].plk3.on ? { x: states[i].plk3.s, u: ff(states[i].kat, states[i].plk3.s, 0, 0).u } : null, bolce: bolceFF(states[i]), bezListwy: states[i].kat.czesc === "brak", odczyt: k.odczyt ? "plk" : k.odczyt2 ? "plk2" : "", rzedy: k.rzedy || [], nak: (k.punktuj || []).filter(h => h.nak).map(h => ({ plk: h.plk, nak: h.nak })),
         // v21: bolce wkładane przez stan.ub (UB1 / UB2) na froncie oraz oznaczenia otworów listwy z tego kroku (x, y – układ listwy, y od krawędzi frontu)
         ub: states[i].kat.on && !states[i].kat.obok && states[i].kat.czesc !== "brak" ? Object.keys(states[i].ub || {}).filter(id => states[i].ub[id]).map(id => { const p = kfToFf(states[i].kat, otwKF(states[i], { v21: id }), true); return { id, u: p.z, v: p.x }; }) : [],
         znaki: (k.otwory || []).concat(k.punktuj || []).filter(h => h.x !== undefined && !h.kf3).map(h => ({ x: h.x, y: h.y, kod: h.kod || "" })), podswietl: k.podswietl || [] })) };
