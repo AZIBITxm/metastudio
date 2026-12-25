@@ -20,7 +20,8 @@
   const E = {};
   let R, S, cam, ctl, root, LG, gL, gP, cab = {}, marksG, labelsEl;
   let plk = [], pins = [], bolec, ub = {}, LI, punch, rings = [], BAZA = 66;     // LI – listwa 1L + 1P z bolcami; BAZA 54 – praca bez listwy (czoło uchwytu na krawędzi boku)
-  let K = { H: 720, Dg: 510, Wi: 564 };     // korpus: wysokość, głębokość boku, światło między bokami
+  let kreskiG;
+  let K = { H: 720, Dg: 510, Wi: 564, wien: 18 };     // korpus: wysokość, głębokość boku, światło między bokami, grubość wieńców
   let steps = [], states = [], cur = -1, anim = null, hl = new Set(), labels = [], camTw = null;
   let clock0 = performance.now();
 
@@ -30,6 +31,7 @@
   const WOOD_FADE = new THREE.MeshStandardMaterial({ color: 0xe9d7b8, roughness: 0.85, transparent: true, opacity: 0.18, depthWrite: false });
   const STEEL = new THREE.MeshStandardMaterial({ color: 0xb9bec5, metalness: 0.75, roughness: 0.3 });
   const RING_M = new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.95, depthTest: false });
+  const RZAD_M = new THREE.MeshBasicMaterial({ color: ORANGE, side: THREE.DoubleSide });
   const MARK_M = new THREE.MeshBasicMaterial({ color: 0x222222 });
   const MARK_R = new THREE.MeshBasicMaterial({ color: ORANGE });
 
@@ -67,8 +69,8 @@
     const g = new THREE.Group(), { H, Dg, Wi } = K, z1 = FACE_Z, z2 = FACE_Z + Wi;
     cab.s1 = boxCF(0, 0, z1 - 18, H, Dg, z1, WOOD);
     cab.s2 = boxCF(0, 0, z2, H, Dg, z2 + 18, WOOD);
-    cab.bot = boxCF(0, 0, z1, 18, Dg, z2, WOOD_EDGE);
-    cab.top = boxCF(H - 18, 0, z1, H, Dg, z2, WOOD_EDGE);
+    cab.bot = boxCF(0, 0, z1, K.wien, Dg, z2, WOOD_EDGE);
+    cab.top = boxCF(H - K.wien, 0, z1, H, Dg, z2, WOOD_EDGE);
     [cab.s1, cab.s2, cab.bot, cab.top].forEach(m => g.add(m));
     buildMebel(g);
     cab.g = g; root.add(g);
@@ -84,7 +86,7 @@
     const wyst = M.szafka === "poch" && M.razem ? Math.max(0, M.sd + M.razem - H) : 0;
     if (M.szafka === "poch") { const hp = Math.max(70, wyst + 32); g.add(boxCF(H, 0, z0, H + 18, 38, z3, WOOD_EDGE)); g.add(boxCF(H + 18, 20, z0, H + hp, 38, z3, WOOD_EDGE)); }
     const fr = new THREE.Group(), panel = (x0, x1, y0, a, b) => fr.add(boxCF(x0, y0, a, x1, y0 + GF, b, DUCH));
-    let x = (wew ? 18 : 0) + M.sd; const cof = wew ? Math.max(0, (M.cof || 0) - GF) : 0;
+    let x = (wew ? K.wien : 0) + M.sd; const cof = wew ? Math.max(0, (M.cof || 0) - GF) : 0;
     (M.fronty || []).forEach((h, k) => { if (wew) panel(x, x + h, cof, FACE_Z + 3, FACE_Z + Wi - 3); else panel(x, x + h, -GF - 1, z0 + 2, z3 - 2); x += h + (M.szczeliny && M.szczeliny[k] != null ? M.szczeliny[k] : G); });
     if (M.szafka === "slup") {
       if (wew) g.add(boxCF(x - G, 30, FACE_Z, x - G + 18, Dg, FACE_Z + Wi, WOOD_EDGE));
@@ -170,13 +172,22 @@
       const pa = a.plk[j], pb = b.plk[j];
       const lift = lerp(1 - pa.on, 1 - pb.on, pb.on > pa.on ? ease(t1) : ease(t2));
       o.g.visible = lift < 0.999;
-      const slide = (!pa.on && pb.on && !b.pin[j].on) ? 45 * (1 - ease(t2)) : 0;    // nowy płaskownik dojeżdża do odczytu
+      const slide = (!pa.on && pb.on) ? 45 * (1 - ease(t2)) : 0;    // nowy płaskownik dojeżdża do odczytu
+      const wsun = !pa.on && pb.on && pb.wsun != null;               // uchwyt nasuwany na listwę od jej końca (wsun – skąd)
       const s = (pa.on && pb.on) ? lerp(pa.s, pb.s, ease(t2)) : pb.on ? pb.s - slide : pa.s;
-      o.g.position.set(s, 0, lift * 140);
+      if (wsun) { o.g.visible = t > 0.02; o.g.position.set(lerp(pb.wsun, pb.s, ease(t)), 0, 0); } else o.g.position.set(s, 0, lift * 140);
       // nakładka: nastawa na liniale płaskownika (setv), obrót o 180° (obr), nak 0 – zdjęta
       o.DR.ustaw({ setv: lerp(pa.setv || 0, pb.setv || 0, ease(t2)), obr: lerp(pa.obr || 0, pb.obr || 0, ease(t2)), baza: bazaPlk(pb), nak: t < 0.5 ? pa.nak : pb.nak });
     });
     ustawBolce(a.ub, b.ub, t);
+    ustawKreski(t < 0.5 ? a.kreski : b.kreski);
+  }
+  // kreski ołówkiem na wewnętrznej stronie boku, przy przedniej krawędzi: stan.kreski = [{bok, h}]
+  const KRESKA_M = new THREE.MeshBasicMaterial({ color: 0x222222 });
+  function ustawKreski(l) {
+    const klucz = JSON.stringify(l || []); if (kreskiG.userData.klucz === klucz) return; kreskiG.userData.klucz = klucz;
+    while (kreskiG.children.length) kreskiG.remove(kreskiG.children[0]);
+    (l || []).forEach(k => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 22, 0.3), KRESKA_M); m.position.set(k.h, 11, k.bok === 2 ? FACE_Z + K.Wi - 0.1 : FACE_Z + 0.1); kreskiG.add(m); });
   }
 
   // ---------- podświetlenie ----------
@@ -221,6 +232,12 @@
     const k = a => [[0, 6 + a], [4 + a, 2 + a / 2], [4 + a, -2 - a / 2], [0, -6 - a], [-4 - a, -2 - a / 2], [-4 - a, 2 + a / 2]].map(q => new THREE.Vector2(q[0], q[1]));
     const sh = new THREE.Shape(k(1.6)); sh.holes.push(new THREE.Path(k(0.3)));
     const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.copy(pLF); r.position.z += 0.3; r.renderOrder = 10; LG.add(r); rings.push(r); return r;
+  }
+  // rząd nakładki, przez który idą otwory w tym kroku (napisy −16 / +16 nie mówią, gdzie jest góra): k.rzedy = [{plk, r}]
+  function addRzad(st, q) {
+    const p = st.plk[q.plk], x = p.s - (p.obr ? -1 : 1) * q.r, sh = new THREE.Shape(), a = 5.2, y0 = p.setv + 1, y1 = p.setv + V.DL_NAK - 1, k = c => [[-c, y0 + a - c], [c, y0 + a - c], [c, y1 - a + c], [-c, y1 - a + c]].map(z => new THREE.Vector2(z[0], z[1]));
+    k(a).forEach((z, i) => i ? sh.lineTo(z.x, z.y) : sh.moveTo(z.x, z.y)); sh.holes.push(new THREE.Path(k(a - 1.5)));
+    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RZAD_M); r.position.set(x, 0, NAK_TOP + 0.4); r.renderOrder = 9; LG.add(r); rings.push(r);
   }
   function addLabel(text, getPos, cls) {
     const el = document.createElement("div"); el.className = "lbl " + (cls || ""); el.innerHTML = text; labelsEl.appendChild(el);
@@ -275,9 +292,9 @@
     } else if (w.cel === "korpus") {
       // 15.12: słupek (wysoki korpus) – kamera na dolną część, gdzie są szuflady (jak przy szafce 720 mm)
       const hk = K.H > 1000 && !st.oba ? Math.min(K.H, JOIN + 60) : K.H;
-      tgt = new THREE.Vector3(hk / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = (w.odl || 1900) * (st.oba && K.H > 1000 ? K.H / 800 : 1); if (st.oba) min = K.H * 2.45;
+      tgt = new THREE.Vector3((hk - (w.dol || 0)) / 2, K.Dg / 2 - 60, FACE_Z + K.Wi / 2); dist = (w.odl || 1900) * (st.oba && K.H > 1000 ? K.H / 800 : 1); if (st.oba) min = K.H * 2.45;
     } else {
-      tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, 70, FACE_Z)); dist = w.odl || 1250; if (dist >= 1000) min = 1500;
+      tgt = lfToCf(st.listwa, new THREE.Vector3(JOIN / 2, w.sr || 70, FACE_Z)); dist = w.odl || 1250; if (dist >= 1000) min = 1500;
     }
     const sg = w.sg !== undefined ? w.sg : bok === 2 ? -1 : 1;
     dist = Math.max(dist * Math.max(1, 1.15 / (cam.aspect || 1)), min);             // telefon pionowo – oddal
@@ -291,10 +308,10 @@
 
   // ---------- odtwarzanie kroku ----------
   E.zaladuj = function (scen) {
-    K = Object.assign(K, { mebel: null }, scen.korpus || {});
+    K = Object.assign(K, { mebel: null, wien: 18 }, scen.korpus || {});
     buildCabinet();
     plk.forEach(o => LG.remove(o.g)); pins.forEach(p => LG.remove(p));
-    plk = []; pins = []; BAZA = scen.bezListwy ? 54 : 66;
+    plk = []; pins = []; BAZA = scen.bezListwy ? 54 : 66; gL.visible = gP.visible = !scen.bezListwy; kreskiG.userData.klucz = null;
     Object.keys(ub).forEach(id => LI.remove(ub[id])); ub = {};
     for (let j = 0; j < scen.plaskowniki; j++) { const o = mkPlk(); LG.add(o.g); plk.push(o); const p = new THREE.Group(); p.visible = false; LG.add(p); pins.push(p); }      // pinów U9–U11 w v21 nie ma – pusta grupa, żeby dawne kroki się nie wywracały
     steps = scen.kroki; states = [];
@@ -327,6 +344,7 @@
       const lf = h.lf ? new THREE.Vector3(...h.lf) : otwLF(b, h);
       addRing(lf, h.duzy); addLabel(h.kod || (h.v21 ? h.v21.slice(2) : h.nak ? String(h.nak[0]) : ""), () => worldOfLF(lf), "kod");
     });
+    (k.rzedy || []).forEach(q => addRzad(b, q));
     if (k.odczyt) {
       const p = b.plk[k.odczyt.plk];
       const lf = new THREE.Vector3(p.s, -6, PLK_TOP); addRomb(lf);      // v21: romb płaskownika T nad liniałem listwy
@@ -373,7 +391,7 @@
     gL = V.listwa("L"); gP = V.listwa("P"); LI.add(gL); LI.add(gP);
     bolec = new THREE.Group(); LG.add(bolec); bolec.visible = false;      // dawny bolec U12–U15: w v21 bez odpowiednika (karta 10, lista braków)
     punch = mPunch(); LG.add(punch); punch.visible = false;
-    marksG = new THREE.Group(); root.add(marksG);
+    marksG = new THREE.Group(); root.add(marksG); kreskiG = new THREE.Group(); root.add(kreskiG);
     ctl = new THREE.OrbitControls(cam, canvas);
     ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.minDistance = 40; ctl.maxDistance = 5000;
     ctl.addEventListener("start", () => { camTw = null; });
@@ -399,20 +417,19 @@
   E.V21 = V;
   E.debug = () => ({ ub, LI, R, S, cam, ctl, root, LG, gL, gP, plk, pins, cab, states, steps });
   // 15.12 (audyt szuflad, test/audyt-szuflady.js): położenia z modelu w układzie szafki CF (x = wysokość od spodu, y = głębokość)
-  // dla każdego kroku – punkty punktaka, osie i zasięg płaskowników (z elementem uzupełniającym), piny, bolec, położenie listwy.
+  // dla każdego kroku – punkty punktaka z otworem nakładki, osie i zasięg uchwytów (±26), końce listwy, podświetlone rzędy, kreski.
   E.audyt = function () {
     const cf = (L, x, y) => lfToCf(L, new THREE.Vector3(x, y || 0, FACE_Z));
     return { H: K.H, Dg: K.Dg, kroki: steps.map((k, i) => {
-      const st = states[i], L = st.listwa, kier = L.bok === 2 ? -1 : 1;
+      const st = states[i], L = st.listwa, konce = [cf(L, 0).x, cf(L, JOIN).x];
       const plyty = st.plk.map((p, j) => {
         if (!p.on) return null;
-        const os = cf(L, p.s).x; let lo = os - SZ.W / 2, hi = os + SZ.W / 2;
-        if (p.prz) { const e = os + kier * (p.prz === "B" ? 1 : -1) * E.PRZ_KRAWEDZ; lo = Math.min(lo, e); hi = Math.max(hi, e); }
-        return { j, s: p.s, os, lo, hi, prz: p.prz || 0, setv: p.setv || 0, pin: !!(st.pin[j] && st.pin[j].on) };
+        const os = cf(L, p.s).x;
+        return { j, s: p.s, os, lo: os - V.POL_NAK, hi: os + V.POL_NAK, setv: p.setv || 0, obr: p.obr || 0, baza: bazaPlk(p) };
       }).filter(Boolean);
       return { i, tekst: k.tekst, listwa: L, naBoku: !L.stol && !L.ukryta, x0: poseOf(L).x, plyty,
-        punch: holesOfStep(st, k).map(h => ({ h: h.cf.x, d: h.cf.y, bok: h.bok, kod: h.kod })),
-        bolec: st.bolec && st.bolec.on ? { x: st.bolec.x, h: cf(L, st.bolec.x).x } : null, odczyt: k.odczyt || null, stan: k.stan || null };
+        punch: holesOfStep(st, k).map((h, n) => ({ h: h.cf.x, d: h.cf.y, bok: h.bok, kod: h.kod, plk: k.punktuj[n].plk, nak: k.punktuj[n].nak || null })),
+        spod: Math.min(...konce), gora: Math.max(...konce), rzedy: (k.rzedy || []).map(q => ({ plk: q.plk, r: q.r, h: cf(L, st.plk[q.plk].s - q.r).x })), kreski: st.kreski || [], odczyt: k.odczyt || null, odczytNak: k.odczytNak || null, stan: k.stan || null };
     }) };
   };
   window.SILNIK = E;

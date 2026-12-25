@@ -1,31 +1,40 @@
-// Kreator szuflad: odpowiedzi → obliczenia → lista kroków dla silnika.
-// Konfiguracja: dwa listwy kątowe skręcone w listwę + 1, 2 albo 3 płaskowniki, wszystkie szuflady naraz.
+// Kreator szuflad na przymiarze v21: odpowiedzi → obliczenia → lista kroków dla silnika (js/silnik.js).
+// Podstawa: „SZUFLADY v21 – lista zmian (24.12)”, tabele T1 i T1a; decyzje Pana Adama w karcie 10.
+//  – liczymy od dołu: pierwsza szuflada 42 mm nad wieńcem dolnym (nakładka leży na wieńcu, górny rząd), każda następna wyżej
+//    o wysokość frontu pod nią i o szczelinę. Wyjątek: METABOX i Nova Pro Scala stoją wyżej, tam koniec listwy równo ze spodem boku;
+//  – trzy uchwyty z płaskownikami i nakładkami, odczyt przez wierzchołek rombu na podziałce listwy (26…660, odstęp co najmniej 52);
+//  – pierwsza szuflada: górny rząd, środkowe: środkowy, ostatnia: dolny. Te same rzędy na obu bokach;
+//  – lewy bok: przyrząd obrócony o 180° na płasko, nakładka z góry leży na wieńcu; listwa może wystawać pod spód szafki.
 (function () {
   "use strict";
-  const D = window.PRZYMIAR_D;
-  const JOIN = D.JOIN;
-  // dozwolone osie płaskownika: obie śruby (±11) muszą trafić w szczelinę listwy kątowej
-  const SLOTS = D.L.SX.concat(D.P.SX.map(([a, b]) => [a + D.SHIFT, b + D.SHIFT]));
-  const okS = s => SLOTS.some(([a, b]) => s >= a + 11 - 1e-6 && s <= b - 11 + 1e-6);
-  // boki: patrząc na szafkę od przodu; praca zaczyna się od prawego boku
-  const BOKU = { 1: "prawego boku", 2: "lewego boku" };
-  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm – bez połówek i dziesiątych (geometria bez zmian)
+  const V = window.PRZYMIAR_V21, JOIN = V.JOIN, POL = V.POL_NAK;      // 686; 26 – od osi płaskownika do krawędzi nakładki
+  const NAD = POL + 16;                                               // 42 – od wieńca do górnego rzędu nakładki, która na nim leży
+  const ODST = 2 * POL, AMIN = POL, AMAX = JOIN - POL, VMAX = 188;    // 188 – dalej nakładkę trzyma mniej niż 2 pokrętła
+  const BOKU = { 1: "prawego boku", 2: "lewego boku" }, BOK = { 1: "Prawy bok", 2: "Lewy bok" };
+  const fmt = v => { const n = Math.round(v); return isNaN(n) ? String(v) : String(n || 0); };     // v72 (Pan Adam): w meblarstwie pełne mm
+  const lista = a => a.length < 2 ? String(a[0]) : a.slice(0, -1).join(", ") + " i " + a[a.length - 1];
+  const liX = x => x < 325 ? "1L" : "1P";
+  const RZAD = { 16: "górny rząd", 0: "środkowy rząd", "-16": "dolny rząd" }, WRZEDZIE = { 16: "górnym", 0: "środkowym", "-16": "dolnym" };      // klucz – o ile mm nad osią płaskownika
+  // rząd nakładki w modelu (napis −16 / 0 / +16) dla rzędu „o” mm nad osią: na lewym boku przyrząd jest obrócony, więc napisy się zamieniają
+  const rzadNak = (o, bok) => (bok === 1 ? -o : o) || 0;
 
   function system(dane, o) {
     const prod = dane.producenci.find(p => p.id === o.prod);
     return prod.systemy.find(x => x.id === o.sys) || prod.systemy[0];
   }
-  const PLK_SIATKA = d => d >= 37 && d <= 261 && (d - 37) % 32 === 0;      // otwory płaskownika O7–O14
-  // ustawienia przymiaru: kreska 0 na v, otwór przymiaru p → wypada na v + p (zachłannie – najmniej przestawień)
-  function pokrycie(cele, PD, vmax) {
-    let rest = cele.slice(); const ust = [], poza = [];
-    rest = rest.filter(t => { if (PD.some(p => t - p >= 0 && t - p <= vmax)) return true; poza.push(t); return false; });
+  const prowadnica = (sys, o) => sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
+
+  // ---------- otwory w głąb boku ----------
+  const SIATKA = d => d >= 37 && d <= 261 && (d - 37) % 32 === 0;      // otwory co 32 mm od 37
+  // nastawy nakładki: początek na v, otwór p wypada na v + p (najmniej przestawień; vmin – bez listwy romb musi być odsłonięty)
+  function pokrycie(cele, vmin) {
+    const PD = V.NR, v0 = vmin || 0; let rest = cele.slice(); const ust = [], poza = [];
+    rest = rest.filter(t => { if (PD.some(p => t - p >= v0 && t - p <= VMAX)) return true; poza.push(t); return false; });
     while (rest.length) {
       let best = null;
       rest.forEach(t => PD.forEach(p => {
-        const v = t - p; if (v < 0 || v > vmax) return;
-        const cov = rest.filter(u => PD.some(q => Math.abs(v + q - u) < 0.01));
-        const sc = cov.length * 1000 - (p === 0 ? 0 : 1) * 10 - v * 0.001;
+        const v = t - p; if (v < v0 || v > VMAX) return;
+        const cov = rest.filter(u => PD.some(q => Math.abs(v + q - u) < 0.01)), sc = cov.length * 1000 - v * 0.001;
         if (!best || sc > best.sc) best = { v, cov, sc };
       }));
       ust.push({ v: best.v, otw: best.cov.map(u => ({ t: u, p: PD.find(q => Math.abs(best.v + q - u) < 0.01) })) });
@@ -33,342 +42,213 @@
     }
     return { ust, poza };
   }
-
   // Pan Adam 09.12: punktujemy tylko 2 otwory na prowadnicę – pierwszy (37) i jeden mniej więcej w połowie długości.
-  // Drugi = otwór z tabeli producenta najbliżej NL / 2; najpierw szukany w rzędzie płaskownika (bez przymiaru).
+  // Drugi = otwór z tabeli producenta najbliżej połowy długości; najpierw spośród otworów co 32 mm (wychodzą przy nakładce na 0).
   function srodekNL(nl) { const v = String(nl).match(/\d+/g).map(Number); return (Math.min(...v) + Math.max(...v)) / 2; }
   function dwaOtwory(row) {
-    const pierwszy = row.otwory.find(x => x.d === 37) || { d: 37, typ: "sys" };
-    const PD = Object.keys((window.KREATOR_DANE || {}).kodyPrzymiaru || { 261: 1 }).map(Number);
-    const pol = srodekNL(row.nl) / 2, zasieg = vmaxPrzymiaru() + Math.max(...PD);   // ostatni otwór przymiaru od kreski 0 (przymiar 276: 261)
-    let inne = row.otwory.filter(x => x.d > 37 + 40 && (PLK_SIATKA(x.d) || x.d <= zasieg));
-    if (!inne.length) inne = row.otwory.filter(x => x.d > 37 + 40);     // nic w zasięgu – zostaje zaznaczenie miarką
-    const blisko = arr => arr.slice().sort((a, b) => Math.abs(a.d - pol) - Math.abs(b.d - pol))[0];
-    const naPl = inne.filter(x => PLK_SIATKA(x.d));
-    const drugi = (naPl.length && Math.abs(blisko(naPl).d - pol) <= pol * 0.6) ? blisko(naPl) : blisko(inne);
+    const pierwszy = row.otwory.find(x => x.d === 37) || { d: 37, typ: "sys" }, pol = srodekNL(row.nl) / 2;
+    const inne = row.otwory.filter(x => x.d > 37 + 40);
+    const blisko = arr => arr.slice().sort((a, b) => Math.abs(a.d - pol) - Math.abs(b.d - pol))[0], naSiatce = inne.filter(x => SIATKA(x.d));
+    const drugi = (naSiatce.length && Math.abs(blisko(naSiatce).d - pol) <= pol * 0.6) ? blisko(naSiatce) : blisko(inne);
     return drugi ? [pierwszy, drugi] : [pierwszy];
   }
-  // największe przesunięcie przymiaru od zera (dosunięty do oporu = kreska 0 na 0), przy którym trzymają go jeszcze 2 śruby w fasolkach
-  function vmaxPrzymiaru() {
-    const P = window.PRZYMIAR_D.SZ, inSl = x => P.SL_SEG.some(([a, b]) => x - 2 >= a - 1e-6 && x + 2 <= b + 1e-6);
-    // przymiar 12.12: mocowanie śrubami z BOLTS_PRI (teraz 13 + 161, po jednej w każdej fasolce) – przesuw wychodzi z modelu (ok. 94,75)
-    const rob = P.BOLTS_PRI || P.P_BOLTS, VMAX = P.SCALE;
-    const ok = v => rob.map(b => P.B + v + 1 - P.KL + b).filter(inSl).length >= 2;
-    let v = 0; while (v < VMAX && ok(v + 1)) v++;   // ostatnie całe mm, przy którym śruby są jeszcze w fasolkach
-    return v;
-  }
-  // ---------- obliczenia ----------
-  function policz(dane, o) {
-    const W = dane.wspolne, H = o.H, sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, gz = k => o.szczeliny && o.szczeliny[k] != null ? o.szczeliny[k] : sz, sd = o.szczelinaDol != null ? o.szczelinaDol : sz, off = W.osNadDolemFrontu.mm, tol = W.tolerancjaBazy.mm;
-    const bazy = W.bazy.lista, wew = o.rodzaj === "wew";
-    const przOff = wew ? window.SILNIK.PRZ_OFF : 0;
-    const ostrz = [], info = [];
-    const sys = system(dane, o), wien = W.gruboscWienca.mm;
-    // 15.12 (nadzór): front wewnętrzny mieści się między wieńcami – dół dolnego frontu = wieniec + szczelina
-    const fd = wew ? wien + sd : sd;
-    const hSys = sys.wysokosc && sys.wysokosc.mm ? wien + sys.wysokosc.mm : null;
-    // osie prowadnic
-    let dol = fd; const sz_ = []; let komplet = null;      // S4: szczelina pod dolnym frontem
-    if (o.tryb === "piny") {
-      // wariant standardowy: szuflady na pinach przyrządu 60 / 346 / 632 – oba boki symetrycznie, bez mierzenia
-      // Pan Adam 09.12: komplet – na dole płaskownik z elementem uzupełniającym (szuflada 1 zawsze na pinie, przymiar oparty o wieniec),
-      // w środku sam płaskownik, u góry płaskownik z elementem uzupełniającym. Środkowy i górny ustawia się z wysokości frontów.
-      // Po obróceniu na drugi bok górny przymiar jest na dole i znowu opiera się o wieniec – bez przekładania.
-      const n = o.fronty.length, maFronty = o.fronty.every(f => f > 0);
-      if (n > bazy.length) throw new Error("listwa ma piny najwyżej dla " + bazy.length + " szuflad");
-      const row = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
-      // Pan Adam 09.12 (ostatnia wersja): „przyrząd gotowy do pracy bez zmiany wymiaru” – płaskowniki zawsze na pinach
-      // 60 / 346 / 632 (przy 2 szufladach 60 i 632). Fronty tylko sprawdzają, czy każda oś wypada w swoim froncie.
-      const hs = n === 2 ? [bazy[0].s, bazy[2].s] : o.fronty.map((f, k) => bazy[k].s);
-      if (maFronty) { let d = fd; o.fronty.forEach((f, k) => {
-        if (hs[k] < d + 20 || hs[k] > d + f - 40) ostrz.push(`Szuflada ${k + 1}: pin ${fmt(hs[k])} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm).`);
-        d += f + gz(k); }); }
-      const kompletOk = n >= 2 && !wew && dwaOtwory(row).every(x => PLK_SIATKA(x.d));
-      hs.forEach((h, k) => { const b = bazy.find(x => Math.abs(x.s - h) < 0.01); sz_.push({ k, front: o.fronty[k] || 0, h, baza: b || null }); });
-      if (kompletOk) {
-        komplet = { dx: hs[n - 1] + hs[0] - JOIN };
-        const gora = hs[n - 1] + window.SILNIK.PRZ_KRAWEDZ, sufit = H - W.gruboscWienca.mm;
-        if (gora > sufit + 0.01) ostrz.push(`Górny element uzupełniający sięga ${fmt(gora)} mm od spodu, a wieniec górny zaczyna się na ${fmt(sufit)} mm – nie zmieści się. Górny płaskownik może być najwyżej na ${fmt(sufit - window.SILNIK.PRZ_KRAWEDZ)} mm.`);
-      }
-      if (hSys && bazy[0].s > hSys + 0.5)
-        info.push(`Szuflada 1 jest ${fmt(bazy[0].s - hSys)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(sys.wysokosc.mm)} mm nad wieńcem = ${fmt(hSys)} mm od spodu). Front jedzie razem z szufladą – otwory we froncie wyznacza pomiar w części „Front”.`);
-      if (hSys && bazy[0].s < hSys - 0.5)
-        ostrz.push(`${sys.nazwa} wymaga osi co najmniej ${fmt(hSys)} mm od spodu, a pin szuflady 1 jest na ${bazy[0].s} mm. W takim przypadku wybrać sposób „Listwa z podziałką”.`);
-      dol = 0;
-    } else {
-      // wariant według producenta: szuflada 1 na wysokości z katalogu, kolejne o tyle samo nad dolną krawędzią swojego frontu
-      const h1 = hSys || dol + off;
-      const odFrontu = h1 - dol;
-      o.fronty.forEach((f, k) => {
-        const h = dol + odFrontu;
-        const baza = bazy.find(b => Math.abs(b.s - h) < 0.5);
-        sz_.push({ k, front: f, dolFrontu: dol, h, baza: baza || null });
-        dol += f + gz(k);
-      });
-      info.push(`Oś szuflady 1: ${fmt(h1)} mm od spodu${hSys ? ` (${sys.nazwa}: ${fmt(sys.wysokosc.mm)} mm nad wieńcem ${wien} mm)` : ` (${sys.nazwa}: katalog nie podaje wysokości od wieńca – przyjęto dół frontu + ${off} mm)`}. Każda kolejna szuflada ${fmt(odFrontu)} mm nad dolną krawędzią swojego frontu.`);
-    }
-    if (o.tryb !== "piny" && wew && dol - sz > H - wien) ostrz.push(`Fronty razem ze szczelinami sięgają ${fmt(dol - sz)} mm od spodu, a wieniec górny zaczyna się na ${fmt(H - wien)} mm. Zmniejszyć wysokości frontów.`);
-    if (o.tryb !== "piny" && !wew && !(o.szafka && o.szafka.typ === "poch") && dol - sz > H) ostrz.push(`Fronty razem ze szczelinami (${fmt(dol)} mm) są wyższe niż korpus (${H} mm).`);
-    // 15.12 (audyt): płaskownik (przy szufladach wewnętrznych stoi przOff nad osią) musi zmieścić się pod wieńcem górnym
-    { const pol = window.PRZYMIAR_D.SZ.W / 2;
-      sz_.forEach(d => { if (d.h + przOff + pol > H - wien + 0.01) ostrz.push(`Szuflada ${d.k + 1}: oś ${fmt(d.h)} mm jest za blisko wieńca górnego (${fmt(H - wien)} mm od spodu) – płaskownik się nie zmieści. Zmienić wysokości frontów.`);
-        if (d.h + przOff - pol < wien - 0.01) ostrz.push(`Szuflada ${d.k + 1}: oś ${fmt(d.h)} mm jest za blisko wieńca dolnego (${fmt(wien)} mm od spodu) – płaskownik się nie zmieści. Podnieść dolny front.`); }); }
-    // ustawienia na każdym boku: najpierw od spodu (pin albo odczyt), potem od góry z bolcem
-    const Xh = { 1: { dol: h => h, b1: h => JOIN - 10 - (H - h), b2: h => JOIN - 50 - (H - h) },
-                 2: { dol: h => JOIN - h, b1: h => 10 + (H - h), b2: h => 50 + (H - h) } };
-    const boki = {};
-    // śruby płaskownika (±11 od otworu pomiarowego) muszą trafić w szczeliny listwy – także po przestawieniu o PRZ_OFF, gdy otwory
-    // zaznacza się przez element uzupełniający; gdzie nie trafiają, zostaje sposób bez listwy: kreska ołówkiem (js/szuflady-plaskownik.js)
-    const rzad = dwaOtwory(sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0]).every(x => PLK_SIATKA(x.d)), OFF_ = window.SILNIK.PRZ_OFF;
-    const okPrzest = (s, bok) => wew || rzad || okS(s + (bok === 1 ? 1 : -1) * OFF_);
-    [1, 2].forEach(bok => {
-      boki[bok] = sz_.map(d => {
-        for (const odn of ["dol", "b1", "b2"]) {
-          if (odn !== "dol" && H < JOIN - 40) continue;
-          // 12.12: na drugim boku listwa jest obrócona – przymiar zakładamy jako „B” (otwory znowu pod osią płaskownika),
-          // więc płaskownik stoi zawsze NAD osią szuflady i nie wchodzi w wieniec dolny (zgłoszenie Pana Adama)
-          const s = Xh[bok][odn](d.h) + (bok === 2 ? -przOff : przOff);
-          const pin = !wew && odn === "dol" && d.baza ? bazy.find(b => Math.abs(b.s - s) < 0.01) : null;
-          if ((pin || okS(s)) && okPrzest(s, bok)) return { k: d.k, odn, s, pin: pin ? pin.kod : null };
-        }
-        ostrz.push(`Szuflada ${d.k + 1} przy ${bok === 1 ? "prawym" : "lewym"} boku: śruby płaskownika nie trafiają w szczeliny listwy. Wysokość zaznaczyć kreską ołówkiem.`);
-        return { k: d.k, odn: null, s: null };
-      });
-    });
-    if (komplet) {      // komplet: te same odczyty na listwie; na drugim boku szuflada k leży na płaskowniku n−1−k
-      const n = sz_.length, u = (k, d) => ({ k, odn: "dol", s: d.h, pin: d.baza ? d.baza.kod : null });
-      boki[1] = sz_.map(d => u(d.k, d)); boki[2] = sz_.map(d => u(d.k, sz_[n - 1 - d.k]));
-      for (let i = ostrz.length - 1; i >= 0; i--) if (/nie trafiają w szczeliny listwy/.test(ostrz[i])) ostrz.splice(i, 1);
-      sz_.forEach(d => { if (!d.baza && !okS(d.h)) ostrz.push(`Szuflada ${d.k + 1}: odczyt ${fmt(d.h)} wypada między szczelinami listwy – śruby płaskownika nie trafiają w szczeliny listwy. Wysokość zaznaczyć kreską ołówkiem.`); });
-    }
-    // 17.12 (plan „fronty z pomiaru”, pkt 2): przy obniżonym albo podniesionym froncie oś prowadnicy może wyjść poza front – prowadnica nie wychodzi
-    if (o.fronty && o.fronty.length) { let d = (wew ? wien : 0) + sd;
-      o.fronty.forEach((f, k) => { const x = sz_[k]; if (x && (x.h < d || x.h > d + f) && !ostrz.some(t => t.startsWith(`Szuflada ${k + 1}: pin`))) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(x.h)} mm nie wypada w jej froncie (front od ${fmt(d)} do ${fmt(d + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`); d += f + gz(k); }); }
-    return { szuflady: sz_, boki, ostrz, info, wew, przOff, sys, komplet };
+
+  // ---------- wysokości: zawsze od dołu ----------
+  const wieniec = (dane, o) => o.wieniec != null ? o.wieniec : dane.wspolne.gruboscWienca.mm;
+  function wysokosci(dane, o) {
+    const W = dane.wspolne, sys = system(dane, o), wien = wieniec(dane, o), wew = o.rodzaj !== "zew";
+    const sz = o.szczelina != null ? o.szczelina : W.szczelina.mm, gz = k => o.szczeliny && o.szczeliny[k] != null ? o.szczeliny[k] : sz, sd = o.szczelinaDol != null ? o.szczelinaDol : sz;
+    const kat = sys.wysokosc && sys.wysokosc.mm, fd = (wew ? wien : 0) + sd;      // front wewnętrzny między wieńcami
+    const h1 = o.katalog ? (kat ? wien + kat : fd + W.osNadDolemFrontu.mm) : wien + Math.max(NAD, kat || 0);      // katalog: 1 – tylko do szacowania pomiaru frontu
+    const hs = []; let h = h1; o.fronty.forEach((f, k) => { hs.push(h); h += f + gz(k); });
+    const ostrz = [], info = []; let dol = fd;
+    o.fronty.forEach((f, k) => {
+      if (hs[k] < dol || hs[k] > dol + f) ostrz.push(`Szuflada ${k + 1}: oś prowadnicy ${fmt(hs[k])} mm nie wypada w jej froncie (front od ${fmt(dol)} do ${fmt(dol + f)} mm) – przy tym położeniu frontu prowadnica nie wychodzi.`);
+      dol += f + gz(k); });
+    dol -= gz(o.fronty.length - 1);
+    if (wew && dol > o.H - wien) ostrz.push(`Fronty razem ze szczelinami sięgają ${fmt(dol)} mm od spodu, a wieniec górny zaczyna się na ${fmt(o.H - wien)} mm. Zmniejszyć wysokości frontów.`);
+    if (!wew && !(o.szafka && o.szafka.typ === "poch") && dol > o.H) ostrz.push(`Fronty razem ze szczelinami (${fmt(dol)} mm) są wyższe niż korpus (${o.H} mm).`);
+    hs.forEach((x, k) => { if (x + 10 > o.H - wien) ostrz.push(`Szuflada ${k + 1}: otwory ${fmt(x)} mm od spodu są za blisko wieńca górnego (${fmt(o.H - wien)} mm od spodu) – nakładka się nie zmieści. Zmienić wysokości frontów.`); });
+    if (!kat) info.push(`Katalog ${sys.nazwa} nie podaje wysokości prowadnicy nad wieńcem. Przyjęto ${NAD} mm, jak w pozostałych systemach.`);
+    else if (h1 - wien > kat) info.push(`Szuflada 1 jest ${fmt(h1 - wien - kat)} mm wyżej niż w katalogu ${sys.nazwa} (${fmt(kat)} mm nad wieńcem = ${fmt(wien + kat)} mm od spodu). Front jedzie razem z szufladą – otwory we froncie wyznacza pomiar w części „Front”.`);
+    info.push(`Otwory szuflady 1: ${fmt(h1)} mm od spodu, czyli ${fmt(h1 - wien)} mm nad wieńcem ${fmt(wien)} mm. Otwory każdej następnej są wyżej o wysokość frontu pod nią i o szczelinę.`);
+    return { hs, h1, wien, sys, wew, naWiencu: h1 - wien === NAD, ostrz, info, cof: wew ? o.cofniecie || 0 : 0 };
   }
 
-  // ---------- przydział fizycznych płaskowników ----------
-  function perms(a) { if (a.length <= 1) return [a]; const r = []; a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(p => r.push([x].concat(p)))); return r; }
-  function przydziel(phys, cele) {      // phys: [{on, s}], cele: [{k, s}] → mapa k → j
-    const idx = phys.map((_, j) => j);
-    let best = null;
-    perms(idx).forEach(p => {
-      const m = cele.map((c, i) => p[i]);
-      let koszt = 0;
-      cele.forEach((c, i) => { const f = phys[m[i]]; koszt += f.on ? Math.abs(f.s - c.s) : 400; });
-      if (!best || koszt < best.koszt) best = { koszt, m };
-    });
-    return best.m;
-  }
-
-  // ---------- kroki (teksty bezosobowe, wzór: instrukcje zawiasów) ----------
-  const TX_LISTWA = "Listwę lewą i prawą połączyć w jedną listwę kątową dwiema śrubami złącza.";
-  const txUstaw = (nm, s) => `${nm} przykręcić do listwy i ustawić tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(s)} na podziałce listwy. Następnie dokręcić śruby motylkowe.`;
-  function kroki(dane, o, wynik) {
-    const prod = dane.producenci.find(p => p.id === o.prod), W = dane.wspolne, sys = wynik.sys;
-    const n = o.fronty.length, wew = wynik.wew;
-    const nl = (sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0]);
-    const PD = Object.keys(dane.kodyPrzymiaru).map(Number).sort((a, b) => a - b);
-    const otwory = dwaOtwory(nl).map(x => ({ d: x.d, typ: x.typ, t: x.d + (wew ? o.cofniecie : 0) }));
-    const siatka = wew ? [] : otwory.filter(x => PLK_SIATKA(x.t));
-    const resztaT = otwory.filter(x => !siatka.includes(x)).map(x => x.t);
-    const pk = pokrycie(resztaT, PD, vmaxPrzymiaru());
-    const OFF = window.SILNIK.PRZ_OFF;
-    const typOtw = t => { const x = otwory.find(y => Math.abs(y.t - t) < 0.01); return x && x.typ === "opc" ? " – opcjonalny" : x && x.typ === "b" ? " – pod wkręt do płyty" : ""; };
-    const K = [];
-    const phys = Array.from({ length: n }, () => ({ on: 0, s: 0, pin: null, k: null, prz: 0 }));
-    const nazwa = k => n === 1 ? "płaskownik" : `płaskownik szuflady ${k + 1}`;
-    const plkSt = () => phys.map(f => ({ on: f.on, s: f.s, prz: f.prz, setv: f.prz ? f.setv : 0 }));
-    const pinSt = () => phys.map(f => ({ on: f.pin ? 1 : 0 }));
-    let listwa = { bok: 1, odn: "dol", stol: 1 }, bolecOn = false;
-    if (wynik.komplet && !pk.ust.length) return krokiKomplet();
-    function krokiKomplet() {
-      const hs = wynik.szuflady.map(d => d.h), dx = wynik.komplet.dx;
-      const st = hs.map((h, j) => ({ on: 1, s: h, prz: j === 0 ? "A" : j === n - 1 ? "B" : 0, setv: 0 }));
-      const pins = wynik.szuflady.map(d => ({ on: d.baza ? 1 : 0 }));
-      const kody = siatka.map(x => ({ kod: dane.kodyPlaskownika[x.t], d: x.t, typ: typOtw(x.t) }));
-      const opis = kody.map(x => `${x.kod} (${fmt(x.d)} mm${x.typ})`).join(" i ");
-      const wszystkie = `w płaskownikach szuflad ${hs.map((_, k) => k + 1).slice(0, -1).join(", ")} i ${n}`;
-      const pkt = () => [].concat(...hs.map((_, j) => kody.map(k => ({ plk: j, d: k.d, kod: k.kod }))));
-      const K2 = [];
-      // 15.12 (nadzór): krok po kroku jak w zawiasach – najpierw listwy, potem każdy płaskownik osobno, potem elementy uzupełniające;
-      // napis pojawia się tylko w kroku, w którym rusza się jego element
-      K2.push({ tekst: TX_LISTWA,
-        stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 },
-        napisy: [{ t: "koniec L", lf: [0, -60, 0] }, { t: "koniec P", lf: [JOIN, -60, 0] }] });
-      const stP = hs.map(h => ({ on: 0, s: h, prz: 0, setv: 0 })), pinP = hs.map(() => ({ on: 0 }));
-      wynik.szuflady.forEach((d, j) => {
-        stP[j] = { on: 1, s: d.h, prz: 0, setv: 0 }; if (d.baza) pinP[j] = { on: 1 };
-        const st_ = { plk: stP.map(x => Object.assign({}, x)), pin: pinP.map(x => Object.assign({}, x)) };
-        if (d.baza) K2.push({ tekst: `Płaskownik szuflady ${d.k + 1} przyłożyć do listwy. Pin przełożyć przez otwór U16 płaskownika do otworu ${d.baza.kod} listwy. Następnie dokręcić śruby motylkowe.`,
-          stan: st_, podswietl: ["plk" + j, "pin" + j], otwory: [{ lf: [d.h, D.END + 6, 18], kod: `${d.baza.kod} · ${fmt(d.h)} mm`, duzy: true }], widok: { plk: j, odl: 420 } });
-        else K2.push({ tekst: txUstaw(`Płaskownik szuflady ${d.k + 1}`, d.h),
-          stan: st_, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(d.h) }, widok: { plk: j, odl: 230 } });
-      });
-      const naPrz = (j, v) => { stP[j] = Object.assign({}, stP[j], { prz: v }); return { plk: stP.map(x => Object.assign({}, x)) }; };
-      K2.push({ tekst: "Element uzupełniający przyłożyć do dolnego płaskownika (szuflada 1) od strony spodu szafki. Kreskę 0 elementu ustawić na 0 mm na podziałce płaskownika. Następnie dokręcić śruby motylkowe.",
-        stan: naPrz(0, "A"), podswietl: ["prz0"], widok: { plk: 0, odl: 420 },
-        napisy: [{ t: "kreska 0 na 0 mm", lf: [hs[0] - 30, 70, 18], cls: "odczyt" }] });
-      K2.push({ tekst: `Drugi element uzupełniający przyłożyć do górnego płaskownika (szuflada ${n}) od strony góry szafki. Kreskę 0 elementu ustawić na 0 mm. Następnie dokręcić śruby motylkowe. Przy lewym boku ten element będzie na dole.`,
-        stan: naPrz(n - 1, "B"), podswietl: ["prz" + (n - 1)], widok: { plk: n - 1, odl: 420 },
-        napisy: [{ t: "kreska 0 na 0 mm", lf: [hs[n - 1] + 30, 70, 18], cls: "odczyt" }] });
-      K2.push({ tekst: "Przyrząd przyłożyć do prawego boku szafki. Cienkie ramię listwy docisnąć do przedniej krawędzi boku, a dolny element uzupełniający oprzeć na wieńcu dolnym.",
-        stan: { listwa: { bok: 1, odn: "dol", stol: 0 } }, podswietl: ["prz0"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
-      K2.push({ tekst: `Prawy bok: punktakiem zaznaczyć otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
-      K2.push({ tekst: "Przyrząd obrócić i przyłożyć do lewego boku szafki. Cienkie ramię listwy docisnąć do przedniej krawędzi boku. Element uzupełniający, który był u góry, oprzeć na wieńcu dolnym.",
-        stan: { listwa: { bok: 2, odn: "dol", stol: 0, dx } }, podswietl: ["prz" + (n - 1)], widok: { cel: "korpus", odl: 1700 }, czas: 3200 });
-      K2.push({ tekst: `Lewy bok: punktakiem zaznaczyć otwory ${opis} ${wszystkie}.`, punktuj: pkt(), widok: { odl: 1000, przod: 0.45 } });
-      K2.push({ tekst: "Przyrząd zdjąć. Miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: 2, odn: "dol", stol: 1, dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
-      return K2;
-    }
-
-    K.push({ tekst: TX_LISTWA,
-      stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 },
-      napisy: [{ t: "koniec L", lf: [0, -60, 0] }, { t: "koniec P", lf: [JOIN, -60, 0] }] });
-
-    // przebiegi: bok 1 / bok 2, w każdym najpierw od spodu, potem od góry z bolcem
-    const przebiegi = [];
-    [1, 2].forEach(bok => ["dol", "b1", "b2"].forEach(odn => {
-      const c = wynik.boki[bok].filter(u => u.odn === odn);
-      if (c.length) przebiegi.push({ bok, odn, cele: c });
-    }));
-
-    przebiegi.forEach((pr, pi) => {
-      const prev = pi ? przebiegi[pi - 1] : null;
-      // listwa na stół
-      if (prev) {
-        listwa = Object.assign({}, listwa, { stol: 1 });
-        K.push({ tekst: `Listwę zdjąć z ${BOKU[prev.bok]} szafki i położyć na stole.`, stan: { listwa }, widok: { odl: 1500 } });
-      }
-      if (listwa.bok !== pr.bok) {
-        listwa = { bok: pr.bok, odn: listwa.odn, stol: 1 };
-        K.push({ tekst: "Listwę obrócić tak, aby koniec P był na dole. W tym położeniu pasuje do lewego boku szafki.",
-          stan: { listwa }, podswietl: ["listwa"], widok: { odl: 1500 }, czas: 2200 });
-      }
-      // bolec
-      if (pr.odn === "dol" && bolecOn) {
-        bolecOn = false; K.push({ tekst: "Bolec wyjąć z listwy.", stan: { bolec: { on: 0 } }, widok: { odl: 700 } });
-      }
-      if (pr.odn !== "dol") {
-        const koniec = pr.bok === 1 ? "P" : "L";
-        const b = dane.bolec.find(x => x.koniec === koniec && (pr.odn === "b1") === (x.x === 7.5 || x.x === 678.5));
-        bolecOn = true;
-        K.push({ tekst: `Bolec włożyć w otwór ${b.kod} przy końcu ${koniec} listwy, od wewnętrznej strony kąta.`,
-          stan: { bolec: { on: 1, x: b.x } }, podswietl: ["bolec"], widok: { lf: [b.x, 0, 0], odl: 380 },
-          otwory: [{ lf: [b.x, -4, 3], kod: b.kod, duzy: true }], _bolec: b.x });
-      }
-      // przydział płaskowników
-      const m = przydziel(phys, pr.cele);
-      const uzyte = new Set(m);
-      // płaskowniki, które przeszkadzają – zdejmij
-      phys.forEach((f, j) => {
-        if (uzyte.has(j) || !f.on) return;
-        // 12.12: także gdy w tym położeniu listwy wszedłby w wieniec dolny albo górny
-        const H = o.H, wien = dane.wspolne.gruboscWienca.mm, pol = window.PRZYMIAR_D.SZ.W / 2;
-        const fiz = pr.bok === 1 ? f.s + (pr.odn === "b1" ? H + 10 - JOIN : pr.odn === "b2" ? H + 50 - JOIN : 0)
-                                 : (pr.odn === "b1" ? H + 10 : pr.odn === "b2" ? H + 50 : JOIN) - f.s;
-        const kolizja = pr.cele.some(c => Math.abs(c.s - f.s) < 42) || fiz - pol < wien - 0.01 || fiz + pol > H - wien + 0.01;
-        if (kolizja) { f.on = 0; f.pin = null;
-          K.push({ tekst: `Płaskownik z odczytu ${fmt(f.s)} mm odkręcić i odłożyć. Przy tym ustawieniu nie mieści się na boku.`, stan: { plk: plkSt(), pin: pinSt() }, widok: { odl: 1100 } }); }
-      });
-      pr.cele.forEach((c, i) => {
-        const j = m[i], f = phys[j], nm = nazwa(c.k), Nm = nm[0].toUpperCase() + nm.slice(1), wasOn = f.on, wasPin = f.pin;
-        if (wasOn && Math.abs(f.s - c.s) < 0.01 && f.pin === c.pin) { f.k = c.k; return; }
-        const old = f.s;
-        f.on = 1; f.s = c.s; f.pin = c.pin; f.k = c.k;
-        const st = { plk: plkSt(), pin: pinSt() };
-        const pinLf = [c.s, D.END + 6, 18];
-        if (!wasOn) {
-          if (c.pin) K.push({ tekst: `${Nm} przyłożyć do listwy. Pin przełożyć przez otwór U16 płaskownika do otworu ${c.pin} listwy. Następnie dokręcić śruby motylkowe.`,
-            stan: st, podswietl: ["plk" + j, "pin" + j], otwory: [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }], widok: { plk: j, odl: 420 } });
-          else K.push({ tekst: txUstaw(Nm, c.s),
-            stan: st, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(c.s) }, widok: { plk: j, odl: 230 } });
-        } else {
-          let t = `Śruby motylkowe płaskownika z odczytu ${fmt(old)} mm poluzować`;
-          if (wasPin) t += `, a pin wyjąć z otworu ${wasPin}`;
-          const teraz = n === 1 ? "" : ` To teraz ${nm}.`;
-          t += (c.pin ? `. Płaskownik przesunąć i przełożyć pin do otworu ${c.pin}. Następnie dokręcić śruby.`
-                     : `. Płaskownik przesunąć tak, aby otwór pomiarowy znalazł się przy wartości ${fmt(c.s)} na podziałce listwy. Następnie dokręcić śruby.`) + teraz;
-          K.push({ tekst: t, stan: st, podswietl: ["plk" + j].concat(c.pin ? ["pin" + j] : []),
-            otwory: c.pin ? [{ lf: pinLf, kod: "U16 → " + c.pin, duzy: true }] : [], odczyt: c.pin ? null : { plk: j, s: fmt(c.s) },
-            widok: { plk: j, odl: c.pin ? 420 : 230 }, czas: 2000 });
-        }
-      });
-      // pierwsza szuflada na pinie: element uzupełniający od strony spodu opiera się na wieńcu dolnym – dystans od dołu bez mierzenia
-      // (Pan Adam 09.12). Z modelu: dolna krawędź przymiaru jest PRZ_KRAWEDZ (42) pod osią płaskownika → 60 − 42 = 18 = wieniec.
-      let oparcie = false;
-      const c1 = pr.cele.findIndex(c => c.k === 0 && c.pin);
-      const bazaDol = dane.wspolne.bazy.lista[0].s, wien = dane.wspolne.gruboscWienca.mm;
-      if (o.tryb === "piny" && pr.odn === "dol" && c1 >= 0 && !pk.ust.length && Math.abs(bazaDol - window.SILNIK.PRZ_KRAWEDZ - wien) < 0.5) {
-        const j1 = m[c1], bylo = phys.findIndex(f => f.prz);
-        phys.forEach(f => { f.prz = 0; });
-        phys[j1].prz = pr.bok === 1 ? "A" : "B"; phys[j1].setv = Math.min(pr.bok === 1 ? 120 : 100, vmaxPrzymiaru());   // nie dalej niż pozwalają fasolki
-        K.push({ tekst: bylo >= 0
-            ? `Element uzupełniający przełożyć na płaskownik z pinem w otworze ${pr.cele[c1].pin}, od strony spodu szafki. Następnie dokręcić śruby motylkowe.`
-            : `Element uzupełniający przykręcić do płaskownika szuflady 1 od strony spodu szafki. Następnie dokręcić śruby motylkowe. Element ustala odległość od wieńca dolnego.`,
-          stan: { plk: plkSt() }, podswietl: ["prz" + j1], widok: { plk: j1, d: 200, odl: 420 } });
-        oparcie = true;
-      }
-      // przyłożenie do boku
-      listwa = { bok: pr.bok, odn: pr.odn, stol: 0 };
-      const tekstPrzyloz = oparcie
-        ? `Listwę przyłożyć do ${BOKU[pr.bok]} szafki. Cienkie ramię docisnąć do przedniej krawędzi boku, a element uzupełniający oprzeć na wieńcu dolnym.`
-        : pr.odn === "dol"
-        ? `Listwę przyłożyć do ${BOKU[pr.bok]} szafki. Cienkie ramię docisnąć do przedniej krawędzi boku, a koniec ${pr.bok === 1 ? "L" : "P"} wyrównać ze spodem boku.`
-        : `Listwę przyłożyć do ${BOKU[pr.bok]} szafki. Cienkie ramię docisnąć do przedniej krawędzi boku, a bolec oprzeć o górną krawędź boku.`;
-      K.push({ tekst: tekstPrzyloz, stan: { listwa }, podswietl: ["listwa"], widok: { cel: "korpus", odl: 1700 }, czas: 2000 });
-      if (oparcie) { const j1 = m[c1];
-        K.push({ tekst: "Sprawdzić, czy element uzupełniający leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["prz" + j1],
-          widok: { plk: j1, d: 160, odl: 700, przod: 0.5, gora: 0.05 } }); }
-      // punktowanie: najpierw otwory płaskownika, potem przez przymiar
-      const akt = pr.cele.map((c, i) => ({ c, j: m[i] })), BokD = pr.bok === 1 ? "Prawy bok" : "Lewy bok";
-      const lista = akt.map(x => x.c.k + 1).sort();
-      const ktore = n === 1 ? "w płaskowniku" : lista.length === 1 ? `w płaskowniku szuflady ${lista[0]}` : `w płaskownikach szuflad ${lista.slice(0, -1).join(", ")} i ${lista[lista.length - 1]}`;
-      const naPl = n === 1 ? "na płaskownik" : lista.length === 1 ? `na płaskownik szuflady ${lista[0]}` : "na płaskowniki";
-      const opisOtw = (arr, prz) => arr.map(x => `${x.kod} (${prz ? (x.d ? fmt(x.d) + " mm od kreski 0" : "przy kresce 0") : fmt(x.d) + " mm"}${x.typ || ""})`).join(", ").replace(/, ([^,]*)$/, " i $1");
-      if (siatka.length) {
-        const kody = siatka.map(x => ({ kod: dane.kodyPlaskownika[x.t], d: x.t, typ: typOtw(x.t) }));
-        K.push({ tekst: `${BokD}: punktakiem zaznaczyć ${kody.length === 1 ? "otwór" : "otwory"} ${opisOtw(kody)} ${ktore}.`,
-          punktuj: [].concat(...akt.map(x => kody.map(k => ({ plk: x.j, d: k.d, kod: k.kod })))), widok: { odl: 1000, przod: 0.45 } });
-      }
-      if (pk.ust.length) {
-        if (Math.abs(OFF) > 0.01 && !wew) {      // otwory przymiaru leżą poza osią rzędu płaskownika – przestaw płaskowniki
-          akt.forEach(x => {
-            const sg = pr.bok === 1 ? 1 : -1;      // bok 2: listwa obrócona – przesunięcie w górę to −OFF na podziałce, przymiar „B”
-            const f = phys[x.j], s2 = f.s + sg * OFF;
-            const wasPin = f.pin; f.s = s2; f.pin = null;
-            const ktory = n === 1 ? "Płaskownik" : `Płaskownik szuflady ${x.c.k + 1}`;
-            const pierwszy = !akt.some(y => y.przes); x.przes = true;
-            K.push({ tekst: `${pierwszy ? `Otwory elementu uzupełniającego leżą ${fmt(Math.abs(OFF))} mm niżej niż rząd otworów płaskownika. ` : ""}${wasPin ? `Pin wyjąć z otworu ${wasPin}. ` : ""}${ktory} przesunąć o ${fmt(Math.abs(OFF))} mm w górę – otwór pomiarowy przy wartości ${fmt(s2)} na podziałce listwy. Następnie dokręcić śruby.`,
-              stan: { plk: plkSt(), pin: pinSt() }, podswietl: ["plk" + x.j], odczyt: { plk: x.j, s: fmt(s2) }, widok: { plk: x.j, odl: 260 } });
-          });
-        }
-        const ak2 = akt;
-        pk.ust.forEach((u, ui) => {
-          ak2.forEach(x => { phys[x.j].prz = pr.bok === 2 ? "B" : "A"; phys[x.j].setv = u.v; });
-          K.push({ tekst: ui === 0 ? `${ak2.length === 1 ? "Element uzupełniający" : "Elementy uzupełniające"} założyć ${naPl}. Kreskę 0 ustawić na ${fmt(u.v)} mm na podziałce płaskownika. Następnie dokręcić śruby motylkowe.`
-                                   : `${ak2.length === 1 ? "Element uzupełniający" : "Elementy uzupełniające"} przesunąć tak, aby kreska 0 znalazła się przy ${fmt(u.v)} mm na podziałce płaskownika. Następnie dokręcić śruby.`,
-            stan: { plk: plkSt() }, podswietl: ak2.map(x => "prz" + x.j), widok: { plk: ak2[0] ? ak2[0].j : 0, d: u.v + 60, odl: 360 } });
-          const kody = u.otw.map(z => ({ kod: dane.kodyPrzymiaru[z.p], d: z.p, typ: typOtw(z.t), t: z.t }));
-          K.push({ tekst: `${BokD}: punktakiem zaznaczyć ${kody.length === 1 ? "otwór" : "otwory"} elementu uzupełniającego ${opisOtw(kody, true)} ${ktore}. ${kody.length === 1 ? "Wypada" : "Wypadają"} na ${kody.map(k => fmt(k.t)).join(" i ")} mm od przedniej krawędzi.`,
-            punktuj: [].concat(...ak2.map(x => kody.map(k => ({ plk: x.j, d: k.d, kod: k.kod, prz: 1 })))), widok: { odl: 1000, przod: 0.45 } });
+  // ---------- rozstawienie trzech uchwytów ----------
+  // przebiegi: [{cele: [{a, …}], lo, hi}] – cele rosnąco według odczytu a; lo…hi – gdzie wolno stać uchwytowi, który nie pracuje.
+  // Zwraca dla każdego przebiegu {P: [odczyt | null × 3], kto: [numer uchwytu dla celu], ruchy: [{j, z, a, cel}]} – jak najmniej przestawiania.
+  function rozstaw(przebiegi, tylko) {
+    const IDX = tylko || [0, 1, 2], wybory = m => { const r = []; (function f(i, w) { if (w.length === m) { r.push(w); return; } for (let q = i; q < IDX.length; q++) f(q + 1, w.concat(IDX[q])); })(0, []); return r; };
+    const wolne = (P, j, pr) => {      // przedział odczytów dla uchwytu j między sąsiadami
+      let lo = Math.max(AMIN, pr.lo), hi = Math.min(AMAX, pr.hi);
+      for (let i = 0; i < 3; i++) if (i !== j && P[i] != null) { if (i < j) lo = Math.max(lo, P[i] + ODST); else hi = Math.min(hi, P[i] - ODST); }
+      return [Math.ceil(lo), Math.floor(hi)]; };
+    const przyszle = [].concat(...przebiegi.slice(1).map(p => p.cele.map(c => c.a)));
+    function dalej(n, P0) {
+      if (n === przebiegi.length) return { koszt: 0, l: [] };
+      const pr = przebiegi[n]; let best = null;
+      wybory(pr.cele.length).forEach(kto => {
+        const baza = [null, null, null]; kto.forEach((j, i) => { baza[j] = pr.cele[i].a; });
+        const reszta = [0, 1, 2].filter(j => !kto.includes(j));
+        let stany = [baza];
+        reszta.forEach(j => { const nowe = [];
+          stany.forEach(P => { const Q = P.slice(); reszta.forEach(i => { if (i > j && P0 && P0[i] != null) Q[i] = P0[i]; });      // miejsce też dla kolejnych, które stoją
+            const [lo, hi] = wolne(Q, j, pr), ok = x => x != null && x >= lo && x <= hi, w = [];
+            if (P0) { if (P0[j] == null) w.push(null); else w.push(ok(P0[j]) ? P0[j] : lo <= hi ? Math.round((lo + hi) / 2) : null); }
+            else { const sr = lo <= hi ? Math.round((lo + hi) / 2) : null; w.push(sr); przyszle.forEach(x => { if (ok(x) && !w.includes(x)) w.push(x); }); }
+            w.forEach(x => { const R = P.slice(); R[j] = x; nowe.push(R); }); });
+          stany = nowe; });
+        stany.forEach(P => {
+          const l = P.filter(x => x != null); if (l.some((x, i) => i && x - l[i - 1] < ODST)) return;
+          let koszt = 0; if (P0) P.forEach((x, j) => { if (x !== P0[j]) koszt += 100 + (reszta.includes(j) ? 5 : 0) + (x == null || P0[j] == null ? 50 : 0); });
+          else koszt += P.filter(x => x == null).length;
+          const d = dalej(n + 1, P); if (!d) return; koszt += d.koszt;
+          if (!best || koszt < best.koszt) best = { koszt, l: [{ P, kto, P0 }].concat(d.l) };
         });
-        ak2.forEach(x => { phys[x.j].prz = 0; });
-        K.push({ tekst: ak2.length === 1 ? "Element uzupełniający zdjąć z płaskownika." : "Elementy uzupełniające zdjąć z płaskowników.", stan: { plk: plkSt() }, widok: { odl: 1000 } });
-      }
-      if (pk.poza.length && pr === przebiegi[0])
-        K.push({ tekst: `${pk.poza.length === 1 ? "Otwór" : "Otwory"} ${pk.poza.map(fmt).join(" i ")} mm od przedniej krawędzi zaznaczyć miarką na obu bokach – poza zasięgiem przyrządu.`, widok: { odl: 1000 } });
-    });
+      });
+      return best;
+    }
+    const w = dalej(0, null); if (!w) return null;
+    w.l.forEach((s, n) => { s.ruchy = []; if (!s.P0) return;
+      // kolejność przesuwania: uchwyty nie przeskakują przez siebie, najpierw ten od niższej szuflady
+      const teraz = s.P0.slice(), cel = j => przebiegi[n].cele[s.kto.indexOf(j)] || null; let zost = [0, 1, 2].filter(j => s.P[j] !== teraz[j]);
+      zost.sort((a, b) => (cel(a) ? cel(a).k || 0 : 9) - (cel(b) ? cel(b).k || 0 : 9));
+      while (zost.length) {
+        const mozna = j => s.P[j] == null || teraz.every((x, i) => i === j || x == null || (i < j ? s.P[j] - x >= ODST : x - s.P[j] >= ODST));
+        const j = zost.find(mozna); if (j == null) { s.zle = true; break; }
+        s.ruchy.push({ j, z: teraz[j], a: s.P[j], cel: cel(j) }); teraz[j] = s.P[j]; zost = zost.filter(x => x !== j);
+      } });
+    return w.l.some(s => s.zle) ? null : w.l;
+  }
 
-    listwa = Object.assign({}, listwa, { stol: 1 });
-    K.push({ tekst: "Przyrząd zdjąć. Miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: Object.assign({}, listwa, { ukryta: 1 }), oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
+  // ---------- obliczenia: przebiegi na listwie ----------
+  const pasuje = (c, H, wien) => c >= AMIN && c <= AMAX && c + POL <= H - wien + 0.01 && c - POL >= wien - 0.01;
+  function policz(dane, o) {
+    const w = wysokosci(dane, o), { hs, wien, ostrz, info } = w, H = o.H, n = hs.length;
+    const nl = prowadnica(w.sys, o), dwa = dwaOtwory(nl).map(x => ({ d: x.d, typ: x.typ, t: x.d + w.cof })), pk = pokrycie(dwa.map(x => x.t));
+    const szuflady = hs.map((h, k) => ({ k, h, front: o.fronty[k] || 0 }));
+    const wynik = Object.assign({}, w, { szuflady, dwa, pk, przebiegi: null, wystaje: 0, nadSpodem: 0, boki: { 1: [], 2: [] } });
+    if (pk.poza.length) info.push(txMiarka(pk.poza));
+    if (ostrz.length) return wynik;
+    // środkowy rząd jest zasłonięty mostkiem płaskownika – wtedy środkowy uchwyt pracuje rzędem górnym
+    const srodkowyOk = pk.ust.every(u => u.otw.every(z => V.wolny(z.p, 0, { s: 0, setv: u.v })));
+    // ile szuflad obejmuje listwa licząc od dołu (reszta: od górnej krawędzi boku)
+    let m = 0, os = null;
+    for (let ile = n; ile > 0 && !os; ile--) {
+      const pref = k => k === 0 ? [16] : k === ile - 1 ? [-16, 0, 16] : [0, 16, -16];
+      (function f(k, l, kara) {
+        if (k === ile) { if (!os || kara < os.kara) os = { l, kara }; return; }
+        pref(k).forEach((q, i) => { if (q === 0 && !srodkowyOk) return; const c = hs[k] - q; if (!pasuje(c, H, wien) || (k && c - (hs[k - 1] - l[k - 1]) < ODST)) return; f(k + 1, l.concat(q), kara + i); });
+      })(0, [], 0);
+      if (os) { m = ile; os = os.l; }
+    }
+    if (!m) { ostrz.push(`Szuflada 1: nakładka się nie zmieści między wieńcami.`); return wynik; }
+    const a = hs.slice(0, m).map((h, k) => h - os[k]), pr = [], strefa = (bok, dx) => bok === 1 ? { lo: wien + POL - dx, hi: H - wien - POL - dx } : { lo: JOIN + dx - (H - wien - POL), hi: JOIN + dx - (wien + POL) };
+    const dodaj = (bok, odn, dx, cele) => { cele.sort((x, y) => x.a - y.a); pr.push(Object.assign({ bok, odn, dx, cele }, strefa(bok, dx))); };
+    const cel = (k, x, q, rob) => ({ k, a: x, q, rob: rob !== false });
+    const czesci = cele => m < 4 ? [cele] : [[0, 1, 3], [0, 2, 3]].map((g, i) => g.map(k => Object.assign({}, cele[k], { rob: i ? k > 1 : k < 2 })));      // 4 szuflady: skrajne uchwyty stoją, środkowy robi 2, potem 3
+    // jedna szuflada: drugi uchwyt od razu czeka na lewy bok, żeby niczego nie przestawiać
+    const aX = m > 1 ? a[m - 1] : w.naWiencu ? Math.min(JOIN - a[0], Math.floor(H - wien - POL)) : JOIN - a[0], czeka = m === 1 && aX - a[0] >= ODST && pasuje(aX, H, wien);
+    czesci(a.map((x, k) => cel(k, x, os[k]))).forEach((c, i) => dodaj(1, w.naWiencu ? "wieniec" : "spod", 0, czeka ? c.concat({ k: 0, a: aX, q: os[0], rob: false, lewy: true }) : c));
+    if (w.naWiencu) {      // nakładka z góry leży na wieńcu: środek uchwytu z odczytem x jest na wysokości a1 + aX − x
+      const dx = a[0] + aX - JOIN, srodek = pr[pr.length - 1].cele.map(c => c.a);
+      const cele = a.map((x, k) => { let q = os[k];
+        const stoi = srodek.find(s => Math.abs(hs[k] - (a[0] + aX - s) - q) < 0.01 || (!srodkowyOk && k && k < m - 1 && Math.abs(hs[k] - (a[0] + aX - s) + q) < 0.01));
+        if (stoi != null) q = hs[k] - (a[0] + aX - stoi);
+        return cel(k, a[0] + aX - (hs[k] - q), q); });
+      czesci(cele).forEach(c => dodaj(2, "wieniec", dx, c));
+      wynik.wystaje = Math.max(0, -dx); wynik.nadSpodem = Math.max(0, dx);
+    } else czesci(a.map((x, k) => cel(k, JOIN - x, os[k]))).forEach(c => dodaj(2, "spod", 0, c));
+    // szuflady wyżej niż sięga listwa od dołu: koniec listwy równo z górną krawędzią boku
+    if (m < n) {
+      const dx = H - JOIN, odczyt = (bok, c) => bok === 1 ? c - dx : H - c;      // c – wysokość środka uchwytu od spodu
+      const gora = bok => szuflady.slice(m).map(d => { const q = [0, 16, -16].find(x => { const c = d.h - x, a_ = odczyt(bok, c); return (x || srodkowyOk) && a_ >= AMIN && a_ <= AMAX && c + POL <= H - wien; }); return q == null ? null : cel(d.k, odczyt(bok, d.h - q), q); });
+      const g1 = gora(1), g2 = gora(2);
+      if (dx < 0 || g1.concat(g2).some(x => !x)) { ostrz.push(`Listwa nie obejmie szuflady ${m + 1}: otwory są ${fmt(hs[m])} mm od spodu.`); return wynik; }
+      dodaj(1, "gora", dx, g1); dodaj(2, "gora", dx, g2);
+    }
+    const r = rozstaw(pr);
+    if (!r) { ostrz.push("Trzy uchwyty nie mieszczą się na listwie przy tych wysokościach frontów."); return wynik; }
+    pr.forEach((p, i) => Object.assign(p, r[i])); wynik.przebiegi = pr;
+    pr.forEach((p, i) => p.cele.forEach((c, ci) => { if (!c.rob) return;
+      const j = p.kto[ci], ruch = p.ruchy.find(x => x.j === j);
+      wynik.boki[p.bok][c.k] = { k: c.k, odn: p.odn, a: c.a, q: c.q, przestaw: !!ruch, opis: `${ruch ? `uchwyt przesunąć z ${fmt(ruch.z)} na` : p.bok === 2 ? "bez przestawiania, uchwyt na" : "uchwyt na"} ${fmt(c.a)}, ${RZAD[c.q]}${p.odn === "gora" ? ", koniec listwy równo z górą boku" : ""}` }; }));
+    if (wynik.wystaje) info.push(`Przy lewym boku listwa wystaje ${fmt(wynik.wystaje)} mm pod spód szafki. Tak ma być, bo na wieńcu opiera się nakładka, a nie listwa.`);
+    if (wynik.nadSpodem) info.push(`Przy lewym boku koniec listwy jest ${fmt(wynik.nadSpodem)} mm nad spodem szafki. Tak ma być, bo na wieńcu opiera się nakładka, a nie listwa.`);
+    return wynik;
+  }
+
+  // ---------- kroki (teksty bezosobowe, nazwy części jak w zawiasach) ----------
+  const txMiarka = p => `${p.length === 1 ? "Otwór" : "Otwory"} ${p.map(fmt).join(" i ")} mm od przedniej krawędzi zaznaczyć miarką na obu bokach – poza zasięgiem przyrządu.`;
+  const TX_LISTWA = "Listwy 1L i 1P połączyć w jedną listwę główną. Wszystkie bolce z łbem wyjąć.";
+  const TX_POKR = "Dokręcić pokrętło z tyłu uchwytu.";
+  const txOtw = otw => `${otw.length === 1 ? "otwór" : "otwory"} ${otw.map(z => z.p).join(" i ")}`;
+  const txWypada = otw => otw.every(z => z.p === z.t) ? "" : ` ${otw.length === 1 ? "Wypada" : "Wypadają"} ${otw.map(z => fmt(z.t)).join(" i ")} mm od przedniej krawędzi boku.`;
+  const txKoniec = "Miejsca otworów są zaznaczone. Nawiercić otwory i przykręcić prowadnice według instrukcji producenta.";
+  function kroki(dane, o, w) {
+    const K = [], n = w.szuflady.length, PR = w.przebiegi, ust = w.pk.ust, OGOL = { odl: 1000, przod: 0.45 };
+    let P = PR[0].P.slice(), sv = ust[0].v, on = [0, 0, 0];
+    const plk = dod => P.map((x, j) => Object.assign({ on: on[j] && x != null ? 1 : 0, setv: dod && dod.setv != null ? dod.setv : sv }, x != null ? { s: x } : {}));
+    const start = sv < 30 ? sv + 40 : sv - 30;      // na początku nakładki stoją gdzie indziej, żeby było widać ruch na nastawę
+    const nazwaJ = (j, bok) => { const l = [0, 1, 2].filter(i => P[i] != null), i = l.indexOf(j), z = bok === 1 ? i : l.length - 1 - i; return l.length === 1 ? "Uchwyt" : z === 0 ? "Dolny uchwyt" : z === l.length - 1 ? "Górny uchwyt" : "Środkowy uchwyt"; };
+    K.push({ tekst: TX_LISTWA, stan: { zlacze: 1 }, podswietl: ["P"], widok: { odl: 1200 }, napisy: [{ t: "koniec 1L", lf: [0, -60, 0] }, { t: "koniec 1P", lf: [JOIN, -60, 0] }] });
+    // uchwyty: od dołu, najpierw szuflada 1
+    // uchwyt, który teraz nie pracuje, ale stoi już tam, gdzie będzie potrzebny przy następnym boku: {k, bok} – wtedy krok podaje jego odczyt
+    const czeka = (od, j) => { for (let i = od; i < PR.length; i++) { if (i > od && PR[i].ruchy.some(r => r.j === j)) return null; const c = PR[i].cele[PR[i].kto.indexOf(j)]; if (c) return { k: c.k, bok: PR[i].bok }; } return null; };
+    const p0 = PR[0], wolny = [0, 1, 2].filter(j => !p0.kto.includes(j)), ile = P.filter(x => x != null).length;
+    p0.cele.map((c, i) => ({ c, j: p0.kto[i] })).concat(wolny.filter(j => P[j] != null).map(j => ({ c: null, j }))).sort((x, y) => x.j - y.j).forEach(({ c, j }, i) => {
+      on[j] = 1; const st = plk({ setv: start }); st[j].wsun = j ? JOIN + 70 : -70;      // pierwszy wsuwany od końca 1L, następne od końca 1P
+      const cz = !c && czeka(0, j);
+      if (cz) { K.push({ tekst: `Uchwyt z płaskownikiem, który będzie potrzebny dopiero przy ${cz.bok === 1 ? "prawym" : "lewym"} boku (szuflada ${cz.k + 1}), nasunąć na listwę tak, aby wierzchołek rombu wskazywał ${fmt(P[j])} na podziałce listwy ${liX(P[j])}. ${TX_POKR}`,
+        stan: { plk: st }, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(P[j]) }, widok: { plk: j, odl: 230 } }); return; }
+      const srod = P.some((x, i) => i < j && x != null) && P.some((x, i) => i > j && x != null);
+      if (!c) { K.push({ tekst: `Uchwyt, który nie pracuje, nasunąć na listwę i zostawić ${srod ? "między pozostałymi" : "z boku, żeby nie przeszkadzał"}. ${TX_POKR}`, stan: { plk: st }, podswietl: ["plk" + j], widok: { odl: 1200 } }); return; }
+      K.push({ tekst: `Uchwyt z płaskownikiem ${c.lewy ? "do lewego boku" : n === 1 ? "do prawego boku" : `szuflady ${c.k + 1}`} nasunąć na listwę tak, aby wierzchołek rombu wskazywał ${fmt(c.a)} na podziałce listwy ${liX(c.a)}. ${TX_POKR}`,
+        stan: { plk: st }, podswietl: ["plk" + j], odczyt: { plk: j, s: fmt(c.a) }, widok: { plk: j, odl: 230 } });
+    });
+    const jN = p0.kto[0], naN = v => `na ${fmt(v)} na podziałce L1, czyli tej z zerem przy krawędzi listwy. Dokręcić ${ile > 1 ? "po 4 pokrętła na każdej" : "4 pokrętła"}.`;
+    K.push({ tekst: `${ile > 1 ? `Nakładki na wszystkich ${ile === 3 ? "trzech" : "dwóch"} płaskownikach` : "Nakładkę"} przesunąć ${naN(sv)}${ile < 3 ? " Trzeci uchwyt się nie mieści i nie jest potrzebny." : ""}`,
+      stan: { plk: plk() }, podswietl: P.map((x, j) => x != null ? "nak" + j : null).filter(Boolean), odczytNak: { plk: jN }, widok: { plk: jN, d: 60, odl: 420 } });
+    PR.forEach((pr, pi) => {
+      const pop = PR[pi - 1], tenBok = pop && pop.bok === pr.bok && pop.odn === pr.odn, L = { bok: pr.bok, odn: "dol", dx: pr.dx }, kon = (pr.bok === 1) === (pr.odn === "gora") ? "1P" : "1L";
+      const obrot = pop && pop.bok !== pr.bok, razem = obrot && !pr.ruchy.length;
+      if (obrot && !razem) K.push({ tekst: `Przyrząd zdjąć i obrócić o 180° na płasko. Listwa ${pr.bok === 1 ? "1P" : "1L"} jest wtedy u góry i przyrząd pasuje do ${BOKU[pr.bok]} szafki.`, stan: { listwa: Object.assign({ stol: 1 }, L) }, podswietl: ["listwa"], widok: { odl: 1500 }, czas: 2400 });
+      pr.ruchy.forEach((r, ri) => {
+        const nm = nazwaJ(r.j, pr.bok), cz = tenBok && !ri ? "Przyrząd zostaje przy boku. " : "";
+        P = P.slice(); P[r.j] = r.a; on[r.j] = r.a == null ? 0 : 1; const st = plk(); if (r.z == null) st[r.j].wsun = r.j ? JOIN + 70 : -70;
+        if (r.a == null) K.push({ tekst: `${cz}${nm} zsunąć z listwy. Przy tym boku się nie mieści i nie jest potrzebny.`, stan: { plk: st }, podswietl: ["plk" + r.j], widok: { odl: 1200 } });
+        else if (!r.cel && !czeka(pi, r.j)) K.push({ tekst: `${cz}${nm} odsunąć, żeby nie przeszkadzał. ${TX_POKR}`, stan: { plk: st }, podswietl: ["plk" + r.j], widok: { odl: 1200 } });
+        else K.push({ tekst: `${cz}${nm} przesunąć ${r.z == null ? "" : `z ${fmt(r.z)} `}na ${fmt(r.a)}: wierzchołek rombu ma wskazywać ${fmt(r.a)} na podziałce listwy ${liX(r.a)}. ${TX_POKR}${n > 1 ? ` Teraz ten uchwyt służy do szuflady ${(r.cel || czeka(pi, r.j)).k + 1}.` : ""}`,
+          stan: { plk: st }, podswietl: ["plk" + r.j], odczyt: { plk: r.j, s: fmt(r.a) }, widok: { plk: r.j, odl: 230 }, czas: 2000 });
+      });
+      if (!tenBok) {
+        const jO = pr.kto[pr.bok === 1 ? 0 : pr.kto.length - 1], wiel = pr.bok === 1 && o.H < JOIN && pr.odn !== "gora" ? ` Drugi koniec listwy wystaje ${fmt(JOIN - o.H)} mm nad szafkę.` : "";
+        const pod = pr.bok === 2 && w.wystaje && pr.odn === "wieniec" ? ` Listwa wystaje ${fmt(w.wystaje)} mm pod spód szafki: szafkę stojącą na podłodze najpierw położyć albo podnieść.` : pr.bok === 2 && w.nadSpodem && pr.odn === "wieniec" ? ` Koniec listwy jest ${fmt(w.nadSpodem)} mm nad spodem szafki i tak ma być.` : "";
+        const opar = pr.odn === "wieniec" ? (pr.bok === 1 ? "a dolną nakładkę oprzeć na wieńcu dolnym." : "a nakładkę, która była u góry, oprzeć na wieńcu dolnym.") : pr.odn === "spod" ? `a koniec listwy ${kon} wyrównać ze spodem boku.` : `a koniec listwy ${kon} wyrównać z górną krawędzią boku.`;
+        K.push({ tekst: `Przyrząd ${razem ? "obrócić o 180° na płasko i " : ""}przyłożyć do ${BOKU[pr.bok]} szafki, od wewnątrz. Krawędź listwy z podziałką docisnąć do przedniej krawędzi boku, ${opar}${pod}${wiel}`,
+          stan: { listwa: Object.assign({ stol: 0 }, L) }, podswietl: pr.odn === "wieniec" ? ["nak" + jO] : ["listwa"], widok: { cel: "korpus", odl: pr.bok === 2 && w.wystaje > 60 ? 2000 : 1700, dol: pr.bok === 2 ? w.wystaje : 0 }, czas: razem ? 3200 : 2000 });
+        if (!pi && pr.odn === "wieniec") K.push({ tekst: "Sprawdzić, czy nakładka leży na wieńcu dolnym na całej długości, bez szczeliny.", podswietl: ["nak" + jO], widok: { plk: jO, d: 160, odl: 700, przod: 0.5, gora: 0.05 } });
+      }
+      // punktowanie: od dołu, najpierw przy tej nastawie nakładki, na której nakładki już stoją
+      const rob = pr.cele.map((c, i) => ({ c, j: pr.kto[i] })).filter(x => x.c.rob).sort((x, y) => x.c.k - y.c.k), nr = rob.map(x => x.c.k + 1);
+      const i0 = Math.max(0, ust.findIndex(u => u.v === sv)), kol = ust.slice(i0).concat(ust.slice(0, i0));
+      kol.forEach((u, ui) => {
+        if (ui) { sv = u.v; K.push({ tekst: `Przyrząd zostaje przy boku. ${ile > 1 ? "Każdą nakładkę" : "Nakładkę"} przesunąć ${naN(sv)}`, stan: { plk: plk() }, podswietl: P.map((x, j) => x != null ? "nak" + j : null).filter(Boolean), odczytNak: { plk: rob[0].j }, widok: { plk: rob[0].j, d: sv + 60, odl: 420, przod: 0.5 } }); }
+        const gdzie = rob.length === 1 ? `w ${WRZEDZIE[rob[0].c.q]} rzędzie nakładki${n > 1 ? ` szuflady ${nr[0]}` : ""}.` : `w nakładkach szuflad ${lista(nr)}. ${rob.map(x => `Szuflada ${x.c.k + 1} – ${RZAD[x.c.q]}`).join(", ").replace(/, Sz/g, ", sz")}.`;
+        K.push({ tekst: `${BOK[pr.bok]}: punktakiem zaznaczyć ${txOtw(u.otw)} ${gdzie}${txWypada(u.otw)}`,
+          rzedy: rob.map(x => ({ plk: x.j, r: rzadNak(x.c.q, pr.bok) })), punktuj: [].concat(...rob.map(x => u.otw.map(z => ({ plk: x.j, nak: [z.p, rzadNak(x.c.q, pr.bok)], kod: String(z.p) })))), widok: rob.length === 1 ? { plk: rob[0].j, d: 130 + sv / 2, odl: 650 + sv * 2, przod: 0.45 } : Object.assign({}, OGOL, sv > 40 ? { odl: OGOL.odl + sv * 2, sr: 70 + sv } : {}) });
+      });
+    });
+    if (w.pk.poza.length) K.push({ tekst: txMiarka(w.pk.poza), widok: OGOL });
+    const z = PR[PR.length - 1];
+    K.push({ tekst: "Przyrząd zdjąć. Miejsca otworów prowadnic są zaznaczone na obu bokach.", stan: { listwa: { bok: z.bok, odn: "dol", stol: 1, dx: z.dx, ukryta: 1 }, oba: 1 }, widok: { cel: "korpus", odl: 1450, przod: 3, gora: 0.45, sg: 0.3 } });
     return K;
   }
 
   function scenariusz(dane, o) {
     const w = policz(dane, o);
-    const sys = w.sys, nl = sys.prowadnice.find(p => p.nl === o.nl) || sys.prowadnice[0];
-    return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku }, plaskowniki: o.fronty.length, kroki: kroki(dane, o, w), wynik: w, dwa: dwaOtwory(nl) , koniec: "Miejsca otworów są zaznaczone. Nawiercić otwory i przykręcić prowadnice według instrukcji producenta." };
+    return { korpus: { H: o.H, Dg: dane.wspolne.glebokoscBoku, wien: w.wien }, plaskowniki: 3, kroki: w.przebiegi ? kroki(dane, o, w) : [], wynik: w, dwa: w.dwa.map(x => ({ d: x.d, typ: x.typ })), koniec: txKoniec };
   }
-  window.KREATOR_SZUFLAD = { policz, scenariusz, okS, dwaOtwory, PLK_SIATKA, pokrycie, vmaxPrzymiaru };   // dwaOtwory, PLK_SIATKA – też dla szuflady-plaskownik.js
+  window.KREATOR_SZUFLAD = { policz, scenariusz, wysokosci, wieniec, prowadnica, dwaOtwory, pokrycie, rozstaw, rzadNak, RZAD, WRZEDZIE, liX, lista, txMiarka, txOtw, txWypada, txKoniec, TX_LISTWA, TX_POKR, NAD, POL, ODST, AMIN, AMAX, VMAX };   // też dla szuflady-plaskownik.js i szuflady-front.js
 })();

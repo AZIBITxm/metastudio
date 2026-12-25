@@ -57,7 +57,7 @@
     return svg(100, 92, b);
   }
 
-  // miniatura przyrządu v21 – render z modelu 3D (obrazki-v21.py); hl = "piny" (cały zestaw) | "podzialka" (odczyt przez romb)
+  // miniatura przyrządu v21 – render z modelu 3D (obrazki-v21.py); hl = "pelny" (cały zestaw) | "podzialka" (odczyt przez romb)
   const przyrzad = hl => `<img class="mini" src="ikony/v21-${hl === "podzialka" ? "odczyt" : "pelny"}.webp" alt="">`;
 
   // logo producenta – na razie znak słowny (prawdziwe logo po zgodzie)
@@ -65,36 +65,26 @@
     return svg(100, 60, r(4, 8, 92, 44, "#fff", CZ, 1.6, 8) + t(50, 37, nazwa.toUpperCase(), { fs: nazwa.length > 6 ? 15 : 20, fw: 800 }), "mini logo");
   }
 
-  // rysunek wyniku: bok szafki z przyrządem, płaskowniki na swoich wysokościach, wymiary i podpisy
-  function wynik(w, H0, komplet) {
-    // 15.12: słupek – rysunek tylko dolnej części boku (szuflady na dole), u góry przerwanie
-    const ciety = H0 > 1000, H = ciety ? Math.min(H0, Math.max(...w.szuflady.map(d => d.h)) + 220) : H0;
+  // rysunek wyniku (v21): prawy bok od wewnątrz, nakładki na swoich wysokościach, wymiary od spodu do otworów
+  function wynik(w, H0) {
+    // słupek – tylko dolna część boku (szuflady na dole), u góry przerwanie
+    const ciety = H0 > 1000, H = ciety ? Math.min(H0, Math.max(...w.szuflady.map(d => d.h)) + 220) : H0, wien = w.wien, b1 = w.boki[1];
     const PX = 0.5, top = 20, yOf = h => top + (H - h) * PX, sx = 112;
-    const KR = window.SILNIK ? window.SILNIK.PRZ_KRAWEDZ : 42;
-    let b = r(sx, top, 120, H * PX, DREWNO, CZ, 1.6) + t(sx + 60, top - 6, "bok szafki", { fs: 11, c: SZ, fw: 500 });
-    b += r(sx, yOf(18), 120, 18 * PX, "#e7d2b2", SZ, 1) + t(sx + 60, yOf(4), "wieniec dolny", { fs: 9, c: SZ, fw: 500 });
-    b += r(sx + 2, top, 8, H * PX, "#e9eaec", CZ, 1.3);                        // listwa przy przedniej krawędzi
-    b += t(sx - 6, top + 14, "listwa L + P", { fs: 10.5, a: "end" });
+    let b = r(sx, top, 120, H * PX, DREWNO, CZ, 1.6) + t(sx + 60, top - 6, "prawy bok szafki", { fs: 11, c: SZ, fw: 500 });
+    b += r(sx, yOf(wien), 120, wien * PX, "#e7d2b2", SZ, 1) + t(sx + 60, yOf(wien / 2) + 3, "wieniec dolny", { fs: 8, c: SZ, fw: 500 });
+    if (!w.plaskownik) { const g = Math.min(686, H); b += r(sx - 14, yOf(g), 14, g * PX, "#e9eaec", CZ, 1.3); }      // listwa stoi przed przednią krawędzią boku
     if (ciety) b += `<path d="M${sx - 4} ${top + 4} l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6 l12 6 l12 -6" fill="none" stroke="${SZ}" stroke-width="1.2"/>` + t(sx + 60, top + 18, `dalej bok do ${fmt(H0)} mm`, { fs: 9.5, c: SZ, fw: 500 });
-    const n = w.szuflady.length;
     w.szuflady.forEach((d, k) => {
-      const y = yOf(d.h);
-      b += r(sx + 6, y - 17 * PX, 100, 34 * PX, "#f4f5f7", CZ, 1.3, 1.5);
-      const czarny = komplet && (k === 0 || k === n - 1);
-      if (czarny) {     // widoczna część elementu uzupełniającego: od krawędzi płaskownika do krawędzi przymiaru (42 mm od osi)
-        const dol = k === 0, a1 = 17 * PX, a2 = KR * PX;
-        b += r(sx + 14, dol ? y + a1 : y - a2, 80, a2 - a1, "#2b2b2b", CZ, 1);
-      }
-      b += `<circle cx="${sx + 6}" cy="${y}" r="3.6" fill="${d.baza ? OR : "#fff"}" stroke="${d.baza ? OR : CZ}" stroke-width="1.4"/>`;
-      b += l(sx - 50 + k * 14, y, sx + 4, y, SZ, 0.8, "3 2");
-      b += strz(sx - 50 + k * 14, y, yOf(0), OR);
-      const opis = d.baza ? `pin ${d.baza.kod} · ${fmt(d.h)} mm` : `odczyt ${fmt(d.h)} mm`;
-      b += t(sx + 128, y - 2, `Szuflada ${k + 1}`, { a: "start", fs: 12, fw: 800, c: OR });
-      b += t(sx + 128, y + 12, opis, { a: "start", fs: 11 });
-      if (czarny) b += t(sx + 128, y + 25, k === 0 ? "element uzupełniający na wieńcu" : "element uzupełniający", { a: "start", fs: 9.5, c: SZ, fw: 500 });
+      const y = yOf(d.h), q = b1[k] ? b1[k].q : 16, os = yOf(d.h - q);
+      b += r(sx - 10, os - 13, 114, 26, "#34352f", CZ, 1, 1.5);
+      [-16, 0, 16].forEach(z => { b += l(sx + 14, os - z * PX, sx + 98, os - z * PX, z === q ? OR : "#6d6f66", z === q ? 2.6 : 1); });
+      if (d.m === "kreska") b += l(sx - 6, os, sx + 10, os, OR, 2.4);
+      b += l(sx - 62 + k * 12, y, sx - 14, y, SZ, 0.8, "3 2") + strz(sx - 62 + k * 12, y, yOf(0), OR);
+      b += t(sx + 128, y - 1, `Szuflada ${k + 1}: ${fmt(d.h)} mm`, { a: "start", fs: 12, fw: 800, c: OR });
+      if (b1[k]) b += t(sx + 128, y + 12, b1[k].odn === "gora" ? `uchwyt na ${fmt(b1[k].a)}, od góry boku` : b1[k].opis.replace(/^uchwyt przesunąć z \d+ na/, "potem uchwyt na").replace(" mm od spodu", " mm"), { a: "start", fs: 10.5, fw: 500 });
     });
-    b += t(sx - 30, yOf(0) + 16, "od spodu korpusu", { fs: 10, c: SZ, fw: 500 });
-    return svg(400, H * PX + 50, b, "rysunek");
+    b += t(sx - 34, yOf(0) + 16, "od spodu szafki", { fs: 10, c: SZ, fw: 500 });
+    return svg(424, H * PX + 50, b, "rysunek");
   }
 
   window.OBRAZKI = { szafka, rodzaj, korpus, przyrzad, logo, wynik };
