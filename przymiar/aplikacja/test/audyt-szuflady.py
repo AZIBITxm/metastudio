@@ -13,7 +13,7 @@ def serwer():
 async def main():
     arg = [x for x in sys.argv[1:] if not x.startswith(("max=", "los=", "czesci="))]; los = ([int(x[4:]) for x in sys.argv[1:] if x.startswith("los=")] or [0])[0]; mx = [int(x[4:]) for x in sys.argv[1:] if x.startswith("max=")]
     ziarna = [int(x) for x in arg] or [0, 1, 2]; mx = mx[0] if mx else 40000
-    cz = ([int(x[7:]) for x in sys.argv[1:] if x.startswith("czesci=")] or [8])[0]; t6 = json.load(open(os.path.join(KAT, "aplikacja", "test", "szuflady-otwory.json"), encoding="utf8")); poz = set(); ile = {}
+    cz = ([int(x[7:]) for x in sys.argv[1:] if x.startswith("czesci=")] or [8])[0]; t6 = json.load(open(os.path.join(KAT, "aplikacja", "test", "szuflady-otwory.json"), encoding="utf8")); poz = set(); ile = {}; sysF = set()
     srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; uwagi = {}; bledy = []
     js = open(os.path.join(KAT, "aplikacja", "test", "audyt-szuflady.js"), encoding="utf8").read()
     async with async_playwright() as p:
@@ -31,7 +31,7 @@ async def main():
         for z in ziarna:
             rs = [r for x, r in wyn if x == z]; print(f"ziarno {z}: {sum(r['kombinacje'] for r in rs)} kombinacji, błędów {sum(sum(r['typy'].values()) for r in rs)}")
         for _, r in wyn:
-            razem += r["kombinacje"]; bledy += r["bledy"]; poz |= set(r["pozycje"])
+            razem += r["kombinacje"]; bledy += r["bledy"]; poz |= set(r["pozycje"]); sysF |= set(r["systemy"])
             for k, v in r["typy"].items(): typy[k] = typy.get(k, 0) + v
             for k, v in r["uwagi"].items(): uwagi[k] = uwagi.get(k, 0) + v
             for k, v in r["ile"].items(): ile[k] = ile.get(k, 0) + v
@@ -39,6 +39,7 @@ async def main():
     print(f"RAZEM: {razem} kombinacji, błędów {sum(typy.values())}")
     if not los and len(poz) != len(t6): typy["pozycje tabeli T6 nie sprawdzone"] = len(t6) - len(poz)
     print(f"sprawdzono: {len(poz)} z {len(t6)} pozycji prowadnic, {ile['losowych']} losowych układów (odmów na listwie: {ile['odmow']}), {ile['punktow']} punktów, {ile['uchwytow']} położeń uchwytów, {ile['nastaw']} nastaw nakładek, {ile['wystaje']} razy listwa pod spodem szafki")
+    print(f"fronty: {ile['frontow']} instrukcji ({len(sysF)} odmian systemów w losowych), jednym przyłożeniem na stronę {ile['jednym']}, z przesunięciem nakładki {ile['zPrzesun']}, z miarką {ile['zMiarka']}, {ile['kolizji']} sprawdzeń kolizji, odmów {ile['odmowF']}")
     for k, v in sorted(typy.items(), key=lambda x: -x[1]): print(f"  {v:5d} × {k}")
     if uwagi: print("uwagi (nie błędy):")
     for k, v in sorted(uwagi.items(), key=lambda x: -x[1]): print(f"  {v:5d} × {k}")

@@ -57,17 +57,21 @@
   const Q_HAK0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
   const Q_HAK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
   const Q_PLK = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1));
+  // tryb "spod" (25.12, front szuflady): listwa wzdłuż dolnej krawędzi frontu (u = H), krawędzią z podziałką do niej, x rośnie w prawo;
+  //  punkt x0 listwy trafia w v = v0, nigdy nie jest obracana (napisy na nakładce mają stałe położenie)
+  const Q_SPOD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   const Q_PLK1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI).multiply(Q_PLK);
   function poseOf(k) {
     let q, p0, t;
     // 15.12 (szuflady, front): „plk” z hak 1 – listwa obrócona o 180° w płaszczyźnie frontu, ramię przy krawędzi v = W, x maleje w dół (u = u0 − (x − x0))
     if (k.tryb === "plk") { q = k.hak ? Q_PLK1 : Q_PLK; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
+    else if (k.tryb === "spod") { q = Q_SPOD; p0 = new THREE.Vector3(k.x0, 0, -D.FACE); t = new THREE.Vector3(k.v0 || 0, 0, F.H); }
     else { q = k.hak ? Q_HAK1 : Q_HAK0; p0 = new THREE.Vector3(k.x0, -4, 0); t = new THREE.Vector3(k.hak ? F.W : 0, 0, k.u0); }
     const pos = t.sub(p0.applyQuaternion(q.clone()));
     if (k.dv) pos.x += k.hak ? k.dv : -k.dv;         // v82: listwa na trzpieniach U1 U2 / U3 U4 (oparte o boczną krawędź) – przesunięta o dv od krawędzi
     if (k.bok) pos.x -= BOKX;                       // ułożenie na boku szafki (obok frontu)
     if (!k.on) pos.y += 160;                        // zdjęty: nad frontem
-    if (k.obok) pos.x += k.hak ? 140 : -140;        // odłożony obok frontu
+    if (k.obok) { if (k.tryb === "spod") pos.z += 140 * k.obok; else pos.x += k.hak ? 140 : -140; }        // odłożony obok frontu
     return { q, pos };
   }
   // kat.dol = 1 – przyrząd obrócony: lustro u → HM − u (bolec o spód boku), 14.12 poprawka Z8
@@ -236,7 +240,7 @@
   // listwa względem układu KF: „plk” – wierzchem równo z licem boku, „kat” – leży na licu frontu (lico w y = −4)
   const LI_PLK = { q: new THREE.Quaternion(), p: new THREE.Vector3(0, 0, -D.FACE) };
   const LI_KAT = { q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), p: new THREE.Vector3(0, 6, -44) };
-  const liPose = k => k.tryb === "plk" ? LI_PLK : LI_KAT;
+  const liPose = k => k.tryb === "plk" || k.tryb === "spod" ? LI_PLK : LI_KAT;
   // otwór v21 w układzie KF: {v21: "L:O1"} – listwa; {plk: "plk" | "plk2", nak: [h, rzad]} – nakładka
   function otwKF(st, h) {
     if (h.v21) { const o = V.otwor(h.v21), P = liPose(st.kat); return new THREE.Vector3(o.x, o.y, o.z).applyQuaternion(P.q).add(P.p); }
@@ -390,6 +394,9 @@
         else { tx = X(l.poz > 0 ? x + 10 : x - lw - 10); ty = clamp(y - lh / 2, 62, h - lh - 6); }
         zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx + 30}px, ${ty + 14}px)`; return;
       }
+      if (l.strona) {      // 25.12 (front szuflady): numer otworu obok nakładki, na wysokości swojego otworu
+        const lw = l.el.offsetWidth; x = l.strona < 0 ? x - lw - 14 : x + 14; l.el.style.transform = `translate(${clamp(x, 4, Math.max(4, w - lw - 4)) - 10}px, ${y - l.el.offsetHeight / 2 + 44}px)`; return;
+      }
       if (KADR && x > 0 && x < w && y > 0 && y < h && l.el.classList.contains("kod")) {      // v120 (B4, B5, B9): oznaczenia nie zachodzą na siebie ani na otwory
         const lw = l.el.offsetWidth, lh = l.el.offsetHeight, bt = [gx, 0, w, 56];
         const K = [[10, -44], [-lw - 10, -44], [20, -lh / 2], [-lw - 20, -lh / 2], [10, 18], [-lw - 10, 18], [10, -48 - lh], [-lw - 10, -48 - lh], [10, 22 + lh], [-lw - 10, 22 + lh]];
@@ -433,7 +440,7 @@
   function holesOfStep(st, k) {          // otwory do punktowania – z układu listwy na front
     return (k.punktuj || []).map(h => {
       if (h.uv) return { u: h.uv[0], v: h.uv[1], kod: h.kod, ff: true };     // punkt wprost na boku / froncie (u, v)
-      if (h.v21 || h.nak) { const p = kfToFf(st.kat, otwKF(st, h)); return { u: p.z, v: p.x, w: p.y, kod: h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), ff: true }; }
+      if (h.v21 || h.nak) { const p = kfToFf(st.kat, otwKF(st, h)); return { u: p.z, v: p.x, w: p.y, kod: h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), ff: true, strona: h.strona }; }
       const p = kfToFf(st.kat, h.kf3 ? new THREE.Vector3(h.kf3[0], h.kf3[1], h.kf3[2]) : new THREE.Vector3(h.x, -4, -h.y));
       if (h.kf3) return { u: p.z, v: p.x, w: p.y, kod: h.kod, ff: true };     // v69: w – wysokość otworu przymiaru nad bokiem (pierścień na otworze, nie pod nim)
       return { x: h.x, y: h.y, u: p.z, v: p.x, kod: h.kod };
@@ -595,7 +602,7 @@
       if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => WR.localToWorld(new THREE.Vector3(h.v, 1, h.u)), "kod"); return; }
       addRingKF(h.x, h.y, h.duzy); if (h.kod) addLabel(h.kod, () => worldKF(h.x, h.y), "kod");
     });
-    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod"); });
+    an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod").strona = t.h.strona; });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
     [[k.odczyt && plk, b.plk.s], [k.odczyt2 && plk2, JOIN - ((b.plk2 || {}).s || 0)]].forEach(([on, s]) => { if (on) addRomb(s, bazaPlk(b, b.plk)); });
     const lab = v => typeof v === "object" ? v.html : "odczyt <b>" + v + "</b>";     // v73: dymek może pokazać obie nastawy (płaskownik + element)

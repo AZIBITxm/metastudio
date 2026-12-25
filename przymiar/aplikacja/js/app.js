@@ -407,7 +407,7 @@
     },
     frontWynik() {
       if (!odp.pomiar || odp.pomiar.length < (odp.fronty || []).length) { const d0 = daneFrontu(), w0 = d0 && d0.warianty[odp.war || 0]; if (w0 && w0.rozstaw) { idz(P.frontPomiar); return; } }
-      const d = daneFrontu(), prod = DANE.producenci.find(p => p.id === odp.prod), sys = sysAkt(), W0 = 596;
+      const d = daneFrontu(), prod = DANE.producenci.find(p => p.id === odp.prod), sys = sysAkt(), W0 = odp.szerFrontu || 596;      // szerokość frontu nie zmienia nastaw, służy tylko do rysunku w filmie
       const fr = frontyDol(), naz = k => odp.n === 1 ? "" : `${k + 1}${k === 0 ? " (dolny)" : k === odp.n - 1 ? " (górny)" : ""}`;
       let h = `<span class="sz-front">${obrM("front")}<b>${prod.nazwa} ${sys.nazwa}</b><br>Fronty: ${(odp.fronty || []).map(mm).join(" + ")}${odp.n > 1 ? `, szczeliny ${txSzcz()}` : ""}, ${odp.n > 1 ? "dolny front" : "front"} ${wew() ? `${mm(sDol())} nad wieńcem dolnym` : txPol(sDol())}.</span>`;
       const scenariusze = [];
@@ -430,10 +430,10 @@
           const skad = kol && k > 0 ? `pomiar ${mm(p)} od górnej krawędzi frontu ${k}, szczelina ${mm(szK(k - 1))}` : `pomiar ${mm(p)} od dołu szafki, dolna krawędź frontu ${txOdDolu(f.dol)}`, skadD = skad[0].toUpperCase() + skad.slice(1);
           if (Math.min(...hs) < 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""}: dolny otwór wypada ${Math.min(...hs) < 0 ? `${mm(-Math.min(...hs))} poniżej dolnej krawędzi frontu` : `${mm(Math.min(...hs))} od dolnej krawędzi frontu`} (${skad}). Sprawdzić pomiar i położenie frontu.</div>`; return; }
           if (Math.max(...hs) > f.h - 10) { f.zaWysoko = true; h += `<div class="ostrz">⚠ Front${naz(k) ? " " + naz(k) : ""} ma ${mm(f.h)}, a górny otwór wypada ${mm(Math.max(...hs))} od jego dolnej krawędzi (${skad}). Sprawdzić pomiar albo wybrać niższy bok szuflady.</div>`; return; }
-          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.<br><small>${skadD}.</small></div>`;
+          h += `<div class="karta sz-blok"><b>Front${naz(k) ? " " + naz(k) : ""}: ${mm(f.h)}</b><br>Otwory od dolnej krawędzi frontu: <b>${hs.map(mm).join(" · ")}</b>${c != null ? `, ${mm(c)} od bocznych krawędzi` : ""}.${c != null && window.KREATOR_FRONTU_SZUFLADY ? `<br>${window.KREATOR_FRONTU_SZUFLADY.opis(hs, c)}` : ""}<br><small>${skadD}.</small></div>`;
         });
         const fr0 = fr.find(f => f.hs && !f.zaWysoko);
-        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null)}</span>`;
+        if (ok && fr0) h += `<span class="sz-blok sz-rys">${OS.frontOtwory(fr0.hs, c != null ? fmt(c) : null, null, c != null && window.KREATOR_FRONTU_SZUFLADY && !window.KREATOR_FRONTU_SZUFLADY.ustawienia(fr0.hs, c).powod)}</span>`;
         if (d.uwaga && d.spr !== false) h += `<div class="ostrz">ℹ ${czysc(d.uwaga)}</div>`;
         if (c != null && ok && window.KREATOR_FRONTU_SZUFLADY) {
           const grupy = [];
@@ -692,7 +692,7 @@
   // 17.12: linki testowe do każdego ekranu, wyniku i kroku (jak &ekran= i &krok= w zawiasach) –
   // ?szuflady&ekran=fronty | &wynik | &krok=N  + wybory: &prod=gtv&sys=axispro&rodzaj=zew|wew|dwa&szafka=klas|uch|poch|slup&H=720&razem=755
   // &n=3&sd=3&uklad=1 (kolejny kafelek układu) albo &fronty=283,283,142&cof=18&moc=prowadnica|front&dl=2 (kolejna długość prowadnicy)
-  // &wieniec=18&metoda=wymiary|przymiar&bok=1 (kolejny bok szuflady)&nal=16&instr=1 (kolejna instrukcja frontu)
+  // &wieniec=18&metoda=wymiary|przymiar&bok=1 (kolejny bok szuflady)&nal=16&szer=596 (szerokość frontu na rysunku)&instr=1 (kolejna instrukcja frontu)
   const EKRANY = { wysokosc: () => ({ uch: "szafkaUch", poch: "szafkaPoch", slup: "szafkaSlup" })[odp.szafka.typ] || "szafka", polozenie: "szczelina", dlugosc: "nl", sposob: "metoda", "bok-szuflady": "frontBok", nalozenie: "frontNal" };
   function zLinku() {
     const q = new URLSearchParams(location.search); if (!q.has("szuflady")) return false;
@@ -707,7 +707,7 @@
     const op = opcjeFrontow(); odp.fronty = q.has("fronty") ? t("fronty").split(",").map(Number) : (op[l("uklad", 1) - 1] || op[0]).f.slice(); odp.frontyReczne = q.has("fronty");
     const pr = sysAkt().prowadnice; odp.nl = (pr[l("dl", 0) - 1] || pr[pr.length - 1]).nl;
     if (q.has("lacz") && odp.n > 1) { const L = l("lacz", 0), r = (L - odp.fronty.reduce((a, c) => a + c, 0)) / (odp.n - 1); if (L > 0 && r >= 0) ustawLacznie(L); }      // jak na ekranie: fronty wyższe niż łącznie – lacz pominięty
-    odp.war = l("bok", 1) - 1; odp.nal = l("nal", rodzaj === "zew" ? 16 : 2);
+    odp.war = l("bok", 1) - 1; odp.nal = l("nal", rodzaj === "zew" ? 16 : 2); if (q.has("szer")) odp.szerFrontu = l("szer", 596);
     odp.pomTryb = q.get("pomt") === "k" ? "kolejno" : "dol"; if (q.has("pom")) odp.pomiar = t("pom").split(",").map(Number);
     const m = metody(), w = m.find(x => x.id === q.get("metoda")) || m.find(x => x.ok) || m[0]; odp.metoda = w.id; Object.assign(odp, w.odp);
     const ek = q.get("ekran"), e2 = EKRANY[ek], nazwa = (typeof e2 === "function" ? e2() : e2) || ek, krokN = l("krok", 0);

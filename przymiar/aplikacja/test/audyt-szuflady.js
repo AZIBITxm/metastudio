@@ -10,7 +10,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   opcje = Object.assign({ seed: 0, max: 40000 }, opcje || {});
   const UI = window.KREATOR_SZUFLAD_UI, A0 = window.APLIKACJA, E = window.SILNIK, TOL = 0.5;
   const P = UI.P, DANE = UI.dane();
-  await UI.wczytajFronty();
+  const MOC = (await UI.wczytajFronty()).systemy;
   if (!document.getElementById("c3d").dataset.audyt) { E.init(document.getElementById("c3d"), document.getElementById("etykiety")); document.getElementById("c3d").dataset.audyt = 1; }
   const FS = window.FRONTY_SILNIK;
   if (FS && !document.querySelector('canvas[data-silnik="FRONTY_SILNIK"]')) FS.init(document.getElementById("scena"));
@@ -154,7 +154,7 @@ window.AUDYT_SZUFLADY = async function (opcje) {
   function sprawdz(w, sciezka) {
     const odp = UI.odp();
     if (w.losowy) losowych++; else kombinacje.push(sciezka.join(" › "));
-    nowyWien(); sprawdzZakaz("wynik", w.html, sciezka); sprawdzStare("wynik", w.html, sciezka);
+    nowyWien(); sprawdzZakaz("wynik", w.html, sciezka); sprawdzStare("wynik", w.typ === "front" ? w.html.replace(/bolec U1[24]\b/g, "") : w.html, sciezka);
     { const d = document.createElement("div"); d.innerHTML = String(w.html).replace(/<(br|\/p|\/div|\/li|\/h\d|\/summary|\/a)\b[^>]*>/gi, m => m + "\n"); d.querySelectorAll("svg").forEach(x => x.remove()); const t = d.textContent.split("\n").map(x => x.trim()).filter(Boolean).join("\n"); zbierz("wynik", t, t, sciezka); }
     (w.scenariusze && w.scenariusze.length ? w.scenariusze.map(x => x.sc) : w.scen ? [w.scen] : []).forEach(sc => { const t = sc.kroki.map((k, i) => `${i + 1}. ${tekst(k.tekst)}`).join("\n"); zbierz("kroki", t, t, sciezka); });
     dzies(w.html).forEach(x => blad("pełne mm: liczba z przecinkiem w wyniku", x, sciezka));
@@ -283,45 +283,109 @@ window.AUDYT_SZUFLADY = async function (opcje) {
       else blad("front: brak instrukcji bez podanego powodu", t.slice(0, 160), sciezka);
       return;
     }
-    (w.scenariusze && w.scenariusze.length ? w.scenariusze.map(x => x.sc) : [w.scen]).forEach(sc => sprawdzFrontScen(sc, odp, sciezka));
+    // oczekiwane otwory liczone niezależnie: pomiar − dół frontu + rozstaw z danych; od boku – wymiar z danych i nałożenie
+    const sc = w.scenariusze && w.scenariusze.length ? w.scenariusze.map(x => x.sc) : [w.scen], q = oczFront(odp);
+    if (sc.length !== q.length) blad("front: liczba instrukcji ≠ liczba różnych frontów", `${sc.length} / ${q.length}`, sciezka);
+    q.forEach((o, i) => { if (sc[i]) sprawdzFrontScen(sc[i], o, sciezka); });
+    // ekran wyniku: nastawy, rzędy i otwory przy każdym froncie; rysunek z listwą, bolcem i rzędami
+    const t = tekst(w.html); [/rzędzie \+16, po prawej w rzędzie −16/, /bolec U12 przy lewej krawędzi, rząd \+16/, /bolec U14 przy prawej krawędzi, rząd −16/, /listwa/].forEach(r => { if (!r.test(t)) blad("front: na ekranie wyniku brakuje rzędu albo rysunku", String(r), sciezka); });
+    q.forEach(o => { const m = new RegExp(`Otwory od dolnej krawędzi frontu: ${o.hs.map(h => h + " mm").join(" · ")}, ${o.c} mm od bocznych krawędzi\\.Uchwyty na podziałce listwy: (\\d+) \\(lewy\\) i (\\d+) \\(prawy\\)\\.([^]*?)Po lewej`).exec(t.replace(/\u00a0/g, " "));
+      if (!m) { blad("front: na ekranie wyniku brak nastaw frontu", o.hs.join(), sciezka); return; }
+      if (+m[1] !== o.c + 26 || +m[2] !== 660 - o.c) blad("front: zły odczyt uchwytu na ekranie wyniku", `${m[1]} / ${m[2]} przy ${o.c} mm`, sciezka);
+      const z = []; [...m[3].matchAll(/akładki na (\d+) na podziałce L1: otw(?:ór|ory) ([\d, i]+) \(([\d, i]+) mm/g)].forEach(x => { const n = x[2].match(/\d+/g).map(Number), h = x[3].match(/\d+/g).map(Number); n.forEach((p, i) => { if (+x[1] + p !== h[i]) blad("front: nastawa + otwór ≠ wysokość na ekranie wyniku", x[0], sciezka); z.push(h[i]); }); });
+      if (z.sort((x, y) => x - y).join() !== o.hs.filter(siega).join()) blad("front: na ekranie wyniku inne otwory niż w pomiarze", `${z} / ${o.hs}`, sciezka); });
   }
-  function sprawdzFrontScen(scen, odp, sciezka) {
-    scen.kroki.forEach((k, i) => { sprawdzZakaz(`krok ${i + 1}`, k.tekst, sciezka); sprawdzStare(`krok ${i + 1}`, k.tekst, sciezka); dzies(k.tekst).forEach(x => blad("pełne mm: liczba z przecinkiem w kroku animacji", `krok ${i + 1}: ${x}`, sciezka)); });
-    const ocz = (scen.wynik && scen.wynik.punkty) || [];
-    FS.zaladuj(scen); const a = FS.audyt();
-    const pkt = [].concat(...a.kroki.map(k => k.punch));
-    const bl = (p, o) => Math.abs(p.u - o.u) <= TOL && Math.abs(p.v - o.v) <= TOL;
-    ocz.forEach(o => { if (!pkt.some(p => bl(p, o))) blad("front: brak punktu otworu z wyniku", `u ${fmt(o.u)} v ${fmt(o.v)}; punkty ${pkt.map(p => fmt(p.u) + "/" + fmt(p.v)).join(" ")}`, sciezka); });
-    pkt.forEach(p => { if (!ocz.some(o => bl(p, o))) blad("front: punkt poza otworami z wyniku", `u ${fmt(p.u)} v ${fmt(p.v)}`, sciezka); });
-    pkt.forEach(p => { if (p.u < -TOL || p.u > a.H + TOL || p.v < -TOL || p.v > a.W + TOL) blad("front: punkt poza frontem", `u ${fmt(p.u)} v ${fmt(p.v)}`, sciezka); });
+  const danFront = o => { const d0 = MOC[o.sys], d = d0 && d0.jak ? MOC[d0.jak] : d0, w = d.warianty[o.war || 0]; return { r: w.rozstaw, b: w.bokMm != null ? w.bokMm : d.bokMm }; };
+  const siega = h => V.NR.some(p => h - p >= 0 && h - p <= 188);
+  function oczFront(odp) {
+    const { r, b } = danFront(odp), s0 = W.szczelina.mm, gap = k => odp.szczeliny && odp.szczeliny[k] != null ? odp.szczeliny[k] : odp.szczMiedzy != null ? odp.szczMiedzy : s0, z = odp.rodzaj === "zew";
+    const c = Math.round(z ? b + (odp.nal != null ? odp.nal : 16) : b - (odp.nal != null ? odp.nal : 2)), l = []; let d = (z ? 0 : wien) + (odp.szczelinaDol != null ? odp.szczelinaDol : s0);
+    odp.fronty.forEach((hf, k) => { let h = odp.pomTryb === "kolejno" && k ? odp.pomiar[k] - gap(k - 1) : odp.pomiar[k] - d; const hs = [Math.round(h)]; r.forEach(x => { h += x; hs.push(Math.round(h)); }); d += hf + gap(k);
+      if (hs[0] >= 10 && hs[hs.length - 1] <= hf - 10 && !l.some(x => x.hf === hf && x.hs.join() === hs.join())) l.push({ hf, hs, c }); });
+    return l;
+  }
+  // najmniejsza liczba nastaw nakładki, przelicznik niezależny od aplikacji
+  const minNastaw = hs => { const m = []; for (let v = 0; v <= 188; v++) { const s = hs.reduce((a, h, i) => a + (V.NR.includes(h - v) ? 1 << i : 0), 0); if (s && !m.includes(s)) m.push(s); }
+    const cel = (1 << hs.length) - 1; let akt = new Set([0]); for (let n = 0; n <= hs.length; n++) { if (akt.has(cel)) return n; const d = new Set(); akt.forEach(a => m.forEach(s => d.add(a | s))); akt = d; } return 99; };
+  // bryły części w układzie przyrządu (x wzdłuż listwy, y w górę frontu, z od lica frontu): czy nic nie wchodzi we front ani w bolec
+  const bryly = g => { g.updateMatrixWorld(true); const l = []; g.traverse(m => { if (m.isMesh && m.visible) { const b = new THREE.Box3().setFromObject(m); if (Math.min(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) > 0.3) l.push([b.min.x, b.max.x, b.min.y, b.max.y, b.min.z, b.max.z]); } }); return l; };
+  const LISTWA_B = (() => { const g = new THREE.Group(), p = V.listwa("P"); p.position.x = V.OD.P; g.add(V.listwa("L")); g.add(p); return bryly(g); })();
+  const zestawy = {}, zestawB = v => zestawy[v] || (zestawy[v] = (() => { const z = V.zestaw(); z.ustaw({ setv: v }); return bryly(z.g); })());
+  const zderz = (a, b) => a[0] < b[1] - 0.05 && b[0] < a[1] - 0.05 && a[2] < b[3] - 0.05 && b[2] < a[3] - 0.05 && a[4] < b[5] - 0.05 && b[4] < a[5] - 0.05;
+  const roznice = (o, n) => Object.keys(n).filter(k => o[k] !== n[k]);
+  function sprawdzFrontScen(scen, o, sciezka) {
+    scen.kroki.forEach((k, i) => { sprawdzZakaz(`krok ${i + 1}`, k.tekst, sciezka); sprawdzStare(`krok ${i + 1}`, k.tekst.replace(/gniazd(o|a) U1[24]\b/g, ""), sciezka); dzies(k.tekst).forEach(x => blad("pełne mm: liczba z przecinkiem w kroku animacji", `krok ${i + 1}: ${x}`, sciezka)); });
+    const { hf, hs, c } = o, B = scen.front.W, eq = (x, y) => Math.abs(x - y) <= 0.01, lista = s => (s.match(/\d+/g) || []).map(Number);
+    FS.zaladuj(scen); const a = FS.audyt(); frontow++;
+    if (a.H !== hf) blad("front: zła wysokość frontu w 3D", `${a.H} / ${hf}`, sciezka);
+    const ocz = [].concat(...hs.map(h => [{ h, v: c }, { h, v: B - c }])), pkt = [].concat(...a.kroki.map(k => k.punch.map(p => ({ h: hf - p.u, v: p.v })))), bl2 = (p, q) => Math.abs(p.h - q.h) <= TOL && Math.abs(p.v - q.v) <= TOL;
+    ocz.forEach(q => { const n = pkt.filter(p => bl2(p, q)).length; if (n !== 1) blad(n ? "front: ten sam otwór punktowany dwa razy" : "front: brak punktu otworu", `${q.h} od dołu, ${q.v} od lewej; punkty ${pkt.map(p => fmt(p.h) + "/" + fmt(p.v)).join(" ")}`, sciezka); });
+    pkt.forEach(p => { if (!ocz.some(q => bl2(p, q))) blad("front: punkt poza otworami", `${fmt(p.h)} od dołu, ${fmt(p.v)} od lewej`, sciezka); });
+    const wZas = hs.filter(siega), nast = a.kroki.filter(k => k.nak.length).length, mini = minNastaw(wZas) * 2; if (nast !== mini) blad("front: więcej przyłożeń nakładki, niż trzeba", `${nast} / ${mini} dla ${hs}`, sciezka);
+    if (wZas.length < hs.length) zMiarka++; else if (mini === 2) jednym++; else zPrzesun++;
     a.kroki.forEach((k, i) => {
-      if (/[Pp]unktakiem zaznaczyć/.test(k.tekst) !== k.punch.length > 0) blad("front: tekst „Punktuje się” ≠ punkty w 3D", `krok ${i + 1}`, sciezka);
-      const bl = (typ, o) => blad(typ, `krok ${i + 1}: ${o}`, sciezka), X = [].concat(k.plyty.map(p => p.x), k.plyta3 || [], k.plk3 ? [k.plk3.x] : []).sort((x, y) => x - y), eq = (x, y) => Math.abs(x - y) <= 0.01;
+      const t = k.tekst, bl = (typ, x) => blad(typ, `krok ${i + 1}: ${x}`, sciezka), pop = a.kroki[i - 1], st = k.kat;
+      if (/[Pp]unktakiem zaznaczyć/.test(t) !== k.punch.length > 0) bl("front: tekst „punktakiem zaznaczyć” ≠ punkty w 3D", t.slice(0, 60));
+      if (st.tryb !== "spod" || st.dol) bl("front: przyrząd obrócony albo nie przy dolnej krawędzi", st.tryb);
+      const lewy = k.plyty.find(p => p.nazwa === "plk"), prawy = k.plyty.find(p => p.nazwa === "plk2"), X = [lewy && lewy.x, k.plk3 && k.plk3.x, prawy && prawy.x].filter(x => x != null);
       X.forEach((x, n) => { if (x < 26 || x > 660 || !eq(x, Math.round(x))) bl("front: uchwyt poza listwą albo nie w pełnych mm", x); if (n && x - X[n - 1] < 52) bl("front: uchwyty zachodzą na siebie", `${X[n - 1]} i ${x}`); });
-      const m = /wskazywał (\d+)|ma wskazywać (\d+)/.exec(k.tekst); if (m) { const x = +(m[1] || m[2]), lx = /listwy 1([LP])/.exec(k.tekst); if (!k.plyty.some(p => eq(p.x, x))) bl("front: odczyt w tekście ≠ uchwyt w 3D", `${x} / ${X}`); if (!lx || (lx[1] === "L") !== x < 325) bl("front: zła listwa przy odczycie", x); }
-      const n = /akładk[^.]* przesunąć na (\d+)/.exec(k.tekst); if (n && k.plyty.some(p => !eq(p.setv, +n[1]))) bl("front: nastawa w tekście ≠ 3D", n[1]);
-      if (!k.punch.length) return;
-      // listwa obok frontu: krawędź z podziałką przy bocznej krawędzi, koniec równo z dolną (uchwyt z odczytem x stoi x mm od niej)
-      const lewa = k.kat.hak === 1, U = x => lewa ? JOIN - x : x;
-      if (k.bolce.length || k.ub.length) bl("front: bolec w listwie przy froncie", k.ub.map(b => b.id).join());
-      k.punch.forEach((p, q) => { const z = k.nak[q], pl = z && k.plyty.find(x => x.nazwa === z.plk); punktow++;
-        if (!pl) { bl("front: punkt bez nakładki", p.kod); return; }
-        const u = U(pl.x) + (lewa ? z.nak[1] : -z.nak[1]), v0 = pl.setv + z.nak[0], v = lewa ? a.W - v0 : v0;
-        if (Math.abs(u - p.u) > TOL || Math.abs(v - p.v) > TOL) bl("front: punkt nie w otworze nakładki", `${fmt(p.u)}/${fmt(p.v)} – z nastaw ${u}/${v}`);
-        if (!V.wolny(z.nak[0], z.nak[1], { s: 0, setv: pl.setv, baza: pl.baza })) bl("front: otwór zasłonięty płaskownikiem", z.nak.join());
-        if (!k.rzedy.some(r => r.plk === z.plk && r.r === z.nak[1])) bl("front: rząd bez podświetlenia", z.nak.join()); });
-      const rz = [...k.tekst.matchAll(/w (górn|środkow|doln)ym/g)].map(x => RZ[x[1]]).sort((x, y) => x - y).join(), rp = [...new Set(k.nak.map(z => (lewa ? z.nak[1] : -z.nak[1]) || 0))].sort((x, y) => x - y).join(); if (rz !== rp) bl("front: rząd w tekście ≠ punkty", `${rz} / ${rp}`);
-      const wt = (/wypada(?:ją)? ([\d i]+) mm od dolnej/.exec(k.tekst) || [])[1]; if (wt !== [...new Set(k.punch.map(p => fmt(p.u)))].join(" i ")) bl("front: wysokość w tekście ≠ punkty", wt);
-      if (new RegExp(lewa ? "prawej krawędzi" : "lewej krawędzi").test(k.tekst)) bl("front: zła krawędź w tekście", k.tekst.slice(-60));
+      k.plyty.forEach(p => { if (!eq(p.setv, Math.round(p.setv)) || p.setv < 0 || p.setv > 188) bl("front: nastawa nakładki poza zakresem", p.setv); });
+      // ruch uchwytu, nakładki i bolca tylko z polecenia w tekście
+      if (pop) { const q = n => pop.plyty.find(p => p.nazwa === n);
+        [lewy, prawy].forEach(p => { if (!p) return; const s = q(p.nazwa), m = /wskazywał (\d+) na podziałce listwy 1([LP])/.exec(t);
+          if (!s ? !m || +m[1] !== p.x || (m[2] === "L") !== p.x < 325 || !(p === lewy ? /do lewej krawędzi/ : /do prawej krawędzi/).test(t) : !eq(s.x, p.x)) bl("front: odczyt w tekście ≠ uchwyt w 3D", `${p.x}: ${t.slice(0, 120)}`);
+          if (s && !eq(s.setv, p.setv)) { const n = /akładk[^.]* przesunąć (?:z (\d+) )?na (\d+) na podziałce L1/.exec(t); nastaw++; if (!n || +n[2] !== p.setv || (n[1] && +n[1] !== s.setv) || (n[1] && !(p === lewy ? /przy lewej/ : /przy prawej/).test(t))) bl("front: nastawa w tekście ≠ 3D", `${s.setv} → ${p.setv}: ${t.slice(0, 90)}`); } });
+        if (/akładk[^.]* przesunąć/.test(t) && ![lewy, prawy].some(p => p && q(p.nazwa) && !eq(q(p.nazwa).setv, p.setv))) bl("front: nakładka w tekście przesuwana, w 3D stoi", t.slice(0, 80)); }
+      const oS = states(i), oP = i ? states(i - 1) : { a: 0, b: 0 }; if (oS.a !== oP.a || oS.b !== oP.b) { const w = /gniazd[oa] (U1[24]) na końcu listwy (1[LP])/g, l = [...t.matchAll(w)].map(x => x[1] + x[2]).join(), cel = /^Przyrząd zdjąć/.test(t) ? "" : oS.a ? "U121L" : "U121L,U141P"; if (l !== cel) bl("front: bolec w tekście ≠ 3D", `${l} / ${cel}`); }
+      if (oS.a && oS.b) bl("front: dwa bolce naraz", "");
+      if (k.ub.length) bl("front: bolec z łbem w listwie", k.ub.map(b => b.id).join());
+      if (!st.on) { if (k.nak.length) bl("front: punktowanie bez przyłożonego przyrządu", ""); return; }
+      // oparcie: krawędź listwy przy dolnej krawędzi frontu, bolec przy bocznej, 10 mm od końca listwy
+      const L = oS.a === 1, bo = k.bolce[0]; if (k.bolce.length !== 1) { bl("front: przyłożenie bez bolca", k.bolce.length); return; }
+      if (!eq(bo.v, L ? -3 : B + 3) || bo.id !== (L ? "U12" : "U14")) bl("front: bolec nie dotyka bocznej krawędzi", `${bo.id} ${bo.v}`);
+      const x0 = L ? 10 : 676 - B, plyta = [x0, x0 + B, 0, hf, -18, 0], bolB = L ? [4, 10, -11, 10, -7, -1] : [676, 682, -11, 10, -7, -1];
+      k.plyty.forEach(p => { if (!eq(p.romb.u, hf) || !eq(p.romb.v, p.x - x0)) bl("front: listwa nie leży wzdłuż dolnej krawędzi", `${p.romb.u} / ${p.romb.v}`); });
+      LISTWA_B.forEach(b => { if (zderz(b, plyta)) bl("front: listwa wchodzi we front", b.map(fmt).join()); });
+      if (zderz(bolB, plyta)) bl("front: bolec wchodzi we front", "");
+      k.plyty.map(p => [p.x, p.setv]).concat(k.plk3 ? [[k.plk3.x, scen.kroki.reduce((v, z) => z.stan && z.stan.plk3 && z.stan.plk3.setv != null ? z.stan.plk3.setv : v, 0)]] : []).forEach(([x, v]) => zestawB(v).forEach(b => { const d = [b[0] + x, b[1] + x, b[2], b[3], b[4], b[5]]; kolizji++;
+        if (zderz(d, plyta)) bl("front: uchwyt albo nakładka wchodzi we front", `${x}/${v}: ${d.map(fmt)}`); if (zderz(d, bolB)) bl("front: uchwyt albo nakładka zahacza o bolec", `${x}/${v}: ${d.map(fmt)}`); }));
+      if (/^Listwę położyć/.test(t)) { if (!(L ? /lewą krawędź/ : /prawą krawędź/).test(t)) bl("front: zła krawędź przy bolcu w tekście", t.slice(-60)); }
+      if (!k.nak.length) return;
+      // punkty: otwór i rząd z nastaw, liczone od nowa
+      const pl = L ? lewy : prawy; k.punch.forEach((p, n) => { const z = k.nak[n]; punktow++;
+        if (!pl || z.plk !== pl.nazwa) { bl("front: punktuje zły uchwyt", z.plk); return; }
+        if (Math.abs(pl.setv + z.nak[0] - (hf - p.u)) > TOL || Math.abs(pl.x - z.nak[1] - x0 - p.v) > TOL) bl("front: punkt nie w otworze nakładki", `${z.nak} ${fmt(hf - p.u)}/${fmt(p.v)}`);
+        if (!V.wolny(z.nak[0], z.nak[1], { s: 0, setv: pl.setv, baza: pl.baza })) bl("front: otwór zasłonięty płaskownikiem", z.nak.join()); });
+      const r = L ? 16 : -16, m = /^(Lewa|Prawa) strona frontu: punktakiem zaznaczyć otw(?:ór|ory) ([\d, i]+) w rzędzie ([+−]\d+), tym bliżej (lewej|prawej) krawędzi frontu\. Punkty? wypada(?:ją)? ([\d, i]+) mm od dolnej krawędzi i (\d+) mm od (lewej|prawej) krawędzi\.$/.exec(t);
+      if (!m) { bl("front: krok nie podaje rzędu i otworów", t); return; }
+      if (m[1] !== (L ? "Lewa" : "Prawa") || m[4] !== m[7] || m[4] !== (L ? "lewej" : "prawej")) bl("front: zła strona w tekście", t);
+      if (+m[3].replace("−", "-") !== r || k.nak.some(z => z.nak[1] !== r) || k.rzedy.length !== 1 || k.rzedy[0].r !== r || k.rzedy[0].plk !== pl.nazwa) bl("front: rząd w tekście ≠ punkty albo podświetlenie", `${m[3]} / ${k.nak.map(z => z.nak[1])}`);
+      if (lista(m[2]).join() !== k.nak.map(z => z.nak[0]).join()) bl("front: otwory w tekście ≠ punkty", m[2]);
+      if (lista(m[5]).join() !== k.punch.map(p => fmt(hf - p.u)).join() || +m[6] !== c) bl("front: wysokość w tekście ≠ punkty", m[5]);
     });
+    { const m = scen.kroki.filter(k => /według miarki/.test(k.tekst)).map(k => k.tekst).join(" "), poza = hs.filter(h => !siega(h)); if (!!m !== !!poza.length || poza.some(h => !new RegExp(`\\b${h}\\b`).test(m))) blad("front: otwory na miarkę ≠ poza zasięgiem nakładki", `${poza} / ${m}`, sciezka); }
+    function states(i) { const s = FS.debug().states[i]; return { a: s.bolecPlk.on ? 1 : 0, b: s.bolec2.on ? 1 : 0 }; }
   }
+  // losowe fronty: każdy system i wariant z danych, różne pomiary, wysokości i szerokości frontu (także wąskie)
+  function losoweFronty(ile) {
+    const KF = window.KREATOR_FRONTU_SZUFLADY, war = []; Object.keys(MOC).forEach(s => { const d = MOC[s].jak ? MOC[MOC[s].jak] : MOC[s]; d.warianty.forEach((w, i) => { if (w.rozstaw) war.push([s, i]); }); });
+    for (let i = 0; i < ile; i++) {
+      const [sys, wi] = war[i % war.length], { r, b } = danFront({ sys, war: wi }), sum = r.reduce((x, y) => x + y, 0), h1 = 10 + Math.floor(los() * (los() < 0.7 ? 110 : 480)), hs = [h1]; r.forEach(x => hs.push(hs[hs.length - 1] + x));
+      const hf = h1 + sum + 10 + Math.floor(los() * (los() < 0.4 ? 30 : 400)), c = Math.round((b != null ? b : 15.5) + Math.floor(los() * 24) - 3), W0 = [120, 150, 200, 296, 396, 496, 596, 666, 676, 686, 896, 1196][Math.floor(los() * 12)];
+      systemy.add(`${sys}|${wi}`); const p = `losowy front: ${sys}, bok ${wi + 1}, otwory ${hs}, ${c} od boku, front ${hf} × ${W0}`; let sc;
+      try { sc = KF.scenariusz({ hf, W: W0, hs, c, nazwa: "front" }); } catch (e) { blad("wyjątek w obliczeniu", String(e && e.stack || e).slice(0, 200), [p]); continue; }
+      if (!sc) { if (hs.some(siega)) blad("front: odmowa bez powodu", KF.ustawienia(hs, c).powod, [p]); else odmowF++; continue; }
+      sprawdzFrontScen(sc, { hf, hs, c }, [p]);
+    }
+  }
+  const systemy = new Set(); let frontow = 0, jednym = 0, zPrzesun = 0, zMiarka = 0, kolizji = 0, odmowF = 0;
 
   // ---------- start ----------
   UI.ustaw({}); spec = null; wynik = null;
   window.APLIKACJA.idzDo(P.producent);
   if (opcje.los) for (let k = 0; k < opcje.los; k++) { UI.ustaw({}); spec = null; wynik = null; licznik = Math.floor(los() * 1000); window.APLIKACJA.idzDo(P.producent); dfs([], P.producent); }
   else dfs([], P.producent);
-  if (opcje.uklady) losowe(opcje.uklady);
+  if (opcje.uklady) { losowe(opcje.uklady); losoweFronty(opcje.uklady); }
   window.APLIKACJA = A0;
-  return { kombinacje: kombinacje.length, bledy, typy, uwagi, przyklad: kombinacje.slice(0, 3), teksty, zmienne, pozycje: [...pozycje], ile: { losowych, odmow, uchwytow, punktow, nastaw, wystaje } };
+  return { kombinacje: kombinacje.length, bledy, typy, uwagi, przyklad: kombinacje.slice(0, 3), teksty, zmienne, pozycje: [...pozycje], ile: { losowych, odmow, uchwytow, punktow, nastaw, wystaje, frontow, jednym, zPrzesun, zMiarka, kolizji, odmowF }, systemy: [...systemy] };
 };
