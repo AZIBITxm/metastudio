@@ -693,8 +693,8 @@
       const out = [];
       if (!st.kat || !st.kat.on || st.kat.obok || st.kat.czesc === "brak") return out;
       bolce.forEach((b, i) => { if (st.bolce[i] && st.bolce[i].on) out.push(ff(st.kat, b.x, 0, -b.y)); });
-      if (st.bolecPlk && st.bolecPlk.on) out.push(Object.assign(ff(st.kat, st.bolecPlk.x || V.GN.x, 5, -D.FACE - 4), st.bolecPlk.x ? {} : { r: V.GN.r, id: "U12" }));
-      if (st.bolec2 && st.bolec2.on) out.push(Object.assign(ff(st.kat, JOIN - V.GN.x, 5, -D.FACE - 4), { r: V.GN.r, id: "U14" }));
+      if (st.bolecPlk && st.bolecPlk.on) out.push(Object.assign(ff(st.kat, st.bolecPlk.x || V.GN.x, 5, V.GN.z - D.FACE), st.bolecPlk.x ? {} : { r: V.GN.r, id: "U12" }));
+      if (st.bolec2 && st.bolec2.on) out.push(Object.assign(ff(st.kat, JOIN - V.GN.x, 5, V.GN.z - D.FACE), { r: V.GN.r, id: "U14" }));
       return out;
     };
     const plyty = st => {
