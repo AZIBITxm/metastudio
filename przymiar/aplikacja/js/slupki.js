@@ -414,13 +414,24 @@ window.SLUPKI = function (c) {
         N[r] = t != null ? t : N[p] + zn * OD; f.obok = P[r] != null && P[r] !== N[r]; });
       const pierwszy = !i, ruch = [], kol = pierwszy || (dwa && N.D - P.U >= OD) ? ["D", "U"] : ["U", "D"];
       if (pierwszy) { P.U = N.U; P.D = N.D; srodek(); f.start = Object.assign({}, P); }
-      kol.filter(r => role.includes(r)).forEach(r => { const zm = P[r] !== N[r] || r === wraca || (f[r] && !ustawiony[r]); P[r] = N[r]; if (zm) ustawiony[r] = !!f[r]; if (zm) srodek(); if (f[r] && zm) ruch.push({ r, m: f[r], P: Object.assign({}, P) }); });
+      // jeden uchwyt pracuje, reszta przeszkadza: najpierw odsunąć pozostałe, potem ustawić pracujący – inaczej nie ma dla niego miejsca (nadzór 25.12)
+      if (f.obok) {
+        const pr = f.U ? "U" : "D", bez = pr === "U" ? "D" : "U", C = Object.assign({}, N, { M: P.M });
+        if (trzy && !(C.M - C.U >= ZT && C.D - C.M >= ZT)) C.M = Math.round((C.U + C.D) / 2);
+        const moze = X => { const l = [X.U, trzy ? X.M : null, X.D].filter(x => x != null); return l.every((x, j) => !j || x - l[j - 1] >= ZT); }, przed = Object.assign({}, C, { [pr]: P[pr] }), po = Object.assign({}, P, { [pr]: N[pr] });
+        const ods = { odsun: 1, ile: 1 + (trzy && C.M !== P.M ? 1 : 0), bez, P: przed }, najpierw = moze(przed) || !moze(po);
+        const zm = P[pr] !== N[pr] || pr === wraca || !ustawiony[pr], ust = { r: pr, m: f[pr], P: najpierw ? C : po };
+        if (najpierw) ruch.push(ods); if (zm) ruch.push(ust); if (!najpierw) ruch.push(Object.assign(ods, { P: C }));
+        ustawiony[bez] = false; ustawiony[pr] = true; Object.assign(P, C);
+      } else kol.filter(r => role.includes(r)).forEach(r => { const zm = P[r] !== N[r] || r === wraca || (f[r] && !ustawiony[r]); P[r] = N[r]; if (zm) ustawiony[r] = !!f[r]; if (zm) srodek(); if (f[r] && zm) ruch.push({ r, m: f[r], P: Object.assign({}, P) }); });
       if (ruch.length) ruch[ruch.length - 1].P = Object.assign({}, P);
       f.ruch = ruch; f.P = Object.assign({}, P);
     });
     return { grupy, pf, role, dwa, trzy, rola: zb[0].rola, N: V.otw21(pf), NS: V.otw21(pf, true) };
   }
   const nazwaEl = (b, rola) => rola !== "bok" && nF() > 1 && !(rola === "blenda" && !wielBl()) ? `${rola === "blenda" ? (b.razem.length > 1 ? "blendy " : "blenda ") + lista(b.razem.map(q => q.i + 1)) : (b.razem.length > 1 ? "pierwsze fronty " : "pierwszy front ") + lista(b.razem.map(q => q.i + 1))} (${b.razem.length > 1 ? "po " : ""}${fmt(b.H)} mm${b.razem.length > 1 ? ", wszystkie tak samo" : ""})` : "";
+  // ile uchwytów naprawdę trzeba odsunąć: „drugi” tylko wtedy, gdy na listwie są dwa
+  const odsTxt = (k, trzy) => !trzy ? "Drugi uchwyt odsunąć, żeby nie przeszkadzał." : k.ile > 1 ? "Dwa pozostałe uchwyty odsunąć, żeby nie przeszkadzały." : `${k.bez === "U" ? "Górny" : "Dolny"} uchwyt odsunąć, żeby nie przeszkadzał.`;
   const GD = m => m.j ? "górnego" : "dolnego", KRG = kr => lewa() === (kr === "g") ? "L" : "P";      // KRG – listwa z bolcem przy tej krawędzi
 
   function scenProw() {
@@ -465,8 +476,10 @@ window.SLUPKI = function (c) {
           K({ tekst: `${dwa ? "Skrajny uchwyt" : "Uchwyt"} wsunąć z powrotem na listwę. Nakładkę przesunąć na ${N.sv} na podziałce L1, czyli tej z zerem przy krawędzi listwy. Dokręcić 4 pokrętła.`,
             stan: Object.assign({ korpus: { on: 0 }, kat: lez, prz: { on: 1, setv: N.sv }, prz2: { on: 1, setv: N.sv } }, stU(f.przed)), podswietl: [katPl.plk], widok: ogolL });
         }
-        f.ruch.forEach((k, i) => { const u = UCH(k.r), x = k.m.x, ost = i === f.ruch.length - 1;
-          K({ tekst: `${zdjac()}Uchwyt ${GD(k.m)} zawiasu przesunąć tak, aby wierzchołek rombu wskazywał ${x} na podziałce listwy ${V.liX(x)}${tag(k.m)}. Dokręcić pokrętło z tyłu uchwytu.${f.obok && ost ? (dwa ? " Drugi uchwyt odsunąć, żeby nie przeszkadzał." : " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały.") : trzy && ost && !f.start ? " Środkowy uchwyt zostaje między skrajnymi." : ""}`,
+        f.ruch.forEach((k, i) => {
+          if (k.odsun) return K({ tekst: `${zdjac()}${odsTxt(k, trzy)}`, stan: Object.assign({ korpus: { on: 0 }, kat: lez }, stU(k.P)), podswietl: [UCH(k.bez).plk].concat(k.ile > 1 ? ["plk3"] : []), widok: ogolL });
+          const u = UCH(k.r), x = k.m.x, ost = i === f.ruch.length - 1;
+          K({ tekst: `${zdjac()}Uchwyt ${GD(k.m)} zawiasu przesunąć tak, aby wierzchołek rombu wskazywał ${x} na podziałce listwy ${V.liX(x)}${tag(k.m)}. Dokręcić pokrętło z tyłu uchwytu.${trzy && ost && !f.start && !f.obok ? " Środkowy uchwyt zostaje między skrajnymi." : ""}`,
             stan: Object.assign({ korpus: { on: 0 }, kat: lez }, stU(k.P)), podswietl: [u.plk], [u.o]: { html: `uchwyt <b>${x}</b>` }, widok: naListwie(x) }); });
         if (f.start) { const r = f.D ? "D" : "U", u = UCH(r);
           K({ tekst: `${dwa ? "Nakładki na obu skrajnych płaskownikach" : "Nakładkę na płaskowniku"} przesunąć na ${N.sv} na podziałce L1, czyli tej z zerem przy krawędzi listwy (${V.opisN(pf)}). Dokręcić ${dwa ? "po " : ""}4 pokrętła${dwa ? " na każdej" : ""}.`,
@@ -559,9 +572,11 @@ window.SLUPKI = function (c) {
       grupy.forEach(b => {
         const el = nazwaEl(b, rola);
         b.fr.forEach(f => {
-          const li = [], ust = f.ruch.map(k => `na ${duza(k.m.x)} na podziałce listwy ${V.liX(k.m.x)} (${GD(k.m).replace("ego", "y")} zawias)`);
+          const li = [], ust = f.ruch.filter(k => !k.odsun).map(k => `na ${duza(k.m.x)} na podziałce listwy ${V.liX(k.m.x)} (${GD(k.m).replace("ego", "y")} zawias)`);
           if (poKr) li.push(`${dwa ? "Skrajny uchwyt" : "Uchwyt"} wsunąć z powrotem na listwę, a nakładkę przesunąć na ${duza(N.sv)} na podziałce L1. Dokręcić 4 pokrętła.`); poKr = false;
-          if (ust.length) li.push(`Wierzchołek rombu ustawić ${ust.join(" i ")}. Dokręcić pokrętło z tyłu uchwytu.${f.obok ? (dwa ? " Drugi uchwyt odsunąć, żeby nie przeszkadzał." : " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały.") : ""}`);
+          if (f.obok && f.ruch[0].odsun) li.push(odsTxt(f.ruch[0], trzy));
+          if (ust.length) li.push(`Wierzchołek rombu ustawić ${ust.join(" i ")}. Dokręcić pokrętło z tyłu uchwytu.`);
+          if (f.obok && f.ruch[f.ruch.length - 1].odsun) li.push(odsTxt(f.ruch[f.ruch.length - 1], trzy));
           f.przyl.forEach(p => { const E = KRG(p.kr), gora = p.kr === "g";
             if (gn !== E) li.push(`Bolec bez łba ${gn ? "przełożyć do gniazda" : "włożyć w gniazdo"} <b>${V.gn(E)}</b> na końcu listwy 1${E}.`); gn = E;
             li.push(`Bolec oprzeć o ${gora ? `górną krawędź ${elD} (${fmt(b.H)} mm)` : `spód ${elD}`}, a krawędź listwy z podziałką docisnąć do ${kraw}.${rola !== "front1" && b.H < V.PELNA ? ` ${gora ? "Pod" : "Nad"} ${wielBl() ? "blendą" : "szafką"} zostawić ${Math.round(676 - b.H)} mm wolnego miejsca na drugi koniec listwy.` : ""}`);

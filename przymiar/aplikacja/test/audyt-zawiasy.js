@@ -347,6 +347,10 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       // 3) kroki: 3D = tekst = ekran wyniku
       const plyta = elMoc === "front", wi = plyta ? [0, 0] : o.frontTyp === "wpuszczany" ? [o.wienG != null ? o.wienG : 18, o.wienD != null ? o.wienD : 18] : [18, 18];
       krokiBoku(a, w, { odw, WI: odw ? [wi[1], wi[0]] : wi, wyst: !e2, podCzym: o.blendy > 1 ? "blendą" : "szafką", kto: () => true }, Bb);
+      // odsunięcie uchwytów: liczba w tekście = ruch w 3D, pracujący uchwyt stoi, po ruchu miejsce na nastawę; film = ekran wyniku
+      a.kroki.forEach((k, i) => { if (!/odsunąć, żeby nie przeszkadza/.test(k.tekst)) return; const p = a.kroki[i - 1], X = q => q.plyty.map(z => z.x).concat(q.plk3 ? [q.plk3.x] : []), A1 = X(p), B1 = X(k), rusz = B1.filter((x, j) => Math.abs(x - A1[j]) > 0.05).length, t = /Dwa pozostałe/.test(k.tekst) ? 2 : 1;
+        if (rusz !== t || (/Drugi/.test(k.tekst) && B1.length !== 2)) B("odsunięte uchwyty: tekst ≠ film", `${kr(i)}: ${k.tekst} ruszone ${rusz} z ${B1.length}`); slupki.odsuniete = (slupki.odsuniete || 0) + 1; if (!/wierzchołek rombu wskazywał/.test((a.kroki[i + 1] || {}).tekst)) slupki.odsunietePo = (slupki.odsunietePo || 0) + 1; });
+      if (a.kroki.filter(k => /odsunąć, żeby nie przeszkadza/.test(k.tekst)).length !== (bezT(w.html).match(/odsunąć, żeby nie przeszkadza/g) || []).length) B("odsunięcie uchwytów: film ≠ ekran wyniku");
       const ust = {}; let nak = null, bol = null, ile = 0;      // co pracownik naprawdę ustawił: uchwyt, nakładka i bolec przed użyciem opisane w kroku
       a.kroki.forEach((k, i) => { const T = k.tekst, mR = /wskazywał (\d+) na podziałce/.exec(T), mN = /na (\d+) na podziałce (L[12])/.exec(T), mB = /(?:w gniazdo|do gniazda) (U1[24])/.exec(T);
         if (/^Uchwyty z płaskownikami/.test(T)) { ile = k.plyty.length + (k.plk3 ? 1 : 0); const t = /wszystkie trzy/.test(T) ? 3 : /tylko dwa/.test(T) ? 2 : 1; if (t !== ile) B("liczba uchwytów w tekście ≠ 3D", `${kr(i)}: ${t} / ${ile}`); slupki[{ 3: "trzy", 2: "dwa", 1: "jeden" }[ile]]++; }
