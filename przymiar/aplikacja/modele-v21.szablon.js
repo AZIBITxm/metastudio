@@ -154,9 +154,9 @@ window.PRZYMIAR_V21 = (function () {
     naklejka(g, 0, -26, 266, 52, 18.03, grN()); return g;
   }
   // bolec POM: czop Ø5 × 18 (8 mm pod spodem listwy), łeb Ø20 × 8; oś z, z = 0 na wierzchu listwy
-  // bolec bez łba (część 22 złożenia): Ø5 × 10 w gnieździe, Ø6 × 11, wystaje 10; oś y (w głąb boku), y = 0 na krawędzi z podziałką
-  V.bolecBez = function () { const g = new THREE.Group(), w = (r0, r1, a, b) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, b - a, 24), M.pom); m.position.y = (a + b) / 2; g.add(m); };
-    w(2, 2.5, -11, -10.5); w(2.5, 2.5, -10.5, -1); w(3, 3, -1, 9.5); w(3, 2.5, 9.5, 10); return g; };
+  // bolec bez łba = kołek pod półkę (Pan Adam 25.12): Ø5 z obu stron, w środku kołnierz Ø7 × 1 schowany w wejściu gniazda; wystaje 10; oś y (w głąb boku), y = 0 na krawędzi z podziałką
+  V.bolecBez = function () { const g = new THREE.Group(), w = (r0, r1, a, b) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, b - a, 24), M.stal); m.position.y = (a + b) / 2; g.add(m); };
+    w(2, 2.5, -11, -10.5); w(2.5, 2.5, -10.5, -1); w(3.5, 3.5, -1, 0); w(2.5, 2.5, 0, 9.5); w(2.5, 2, 9.5, 10); return g; };
   V.bolec = function () { const g = new THREE.Group(); walec(g, 2.5, 2.5, -18, 0, 0, 0, M.pom, "z", 18); walec(g, 10, 10, 0, 7, 0, 0, M.pom, "z", 32); walec(g, 10, 9, 7, 8, 0, 0, M.pom, "z", 32); return g; };
 
   // ---------- zestaw: uchwyt + płaskownik T + nakładka; początek układu na osi płaskownika, y = 0 na krawędzi boku, z = 0 na licu boku ----------

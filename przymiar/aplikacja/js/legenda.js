@@ -91,7 +91,7 @@
     { id: "uchwyt", t: "Uchwyt płaskownika", s: "60 × 52 × 28 mm, czarny POM", o: "Uchwyt trzyma płaskownik prostopadle do listwy. Od spodu ma aluminiową blaszkę z wypustkiem, a z tyłu jedno pokrętło.", kody: UCH },
     { id: "nak", t: "Nakładka czarna", s: "266 × 52 × 15 mm, czarny POM", o: "Nakładka przesuwa się po płaskowniku. Ma trzy rzędy po jedenaście otworów do punktowania i cztery dociski. W instrukcjach szuflad rzędy nazywają się górny, środkowy i dolny, tak jak leżą na boku szafki.", kody: NAK },
     { id: "bolec", t: "Bolec z łbem", s: "Ø5, łeb Ø20, czarny POM", o: "W komplecie jest sześć bolców z łbem. Służą do punktowania puszek zawiasów. Wkłada się je od góry w otwory UB1 i UB2 oraz w otwory oznaczone literą U. Łeb opiera się o wierzch listwy, a czop wystaje 8 mm od spodu i opiera się o krawędź frontu. Zanim uchwyty wjadą na listwę, wszystkie bolce z łbem trzeba wyjąć.", kody: () => [] },
-    { id: "bolecBez", t: "Bolec bez łba", s: "czarny POM", o: "W komplecie jest jeden bolec bez łba. Wkłada się go w gniazdo U12 na końcu listwy 1L albo w gniazdo U14 na końcu listwy 1P. Opiera się o górną krawędź lub spód boku szafki, a przy froncie szuflady o jego boczną krawędź.", kody: () => [] },
+    { id: "bolecBez", t: "Bolec bez łba", s: "kołek pod półkę, Ø5 z obu stron", o: "To zwykły kołek pod półkę. Z obu stron ma Ø5, a w środku kołnierz. W komplecie jest jeden. Wkłada się go w gniazdo U12 na końcu listwy 1L albo w gniazdo U14 na końcu listwy 1P. Opiera się o górną krawędź lub spód boku szafki, a przy froncie szuflady o jego boczną krawędź.", kody: () => [] },
   ];
 
   // ---------- wykaz części całego przyrządu (karty produkcyjne v21: części oraz „Karta elementów”, 24.12) ----------
@@ -107,7 +107,7 @@
     ["nakladka", "Nakładka", 3, "ma otwory do punktowania"],
     ["pokretlo-nakladki", "Pokrętło nakładki M4 × 16", 12, "po 4 na nakładkę, dociskają ją do płaskownika"],
     ["bolec", "Bolec z łbem", 6, "do otworów UB i U"],
-    ["bolec-bez-lba", "Bolec bez łba", 1, "do gniazda U12 albo U14"],
+    ["bolec-bez-lba", "Bolec bez łba", 1, "kołek pod półkę, do gniazda U12 albo U14"],
   ], WYKAZ_STALE = [
     ["sruba-m4x16", "Śruba M4 × 16", 6, "płaskownik w uchwycie"],
     ["mufa-m4-uchwyt", "Mufa M4, większa", 6, "w uchwycie"],
