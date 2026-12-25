@@ -10,7 +10,7 @@ def serwer():
 http.server.ThreadingHTTPServer.request_queue_size = 200
 async def main():
     ziarna = [int(x) for x in sys.argv[1:]] or [0, 1, 2]
-    srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; bledy = []
+    srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; bledy = []; zaokr = {}; slupki = {}
     js = open(os.path.join(KAT, "aplikacja", "test", "audyt-zawiasy.js"), encoding="utf8").read()
     async with async_playwright() as p:
         async def jedno(z):
@@ -22,6 +22,8 @@ async def main():
             await pg.add_script_tag(content=js)
             r = await pg.evaluate(f"window.AUDYT_ZAWIASY({{ seed: {z} }})")
             razem += r["kombinacje"]; bledy += r["bledy"]
+            for k, v in r.get("slupki", {}).items(): slupki[k] = slupki.get(k, 0) + v
+            for k, v in r.get("zaokr", {}).items(): zaokr[k] = zaokr.get(k, 0) + v
             for k, v in r["typy"].items(): typy[k] = typy.get(k, 0) + v
             print(f"ziarno {z}: {r['kombinacje']} kombinacji, błędów {sum(r['typy'].values())}")
             if "-v" in os.environ.get("AUDYT", ""): print("  odległości bolca od krawędzi:", sorted(r["hist"].items(), key=lambda x: -x[1])[:12])
@@ -29,6 +31,8 @@ async def main():
         await asyncio.gather(*[jedno(z) for z in ziarna])      # równolegle
     print(f"RAZEM: {razem} kombinacji, błędów {sum(typy.values())}")
     for k, v in sorted(typy.items(), key=lambda x: -x[1]): print(f"  {v:5d} × {k}")
+    print("W tym słupki:", slupki)
+    if zaokr: print("Znane zaokrąglenie do gotowych ustawień:", zaokr)
     json.dump(bledy, open(os.path.join(KAT, "aplikacja", "test", "audyt-ostatni.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
     srv.shutdown(); sys.exit(1 if typy else 0)
 asyncio.run(main())
