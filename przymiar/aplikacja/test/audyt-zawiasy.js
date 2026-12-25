@@ -134,10 +134,33 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       const bk = a.stoi ? k.bolce : k.bolce.filter(b => Math.abs(b.v + BOLEC_R) > TOL && Math.abs(b.v - a.W - BOLEC_R) > TOL);   // trzpienie Ø5 (o boczną krawędź) – osobny test
       const d = bk.map(b => Math.min(Math.abs(b.u - P.u0), Math.abs(b.u - P.u1)));
       ROZ.push(...d.map(x => Math.round(x * 10) / 10));
-      if (!bk.length) { if (!/kresce|kreska/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
+      if (!bk.length) { if (!/kresce|kreska|kreskę/.test((a.kroki[i - 1] || {}).tekst || "")) blad("przyrząd: punktowanie przez listwę bez bolca i bez kreski", `krok ${i + 1}`, sciezka); }
       else if (!d.some(x => Math.abs(x - BOLEC_R) <= TOL)) blad("przyrząd: bolec nie opiera się o krawędź płyty", `krok ${i + 1}: odległość bolca od krawędzi ${d.map(fmt).join(",")}`, sciezka);
     });
     if (!a.stoi) {      // ---------- front: otwory pod puszkę ----------
+      // v21 (24.12): numery z graweru, bolce POM przy bocznej krawędzi, żaden bolec nad licem frontu (wystaje 8 mm pod listwę), stare nazwy
+      const VO = window.PRZYMIAR_V21.otwory, krawV = v => (odp.strona === "lewe" ? a.W - v : v);
+      const STARE = /kątow|ramieniem|(?:grub|cienk)\S* rami|trzpie|motylk|przymiar|element uzupełniający|W[1-4]\b|listw\S* (lewą|prawą|L|P)\b/i, bezTagow = h => String(h || "").replace(/<[^>]+>/g, " ");
+      a.kroki.forEach((k, i) => { const m = STARE.exec(k.tekst); if (m) blad("v21: stara nazwa w kroku puszek", `krok ${i + 1}: „${m[0]}”`, sciezka); });
+      { const m = STARE.exec(bezTagow(w.html)); if (m) blad("v21: stara nazwa w wyniku puszek", `„${m[0]}”`, sciezka); }
+      const wText = t => { const o = new Set(); (String(t).match(/\b(UB|U|O)\d+\b/g) || []).forEach(x => o.add(x)); return o; };
+      a.kroki.forEach((k, i) => {
+        const T = wText(k.tekst), Z = new Set();
+        k.znaki.forEach(z => { const id = Object.keys(VO).find(q => Math.abs(VO[q].x - z.x) < 0.1 && Math.abs(VO[q].y + 44 - z.y) < 0.1), n = id && id.slice(2);
+          if (!id) return blad("v21: oznaczenie poza otworem listwy", `krok ${i + 1}: ${z.kod} ${z.x}/${z.y}`, sciezka);
+          if (z.kod !== n) blad("v21: numer przy otworze ≠ grawer listwy", `krok ${i + 1}: „${z.kod}”, grawer ${n}`, sciezka);
+          Z.add(n); if (!T.has(n)) blad("v21: podświetlony otwór nie wymieniony w tekście", `krok ${i + 1}: ${n}; ${k.tekst.slice(0, 80)}`, sciezka);
+          const l = [...new Set(k.tekst.match(/\b1[LP]\b/g) || [])];
+          if (l.length === 1 && /Punktakiem|włożyć/.test(k.tekst) && l[0] !== "1" + id[0]) blad("v21: listwa w tekście ≠ listwa w 3D", `krok ${i + 1}: ${l[0]}, otwór ${id}`, sciezka); });
+        if (k.punch.length) T.forEach(n => { if (!Z.has(n)) blad("v21: otwór z tekstu nie jest zaznaczany w 3D", `krok ${i + 1}: ${n}`, sciezka); });
+        const naFroncie = k.kat.on && !k.kat.obok && k.kat.czesc !== "brak"; if (!naFroncie) return;
+        const wsz = k.bolce.concat(k.ub), kr = wsz.filter(b => Math.abs(krawV(b.v) + BOLEC_R) <= 0.1 && b.u >= 0 && b.u <= a.H);
+        if (kr.length < 2) blad("v21: mniej niż 2 bolce przy bocznej krawędzi", `krok ${i + 1}: ${kr.length}`, sciezka);
+        wsz.forEach(b => { if (b.u > -BOLEC_R + 0.2 && b.u < a.H + BOLEC_R - 0.2 && krawV(b.v) > -BOLEC_R + 0.2) blad("v21: bolec wchodzi w płytę frontu", `krok ${i + 1}: u ${fmt(b.u)} v ${fmt(krawV(b.v))}`, sciezka); });
+        if (ob.kolki && k.ub.length) blad("v21: bolce UB przy Ø26 / 79T8500", `krok ${i + 1}`, sciezka);
+        const lby = wsz.map(b => b); lby.forEach((b, x) => lby.slice(x + 1).forEach(c => { if (Math.hypot(b.u - c.u, b.v - c.v) < 20) blad("v21: łby bolców zachodzą na siebie", `krok ${i + 1}`, sciezka); }));
+        k.punch.forEach(p => wsz.forEach(b => { if (Math.hypot(b.u - p.u, b.v - p.v) < 15) blad("v21: łeb bolca zasłania punktowany otwór (punktak Ø10)", `krok ${i + 1} ${p.kod}`, sciezka); }));
+      });
       const zl = odp.zaw && odp.zaw.length > 2 ? odp.zaw : [odp.odlD, a.H - odp.odlG];
       const ocz = zl.map(z => ({ u: a.H - z })).sort((x, y) => x.u - y.u);
       const frez = [].concat(...a.kroki.map(k => k.frez)), wier = [].concat(...a.kroki.map(k => k.wiertlo));

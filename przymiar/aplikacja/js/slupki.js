@@ -357,13 +357,13 @@ window.SLUPKI = function (c) {
     const W = Object.assign({}, S[0], { bolce: [], kroki: [], zawiasy: S[S.length - 1].zawiasy });
     S.forEach((s, gi) => {
       const p = W.bolce.length, ost = gi === S.length - 1; W.bolce = W.bolce.concat(s.bolce);
-      const nr = s.kroki.findIndex(k => /^Listwy lewą i prawą połączyć/.test(k.tekst)), kr = s.kroki.slice(gi ? nr : 0, ost ? undefined : s.kroki.findIndex(k => k.frez));
+      const nr = s.kroki.findIndex(k => /^Listwy 1L i 1P połączyć/.test(k.tekst)), kr = s.kroki.slice(gi ? nr : 0, ost ? undefined : s.kroki.findIndex(k => k.frez));
       kr.forEach((k, ki) => {
         k = Object.assign({}, k);
         if (k.stan && k.stan.bolce) k.stan = Object.assign({}, k.stan, { bolce: Array(p).fill(null).concat(k.stan.bolce) });
         if (k.podswietl) k.podswietl = k.podswietl.map(x => x.replace(/^bolec(\d+)$/, (_, n) => "bolec" + (+n + p)));
         if (gi && !ki) { k.scena = { front: s.front, bok: null, plyty: s.plyty, puszki: [] }; k.tekst = `Wyznaczony front odłożyć. Następny front położyć stroną wewnętrzną do góry: ${ozn(s.grupa)}. Listwa kątowa pozostaje ta sama.`; k.podswietl = ["front"]; }
-        else if (!gi && k.tekst.startsWith("Listwy lewą i prawą połączyć")) k.tekst += ` Pierwszy do wyznaczenia: ${ozn(s.grupa)}.`;
+        else if (!gi && k.tekst.startsWith("Listwy 1L i 1P połączyć")) k.tekst += ` Pierwszy do wyznaczenia: ${ozn(s.grupa)}.`;
         if (ost && k.frez && S.length > 1) k.tekst += " Tak samo w pozostałych frontach.";
         W.kroki.push(k);
       });

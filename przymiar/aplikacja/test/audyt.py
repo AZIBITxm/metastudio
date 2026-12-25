@@ -7,13 +7,15 @@ class Cichy(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 def serwer():
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Cichy, directory=KAT)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+http.server.ThreadingHTTPServer.request_queue_size = 200
 async def main():
     ziarna = [int(x) for x in sys.argv[1:]] or [0, 1, 2]
     srv = serwer(); port = srv.server_address[1]; razem = 0; typy = {}; bledy = []
     js = open(os.path.join(KAT, "aplikacja", "test", "audyt-zawiasy.js"), encoding="utf8").read()
     async with async_playwright() as p:
-        br = await p.chromium.launch(channel="chrome")
-        for z in ziarna:
+        async def jedno(z):
+            nonlocal razem, bledy
+            br = await p.chromium.launch(channel="chrome")      # osobna przeglądarka na ziarno – w jednej karty blokują się nawzajem
             pg = await br.new_page(viewport={"width": 375, "height": 812})
             pg.on("pageerror", lambda e: print("BŁĄD STRONY", str(e)[:200]))
             await pg.goto(f"http://127.0.0.1:{port}/aplikacja/index.html"); await pg.wait_for_function("window.APLIKACJA && window.KREATOR_ZAWIASOW && window.FRONTY_SILNIK"); await pg.wait_for_timeout(1500)
@@ -23,8 +25,8 @@ async def main():
             for k, v in r["typy"].items(): typy[k] = typy.get(k, 0) + v
             print(f"ziarno {z}: {r['kombinacje']} kombinacji, błędów {sum(r['typy'].values())}")
             if "-v" in os.environ.get("AUDYT", ""): print("  odległości bolca od krawędzi:", sorted(r["hist"].items(), key=lambda x: -x[1])[:12])
-            await pg.close()
-        await br.close()
+            await br.close()
+        await asyncio.gather(*[jedno(z) for z in ziarna])      # równolegle
     print(f"RAZEM: {razem} kombinacji, błędów {sum(typy.values())}")
     for k, v in sorted(typy.items(), key=lambda x: -x[1]): print(f"  {v:5d} × {k}")
     json.dump(bledy, open(os.path.join(KAT, "aplikacja", "test", "audyt-ostatni.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)

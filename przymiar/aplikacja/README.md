@@ -22,6 +22,7 @@ Układ (`window.PRZYMIAR_V21` = `V`): x 0…686 wzdłuż listwy (0 = koniec 1L, 
 - Otwory w kroku (`otwory`, `punktuj`): `{v21: "L:O1"}` albo `{plk: 0, nak: [37, 16]}` (we frontach `plk: "plk" | "plk2"`).
 - Odczyty: `odczyt: {plk, s}` (obwódka rombu, kamera sama patrzy na wprost), `odczytNak: {plk}`. Podświetlenia: `listwa`, `L`, `P`, `plk0`, `nak0`, `uchwyt0`, `ub:L:UB4`.
 - Przykład wszystkich ruchów: `test/v21-pokaz.js`.
+- Puszki (`scenZawias`, część 1 z 24.12): listwa leży na froncie bez uchwytów (blaszka uchwytu jest 3 mm niżej niż spód listwy); bok trzymają bolce UB1 (gdy któryś wypada poza front – także UB2), przy Ø26 U3 U4, przy 79T8500 U1 U2. Bolec wystaje 8 mm pod listwę, dlatego U6 / U7 / U8 jest przekładany z listwy na listwę, chyba że jedno przyłożenie obejmuje oba zawiasy. Reguły pilnuje `test/audyt-zawiasy.js` (`python test/audyt.py 0 1 2`).
 
 ## Capacitor (Android / iOS)
 `npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios`, `npx cap init "Przymiar" pl.zandersatelier.przymiar --web-dir przymiar/aplikacja`, `npx cap add android` / `ios`. Konta w sklepach zakłada Pan Adam.

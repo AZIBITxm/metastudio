@@ -126,7 +126,7 @@
     ed.position.copy(m.position); g.add(ed);
     front = g; WR.add(g);
     if (ground) WR.remove(ground);
-    ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
+    ground = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshStandardMaterial({ color: 0xe6dfd6, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(F.W / 2, -70, F.H / 2); WR.add(ground);
   }
 
@@ -378,7 +378,9 @@
         let naj = null;
         K.forEach(([dx, dy], i) => { if (naj && naj.k === 0) return; const a = [x + dx, y + dy, x + dx + lw, y + dy + lh];
           const poza = Math.max(0, 4 - a[0]) + Math.max(0, a[2] - w + 4) + Math.max(0, 4 - a[1]) + Math.max(0, a[3] - h + 4);
-          const k = poza * 60 + wsp(a, bt) + zaj.reduce((s, b) => s + 4 * wsp(a, b), 0) + otw.reduce((s, o) => s + 3 * wsp(a, [o[0] - o[2], o[1] - o[2], o[0] + o[2], o[1] + o[2]]), 0);
+          let k = poza * 60 + wsp(a, bt) + zaj.reduce((s, b) => s + 4 * wsp(a, b), 0) + otw.reduce((s, o) => s + 3 * wsp(a, [o[0] - o[2], o[1] - o[2], o[0] + o[2], o[1] + o[2]]), 0);
+          const od = o => Math.hypot(Math.max(a[0] - o[0], 0, o[0] - a[2]), Math.max(a[1] - o[1], 0, o[1] - a[3])), sw = Math.hypot(Math.max(a[0] - x, 0, x - a[2]), Math.max(a[1] - y, 0, y - a[3]));
+          if (otw.some(o => Math.hypot(o[0] - x, o[1] - y) > 6 && od(o) < sw)) k += 900;      // v21: podpis bliżej cudzego otworu niż swojego – myli
           if (!naj || k < naj.k) naj = { a, k: k < 1 ? 0 : k + i }; });
         const tx = clamp(naj.a[0], 4, Math.max(4, w - lw - 4)), ty = clamp(naj.a[1], 4, Math.max(4, h - lh - 4));
         zaj.push([tx, ty, tx + lw, ty + lh]); l.el.style.transform = `translate(${tx - 10}px, ${ty + 44}px)`; return;
@@ -397,11 +399,14 @@
     const r = new THREE.Mesh(new THREE.RingGeometry(4, 5.5, 32), MARK_R); r.rotation.x = -Math.PI / 2; g.add(r);
     g.position.set(v, 0.15, u); toolsG.add(g);
   }
-  function addCup(u, v) {               // otwór puszki Ø35 (lico frontu jest pełne, więc rysujemy ciemniejszy krążek z obwódką)
+  // v21: r – promień puszki (Ø26: 13); krążek ucięty na bocznej krawędzi frontu (79T8500: oś 12,5 mm od krawędzi)
+  function addCup(u, v, r) {               // otwór puszki Ø35 (lico frontu jest pełne, więc rysujemy ciemniejszy krążek z obwódką)
     const g = new THREE.Group();
     const lid = new THREE.Mesh(new THREE.CircleGeometry(17.5, 48), new THREE.MeshStandardMaterial({ color: 0x9c8664, roughness: 1 })); lid.rotation.x = -Math.PI / 2; lid.position.y = 0.12; g.add(lid);
     const inner = new THREE.Mesh(new THREE.CircleGeometry(12, 40), new THREE.MeshStandardMaterial({ color: 0x8a7452, roughness: 1 })); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.14; g.add(inner);
     const rim = new THREE.Mesh(new THREE.RingGeometry(17.5, 18.6, 48), DARK); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.2; g.add(rim);
+    const s = (r || 17.5) / 17.5;
+    [lid, inner, rim].forEach(m => { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) * s; if (v >= 0 && v <= F.W) x = clamp(x, -v, F.W - v); p.setXY(i, x, p.getY(i) * s); } p.needsUpdate = true; });
     g.position.set(v, 0, u); toolsG.add(g);
   }
   function addPilot(u, v) {
@@ -422,7 +427,7 @@
     for (let i = upto < steps.length && odPlyty[upto] || 0; i < upto; i++) {      // słupki: ślady tylko z tej samej płyty
       const k = steps[i];
       holesOfStep(states[i], k).forEach(h => addMark(h.u, h.v));
-      (k.frez || []).forEach(p => addCup(p.u, p.v));
+      (k.frez || []).forEach(p => addCup(p.u, p.v, p.r));
       (k.wiertlo || []).forEach(p => addPilot(p.u, p.v));
       (k.linie || []).forEach(addLinia);
     }
@@ -513,7 +518,7 @@
     bolce.forEach(o => LI.remove(o.g)); bolce = []; Object.keys(ub).forEach(id => LI.remove(ub[id])); ub = {};
     (scen.bolce || []).forEach(b => { const g = V.bolec(); LI.add(g); bolce.push({ g, x: b.x, y: b.y }); });
     zawiasy.forEach(z => WR.remove(z.g)); zawiasy = [];
-    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
+    (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.r) g.children.slice(0, 3).forEach((m, i) => { const f = z.r / 17.5; if (i === 1) m.scale.set(f, f, 1); else m.scale.set(f, 1, f); }); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
     if (plk) { LG.remove(plk.g); plk = null; }
     if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
     if (plk2) { LG.remove(plk2.g); plk2 = bolec2 = null; }
@@ -535,7 +540,7 @@
     applyState(a, a, 1);
     const tools = [];
     holesOfStep(b, k).forEach(h => tools.push({ typ: "punch", u: h.u, v: h.v, h }));
-    (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v }));
+    (k.frez || []).forEach(p => tools.push({ typ: "frez", u: p.u, v: p.v, r: p.r }));
     (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
     // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
@@ -550,6 +555,7 @@
   function startEffects(an) {
     const { b, k } = an;
     setHighlights(k.podswietl);
+    (k.omijaj || []).forEach(p => otwEkr.push(Object.assign(() => WR.localToWorld(new THREE.Vector3(p.v, 0.5, p.u)), { r: 10 })));      // v21: miejsca (np. kreska ołówkiem), których podpisy nie zakrywają
     (k.otwory || []).forEach(h => {
       if (h.v21 || h.nak) { const p = kfToFf(b.kat, otwKF(b, h)); addRingFF(p.z, p.x, h.duzy ? 7 : 4.8, p.y + 0.6); addLabel(h.kod || (h.v21 ? h.v21.slice(2) : String(h.nak[0])), () => WR.localToWorld(p.clone()), "kod"); return; }
       if (h.u !== undefined) { addRingFF(h.u, h.v, h.r); if (h.kod) addLabel(h.kod, () => WR.localToWorld(new THREE.Vector3(h.v, 1, h.u)), "kod"); return; }
@@ -582,10 +588,11 @@
     const deep = tl.typ === "punch" ? 0 : tl.typ === "frez" ? -13 : -10;
     const y = u < 0.4 ? lerp(140, 0, ease(u / 0.4)) : u < 0.6 ? lerp(0, deep, (u - 0.4) / 0.2) : lerp(deep, 140, ease((u - 0.6) / 0.4));
     obj.position.set(tl.v, y, tl.u);
+    if (tl.typ === "frez") { const f = (tl.r || 17.5) / 17.5; obj.children[0].scale.set(f, 1, f); }
     if (tl.typ !== "punch") obj.rotation.y = now / 40;
     if (u >= 0.5 && !tl.hit) {
       tl.hit = true;
-      if (tl.typ === "punch") addMark(tl.u, tl.v); else if (tl.typ === "frez") addCup(tl.u, tl.v); else addPilot(tl.u, tl.v);
+      if (tl.typ === "punch") addMark(tl.u, tl.v); else if (tl.typ === "frez") addCup(tl.u, tl.v, tl.r); else addPilot(tl.u, tl.v);
     }
     if (u >= 1) { an.idx++; an.t1 = now; }
   }
@@ -664,7 +671,10 @@
       kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat, plyta: { H: (plytyKroku[i].front || F).H, Hb: plytyKroku[i].bok ? plytyKroku[i].bok.H : null, od: odPlyty[i] },
         punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
         frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
-        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]) })) };
+        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]),
+        // v21: bolce wkładane przez stan.ub (UB1 / UB2) na froncie oraz oznaczenia otworów listwy z tego kroku (x, y – układ listwy, y od krawędzi frontu)
+        ub: states[i].kat.on && !states[i].kat.obok && states[i].kat.czesc !== "brak" ? Object.keys(states[i].ub || {}).filter(id => states[i].ub[id]).map(id => { const p = kfToFf(states[i].kat, otwKF(states[i], { v21: id }), true); return { id, u: p.z, v: p.x }; }) : [],
+        znaki: (k.otwory || []).concat(k.punktuj || []).filter(h => h.x !== undefined && !h.kf3).map(h => ({ x: h.x, y: h.y, kod: h.kod || "" })), podswietl: k.podswietl || [] })) };
   };
 
   // ---------- pozycje otworów listwy kątowej z modelu (w układzie listwy) ----------
