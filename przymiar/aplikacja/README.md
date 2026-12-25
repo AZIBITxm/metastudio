@@ -23,6 +23,7 @@ Układ (`window.PRZYMIAR_V21` = `V`): x 0…686 wzdłuż listwy (0 = koniec 1L, 
 - Odczyty: `odczyt: {plk, s}` (obwódka rombu, kamera sama patrzy na wprost), `odczytNak: {plk}`. Podświetlenia: `listwa`, `L`, `P`, `plk0`, `nak0`, `uchwyt0`, `ub:L:UB4`.
 - Przykład wszystkich ruchów: `test/v21-pokaz.js`.
 - Puszki (`scenZawias`, część 1 z 24.12): listwa leży na froncie bez uchwytów (blaszka uchwytu jest 3 mm niżej niż spód listwy); bok trzymają bolce UB1 (gdy któryś wypada poza front – także UB2), przy Ø26 U3 U4, przy 79T8500 U1 U2. Bolec wystaje 8 mm pod listwę, dlatego U6 / U7 / U8 jest przekładany z listwy na listwę, chyba że jedno przyłożenie obejmuje oba zawiasy. Reguły pilnuje `test/audyt-zawiasy.js` (`python test/audyt.py 0 1 2`).
+- Prowadniki (`scenProwadnik`, część 2 z 25.12): listwa przed krawędzią boku, bolec bez łba w U12 (1L) albo U14 (1P) – `stan.bolecPlk` / `bolec2`; uchwyty `plk` (od 1L), `plk2` (od 1P), `plk3` (środkowy, tylko stoi). Odczyt rombu: 1L = oś + 10, 1P = 676 − oś. Bok od 666 mm: dwa przyłożenia, niższy: jedno. Sam przymiar bez listwy (`czesc: "brak"`) ma zero o 12 mm dalej (podziałka L2). Słupki liczą jeszcze po staremu (`js/slupki.js scenProw`, część 3). `widok.cala: [x od, x do, y do]` – cała listwa w kadrze.
 
 ## Capacitor (Android / iOS)
 `npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios`, `npx cap init "Przymiar" pl.zandersatelier.przymiar --web-dir przymiar/aplikacja`, `npx cap add android` / `ios`. Konta w sklepach zakłada Pan Adam.

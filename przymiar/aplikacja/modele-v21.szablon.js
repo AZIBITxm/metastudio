@@ -7,7 +7,7 @@
 window.PRZYMIAR_V21 = (function () {
   "use strict";
   const G = /*DANE*/;
-  const V = { DANE: G, JOIN: 686, X_BOK: 66, Z: { nak: 18, plk: 6, listwa: 0 }, OD: { L: G.listwy.L.od, P: G.listwy.P.od } };
+  const V = { DANE: G, GN: { x: 7, z: -4, r: 3 }, JOIN: 686, X_BOK: 66, Z: { nak: 18, plk: 6, listwa: 0 }, OD: { L: G.listwy.L.od, P: G.listwy.P.od } };
 
   // ---------- otwory listwy: "L:O1", "P:UB3" … → {x, y, z, r} ----------
   V.otwory = {};
@@ -86,6 +86,9 @@ window.PRZYMIAR_V21 = (function () {
     warstwa(grp, kontur(d0, dl), dz(d0, dl, 0, 55), -5, -4, M.alu, M.kr, [0, lewa ? 1 : 0]);
     warstwa(grp, kontur(0, g1), dz(0, g1, 0, 55), -4, 0, M.alu, M.kr, [lewa ? 0 : 1, 1]);
     L.otwory.filter(o => o[3] < 0).forEach(([, x, y, r]) => walec(grp, -r, -r, -4, 0, x, -y, M.alu, "z", 18));      // wypustki zakładki
+    // gniazdo bolca bez łba (U12 na 1L, U14 na 1P): w krawędzi z podziałką, 7 mm od końca, 4 pod wierzchem, Ø5,1 z pogłębieniem Ø7,2
+    [[3.6, 0.03, M.gn1 || (M.gn1 = new THREE.MeshBasicMaterial({ color: 0x8d949b }))], [2.55, 0.05, M.gn2 || (M.gn2 = new THREE.MeshBasicMaterial({ color: 0x24282d }))]].forEach(([r, y, mt]) => {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mt); m.rotation.x = -Math.PI / 2; m.position.set(lewa ? V.GN.x : dl - V.GN.x, y, V.GN.z); grp.add(m); });
     const s = new THREE.Group(); grp.add(s); grp.userData.sruby = s;
     if (!lewa) L.otwory.filter(o => /^M4/.test(o[0])).forEach(([, x, y]) => { walec(s, 4.45, 4.45, -0.3, 0.02, x, -y, M.stal, "z", 24); walec(s, 1.5, 1.5, 0.02, 0.05, x, -y, M.kr2 || (M.kr2 = new THREE.MeshBasicMaterial({ color: 0x24282d })), "z", 6); });
     // grawer: maska wyrysowana z graweru modelu v21 (zbuduj_v21.py)
@@ -151,6 +154,9 @@ window.PRZYMIAR_V21 = (function () {
     naklejka(g, 0, -26, 266, 52, 18.03, grN()); return g;
   }
   // bolec POM: czop Ø5 × 18 (8 mm pod spodem listwy), łeb Ø20 × 8; oś z, z = 0 na wierzchu listwy
+  // bolec bez łba (część 22 złożenia): Ø5 × 10 w gnieździe, Ø6 × 11, wystaje 10; oś y (w głąb boku), y = 0 na krawędzi z podziałką
+  V.bolecBez = function () { const g = new THREE.Group(), w = (r0, r1, a, b) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, b - a, 24), M.pom); m.position.y = (a + b) / 2; g.add(m); };
+    w(2, 2.5, -11, -10.5); w(2.5, 2.5, -10.5, -1); w(3, 3, -1, 9.5); w(3, 2.5, 9.5, 10); return g; };
   V.bolec = function () { const g = new THREE.Group(); walec(g, 2.5, 2.5, -18, 0, 0, 0, M.pom, "z", 18); walec(g, 10, 10, 0, 7, 0, 0, M.pom, "z", 32); walec(g, 10, 9, 7, 8, 0, 0, M.pom, "z", 32); return g; };
 
   // ---------- zestaw: uchwyt + płaskownik T + nakładka; początek układu na osi płaskownika, y = 0 na krawędzi boku, z = 0 na licu boku ----------

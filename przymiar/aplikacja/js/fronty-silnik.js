@@ -15,11 +15,12 @@
   const D = window.PRZYMIAR_D, SZ = D.SZ, JOIN = D.JOIN, V = window.PRZYMIAR_V21;
   const ORANGE = 0xf07a1a;
   const E = {};
-  let WR, LI, ub = {}, STOI = false, ODW = false, korpus3d = null, plk2 = null, bolec2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
+  let WR, LI, ub = {}, STOI = false, ODW = false, korpus3d = null, plk2 = null, plk3 = null, bolec2 = null;   // v67: drugi przymiar na drugim końcu listwy (lustro x → JOIN − x)      // WR – cała scena w układzie FF; 14.12 v63: szafka stojąca (obrót WR)
   let R, S, cam, ctl, LG, gL, gP, front, ground, toolsG, fxG, canvasEl, labelsEl;
   let bolce = [], plk = null, bolecPlk, punch, frez, wiertlo, zawiasy = [], rings = [], labels = [], bok = null, LGW, HM = 720;   // LGW – lustro: przyrząd obrócony (od dołu)
   const BOKX = 700;      // 12.12: bok szafki (płytka zawiasu) leży obok frontu – przednia krawędź boku w X = −BOKX
   let F = { H: 713, W: 446 };
+  let V21B = false;       // v21: scena przy boku – otwory i puszki znikają razem z płytą
   let puszkiStale = []; let plytyDod = null;
   let PLASKO = false, OBR = false, NAR = false, ZNAKI = false;      // ZNAKI – słupki (S3): znaki punktaka znikają razem z płytą; v120 (B12): płyta leżąca (narożna etap 2) – kamera zawsze od dołu frontu (góra u góry); OBR – zawiasy po prawej: płyta obrócona w swojej płaszczyźnie
   let otwEkr = [];      // v120 (B4, B5, B9): otwory z pierścieniem – oznaczenia ich nie zakrywają
@@ -274,11 +275,16 @@
       const ia = a.bolce[j] || {}, ib = b.bolce[j] || {}, l = lerp(1 - (ia.on || 0), 1 - (ib.on || 0), t);
       o.g.visible = l < 0.999; o.g.position.set(o.x, o.y - 44, l * 70);
     });
+    // bolec bez łba w gnieździe na końcu listwy (U12 / U14); x podane – dawny otwór 48 mm od końca, w v21 go nie ma
+    [[bolecPlk, a.bolecPlk, b.bolecPlk, V.GN.x], [bolec2, a.bolec2, b.bolec2, JOIN - V.GN.x]].forEach(([o, p, r, x]) => { if (!o) return;
+      p = p || {}; r = r || {}; const l = lerp(1 - (p.on || 0), 1 - (r.on || 0), t), kz = t < 0.5 ? p : r;
+      o.visible = l < 0.999 && cz !== "brak" && !(kz.x > 10); o.position.set(x, l * 60, V.GN.z - D.FACE); });
     if (plk) {
       const la = 1 - a.plk.on, lb = 1 - b.plk.on, l = lerp(la, lb, t);
       plk.g.visible = l < 0.999;
       const s = a.plk.on && b.plk.on ? lerp(a.plk.s, b.plk.s, ease(t)) : b.plk.on ? b.plk.s : a.plk.s;
-      plk.g.position.set(s, 0, l * 140);
+      if (a.plk.on !== b.plk.on && b.plk.wsun) plk.g.position.set(lerp(a.plk.s, b.plk.s, ease(t)), 0, 0);      // v21: uchwyt wsuwany na listwę od końca
+      else plk.g.position.set(s, 0, l * 140);
       const pa = a.prz || {}, pb = b.prz || {}, sv = pa.on && pb.on ? lerp(pa.setv, pb.setv, ease(t)) : pb.on ? pb.setv : (pa.setv || 0);
       plk.DR.ustaw({ setv: sv, obr: lerp(pa.obr || 0, pb.obr || 0, ease(t)), baza: t < 0.5 ? bazaPlk(a, a.plk) : bazaPlk(b, b.plk), nak: !!(t < 0.5 ? pa.on : pb.on) });
     }
@@ -286,12 +292,18 @@
       const A2 = a.plk2 || {}, B2 = b.plk2 || {}, l = lerp(1 - (A2.on || 0), 1 - (B2.on || 0), t);
       plk2.g.visible = l < 0.999;
       const s2 = A2.on && B2.on ? lerp(A2.s, B2.s, ease(t)) : B2.on ? B2.s : A2.s;
+      if (A2.on !== B2.on && B2.wsun) plk2.g.position.set(JOIN - lerp(A2.s, B2.s, ease(t)), 0, 0); else
       plk2.g.position.set(JOIN - s2, 0, l * 140);      // v21: zestaw jest symetryczny – stoi wprost na JOIN − s, grawer nieodbity
       const pa2 = a.prz2 || {}, pb2 = b.prz2 || {}, sv2 = pa2.on && pb2.on ? lerp(pa2.setv, pb2.setv, ease(t)) : pb2.on ? pb2.setv : (pa2.setv || 0);
       plk2.DR.ustaw({ setv: sv2, obr: lerp(pa2.obr || 0, pb2.obr || 0, ease(t)), baza: t < 0.5 ? bazaPlk(a, a.plk2) : bazaPlk(b, b.plk2), nak: !!(t < 0.5 ? pa2.on : pb2.on) });
     }
+    if (plk3) {         // v21: trzeci, środkowy uchwyt – tylko stoi na listwie; s – odczyt wprost
+      const A3 = a.plk3 || {}, B3 = b.plk3 || {}, l = lerp(1 - (A3.on || 0), 1 - (B3.on || 0), t), ws = A3.on !== B3.on && B3.wsun;
+      plk3.g.visible = l < 0.999 && cz !== "brak"; plk3.g.position.set(ws || (A3.on && B3.on) ? lerp(A3.s, B3.s, ease(t)) : B3.on ? B3.s : A3.s || 0, 0, ws ? 0 : l * 140);
+      plk3.DR.ustaw({ setv: lerp(A3.setv || 0, B3.setv || 0, ease(t)), nak: true });
+    }
     const kOn = !!((t < 0.5 ? a.korpus : b.korpus) || { on: 1 }).on;
-    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
+    if (bok) bok.visible = kOn; if (korpus3d) korpus3d.visible = kOn; if (plytyDod) plytyDod.visible = kOn; if (toolsG) toolsG.visible = kOn || !(NAR || ZNAKI || V21B);     // v117: front obok blendy znika razem z blendą (ustawianie przyrządu)
     zawiasy.forEach((z, i) => {
       const inA = a.zawiasy.includes(i), inB = b.zawiasy.includes(i);
       const k = inB && !inA ? 1 - ease(t) : !inB && inA ? ease(t) : 0;
@@ -316,7 +328,7 @@
   }
   function objById(id) {
     if (id === "listwa") return LG; if (id === "L") return gL; if (id === "P") return gP;
-    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "bolec2") return bolec2;
+    if (id === "front") return front; if (id === "bok") return bok; if (id === "plk") return plk && plk.g; if (id === "bolecPlk") return bolecPlk; if (id === "plk2") return plk2 && plk2.g; if (id === "plk3") return plk3 && plk3.g; if (id === "bolec2") return bolec2;
     let m = /^bolec(\d+)$/.exec(id); if (m) return bolce[+m[1]] && bolce[+m[1]].g;
     m = /^(nak|uchwyt)(2?)$/.exec(id); if (m) { const o = m[2] ? plk2 : plk; return o && (m[1] === "nak" ? o.DR.nak : o.DR.uch); }
     m = /^ub:(.+)$/.exec(id); if (m) return ub[m[1]] || null;
@@ -333,10 +345,10 @@
     const r = new THREE.Mesh(new THREE.TorusGeometry(big ? 7 : 4.8, big ? 1.4 : 1.1, 10, 32), RING_M);
     r.rotation.x = Math.PI / 2; r.position.set(x, 6.8, -y); r.renderOrder = 10; LG.add(r); rings.push(r); otwEkr.push(Object.assign(() => worldKF(x, y), { r: big ? 18 : 9 })); return r;
   }
-  function addRomb(s) {      // obwódka rombu 12 × 8 płaskownika T – wierzchołki wskazują odczyt na liniale listwy
+  function addRomb(s, baza) {      // obwódka rombu 12 × 8 płaskownika T – wierzchołki wskazują odczyt na liniale listwy
     const k = a => [[0, 6 + a], [4 + a, 2 + a / 2], [4 + a, -2 - a / 2], [0, -6 - a], [-4 - a, -2 - a / 2], [-4 - a, 2 + a / 2]].map(q => new THREE.Vector2(q[0], q[1]));
     const sh = new THREE.Shape(k(1.6)); sh.holes.push(new THREE.Path(k(0.3)));
-    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(s, -6, -D.FACE + V.Z.plk + 0.3); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
+    const r = new THREE.Mesh(new THREE.ShapeGeometry(sh), RING_M); r.position.set(s, 60 - (baza || 66), -D.FACE + V.Z.plk + 0.3); r.renderOrder = 10; LG.add(r); rings.push(r); return r;
   }
   function addRingFF(u, v, rad, w) {
     const r = new THREE.Mesh(new THREE.TorusGeometry(rad || 6, 1.3, 10, 40), RING_M);
@@ -465,7 +477,7 @@
     const dr = !!(k.odczyt2 && plk2), p = dr ? st.plk2 : st.plk, z = (dr ? st.prz2 : st.prz) || {}, bezL = st.kat.czesc === "brak";
     const baza = bazaPlk(st, p), dl = bezL ? 150 : Math.max(341 - baza, (z.setv || 0) + V.DL_NAK), g0 = -V.POL_NAK, g1 = V.POL_NAK, X = x => dr ? JOIN - x : x;
     const box = (x0, x1, y0, y1, z0, z1) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => WR.localToWorld(kfToFf(st.kat, new THREE.Vector3(X(i & 1 ? x1 : x0), i & 2 ? y1 : y0, i & 4 ? z1 : z0), true)));
-    return { prz: box(p.s + g0, p.s + g1, -baza - 6, dl, -D.FACE, -D.FACE + 26), lis: bezL ? [] : box(p.s - 90, p.s + 90, -55, 0, -2, 8) };
+    return { prz: box(p.s + g0, p.s + g1, -baza - 18, dl, -D.FACE - 22, -D.FACE + 26), lis: bezL ? [] : box(p.s - 90, p.s + 90, -55, 0, -2, 8) };
   }
   const obrys = (pkt, c, w, h) => { let a = [1e9, 1e9, -1e9, -1e9]; const v = new THREE.Vector3(); pkt.forEach(p => { v.copy(p).project(c); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); return a; };
   function kadruj(st, k, v) {
@@ -484,7 +496,20 @@
     }
     return { tgt, pos: tgt.clone().add(dir) };
   }
-  const widokKroku = (st, k) => { const ust = KADR && !!(k.odczyt || k.odczyt2), v = viewFor(st, k.widok, ust); return ust ? kadruj(st, k, v) : v; };
+  // v21 (część 2): cała listwa z uchwytami w kadrze, na komputerze i telefonie; cala – [x od, x do, y do] w układzie listwy
+  function kadrCaly(st, k, v) {
+    const w = canvasEl.clientWidth, h = canvasEl.clientHeight; if (!w || !h) return v;
+    const [x0, x1, y1] = k.widok.cala, P = [0, 1, 2, 3, 4, 5, 6, 7].map(i => WR.localToWorld(kfToFf(st.kat, new THREE.Vector3(i & 1 ? x1 : x0, i & 2 ? y1 : y1 ? -84 : -56, i & 4 ? 26 - D.FACE : -22 - D.FACE), true)));
+    const c = cam.clone(), tgt = v.tgt.clone(), dir = v.pos.clone().sub(v.tgt), gora = 52; c.aspect = w / h; c.updateProjectionMatrix();
+    for (let i = 0; i < 12; i++) {
+      c.position.copy(tgt).add(dir); c.lookAt(tgt); c.updateMatrixWorld(true);
+      const a = obrys(P, c, w, h), d0 = dir.length(), px = d0 * 2 * Math.tan(cam.fov * Math.PI / 360) / h;
+      dir.setLength(d0 * clamp(Math.max((a[2] - a[0]) / (w - 24), (a[3] - a[1]) / (h - gora - 14)), 0.7, 1.5));
+      tgt.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(c.quaternion), ((a[0] + a[2]) / 2 - w / 2) * px).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(c.quaternion), -((a[1] + a[3]) / 2 - (gora + h - 14) / 2) * px);
+    }
+    return { tgt, pos: tgt.clone().add(dir) };
+  }
+  const widokKroku = (st, k) => { if (k.widok && k.widok.cala) return kadrCaly(st, k, viewFor(st, k.widok)); const ust = KADR && !!(k.odczyt || k.odczyt2), v = viewFor(st, k.widok, ust); return ust ? kadruj(st, k, v) : v; };
   function flyTo(v, dur) { camTw = { t0: performance.now(), dur: dur || 1400, p0: cam.position.clone(), q0: ctl.target.clone(), p1: v.pos, q1: v.tgt }; }
 
   // ---------- odtwarzanie ----------
@@ -508,7 +533,7 @@
         const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xa88f66 })); ed.position.copy(m.position); plytyDod.add(ed); });
       WR.add(plytyDod);
     }
-    puszkiStale = (scen.puszki || []).slice();
+    puszkiStale = (scen.puszki || []).slice(); V21B = !!scen.v21;
   }
   E.zaladuj = function (scen) {
     pokazCanvas(true); KADR = !!scen.kadr; kadrAkt = null;
@@ -521,8 +546,10 @@
     (scen.zawiasy || []).forEach(z => { const g = mZawias(); if (z.r) g.children.slice(0, 3).forEach((m, i) => { const f = z.r / 17.5; if (i === 1) m.scale.set(f, f, 1); else m.scale.set(f, 1, f); }); if (z.hak) g.rotation.y = Math.PI; WR.add(g); zawiasy.push({ g, u: z.u, v: z.v }); });
     if (plk) { LG.remove(plk.g); plk = null; }
     if (scen.plaskownik) { plk = mkPlk(); LG.add(plk.g); }
-    if (plk2) { LG.remove(plk2.g); plk2 = bolec2 = null; }
-    if (scen.plk2) { plk2 = mkPlk(); LG.add(plk2.g); bolec2 = new THREE.Group(); bolec2.visible = false; }
+    if (plk2) { LG.remove(plk2.g); LG.remove(bolec2); plk2 = bolec2 = null; }
+    if (scen.plk2) { plk2 = mkPlk(); LG.add(plk2.g); bolec2 = V.bolecBez(); bolec2.visible = false; LG.add(bolec2); }
+    if (plk3) { LG.remove(plk3.g); plk3 = null; }
+    if (scen.plk3) { plk3 = mkPlk(); LG.add(plk3.g); }
     steps = scen.kroki; states = [];
     let st = emptyState((scen.bolce || []).length);
     const st0 = clone(st);
@@ -544,7 +571,7 @@
     (k.wiertlo || []).forEach(p => tools.push({ typ: "wiertlo", u: p.u, v: p.v }));
     anim = { t0: performance.now(), dur: k.czas || 1600, a, b, k, tools, phase: 0, idx: 0, done: false };
     // v97 (Pan Adam): krok z bolcem / pinem / trzpieniem – najpierw zbliżenie na otwór listwy (k.zblizenie), potem widok ogólny (k.widok)
-    if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: viewFor(b, k.widok) }; }
+    if (k.zblizenie) { flyTo(viewFor(b, k.zblizenie), 1100); anim.powrot = { t: performance.now() + 1100 + (k.zblizenie.trzymaj || 1800), v: widokKroku(b, k) }; }
     else flyTo(widokKroku(b, k), 1300);
     kadrAkt = KADR && (k.odczyt || k.odczyt2) ? { b, k } : null;
     return i;
@@ -563,7 +590,7 @@
     });
     an.tools.filter(t => t.typ === "punch" && t.h.ff).forEach(t => { addRingFF(t.u, t.v, 4.8, t.h.w > 1 ? t.h.w + 0.3 : 0); if (t.h.kod) addLabel(t.h.kod, () => WR.localToWorld(new THREE.Vector3(t.v, Math.max(12, (t.h.w || 0) + 3), t.u)), "kod"); });
     an.tools.filter(t => t.typ === "punch" && !t.h.ff).forEach(t => { addRingKF(t.h.x, t.h.y); if (t.h.kod) addLabel(t.h.kod, () => worldKF(t.h.x, t.h.y), "kod"); });
-    [[k.odczyt && plk, b.plk.s], [k.odczyt2 && plk2, JOIN - ((b.plk2 || {}).s || 0)]].forEach(([on, s]) => { if (on && b.kat.czesc !== "brak") addRomb(s); });
+    [[k.odczyt && plk, b.plk.s], [k.odczyt2 && plk2, JOIN - ((b.plk2 || {}).s || 0)]].forEach(([on, s]) => { if (on) addRomb(s, bazaPlk(b, b.plk)); });
     const lab = v => typeof v === "object" ? v.html : "odczyt <b>" + v + "</b>";     // v73: dymek może pokazać obie nastawy (płaskownik + element)
     if (k.odczyt2 && plk2) addLabel(lab(k.odczyt2), () => LG.localToWorld(new THREE.Vector3(JOIN - b.plk2.s, -8, -D.FACE + SZ.T)), "odczyt");
     if (k.odczyt && plk) addLabel(lab(k.odczyt), () => LG.localToWorld(new THREE.Vector3(b.plk.s, -8, -D.FACE + SZ.T)), "odczyt");
@@ -615,7 +642,7 @@
     WR = new THREE.Group(); S.add(WR);
     LGW = new THREE.Group(); WR.add(LGW); LG = new THREE.Group(); LGW.add(LG);
     LI = new THREE.Group(); LG.add(LI); gL = V.listwa("L"); gP = V.listwa("P"); gP.position.x = V.OD.P; LI.add(gL); LI.add(gP);
-    bolecPlk = new THREE.Group(); bolecPlk.visible = false; LG.add(bolecPlk);      // dawny bolec U12–U15 – w v21 bez odpowiednika (karta 10, lista braków)
+    bolecPlk = V.bolecBez(); bolecPlk.visible = false; LG.add(bolecPlk);
     toolsG = new THREE.Group(); WR.add(toolsG); fxG = new THREE.Group(); WR.add(fxG);
     punch = mPunch(); frez = mFrez(); wiertlo = mWiertlo();
     [punch, frez, wiertlo].forEach(o => { o.visible = false; WR.add(o); });
@@ -652,8 +679,8 @@
       const out = [];
       if (!st.kat || !st.kat.on || st.kat.obok || st.kat.czesc === "brak") return out;
       bolce.forEach((b, i) => { if (st.bolce[i] && st.bolce[i].on) out.push(ff(st.kat, b.x, 0, -b.y)); });
-      if (st.bolecPlk && st.bolecPlk.on) out.push(ff(st.kat, st.bolecPlk.x || 7.5, -4, -D.FACE - 13));
-      if (st.bolec2 && st.bolec2.on) out.push(ff(st.kat, JOIN - 7.5, -4, -D.FACE - 13));
+      if (st.bolecPlk && st.bolecPlk.on) out.push(Object.assign(ff(st.kat, st.bolecPlk.x || V.GN.x, 5, -D.FACE - 4), st.bolecPlk.x ? {} : { r: V.GN.r, id: "U12" }));
+      if (st.bolec2 && st.bolec2.on) out.push(Object.assign(ff(st.kat, JOIN - V.GN.x, 5, -D.FACE - 4), { r: V.GN.r, id: "U14" }));
       return out;
     };
     const plyty = st => {
@@ -663,7 +690,9 @@
         const X = x => lu ? JOIN - x : x, otw = {};
         ["O29", "O30"].forEach(kd => { const h = E.otworPrzymiara(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
         ["O15", "O16", "O17", "O18"].forEach(kd => { const h = E.otworRzedu(kd, p.s, z.setv || 0); otw[kd] = ff(st.kat, X(h[0]), h[1], h[2]); });
-        out.push({ nazwa: pk, s: p.s, setv: z.setv, kolki: !!p.kolki, romb: ff(st.kat, X(p.s), 0, 0), otw });
+        const nak = {}; V.NR.slice(0, 4).forEach(h => V.RZEDY.forEach(r => { const w = kfToFf(st.kat, otwKF(st, { plk: pk, nak: [h, r] }), true); nak[h + "/" + r] = { u: w.z, v: w.x, wolny: V.wolny(h, r, { s: 0, setv: z.setv, baza: bazaPlk(st, p) }) }; }));
+        out.push({ x: X(p.s), baza: bazaPlk(st, p), nak,
+          nazwa: pk, s: p.s, setv: z.setv, kolki: !!p.kolki, romb: ff(st.kat, X(p.s), 0, 0), otw });
       });
       return out;
     };
@@ -671,7 +700,7 @@
       kroki: steps.map((k, i) => ({ i, tekst: k.tekst, kat: states[i].kat, plyta: { H: (plytyKroku[i].front || F).H, Hb: plytyKroku[i].bok ? plytyKroku[i].bok.H : null, od: odPlyty[i] },
         punch: holesOfStep(states[i], k).map(h => ({ u: h.u, v: h.v, kod: h.kod })),
         frez: (k.frez || []).map(p => ({ u: p.u, v: p.v })), wiertlo: (k.wiertlo || []).map(p => ({ u: p.u, v: p.v })),
-        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), bolce: bolceFF(states[i]),
+        linie: (k.linie || []).map(l => ({ u: l.u, czolo: !!l.czolo })), plyty: plyty(states[i]), plk3: plk3 && states[i].plk3 && states[i].plk3.on ? { x: states[i].plk3.s, u: ff(states[i].kat, states[i].plk3.s, 0, 0).u } : null, bolce: bolceFF(states[i]), bezListwy: states[i].kat.czesc === "brak", odczyt: k.odczyt ? "plk" : k.odczyt2 ? "plk2" : "", nak: (k.punktuj || []).filter(h => h.nak).map(h => ({ plk: h.plk, nak: h.nak })),
         // v21: bolce wkładane przez stan.ub (UB1 / UB2) na froncie oraz oznaczenia otworów listwy z tego kroku (x, y – układ listwy, y od krawędzi frontu)
         ub: states[i].kat.on && !states[i].kat.obok && states[i].kat.czesc !== "brak" ? Object.keys(states[i].ub || {}).filter(id => states[i].ub[id]).map(id => { const p = kfToFf(states[i].kat, otwKF(states[i], { v21: id }), true); return { id, u: p.z, v: p.x }; }) : [],
         znaki: (k.otwory || []).concat(k.punktuj || []).filter(h => h.x !== undefined && !h.kf3).map(h => ({ x: h.x, y: h.y, kod: h.kod || "" })), podswietl: k.podswietl || [] })) };

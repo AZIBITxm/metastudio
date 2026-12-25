@@ -186,9 +186,59 @@ window.AUDYT_ZAWIASY = async function (opcje) {
       });
       return;
     }
+    // ---------- v21 (25.12): prowadniki na boku, blendzie, pierwszym froncie ----------
+    function prowV21() {
+      const Hb = a.Hb, pf = ob.pf, sz = ob.sz, odw = odp.strona !== "lewe", vB = x => -a.BOKX + x, bezT = h => String(h || "").replace(/<[^>]+>/g, " "), kr = p => `krok ${p + 1}`;
+      const B = (typ, opis) => blad("v21 bok: " + typ, opis, sciezka);
+      const STARE = /kątow|(?:grub|cienk)\S* rami|trzpie|motylk|element\S* uzupełniaj|otw\S* pomiarow|O\d+\b|U(?:9|1[01356789])\b|listw\S* (?:lewą|prawą|[LP])\b|końc\S* [LP]\b/i;
+      a.kroki.forEach((k, i) => { const m = STARE.exec(k.tekst); if (m) B("stara nazwa w kroku", `${kr(i)}: ${m[0]}`); }); { const m = STARE.exec(bezT(w.html)); if (m) B("stara nazwa w wyniku", m[0]); }
+      if (!/zsunięte przy puszkach/.test(a.kroki.map(k => k.tekst).join(" ")) && a.kroki.some(k => k.kat.on && !k.bezListwy)) B("brak zdania o wsunięciu uchwytów po puszkach", "");
+      // oczekiwane otwory: skrajne zawiasy jak dotąd (oś dopasowana do 1 mm przy krzyżowym), środkowe dokładnie; pełne mm
+      const os = [], ef = o => { const u = ob.ustaw(o, pf.prosty); return Math.round(pf.prosty ? u.wyl : u.os); }, gora = r1(odp.odlG - sz.gora), dol = r1(odp.odlD + sz.dol);
+      const zGory = [[Hb - ef(gora), Hb - Math.round(gora)], [ef(dol), Math.round(dol)]].map(([x, y]) => [x, y]);
+      zGory.forEach(p => os.push(p)); (odp.zaw && odp.zaw.length > 2 ? odp.zaw.slice(1, -1) : []).forEach(z => os.push([Math.round(z + sz.dol), Math.round(z + sz.dol)]));
+      let zuzyte = 0;
+      os.forEach(([d1, d2]) => { const ok = [d1, d2].some(d => { const u = odw ? d : Hb - d; const cel = pf.prosty ? [[u, pf.A], [u, pf.A + 32]] : [[u - 16, pf.gtv ? pf.A : pf.M], [u + 16, pf.gtv ? pf.A : pf.M]]; return cel.every(([x, v]) => pkt.some(p => Math.abs(p.u - x) <= TOL + 0.01 && Math.abs(p.v - vB(v)) <= 0.05)); }); if (ok) zuzyte++; else B("brak otworów prowadnika na osi z wyniku", `oś ${fmt(d1)} od spodu; punkty ${pkt.map(p => fmt(p.u) + "/" + fmt(p.v)).join(" ")}`); });
+      (scen.plyty || []).forEach(p => { const x1 = p.x0 + p.W; if (x1 > -a.BOKX - 85) B("przyrząd wchodzi we front obok blendy", `krawędź frontu ${fmt(-a.BOKX - x1)} mm od blendy, potrzeba 85`); });
+      if (pkt.length !== 2 * os.length) B("liczba punktów ≠ 2 × zawiasy", `${pkt.length} ≠ ${2 * os.length}`);
+      const plyta = scen.bok.plyta, wi = plyta ? [0, 0] : scen.bok.wien || [18, 18], WI = odw ? [wi[1], wi[0]] : wi;
+      a.kroki.forEach((k, i) => {
+        const T = k.tekst, na = k.kat.on && !k.kat.obok, zest = k.plyty.filter(p => p.nazwa === "plk" || p.nazwa === "plk2");
+        const xs = k.bezListwy ? [] : zest.map(p => p.x).concat(k.plk3 ? [k.plk3.x] : []).filter(x => x > 0 && x < 686);
+        xs.forEach((x, n) => { if (x < 25.9 || x > 660.1) B("uchwyt poza listwą", `${kr(i)}: ${x}`); xs.slice(n + 1).forEach(y => { if (Math.abs(x - y) < 51.9) B("uchwyty zachodzą na siebie", `${kr(i)}: ${x} i ${y}`); }); });
+        // liczby w tekście = położenie w 3D
+        const mR = /wskazywał (\d+) na podziałce listwy (1[LP])/.exec(T); if (mR) { const p = k.plyty.find(q => q.nazwa === k.odczyt); if (!p || Math.abs(p.x - mR[1]) > 0.05 || (p.x < 325 ? "1L" : "1P") !== mR[2]) B("odczyt rombu w tekście ≠ 3D", `${kr(i)}: ${mR[0]}, 3D ${p && p.x}`); if (bezT(w.html).indexOf(mR[1] + " na podziałce listwy " + mR[2]) < 0 && bezT(w.html).replace(/\s+/g, " ").indexOf(`${mR[1]} na podziałce listwy ${mR[2]}`) < 0) B("odczyt z filmu ≠ ekran wyniku", mR[0]); }
+        const mN = /na (\d+) na podziałce (L[12])/.exec(T); if (mN) { zest.forEach(p => { if (Math.abs(p.setv - mN[1]) > 0.05 || p.baza !== (mN[2] === "L1" ? 66 : 54)) B("nastawa nakładki w tekście ≠ 3D", `${kr(i)}: ${mN[0]}, 3D ${p.setv} / ${p.baza}`); }); if (!bezT(w.html).replace(/\s+/g, " ").includes(mN[0])) B("nastawa z filmu ≠ ekran wyniku", mN[0]); }
+        // bolec bez łba: gniazdo z tekstu, przy boku oparty o właściwą krawędź; bolców z łbem brak
+        const mB = /(?:w gniazdo|do gniazda) (U1[24]) na końcu listwy (1[LP])/.exec(T); if (mB && ((mB[1] === "U12") !== (mB[2] === "1L") || !k.podswietl.includes(mB[1] === "U12" ? "bolecPlk" : "bolec2"))) B("gniazdo w tekście ≠ 3D", `${kr(i)}: ${mB[0]}`);
+        if (k.ub.length || k.bolce.some(b => !b.id)) B("bolec z łbem przy boku", kr(i));
+        if (na && !k.bezListwy) {
+          if (k.bolce.length !== 1) B("listwa przy boku bez jednego bolca", `${kr(i)}: ${k.bolce.length}`);
+          else { const b = k.bolce[0], g0 = Math.abs(b.u + b.r) < 0.05, d0 = Math.abs(b.u - Hb - b.r) < 0.05; if (!g0 && !d0) B("bolec nie dotyka krawędzi boku", `${kr(i)}: u ${b.u}`);
+            if (/oprzeć o górną/.test(T) && !(odw ? d0 : g0) || /oprzeć o spód/.test(T) && !(odw ? g0 : d0)) B("bolec przy innej krawędzi niż w tekście", kr(i)); }
+          // niski bok: listwa (676 od bolca do końca) wystaje poza bok – film i wynik mają to powiedzieć
+          if (!(odp.odmiana === "narozna" && odp.etap === 2) && /^Bolec oprzeć/.test(T) && Hb < 666) { const m = /wystaje (\d+) mm (poniżej|powyżej) (?:boku|blendy)/.exec(T), g = /oprzeć o górną/.test(T);
+            if (!m || +m[1] !== Math.round(676 - Hb) || (m[2] === "poniżej") !== g) B("brak zdania o wystającej listwie", `${kr(i)}: bok ${Hb}`);
+            if (!bezT(w.html).replace(/\s+/g, " ").includes(`${g ? "Pod" : "Nad"} szafką zostawić ${Math.round(676 - Hb)} mm`)) B("brak zdania o wystającej listwie w wyniku", `bok ${Hb}`); }
+          // uchwyty (52 szer.) nie wchodzą w wieńce ani poza bok (nakładka 26 od osi)
+          zest.concat(k.plk3 ? [{ romb: { u: k.plk3.u }, nazwa: "środkowy" }] : []).forEach(p => { const u = p.romb.u; if (u < 0 || u > Hb) return B("uchwyt poza bokiem", `${kr(i)} ${p.nazwa}: u ${fmt(u)}, bok ${Hb}`); if (u - 26 < WI[0] - 0.05 || u + 26 > Hb - WI[1] + 0.05) B("nakładka wchodzi w wieniec", `${kr(i)} ${p.nazwa}: u ${fmt(u)}, bok ${Hb}`); });
+        }
+        // punktowanie: otwór nakładki widocznego uchwytu, przechodzi na wylot, numer zgodny z tekstem
+        if (k.punch.length) {
+          if (!na) B("punktowanie bez przyłożonego przyrządu", kr(i));
+          if (k.nak.length !== k.punch.length) B("punkt nie przez nakładkę", kr(i));
+          k.nak.forEach((h, n) => { const p = zest.find(q => q.nazwa === h.plk), o = p && p.nak[h.nak.join("/")]; if (!o || !blisko(o, k.punch[n])) return B("punkt nie w otworze widocznej nakładki", kr(i)); if (!o.wolny) B("otwór nakładki zasłonięty płaskownikiem", `${kr(i)}: ${h.nak}`);
+            const t = h.nak[1] ? `w kolumnie ${h.nak[0]}, w rzędach −16 i +16` : "w rzędzie 0: 5 i 37"; if (!T.includes(t)) B("numery otworów w tekście ≠ 3D", `${kr(i)}: ${h.nak}`); if (!bezT(w.html).replace(/\s+/g, " ").includes(t)) B("numery otworów z filmu ≠ ekran wyniku", t); });
+          if (/górnego|dolnego/.test(T)) { const g = /górnego/.test(T), sr = k.punch.reduce((s, p) => s + p.u, 0) / k.punch.length; const wys = odw ? sr : Hb - sr, blizej = Math.abs(wys - (Hb - gora)) < Math.abs(wys - dol); if (blizej !== g) B("górny / dolny zawias w tekście ≠ 3D", kr(i)); }
+        }
+        k.linie.forEach(l => { const od = odw ? l.u : Hb - l.u, n = a.kroki[i + 1], p = n && n.plyty.find(q => q.nazwa === "plk"); if (!T.includes(`kreskę ${Math.round(od)} mm`) || Math.abs(od - Math.round(od)) > 0.05) B("liczba kreski w tekście ≠ 3D", `${kr(i)}: ${od}`);
+          if (!p || !n.bezListwy || Math.abs(p.romb.u - l.u) > 0.05) B("romb nie na kresce", kr(i + 1)); else if (p.setv < 12) B("nakładka zasłania romb", kr(i + 1)); });
+      });
+    }
     // ---------- korpus: prowadniki ----------
     const Hb = a.Hb, pf = ob.pf, sz = ob.sz, md = ob.md, odw = odp.strona !== "lewe";
     if (a.odw !== odw) blad("korpus: bok w animacji niezgodny ze stroną zawiasów", `strona ${odp.strona}, scena ${a.odw ? "prawy" : "lewy"} bok`, sciezka);
+    if (scen.v21) return prowV21();
     // osie w układzie sceny (u od góry geometrii; przy prawych zawiasach scena obrócona): ustawienie płaskownika jak w aplikacji
     // (oś dopasowana do tabeli listwy do 1 mm; prosty – rząd O15–O28 19,5 mm od środka płaskownika)
     const ef = (os, pr) => { const u = ob.ustaw(os, pr); return pr ? u.os - 19.5 : u.os; };
@@ -228,6 +278,20 @@ window.AUDYT_ZAWIASY = async function (opcje) {
 
   KZ.ustaw({ co: "zawiasy" }); spec = null; wynik = null; KZ.P.szafka();
   dfs([], KZ.P.szafka);
+  // v21: przegląd wysokości boku (także niskie, których nie ma na kafelkach) – prowadniki; w każdym ziarnie co trzecia kombinacja
+  { let nr = 0;
+    const jeden = (bok, strona, pr, H, zaw) => { const wpu = pr === "wp";
+      KZ.ustaw({ co: "zawiasy", kat: pr === "gtv" ? "rown" : "std", prod: pr === "gtv" ? "gtv" : undefined, odmiana: pr === "gtv" ? "wneka" : "zwykla", szafka: bok === 900 ? "gorna" : "dolna", el: "korpus", strona, bok, H, od: 3, odG: wpu ? 3 : 4, odlG: H - zaw[zaw.length - 1], odlD: zaw[0], zaw, n: zaw.length, frontTyp: wpu ? "wpuszczany" : "nakladany", gr: 18, pol: wpu ? "wp" : "rowno", moc: "prowadnik", prow: pr === "prosty" ? "prosty" : "krzyz" });
+      wynik = null; KZ.P.wynik(); if (wynik) { const w = wynik; wynik = null; sprawdz(w, [`przegląd: bok ${bok}, ${strona}, ${pr}, zawiasy ${zaw.join("/")}`]); } };
+    for (const bok of [300, 360, 450, 540, 580, 610, 640, 665, 666, 700, 720, 780, 900, 1400, 2100]) for (const strona of ["lewe", "prawe"]) for (const pr of ["krzyz", "prosty", "gtv", "wp"]) for (const od of [100, 142, 200]) for (const n of [2, 3, 4]) {
+      if (nr++ % 3 !== opcje.seed % 3) continue;
+      const wpu = pr === "wp", H = wpu ? bok - 42 : bok - 7; if (n > 2 && (H - 2 * od) / (n - 1) < 90) continue; if (H - 2 * od < 60) continue;
+      const zaw = Array.from({ length: n }, (_, i) => Math.round(od + i * (H - 2 * od) / (n - 1)));
+      jeden(bok, strona, pr, H, zaw); }
+    // niski bok, zawiasy bliżej niż dwa uchwyty (52 mm): na listwie zostaje jeden uchwyt
+    for (const bok of [300, 360, 450, 540, 600]) for (const strona of ["lewe", "prawe"]) for (const pr of ["krzyz", "prosty", "gtv", "wp"]) for (const gdzie of [0, 1, 2]) {
+      if (nr++ % 3 !== opcje.seed % 3) continue;
+      const H = pr === "wp" ? bok - 42 : bok - 7, z = [80, Math.round(H / 2 - 20), H - 120][gdzie]; jeden(bok, strona, pr, H, [z, z + 40]); } }
   window.APLIKACJA = A0;
   const hist = {}; ROZ.forEach(x => hist[x] = (hist[x] || 0) + 1);
   return { hist, kombinacje: kombinacje.length, bledy: bledy.length ? bledy : [], typy, przyklad: kombinacje.slice(0, 3) };
