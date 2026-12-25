@@ -462,6 +462,7 @@
     else if (w.kf) { tgt = kfToFf(st.kat, new THREE.Vector3(w.kf[0], -4, -(w.kf[1] || 20)), true); dist = w.odl || 420; }
     else { tgt = new THREE.Vector3(F.W / 2, 0, F.H / 2); dist = w.odl || Math.max(F.H, F.W) * 1.9 + 300; }
     dist *= Math.max(1, 1.15 / (cam.aspect || 1));
+    if (STOI && NAR && w.kier && (w.odl || 380) <= 400) dist = Math.min(dist, 540);      // v21: narożna, zbliżenie na wąskim telefonie – dalej kamera wychodzi za drugie ramię szafki i ścianka zasłania przyrząd
     let dir = new THREE.Vector3(w.bok !== undefined ? w.bok : 0.3, w.gora !== undefined ? w.gora : 1.5, w.przod !== undefined ? w.przod : 0.8).normalize();
     if (PLASKO) { if (w.kierP) dir.set(w.kierP[0], w.kierP[1], w.kierP[2]).normalize(); else dir.x *= 0.4; dir.z = Math.abs(dir.z) * (OBR ? -1 : 1); }
     // szafka stojąca: patrzymy od przodu szafki (FF −x) na bok od wewnątrz, lekko z góry albo z dołu jak w scenariuszu

@@ -359,7 +359,7 @@ window.SLUPKI = function (c) {
         if (gi && ki === 1) return;      // bolce przy krawędzi już są w listwie
         if (gi && !ki) { const n = s.bolce.length - 2; k.stan = Object.assign({}, k.stan, { bolce: Array(p).fill({ on: 0 }).concat([{ on: 0 }, { on: 0 }], Array(n).fill({ on: 1 })) });
           k.scena = { front: s.front, bok: null, plyty: s.plyty, puszki: [] }; k.tekst = `Wyznaczony front odłożyć. Następny front położyć stroną wewnętrzną do góry: ${ozn(s.grupa)}. Listwa i bolce w ${s.wynik.geo.boczne} pozostają bez zmian.`; k.podswietl = ["front"]; }
-        else if (!gi && k.tekst.startsWith("Listwy 1L i 1P połączyć")) k.tekst += ` Pierwszy do wyznaczenia: ${ozn(s.grupa)}.`;
+        else if (!gi && k.tekst.startsWith("Listwy 1L i 1P połączyć")) k.tekst += ` Na początek: ${ozn(s.grupa)}.`;
         if (ost && k.frez && S.length > 1) k.tekst += " Tak samo w pozostałych frontach.";
         W.kroki.push(k);
       });
@@ -445,8 +445,8 @@ window.SLUPKI = function (c) {
         plyty: rola === "blenda" ? b.F.map(q => ({ x0: r1(-BX - 110 - W), z0: r1(odw ? q.od - b.oB : Hb - (q.top - b.oB)), W, H: q.H })) : null,      // front z zawiasami odsunięty, przy krawędzi leży listwa z uchwytem
         puszki: narPl ? b.F[0].z.map(z => ({ u: odw ? z : r1(Hb - z), v: vB(Gb - 22.5) })) : [] };
       const tyt = nazwaEl(b, rola);
-      if (bi) K({ tekst: `Wyznaczony element odłożyć. Następny do wyznaczenia: ${tyt}.`, scena: sc, stan: { korpus: { on: 1 }, kat: { on: 0, obok: 1 } }, podswietl: ["bok"], widok: cel });
-      else if (narPl) K({ tekst: `Pierwszy front położyć płasko, stroną wewnętrzną do góry – tak jak przy wierceniu puszek. Są już w nim otwory pod puszki z etapu 1. Otwory pod prowadniki zaznaczyć przy drugiej krawędzi, którą pierwszy front łączy się z drugim.${tyt ? ` Pierwszy do wyznaczenia: ${tyt}.` : ""}`, stan: { kat: { czesc: "listwa", on: 0, obok: 1 } }, widok: cel });
+      if (bi) K({ tekst: `Wyznaczony element odłożyć. Teraz: ${tyt}.`, scena: sc, stan: { korpus: { on: 1 }, kat: { on: 0, obok: 1 } }, podswietl: ["bok"], widok: cel });
+      else if (narPl) K({ tekst: `Pierwszy front położyć płasko, stroną wewnętrzną do góry – tak jak przy wierceniu puszek. Są już w nim otwory pod puszki z etapu 1. Otwory pod prowadniki zaznaczyć przy drugiej krawędzi, którą pierwszy front łączy się z drugim.${tyt ? ` Na początek: ${tyt}.` : ""}`, stan: { kat: { czesc: "listwa", on: 0, obok: 1 } }, widok: cel });
       zMom = false;
       const przylozK = () => K({ tekst: `Od wewnętrznej strony korpusu przyłożyć przyrząd do boku, do którego będą mocowane prowadniki (${bokN}). Listwa 1${KRG("g")} jest wtedy u góry, a napisy są na wierzchu. Do ${odw ? "lewego" : "prawego"} boku służy ten sam przyrząd, obrócony o 180° na płasko.${rola === "blenda" ? " Front z zawiasami odsunąć, bo listwa leży w jego miejscu." : ""}`, stan: { korpus: { on: 1 } }, podswietl: ["bok"], widok: cel });
 
@@ -455,7 +455,7 @@ window.SLUPKI = function (c) {
         if (!przygot) {
           przygot = true;
           const wst = N.sv < 30 ? N.sv + 40 : N.sv - 30, st0 = { korpus: { on: 0 }, kat: lez, plk: { on: 0, s: -70 }, plk2: { on: 0, s: -70 }, plk3: { on: 0, s: JOIN + 190 }, prz: { on: 1, setv: wst }, prz2: { on: 1, setv: wst } };      // na początku nakładki stoją gdzie indziej, żeby było widać ruch
-          K({ tekst: `Listwy 1L i 1P połączyć w jedną listwę główną. Wszystkie bolce z łbem wyjąć.${tyt && !narPl ? ` Pierwsza do wyznaczenia: ${tyt}.` : ""}`, stan: st0, podswietl: ["listwa"], widok: Object.assign({}, ogolL, { cala: [0, JOIN, 0] }) });
+          K({ tekst: `Listwy 1L i 1P połączyć w jedną listwę główną. Wszystkie bolce z łbem wyjąć.${tyt && !narPl ? ` Na początek: ${tyt}.` : ""}`, stan: st0, podswietl: ["listwa"], widok: Object.assign({}, ogolL, { cala: [0, JOIN, 0] }) });
           const P0 = Object.assign({}, f.start); if (!dwa || P0.D - P0.U >= 2 * ZT + 2 * 45) { if (P0.U != null) P0.U += dwa || P0.U < 343 ? 45 : -45; if (P0.D != null) P0.D += dwa || P0.D > 343 ? -45 : 45; }
           K({ tekst: trzy ? "Uchwyty z płaskownikami, zsunięte przy puszkach, wsunąć z powrotem na listwę – wszystkie trzy. Pracują dwa skrajne. Środkowy stoi między nimi i nie przeszkadza."
             : dwa ? "Uchwyty z płaskownikami, zsunięte przy puszkach, wsunąć z powrotem na listwę. Tym razem tylko dwa, bo zawiasy jednego z frontów są blisko siebie i trzeci uchwyt się między nimi nie mieści." : "Uchwyty z płaskownikami zostały zsunięte przy puszkach. Na listwę wsunąć z powrotem tylko jeden.",
@@ -466,7 +466,7 @@ window.SLUPKI = function (c) {
             stan: Object.assign({ korpus: { on: 0 }, kat: lez, prz: { on: 1, setv: N.sv }, prz2: { on: 1, setv: N.sv } }, stU(f.przed)), podswietl: [katPl.plk], widok: ogolL });
         }
         f.ruch.forEach((k, i) => { const u = UCH(k.r), x = k.m.x, ost = i === f.ruch.length - 1;
-          K({ tekst: `${zdjac()}Uchwyt ${GD(k.m)} zawiasu przesunąć tak, aby wierzchołek rombu wskazywał ${x} na podziałce listwy ${V.liX(x)}${tag(k.m)}. Dokręcić pokrętło z tyłu uchwytu.${f.obok && ost ? " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały." : trzy && ost && !f.start ? " Środkowy uchwyt zostaje między skrajnymi." : ""}`,
+          K({ tekst: `${zdjac()}Uchwyt ${GD(k.m)} zawiasu przesunąć tak, aby wierzchołek rombu wskazywał ${x} na podziałce listwy ${V.liX(x)}${tag(k.m)}. Dokręcić pokrętło z tyłu uchwytu.${f.obok && ost ? (dwa ? " Drugi uchwyt odsunąć, żeby nie przeszkadzał." : " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały.") : trzy && ost && !f.start ? " Środkowy uchwyt zostaje między skrajnymi." : ""}`,
             stan: Object.assign({ korpus: { on: 0 }, kat: lez }, stU(k.P)), podswietl: [u.plk], [u.o]: { html: `uchwyt <b>${x}</b>` }, widok: naListwie(x) }); });
         if (f.start) { const r = f.D ? "D" : "U", u = UCH(r);
           K({ tekst: `${dwa ? "Nakładki na obu skrajnych płaskownikach" : "Nakładkę na płaskowniku"} przesunąć na ${N.sv} na podziałce L1, czyli tej z zerem przy krawędzi listwy (${V.opisN(pf)}). Dokręcić ${dwa ? "po " : ""}4 pokrętła${dwa ? " na każdej" : ""}.`,
@@ -561,7 +561,7 @@ window.SLUPKI = function (c) {
         b.fr.forEach(f => {
           const li = [], ust = f.ruch.map(k => `na ${duza(k.m.x)} na podziałce listwy ${V.liX(k.m.x)} (${GD(k.m).replace("ego", "y")} zawias)`);
           if (poKr) li.push(`${dwa ? "Skrajny uchwyt" : "Uchwyt"} wsunąć z powrotem na listwę, a nakładkę przesunąć na ${duza(N.sv)} na podziałce L1. Dokręcić 4 pokrętła.`); poKr = false;
-          if (ust.length) li.push(`Wierzchołek rombu ustawić ${ust.join(" i ")}. Dokręcić pokrętło z tyłu uchwytu.${f.obok ? " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały." : ""}`);
+          if (ust.length) li.push(`Wierzchołek rombu ustawić ${ust.join(" i ")}. Dokręcić pokrętło z tyłu uchwytu.${f.obok ? (dwa ? " Drugi uchwyt odsunąć, żeby nie przeszkadzał." : " Pozostałe uchwyty odsunąć, żeby nie przeszkadzały.") : ""}`);
           f.przyl.forEach(p => { const E = KRG(p.kr), gora = p.kr === "g";
             if (gn !== E) li.push(`Bolec bez łba ${gn ? "przełożyć do gniazda" : "włożyć w gniazdo"} <b>${V.gn(E)}</b> na końcu listwy 1${E}.`); gn = E;
             li.push(`Bolec oprzeć o ${gora ? `górną krawędź ${elD} (${fmt(b.H)} mm)` : `spód ${elD}`}, a krawędź listwy z podziałką docisnąć do ${kraw}.${rola !== "front1" && b.H < V.PELNA ? ` ${gora ? "Pod" : "Nad"} ${wielBl() ? "blendą" : "szafką"} zostawić ${Math.round(676 - b.H)} mm wolnego miejsca na drugi koniec listwy.` : ""}`);
